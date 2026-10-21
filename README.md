@@ -84,6 +84,13 @@ node scripts/manage-plugin.mjs remove
 
 四个方向的目标清单在 [Issues](https://github.com/EnjiXiong/sage/issues)：**视觉、语音、LLM、intention / 自适应引导**。每个方向都应接入同一个产品。正式体验优先覆盖 API 文档入门和一个模型平台；Canvas 用于基础测试，报销系统是后续扩展。
 
+| 方向 | 目标清单与粗略路线 |
+|---|---|
+| 视觉 | [#1 摄像头关注估计、页面 AOI 与指向一致性](https://github.com/EnjiXiong/sage/issues/1) |
+| 语音 | [#2 可纠正的语音输入、简短播报与随时打断](https://github.com/EnjiXiong/sage/issues/2) |
+| LLM | [#3 面向新手的有依据指导与明确委托后的浏览器接管](https://github.com/EnjiXiong/sage/issues/3) |
+| Intention | [#4 帮助模式、适度主动提示与可纠正的进度记忆](https://github.com/EnjiXiong/sage/issues/4) |
+
 - [原型使用与开发说明](prototypes/aoi-companion/README.md)
 - [当前 agent 开发约定](prototypes/aoi-companion/AGENT_NOTES.md)
 - [已完成的验证与尚未验证的能力](prototypes/aoi-companion/verification/RESULTS.md)
