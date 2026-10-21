@@ -1,0 +1,58 @@
+{
+  "name": "@sage-web/aoi-companion",
+  "version": "0.2.2",
+  "private": true,
+  "type": "module",
+  "description": "A desktop whale companion that reads browser text at mouse dwell and provides DeepSeek guidance.",
+  "exports": {
+    ".": "./host-runtime-38590b8ba639.mjs",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./host": "./host.js",
+    "./host/locale/*.json": "./locale/*.json",
+    "./host/icon": "./icon.svg",
+    "./host-runtime-38590b8ba639": "./host-runtime-38590b8ba639.mjs",
+    "./host-runtime-38590b8ba639/locale/*.json": "./locale/*.json",
+    "./host-runtime-38590b8ba639/icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "host.js",
+    "client.js",
+    "lib/",
+    "web/",
+    "native/",
+    "scripts/",
+    "assets/",
+    "cordis.patch.yml",
+    "locale/",
+    "icon.svg",
+    "README.md",
+    "AGENT_NOTES.md",
+    "BROWSER_CONTROL.md",
+    "verification/RESULTS.md",
+    "host-runtime-38590b8ba639.mjs",
+    "prompts/"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "demo": "node scripts/demo.mjs",
+    "build:native": "node scripts/build-native.mjs",
+    "build:host": "node scripts/build-host.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-connection",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  }
+}

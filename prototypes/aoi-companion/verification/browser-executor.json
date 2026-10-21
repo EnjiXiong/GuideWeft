@@ -1,0 +1,11 @@
+{
+  "checkedAt": "2026-10-21T09:50:26.810Z",
+  "package": "@playwright/mcp@0.0.80",
+  "passed": true,
+  "extensionProtocolAndToolDiscovery": true,
+  "isolatedReadClickReadFillRead": true,
+  "existingUserTabConnected": false,
+  "deepSeekToolLoopTested": false,
+  "actualBusinessPageModified": false,
+  "note": "Extension connection to an existing user tab still requires browser installation and tab selection. Fixture actions used explicit scripted calls, not model decisions."
+}

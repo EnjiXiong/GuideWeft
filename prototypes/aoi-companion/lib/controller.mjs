@@ -1,0 +1,165 @@
+import {
+  InputError, SOURCE_LABELS, attentionKey, attentionReady,
+  validateAttention, validateQuestion, validateGoal,
+} from "./attention.mjs";
+import { createHash } from "node:crypto";
+
+export function createController({ guide, mode = "harness", now = Date.now, cooldownMs = 3000,
+  automatic = true, autoCooldownMs = 15000, autoDwellMs = 1400 }) {
+  let attention = null, paused = false, generation = 0, active = null, lastCall = -Infinity;
+  let reply = "", replyFor = "", phase = "idle", error = "", model = "";
+  let usage = null;
+  let autoEnabled = automatic, lastAutoCall = -Infinity, activeAutomatic = false, activeFollowup = false, lease;
+  const autoSeen = new Map(); // Hashes only; bounded and cleared when this controller closes.
+  let goal = "", pageGroup = "", lastSelection = null, replySelection = null, history = [], recentRegions = [], composing = false;
+  function resetDialogue(keepReplyContext = false) { pageGroup = ""; lastSelection = null; if (!keepReplyContext) replySelection = null; history = []; recentRegions = []; composing = false; }
+  function digest() { return createHash("sha256").update(attentionKey(attention)).digest("hex"); }
+  function autoNote() {
+    if (!autoEnabled || attention?.adapter !== "windows-uia") return "";
+    if (autoSeen.has(digest())) return "已处理此区域；需要时可再次提问";
+    if (now() - Math.max(lastAutoCall, lastCall) < autoCooldownMs) return "稍候自动指导；也可点帮我看看";
+    return "鼠标稳定停留后自动指导";
+  }
+  function state() {
+    const ready = !paused && attentionReady(attention, now());
+    return {
+      protocolVersion: 3, mode, paused, automatic: autoEnabled, composing, autoNote: autoNote(), phase: paused ? "paused" : active ? "thinking" : phase,
+      attention, sourceLabel: attention ? SOURCE_LABELS[attention.source] : "等待选择",
+      ready, stale: !!attention && now() - attention.timestamp > 6000,
+      reply, replyFor, error, model, usage,
+      replyHistorical: !!reply && (!ready || attentionKey(replySelection) !== attentionKey(attention)),
+      goal, canFollowUp: !paused && !!(replySelection || lastSelection) && now() - (replySelection || lastSelection).timestamp < 600000,
+    };
+  }
+  function cancel() {
+    generation++;
+    if (active) active.abort();
+    active = null;
+    activeAutomatic = false;
+    activeFollowup = false;
+  }
+  function clearAttention(keepReply = false) {
+    clearTimeout(lease);
+    if (!keepReply || !activeFollowup) { cancel(); phase = "idle"; }
+    attention = null; error = "";
+    if (!keepReply) { reply = ""; replyFor = ""; replySelection = null; }
+  }
+  const api = {
+    state,
+    attention(value) {
+      if (paused) throw new InputError("关注接收已暂停。", "PAUSED", 409);
+      const next = validateAttention(value, now());
+      const group = JSON.stringify([next.source, next.adapter, next.page.id || next.page.title]);
+      if (lastSelection && now() - lastSelection.timestamp >= 600000) resetDialogue(true);
+      if (group !== pageGroup) { pageGroup = group; lastSelection = null; recentRegions = []; }
+      if (attentionKey(next) !== attentionKey(attention)) {
+        if (!activeFollowup) { cancel(); phase = "observing"; }
+        error = "";
+        if (recentRegions.at(-1)?.id !== next.region.id) {
+          recentRegions.push({ id: next.region.id, label: next.region.label, text: next.region.excerpt.slice(0, 280) });
+          recentRegions = recentRegions.slice(-3);
+        }
+      }
+      attention = next;
+      lastSelection = structuredClone(next);
+      clearTimeout(lease);
+      lease = setTimeout(() => {
+        // The producer disappeared, lost focus, or stopped refreshing the region.
+        if (attention && now() - attention.timestamp >= 6000 && active && !activeFollowup) { cancel(); phase = "observing"; }
+      }, 6100);
+      lease.unref?.();
+      for (const [key, at] of autoSeen) if (now() - at > 600000) autoSeen.delete(key);
+      if (autoEnabled && !composing && next.adapter === "windows-uia" && next.region.excerpt && attentionReady(next, now())
+          && next.dwellMs >= autoDwellMs && !active && !autoSeen.has(digest())
+          && now() - Math.max(lastAutoCall, lastCall) >= autoCooldownMs) {
+        autoSeen.set(digest(), now());
+        if (autoSeen.size > 128) autoSeen.delete(autoSeen.keys().next().value);
+        lastAutoCall = now();
+        void api.ask({}, true).catch(() => {}); // Error is exposed in state; never retry automatically.
+      }
+      return state();
+    },
+    clear(value = {}) {
+      if (value.adapter !== "windows-uia") throw new InputError("未知的网页读取适配器。");
+      if (attention?.adapter === value.adapter && (!value.regionId || value.regionId === attention.region.id)) clearAttention(true);
+      return state();
+    },
+    compose(value) {
+      if (typeof value !== "boolean") throw new InputError("active 必须是布尔值。");
+      composing = value;
+      if (value && activeAutomatic) { cancel(); phase = "observing"; }
+      return state();
+    },
+    automatic(value) {
+      if (typeof value !== "boolean") throw new InputError("enabled 必须是布尔值。");
+      autoEnabled = value;
+      if (!value && activeAutomatic) { cancel(); phase = "observing"; }
+      return state();
+    },
+    goal(value) {
+      goal = validateGoal(value);
+      cancel(); history = []; autoSeen.clear(); reply = ""; replyFor = ""; replySelection = null; error = ""; phase = "observing";
+      return state();
+    },
+    pause(value) {
+      if (typeof value !== "boolean") throw new InputError("paused 必须是布尔值。");
+      paused = value;
+      if (paused) { clearAttention(); resetDialogue(); }
+      return state();
+    },
+    async ask(value = {}, isAutomatic = false) {
+      if (paused) throw new InputError("关注接收已暂停。", "PAUSED", 409);
+      const followup = value.followup === true && typeof value.question === "string" && !!value.question.trim();
+      const live = attentionReady(attention, now());
+      const anchor = replySelection || lastSelection;
+      const previous = followup && anchor && now() - anchor.timestamp < 600000;
+      if (followup && replySelection && !previous)
+        throw new InputError("这条回复的页面上下文已过期。重新选择区域并点“帮我看看”后再继续。", "STALE_DIALOGUE", 409);
+      if (!live && !previous)
+        throw new InputError("请先选择一个可靠的关注区域。鼠标需停留至少 0.75 秒。", "NO_ATTENTION", 409);
+      if (active) throw new InputError("正在思考，请稍候。", "BUSY", 409);
+      if (now() - lastCall < cooldownMs) throw new InputError("请稍候几秒再提问。", "COOLDOWN", 429);
+      const question = validateQuestion(value.question);
+      const useLive = live && (!previous || attentionKey(anchor) === attentionKey(attention));
+      const snapshot = structuredClone(useLive ? attention : anchor), ticket = ++generation;
+      const abort = new AbortController();
+      active = abort; activeAutomatic = isAutomatic; activeFollowup = followup; lastCall = now(); phase = "thinking"; error = "";
+      const timeout = setTimeout(() => abort.abort(), 45000);
+      try {
+        const result = await guide(snapshot, question, abort.signal, {
+          goal, history: structuredClone(history),
+          recentRegions: useLive ? recentRegions.filter(r => r.id !== snapshot.region.id).map(({ label, text }) => ({ label, text })) : [],
+          trigger: isAutomatic ? "automatic" : followup ? "followup" : "manual",
+          view: useLive ? "live" : "previous-selection",
+        });
+        if (ticket !== generation || abort.signal.aborted) {
+          if (ticket !== generation) return { discarded: true };
+          throw new InputError("请求超时或已取消，请重试。", "ABORTED", 408);
+        }
+        if (!followup && !attentionReady(attention, now())) {
+          phase = "observing"; return { discarded: true };
+        }
+        if (!result?.text?.trim()) throw new InputError("模型未返回可显示的文本。", "EMPTY_REPLY", 502);
+        reply = result.text.trim().slice(0, 240);
+        replyFor = snapshot.region.label; phase = "speaking";
+        replySelection = { ...snapshot, timestamp: now() };
+        model = result.model || ""; usage = result.usage || null;
+        history.push({ role: "user", text: isAutomatic ? `关注：${snapshot.region.label}` : question, page: snapshot.page.title },
+          { role: "assistant", text: reply, page: snapshot.page.title });
+        history = history.slice(-6);
+        return state();
+      } catch (e) {
+        if (ticket !== generation) return { discarded: true };
+        phase = "error";
+        // Provider errors can contain credentials or raw request headers. Never forward them.
+        error = e instanceof InputError ? e.message : "DeepSeek 请求失败，请检查 Harness 的模型设置后重试。";
+        throw new InputError(error, e instanceof InputError ? e.code : "MODEL_ERROR", e instanceof InputError ? e.status : 502);
+      } finally {
+        clearTimeout(timeout);
+        if (ticket === generation) { active = null; activeAutomatic = false; activeFollowup = false; }
+      }
+    },
+    close() { clearAttention(); resetDialogue(); goal = ""; autoSeen.clear(); },
+  };
+  return api;
+}

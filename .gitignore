@@ -1,0 +1,31 @@
+# Local credentials, sessions and machine-specific integration files
+**/.runtime/
+**/.dsh/
+**/.env
+**/.env.*
+!**/.env.example
+**/bridge.json
+**/.credentials*
+**/credentials.json
+**/*-private.json
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Dependencies, caches and build output
+**/node_modules/
+**/.venv/
+**/__pycache__/
+*.pyc
+*.log
+*.tgz
+*.pdb
+*.exe
+docs/design/source/build/
+prototypes/aoi-companion/verification/*.png
+prototypes/aoi-companion/verification/*.diagnostic
+prototypes/aoi-companion/verification/native-capture.json
+prototypes/aoi-companion/verification/browser-probe.json
+.DS_Store
+Thumbs.db

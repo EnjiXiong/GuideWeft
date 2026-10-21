@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SAGE · 关注实验室</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header><a class="brand" href="/">SAGE<span>关注实验室</span></a><span id="connection" role="status">连接中</span></header>
+  <main>
+    <section class="intro">
+      <div class="eyebrow">AOI COMPANION · 02</div>
+      <h1>你关注的地方，<br>她可以一起看。</h1>
+      <p>把鼠标停在下面任一区域约一秒，看看桌面大肥鱼的变化。需要解释时，再让 DeepSeek 帮你看看。</p>
+      <div class="notice">桌面角色现可读取 Chrome / Edge 网页中的鼠标停留区域，并自动讲解。本页保留手动提问实验；关注仍由鼠标模拟。</div>
+    </section>
+    <section class="workspace">
+      <div class="document">
+        <div class="doc-header"><div><small>示例页面</small><h2>第一次使用一个模型</h2></div><span class="pill">4 个关注区域</span></div>
+        <div class="regions">
+          <article tabindex="0" data-aoi="overview">
+            <span class="number">01</span><h3>了解模型</h3>
+            <p>先阅读模型卡中的任务类型、输入输出和适用场景。比较它是否支持你要处理的文本、图像或音频，再决定是否继续。</p>
+            <span class="focus-label">停留以选择</span>
+          </article>
+          <article tabindex="0" data-aoi="license">
+            <span class="number">02</span><h3>查看使用说明</h3>
+            <p>打开项目的说明和许可证，确认作者要求的署名、分发方式及适用范围。示例页面未附实际许可证，因此不能据此判断某个模型的授权。</p>
+            <span class="focus-label">停留以选择</span>
+          </article>
+          <article tabindex="0" data-aoi="example">
+            <span class="number">03</span><h3>运行最小示例</h3>
+            <p>从文档中的最短示例开始，确认依赖版本与运行环境。先使用一小段非敏感的测试输入，观察输出是否符合预期。</p>
+            <span class="focus-label">停留以选择</span>
+          </article>
+          <article tabindex="0" data-aoi="evaluate">
+            <span class="number">04</span><h3>检查结果</h3>
+            <p>保留输入、输出和运行设置。找一个成功例子和一个失败例子，区分环境问题、输入不匹配和模型本身的限制。</p>
+            <span class="focus-label">停留以选择</span>
+          </article>
+        </div>
+        <details>
+          <summary>手动提供文字（可选）</summary>
+          <form id="context-form">
+            <label>区域名称<input id="region-label" maxlength="120" required placeholder="例如：模型下载按钮附近"></label>
+            <label>这块区域的文字<textarea id="region-text" maxlength="2400" rows="5" placeholder="网页无法提供可读文字时，也可在这里补充内容。"></textarea></label>
+            <button type="submit">选择这块内容</button>
+          </form>
+        </details>
+      </div>
+      <aside aria-label="角色反馈">
+        <div class="companion-head"><div class="avatar"></div><div><small>你的桌面伙伴</small><h2>大肥鱼</h2></div></div>
+        <div id="source" class="source">等待关注区域</div>
+        <h3 id="target">先选一个区域吧</h3>
+        <p id="reply" role="status" aria-live="polite">不着急，我会等你需要帮助时再说话。</p>
+        <label for="question">你想问什么？</label>
+        <textarea id="question" maxlength="600" rows="2" placeholder="这块内容是什么意思？"></textarea>
+        <button id="ask" disabled>帮我看看</button>
+        <div class="secondary"><button id="desktop" class="quiet">打开桌面角色</button><button id="pause" class="quiet">暂停关注</button></div>
+        <p id="model" class="caption">本页手动提问；浏览器自动讲解可在桌面角色上切换。</p>
+      </aside>
+    </section>
+  </main>
+  <footer>角色素材：<a href="https://github.com/YunYueSama/codex-deepseek-pet" target="_blank" rel="noreferrer">YunYueSama</a> · 社区二创，非官方形象</footer>
+</body>
+</html>

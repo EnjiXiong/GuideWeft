@@ -1,0 +1,7 @@
+.runtime/
+native/SageCompanion.exe
+native/*.pdb
+verification/*.png
+verification/*-private.json
+verification/*.exe
+verification/*.diagnostic

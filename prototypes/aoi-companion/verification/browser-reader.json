@@ -1,0 +1,36 @@
+{
+  "checkedAt": "2026-10-21T09:44:22.640Z",
+  "browser": "155.0.8059.85",
+  "cases": [
+    {
+      "name": "This model accepts English text and returns a positive or negative sentiment label. It does not accept images.",
+      "status": "ok",
+      "text": "This model accepts English text and returns a positive or negative sentiment label. It does not accept images."
+    },
+    {
+      "name": "Run an example",
+      "status": "ok",
+      "text": "Run an example"
+    },
+    {
+      "name": "Private note",
+      "status": "input",
+      "text": null
+    },
+    {
+      "name": "Password",
+      "status": "input",
+      "text": null
+    },
+    {
+      "name": "native mouse dwell → UIA → bridge → automatic guidance",
+      "calls": 1,
+      "passed": true
+    },
+    {
+      "name": "single production instance",
+      "passed": true
+    }
+  ],
+  "passed": true
+}

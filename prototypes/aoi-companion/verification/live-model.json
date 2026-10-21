@@ -1,0 +1,16 @@
+{
+  "checkedAt": "2026-10-20T15:59:25.210Z",
+  "mode": "harness",
+  "model": "deepseek-flash",
+  "elapsedMs": 1092,
+  "source": "manual",
+  "reply": "“模型支持的任务”区域说明：该模型只接收英文文本，输出正面或负面情感标签，示例是一句英文影评；模型卡明确写明不接受图片。因此不能把图片交给它。下一步可以改为输入一句英文影评，观察返回的情感标签。",
+  "usage": {
+    "inputTokens": 328,
+    "outputTokens": 57,
+    "cacheReadTokens": 0,
+    "cacheWriteTokens": 0,
+    "totalTokens": 385
+  },
+  "passed": true
+}

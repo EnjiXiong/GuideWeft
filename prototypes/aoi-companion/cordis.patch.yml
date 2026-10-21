@@ -1,0 +1,4 @@
+- insert:
+    - id: sage-aoi-companion
+      name: '@sage-web/aoi-companion/host-runtime-38590b8ba639'
+      config: {}

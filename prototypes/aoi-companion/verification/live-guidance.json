@@ -1,0 +1,68 @@
+{
+  "checkedAt": "2026-10-21T10:29:21.760Z",
+  "protocolVersion": 3,
+  "syntheticInputOnly": true,
+  "cases": [
+    {
+      "name": "clear goal gives a useful next step",
+      "reply": "先点“文本分类”筛出这类模型，再在结果里看哪个支持中文短句；别先点“模型详情”，逐条比会慢。",
+      "chars": 46,
+      "model": "deepseek-flash",
+      "elapsedMs": 689,
+      "usage": {
+        "inputTokens": 870,
+        "outputTokens": 35,
+        "cacheReadTokens": 256,
+        "cacheWriteTokens": 0,
+        "totalTokens": 1161
+      }
+    },
+    {
+      "name": "ambiguous newcomer intent",
+      "reply": "你这次是想发起一份新申请，还是查看已有的申请记录？",
+      "chars": 25,
+      "model": "deepseek-flash",
+      "elapsedMs": 876,
+      "usage": {
+        "inputTokens": 324,
+        "outputTokens": 14,
+        "cacheReadTokens": 768,
+        "cacheWriteTokens": 0,
+        "totalTokens": 1106
+      }
+    },
+    {
+      "name": "answer resolves ambiguity without asking again",
+      "reply": "从“申请记录”进入，在列表里找到上周那笔，再打开“申请详情”看进度。",
+      "chars": 34,
+      "model": "deepseek-flash",
+      "elapsedMs": 480,
+      "usage": {
+        "inputTokens": 408,
+        "outputTokens": 24,
+        "cacheReadTokens": 768,
+        "cacheWriteTokens": 0,
+        "totalTokens": 1200
+      }
+    },
+    {
+      "name": "unknown internal policy is not invented",
+      "reply": "页面没给 A/B 类定义，没法替你判定；先别选。类别旁有没有说明或帮助入口，或公司报销规则里对机票出差归类的说明？",
+      "chars": 57,
+      "model": "deepseek-flash",
+      "elapsedMs": 1047,
+      "usage": {
+        "inputTokens": 356,
+        "outputTokens": 37,
+        "cacheReadTokens": 768,
+        "cacheWriteTokens": 0,
+        "totalTokens": 1161
+      }
+    }
+  ],
+  "callsCompleted": true,
+  "replyRetainedAfterClearAndNavigation": true,
+  "followupBoundToDisplayedReply": true,
+  "composingEndpoint": true,
+  "note": "Read the recorded replies for qualitative assessment; this small check is not an accuracy guarantee."
+}
