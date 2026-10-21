@@ -2,7 +2,7 @@
 
 Updated 2026-10-21 for Harness Desktop 0.2.1-rc.2.
 
-产品方向是帮助新手在陌生复杂页面或封闭系统中找到入口、建立操作路线，并随实际进度提供下一步。没有公开文档也可以开始；不能从页面获知的内部规则，应指出具体缺口，不能靠真实业务试错补齐。用户明确委托操作时，再进入执行流程。鼠标停留本身不是委托。
+The product helps newcomers find useful entry points, establish a route through unfamiliar websites or closed internal systems, and take the next step as their task progresses. Guidance can begin without public documentation. When the page does not establish an internal rule, identify the missing information rather than testing real business actions. Execution starts only after an explicit user delegation; pointer dwell does not authorize it.
 
 ## What DeepSeek and Harness provide
 
@@ -58,7 +58,7 @@ Disconnection is not undo. A browser action already delivered may have taken eff
 
 Use an isolated disposable practice page with a disabled submit button, not an internal financial system. In a dedicated Harness conversation, explicitly request:
 
-> 请使用 SAGE 浏览器工具连接我选定的练习标签页。先读取当前页面，点击“Start a practice draft”，确认出现草稿表单，再把 Draft title 填为“SAGE fixture only”。每步后重新读页面核对；到这里停止，不提交，不操作其他标签页。
+> Use the SAGE browser tools to connect to the practice tab I select. Read the current page, click “Start a practice draft”, confirm that the draft form appears, then fill Draft title with “SAGE fixture only”. Read the page again after each step to verify the result. Stop there. Do not submit or operate on other tabs.
 
 Selecting a tab is browser connection consent; the task statement defines what to do. The two are not interchangeable. Do not start from a vague hover event or assume that earlier unrelated delegation still applies.
 

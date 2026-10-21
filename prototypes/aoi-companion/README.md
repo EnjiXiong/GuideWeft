@@ -1,40 +1,44 @@
-# SAGE · 大肥鱼网页协作助手
+# SAGE · AOI Companion
 
-帮助新手认识陌生网站、找到相关功能，并根据当前任务一步步推进。没有操作文档，也能先从眼前页面开始。角色不应只复述鼠标下的文字。
+English | [简体中文](README.zh-CN.md)
 
-当前原型版本 0.2.2 使用 DeepSeek Harness 已配置的默认 DeepSeek 模型，无需另填 API key。摄像头眼动之后接入，现在继续用鼠标停留模拟关注。
+Help newcomers find relevant functions and work through unfamiliar websites. The companion can begin with the visible page when no manual is available. Its response should address the user's task and current need.
 
-## 使用
+Prototype **0.2.2** uses the default DeepSeek model already configured in DeepSeek Harness. Mouse dwell currently stands in for attention; ordinary-webcam gaze remains planned work. See the [repository installation guide](../../README.md#installation-and-use) for prerequisites and initial setup.
 
-在插件管理中启用 **SAGE · 大肥鱼关注助手**。会话内输入框下方提供 **打开角色 / 结束角色**；尚未创建会话的空白首页没有这个会话插槽。结束角色会关闭窗口、停止观察并取消尚未完成的指导。
+## Use
 
-1. 在 Chrome / Edge 打开实际要使用的网页，把鼠标停在正文、链接或按钮上约 1.5–2 秒。
-2. 大肥鱼自动读取附近文字和少量可见页面标签，结合最近对话给出当前有用的一步。存在关键歧义时，只问一个必要问题。
-3. 在角色下方输入框回答或说明目标，按 Enter 或点“发送”。默认每轮 1–2 句，不一次展开整个教程。
-4. 可在 `⋯ → 设置 / 清空当前目标` 固定一句任务目标，例如“第一次用这个平台，想找中文文本分类模型”。
-5. “自动：开 / 关”切换自动指导；关闭后仍可点“帮我看看”主动提问。`Ⅱ` 或 `Ctrl + Alt + P` 暂停；`Ctrl + Alt + G` 主动提问。
+Enable **SAGE · AOI Companion** in the plugin manager (Chinese title: **SAGE · 大肥鱼关注助手**). An established conversation's composer provides **Open character / End character** controls. The sessionless home does not render that slot. Ending the character closes its window, stops observation and cancels pending guidance. The Host control route has been tested; visual verification of the conversation controls remains outstanding.
 
-**回复会留在文本框中。** 鼠标移开、换区域或等待下一条回复时，上一条完整回复继续显示；新回复完成后才替换。新请求失败也保留原文。输入框获得焦点后，自动回复暂停替换，你可以安心阅读和输入。
+The current native window uses Chinese labels:
 
-输入追问会沿用当前显示的回复所对应的页面片段，不会因为鼠标移到了另一页就改变话题。追问发出后，移开鼠标也不会取消它。页面片段可用于续问 10 分钟；过期后文字仍保留，需要重新选定区域并点“帮我看看”才能更新依据。
+1. Open the page in Chrome or Edge and hold the pointer over text, a link or a button for about 1.5 to 2 seconds.
+2. The character reads nearby accessible text and a limited set of visible labels, then uses the task dialogue to offer a useful step. It asks a short question when a consequential ambiguity remains.
+3. Answer in the input field or state your goal, then press Enter or **发送** (Send). A normal reply is one or two sentences.
+4. Use **⋯ → 设置 / 清空当前目标** (Set / clear current goal) to retain a task, such as finding a model for Chinese text classification.
+5. **自动：开 / 关** toggles automatic guidance. With it off, **帮我看看** (Help me with this) still requests guidance. **Ⅱ** or **Ctrl + Alt + P** pauses; **Ctrl + Alt + G** requests guidance.
 
-自动请求至少相隔 15 秒，同一区域在 10 分钟内不重复自动请求。换区域或离开浏览器会取消尚未完成的普通区域请求。主动暂停、结束角色或重新设置目标会清空回复；暂停或结束也会清空短期对话。明确设置的目标可另行清空。
+**Completed replies stay visible.** Pointer departure, region changes, pending replacement requests and failed replacement requests retain the previous reply. A newly completed reply replaces it. Keyboard focus in the input field suppresses automatic replacement while you type.
 
-`⋯` 中保留关注实验页及可选的手动输入。实验页使用自身卡片选择和手动提问，不与原生网页观察同时采集。
+A follow-up uses the page fragment associated with the displayed reply, even if the pointer has moved to a different page. Once sent, it can finish after the pointer moves away. The fragment is available for follow-ups for ten minutes. Expiration leaves the text visible; select the region again and press **帮我看看** to refresh the evidence.
 
-## 能力边界
+Automatic requests are at least 15 seconds apart. The same region is not requested again automatically for ten minutes. A changed or cleared selection cancels an unfinished ordinary region request. Explicit pause, end or goal reset clears the reply. Pause and end also clear short dialogue; an explicitly set goal can be cleared separately.
 
-读取使用 Windows 无障碍文本接口，不需要网站提供公开文档。输入值、密码和地址栏不采集。区域最多 2,400 字，可见结构摘要最多 12 条标签，并不保证完整。纯图片、canvas、部分 PDF 或自定义控件可能读不到；读不到时会提示。Chrome 已实测，Edge 尚未做完整实测。没有摄像头、截图理解或后台浏览记录采集。
+The **⋯** menu also offers the attention lab and optional manual text entry. The lab uses its own region selection and manual requests, separate from native observation.
 
-指导应区分页面事实、用户目标和待确认的信息。内网规则没有显示时，不通过轮流点击真实业务选项来猜。普通功能探索与财务、提交等高后果流程采用不同策略。
+## Supported behavior and limits
 
-**当前角色仍是指导模式，尚不执行网页操作。** 明确委托后的接管使用独立浏览器执行会话；官方已有可接入的后端，调查和接入方案见 [BROWSER_CONTROL.md](BROWSER_CONTROL.md)。后端未接通前，不能声称已替用户操作。
+Reading uses Windows UI Automation and does not require public website documentation. Editable values, passwords and the address bar are excluded. Region text is limited to 2,400 characters and the visible outline to 12 labels. Images, canvas content, some PDFs and custom controls may be unreadable. Chrome has been tested; Edge has not been comprehensively tested. Webcam tracking, screenshot understanding and background browsing-history collection are not implemented.
 
-截图中的“三条腿”来自两个朝向不同的角色窗口重叠。现在正式角色限制为单实例，验证窗口放在左上角。原图的两条腿和鱼尾保留。
+Guidance separates visible facts, the user's goal and missing information. When an internal rule is unavailable, the assistant should identify that gap. It must not try real business options to infer the rule. Consequential financial or submission steps need applicable evidence.
 
-## 开发
+**The character currently provides guidance only.** The [browser-control guide](BROWSER_CONTROL.md) describes the optional execution backend and work needed for explicitly delegated operation. The current character cannot claim to have performed a browser action.
 
-要求 Windows、Harness Desktop、Windows 自带 .NET Framework。使用 Windows Node 在本目录运行：
+A per-session mutex prevents duplicate production windows. The earlier extra-leg appearance came from overlapping mirrored windows. The original two legs and tail remain unchanged; verification windows use a separate position and mutex.
+
+## Development
+
+Use Windows Node to build and manage the native plugin:
 
 ```text
 node scripts/build-native.mjs
@@ -42,18 +46,18 @@ node scripts/manage-plugin.mjs add
 node scripts/manage-plugin.mjs start
 ```
 
-管理脚本从 Harness 附带 Node 的位置查找安装目录；其他 Node 可用 `DSH_DESKTOP_DIR` 指定。安装/移除使用官方 Desktop CLI，操作前完整退出 Harness。文件可保留在 WSL 项目中。
+The management script locates Harness from its bundled Node runtime. With a separate Node installation, set `DSH_DESKTOP_DIR` to the installation directory. Installation and removal use the official Desktop CLI and require Harness to be fully exited. The checkout may remain in WSL, provided Windows Node can access it.
 
-Host 源码改动后需生成完整模块，避免宿主继续使用缓存的旧依赖。在 WSL 项目目录运行：
+After changing Host source, build a complete module so Harness does not retain cached ESM dependencies:
 
 ```text
 npm install --prefix .runtime/build-tools --no-save --no-package-lock esbuild@0.25.12
 npm run build:host
 ```
 
-构建会更新入口和插件补丁。通过 Harness 插件管理关闭、再开启这个插件包，随后检查状态接口的 `protocolVersion` 是否为 3。原生窗口代码改动前先结束角色，再用 Windows Node 编译并重新打开。已经构建好的包运行时不需要 esbuild。
+The build updates the entry and plugin patch. Switch the SAGE bundle off and on through the Harness plugin manager, then check that the live state reports `protocolVersion: 3`. For native changes, end the character before compiling and reopen it afterward. A built package does not need esbuild at runtime.
 
-引导用的 prior 位于 `prompts/guidance.txt`，每次请求重新读取，调整文字无需重启。要保留到下次构建，应同步修改 `lib/attention.mjs` 中的 `SYSTEM_PROMPT`；构建会从该常量重新生成 prior 文件。
+The guidance prior is in `prompts/guidance.txt` and is read before each request. Prompt edits need no restart. Also edit `SYSTEM_PROMPT` in `lib/attention.mjs` to retain them through the next build, which regenerates the prompt file from that constant.
 
 ```text
 npm test
@@ -61,12 +65,12 @@ node scripts/demo.mjs
 node scripts/manage-plugin.mjs remove
 ```
 
-离线模式明确标注“离线演示”。实际验证与剩余限制见 [verification/RESULTS.md](verification/RESULTS.md)，开发约定见 [AGENT_NOTES.md](AGENT_NOTES.md)。
+The demo identifies its output as offline. Read the [verification record](verification/RESULTS.md) for measured checks and remaining gaps, and the [agent contract](AGENT_NOTES.md) for implementation details.
 
-## 数据和素材
+## Data and artwork
 
-自动模式下，稳定停留会把区域、标题、有限页面标签和短期任务对话交给 DeepSeek；关闭自动后只在主动提问时调用。最多保留最近 3 轮对话与 3 个区域摘要，不读取其他 Harness 聊天。目标和上下文只在本次运行的内存中；辅助模型会话不启用磁盘持久化。连续鼠标坐标不写入会话。
+In automatic mode, a stable dwell sends the region, title, limited page labels and short task dialogue to DeepSeek. With automatic mode off, only explicit requests call the model. Context retains at most three dialogue turns and three region summaries; it does not read unrelated Harness chats. Goals and context remain in memory, and auxiliary model sessions do not enable disk persistence. Continuous pointer coordinates are not stored in those sessions.
 
-桥接只监听回环地址，每次启动生成新口令。Harness 内按钮使用宿主已有认证 RPC，不把桥接口令或 API key 交给前端组件。
+The bridge binds to loopback and creates a fresh token on each start. Harness controls use its existing authenticated carrier without passing bridge tokens or API keys to the Client component.
 
-形象来自 [YunYueSama](https://github.com/YunYueSama/codex-deepseek-pet)，固定版本 `7661c8b304c5400701f91da01b1a643a207331de`。原图字节未修改，只做运行时选帧、缩放和翻转。完整许可及第三方参考说明保留在 `assets/UPSTREAM-LICENSE.txt` 和 `assets/UPSTREAM-ASSET-LICENSE.md`。
+The artwork is by [YunYueSama](https://github.com/YunYueSama/codex-deepseek-pet), pinned to revision `7661c8b304c5400701f91da01b1a643a207331de`. Image bytes are unchanged; the runtime selects frames, scales and mirrors them. The [asset overview](assets/README.md) links to the complete original license and source notice.

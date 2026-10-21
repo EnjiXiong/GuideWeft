@@ -29,6 +29,7 @@
     "locale/",
     "icon.svg",
     "README.md",
+    "README.zh-CN.md",
     "AGENT_NOTES.md",
     "BROWSER_CONTROL.md",
     "verification/RESULTS.md",

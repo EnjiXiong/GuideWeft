@@ -2,7 +2,7 @@
 
 Version: 0.2 · 2026-10-18 · AIAA 3800 · Four-person course project
 
-Companion document: [Chinese team guide](./SAGE-Web_项目设计与执行方案_zh.pdf).
+This English specification is the primary detailed planning reference. See the [design document index](README.md) for context and the optional [Chinese team guide (PDF)](./SAGE-Web_项目设计与执行方案_zh.pdf).
 
 Working name: **SAGE-Web**, Source-grounded, Attention-aware Guidance Engine for the Web. The name is provisional; uniqueness has not been checked. “Source-grounded” includes the current page and public references. It does not require an uploaded manual. Alignment means aligning help with the visible interface, the user's referent, and the user's current need; it does not mean instruction tuning.
 
