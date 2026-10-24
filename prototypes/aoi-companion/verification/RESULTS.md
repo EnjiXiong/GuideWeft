@@ -1,3 +1,5 @@
+> Historical Windows verification. For the current Ubuntu 0.4.0 implementation, see [LINUX.md](LINUX.md).
+
 # Verification record — 0.2.2
 
 Checked on 2026-10-21, Asia/Singapore. Reports in this directory use synthetic page content. They do not contain bridge tokens or model credentials.

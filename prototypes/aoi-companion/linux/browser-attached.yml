@@ -1,0 +1,4 @@
+# SAGE owns its scoped MCP attachment. Do not install a competing global attach provider.
+- insert:
+    - id: sage-browser-use
+      name: '@deepseek-ai/dsh-browser-use'

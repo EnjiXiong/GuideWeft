@@ -7,8 +7,8 @@ window.__ModuleLoader__.load({
       inject: ["slots", "locale", "connection"],
       apply(ctx) {
         ctx.effect(() => ctx.locale.register(NS, {
-          zh: { name: "大肥鱼", open: "打开角色", close: "结束角色", running: "已开启", stopped: "已结束", error: "操作未完成，请检查 SAGE 插件是否启用。", opening: "正在处理…" },
-          en: { name: "SAGE", open: "Open character", close: "End character", running: "Running", stopped: "Stopped", error: "Could not complete the action. Check that SAGE is enabled.", opening: "Working…" },
+          zh: { name: "大肥鱼", open: "打开角色", close: "结束角色", stop: "停止网页操作", running: "已开启", stopped: "已结束", error: "操作未完成，请检查 SAGE 插件是否启用。", opening: "正在处理…" },
+          en: { name: "SAGE", open: "Open character", close: "End character", stop: "Stop web task", running: "Running", stopped: "Stopped", error: "Could not complete the action. Check that SAGE is enabled.", opening: "Working…" },
         }));
         function CharacterControls() {
           React.useSyncExternalStore(cb => ctx.locale.subscribe(cb), () => ctx.locale.getSnapshot());
@@ -32,14 +32,15 @@ window.__ModuleLoader__.load({
             return () => { abort.current?.abort(); window.removeEventListener("focus", refresh); };
           }, []);
           return h("div", { className: "sage-character-controls", role: "group", "aria-label": t("name") },
-            h("style", null, ".sage-character-controls{display:flex;align-items:center;gap:6px;font:inherit;font-size:12px;color:var(--dsw-alias-label-secondary)}.sage-character-controls button{font:inherit;color:var(--dsw-alias-label-primary);background:transparent;border:1px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-md);padding:4px 8px;cursor:pointer}.sage-character-controls button:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover)}.sage-character-controls button:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary);outline-offset:2px}.sage-character-controls button:disabled{opacity:.5;cursor:default}.sage-character-controls small{font-size:11px;color:var(--dsw-alias-label-tertiary)}"),
+            h("style", null, ".sage-character-controls{position:fixed;right:18px;top:16px;z-index:40;background:var(--dsw-alias-background-primary,#f4f7fc);border:1px solid var(--dsw-alias-border-l2,#ccd6e3);border-radius:10px;padding:8px;box-shadow:0 3px 14px #0001;display:flex;align-items:center;gap:6px;font:inherit;font-size:12px;color:var(--dsw-alias-label-secondary)}.sage-character-controls button{font:inherit;color:var(--dsw-alias-label-primary);background:transparent;border:1px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-md);padding:4px 8px;cursor:pointer}.sage-character-controls button:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover)}.sage-character-controls button:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary);outline-offset:2px}.sage-character-controls button:disabled{opacity:.5;cursor:default}.sage-character-controls small{font-size:11px;color:var(--dsw-alias-label-tertiary)}"),
             h("span", null, t("name")),
             h("button", { type: "button", disabled: busy, onClick: () => void call("open") }, t("open")),
             h("button", { type: "button", disabled: busy, onClick: () => void call("close") }, t("close")),
+            h("button", { type: "button", disabled: busy, onClick: () => void call("stop") }, t("stop")),
             h("small", { role: "status", title: failed ? t("error") : undefined }, failed ? t("error") : busy ? t("opening") : status ? t(status.running ? "running" : "stopped") : ""));
         }
-        ctx.slots.inject("conversation.composer.dock", () => ctx.slots.register({
-          name: "conversation.composer.dock", id: "sage-character-controls", order: 10,
+        ctx.slots.inject("shell.overlay", () => ctx.slots.register({
+          name: "shell.overlay", id: "sage-character-controls", order: 10,
         }, CharacterControls));
       },
     };

@@ -1,89 +1,63 @@
-# SAGE companion implementation contract — 0.2.2
+# SAGE implementation contract — Ubuntu 0.5.0
 
-## Product direction
+Read the detailed [English project specification](../../docs/design/SAGE-Web_agent_spec_en.md) and later decisions before extending this prototype. The product helps newcomers progress through unfamiliar complex or closed websites. Hover paraphrasing is not the objective. Explicit delegation extends the original proposal; passive attention does not authorize operation.
 
-Help newcomers orient themselves, discover relevant functions and progress through unfamiliar complex websites or closed internal systems. Manuals and public documentation are not prerequisites. Explanation is subordinate to the user's task; paraphrasing every hovered paragraph is not the product.
+The current P0 contract is [LLM_INTENTION_P0.md](LLM_INTENTION_P0.md), with measured outcomes in [verification/P0.md](verification/P0.md). Intention is a visible rule-based baseline; closed-portal operation remains strictly fill-only.
 
-The user reiterated this direction on 2026-10-21 and additionally requested takeover when explicitly delegated. Earlier design documents excluded autonomous operation from initial scope; the latest instruction extends prototype exploration. Current companion execution remains guidance-only. Read BROWSER_CONTROL.md for verified backend options and remaining work. Never claim a plain LLM response performed an action.
+## Current platform and implementation
 
-## Components
+Ubuntu is the active development target. Tested host: official Harness 0.2.1-rc.3 at `22ddee3792402c3e70ec5f86a63c3e3e895a2f60`, Node 24.22.1, GTK 3.24 / Python 3.12, Chrome 155. The Windows 0.2.2 source remains for reference. Do not transfer the abandoned Windows extension-debugging loop or assume its uncommitted 0.3 code is this Linux backend.
 
 | File | Responsibility |
 |---|---|
-| host.js | Cordis Host source, DeepSeek route/session injection, authenticated character control route |
-| host-runtime-*.mjs | Generated immutable Host entry, selected by package exports and cordis.patch.yml |
-| index.js | Compatibility re-export of Host source |
-| client.js | Localized Open / End controls in the Harness composer slot |
-| lib/attention.mjs | Bounded AOI schema, prior prompt and context assembly |
-| lib/controller.mjs | Automatic scheduling, cancellation, short dialogue and explicit goal |
-| lib/character.mjs | Shared open/end lifecycle |
-| lib/server.mjs | Authenticated loopback and existing lab |
-| prompts/guidance.txt | Editable prior read before each model call; generated from SYSTEM_PROMPT on build |
-| native/Companion.cs | Single-instance WPF pet, observation loop, follow-up and goal UI |
-| native/BrowserReader.cs | Read-only Chrome/Edge UI Automation text and limited visible labels |
+| `host.js` | Public Harness service injection, transient DeepSeek guidance sessions, Linux composition, owned cleanup |
+| `client.js` | Root-level Harness controls using `shell.overlay` and authenticated RPC |
+| `lib/desktop.mjs` | Platform launch, Linux ready handshake, child ownership |
+| `native/companion-linux.py` | One GTK RGBA window, frame selection/blink, short dialogue, goals, task/approval/Stop UI |
+| `lib/chrome-carrier.mjs` | Persistent model-free agent, fixed scoped MCP calls, serialized browser work, pointer polling |
+| `lib/chrome-observer.mjs` | Fixed page, pointer, overview and element-metadata JavaScript |
+| `lib/browser-rules.mjs` | Search/ordinary-field/link action classification |
+| `lib/chrome-policy.mjs` | Observation leases, element identity, exact approvals, verification and uncertain-write lock |
+| `lib/linux-executor.mjs` | DeepSeek agent, five model-facing tools, filtered executor, guard, budgets, cancellation |
+| `lib/intention.mjs`, `lib/guidance.mjs` | Visible help modes, revisions, structured next steps and validated evidence IDs |
+| `lib/attention.mjs`, `lib/controller.mjs` | AOI schema, intent-oriented prior, retained replies and bounded task dialogue |
+| `lib/server.mjs`, `lib/character*.mjs` | Authenticated bridge and shared character lifecycle |
+| `linux/browser.yml`, `scripts/harness-linux.sh` | Official source-Harness launch path and Chrome provider overlay |
 
-No new npm runtime dependencies. Host imports are Node built-ins or relative files. Bare Harness package imports previously failed from the WSL UNC checkout; use service injection, not copied runtimes.
+Native GTK needs python3-gi, python3-cairo, python3-gi-cairo and GTK 3 introspection. An optional `SAGE_GI_CAIRO_PATH` supports an ABI-matching project-local Cairo binding. Only the application instance owns its window; use flock and wait for its ready handshake. The existing PNG is a two-frame atlas, not two characters. Keep original bytes/license and select one half in the renderer.
 
-## AOI and observation
+The Linux Host imports NativeToolExecutor from the existing Harness runtime. Do not copy runtime packages or bundle a second Cordis installation. Build with `@deepseek-ai/*` external. Current client-module discovery ignores package-subpath Loader rows: register the package root in `cordis.patch.yml`, whose export points to the immutable Host file. Install through official `dsh plugin`; never hand-edit a live profile. Rebuild/reinstall and restart the owned idle Harness instance when changing Host code.
 
-POST /api/attention requires X-Sage-Token and JSON. Fields: version 1; source pointer/manual/gaze; current epoch timestamp; confidence 0–1; dwellMs; page {id?, title, outline?}; region {id, label, excerpt, rect?}. Rect coordinates are normalized within the visible Document viewport. Gaze is an adapter contract only, not an implemented estimator. Native confidence .85 is a heuristic.
+## Guidance and retained interaction
 
-Only pointer events may include adapter: windows-uia; only this adapter may trigger automatic guidance. Bounds: region text 2,400 characters, title 200, outline 12 labels ×120, question 600, goal 200. Unrelated fields, URLs, screenshots and credentials are discarded. Page/document identity, region text and outline affect request identity.
+AOI version 1 includes source, timestamp, confidence, dwell, bounded page and region. `chrome-cdp` and `windows-uia` adapters accept pointer source only. Linux pointer observation runs every second, requires focus and a real hit, and excludes editable ancestors/descendants. Text is limited to 2,400 characters, title 200 and outline 12 labels of 120. Gaze is a schema contract only.
 
-Native reading requires a foreground chrome/msedge top-level window and a pointer hit in that window. A bounded ancestor walk must reach a Document. Password/edit/combo controls and editable ValuePattern controls are excluded before extraction; ValuePattern.Value is never fetched. RangeFromPoint expands to a paragraph and checks actual text rectangles near the cursor, rejecting blank-space nearest-text matches. Directly embedded editors are rejected. Named text/link/button/list/choice elements are a fallback.
+Automatic guidance requires age <=6 seconds, confidence >=.6 and dwell >=1,400 ms. It has a 15-second cooldown, ten-minute identity deduplication, and no automatic retries. Manual requests have a three-second cooldown. Typing and execution suppress automatic guidance.
 
-Visible labels are a partial overview, not a complete DOM: at most 100 visited elements, 12 labels and a 350 ms checked traversal budget, cached for three seconds. Editable branches are skipped. Unavailable/hidden/canvas content must not be guessed. Mixed-DPI and comprehensive Edge testing remain outstanding.
+The prior combines an explicit goal, three attributed dialogue turns and three current-page region summaries of 280 characters. Goal length is 200, question 600. Navigation resets page-local context but may retain attributed dialogue. Expected response is one or two short sentences; up to 1,000 provider tokens for structured metadata and 240 displayed summary characters. Provide the likely next useful step when evidence suffices. Ask one targeted question when ambiguity changes the next action, not a ritual question after every sentence. Dwell is neither proof of confusion nor proof of understanding.
 
-UIA runs in one MTA worker, not the WPF thread. Pointer checks run every 250 ms, UIA after at least 650 ms of stable position. A stalled provider does not spawn more workers; after 2.5 seconds the observation is cleared. Leaving the browser clears its observation. Hovering the pet briefly preserves context for replying. The lab is excluded from UIA because it has its own producer. No screenshots, profiles or all-tab enumeration.
+Completed replies survive pointer departure, page/region change, pending replacement and failed replacement. `replyHistorical` distinguishes retained from current context. Explicit `followup:true` plus a question anchors to the displayed reply for up to ten minutes. Ordinary region requests cancel when that region disappears; explicit follow-ups can finish after departure. Pause, End or goal reset clears guidance state. Native task summaries remain until Return to guidance or the next task.
 
-## Guidance and task context
+## Execution constraints
 
-Automatic mode defaults on per user request. Requires readable native attention, age ≤6 s, confidence ≥.6 and dwell ≥1,400 ms. Automatic calls are ≥15 s apart. At most 128 identity hashes suppress repeat automatic attempts for ten minutes, including errors; no automatic retry. Manual cooldown is three seconds.
+Read [BROWSER_CONTROL.md](BROWSER_CONTROL.md). The carrier and task agents are different owners. `tools.restrict({allow:[]})` does not hide local MCP registrations, so both description filtering and a monotonic execution guard are mandatory. No raw evaluation, shell, filesystem or arbitrary URL tool is exposed to the model. Carrier evaluation uses fixed code only. Treat every returned page string as untrusted data.
 
-The prior prompt combines explicit goal, up to three dialogue turns attributed to their original page, and up to three current-page region summaries of 280 characters. Navigation clears page-local selection and summaries but can preserve task dialogue; old page facts must not be treated as current. Pause/end clears dialogue/selection. Explicit goal is editable and clearable, in memory only. No unrelated Harness conversation is read.
+All mutations are serial and bound to fresh observation IDs, page URL/epoch and unchanged uid evidence. Recheck after approval. Credentials are blocked; form values require exact known facts and use DOM-only previews; submit/save and unclassified action buttons are blocked. Supported GET search forms and ordinary observed links can proceed. Unknown internal business rules must be surfaced rather than tested in production. Heuristic link classification does not establish side-effect freedom. A failed dispatch/post-action read locks further mutations. Stop rejects pending approval and aborts only the owned run. It cannot undo an action already sent.
 
-Default response is 1–2 sentences, roughly 40–80 Chinese characters, prompt maximum 120. Provider budget is 240 tokens and display cap 240 characters. If the likely task is sufficiently supported, provide its useful current step directly. If a consequential ambiguity remains, ask one short targeted question and use its answer next turn; do not keep reconfirming or append a question every time. Viewed does not mean understood, and dwell does not establish confusion.
+Task limits: 12 mutations, 24 model steps, five minutes. Stop at the first verified goal. For a request merely to open API docs, stop at the documentation page. For a query about the API, find the relevant observed section/code reference. Attached mode uses the explicitly authorized Chrome through an SAGE-owned scoped MCP client; isolated launch remains supported. Never reuse Codex's private browser connection implicitly.
 
-Completed replies are retained across pointer departure, selection/page changes, pending replacement requests and failed replacement requests. A successfully completed response replaces the displayed reply. Explicit pause/end or goal reset clears it. The reply's source label remains visible; replyHistorical distinguishes retained context from live attention. This is in-memory retention, not a transcript archive.
+## Bridge, data and lifecycle
 
-Explicit followup:true plus a nonempty question anchors to the displayed reply's selection, even when a different page is currently live. If no completed reply exists, the last selection is the fallback. The context is usable for ten minutes after completion; expiration leaves the text visible but rejects a follow-up instead of silently switching it to a new page. The prompt labels a frozen context previous-selection and excludes unrelated current-page region summaries. Automatic guidance never uses that fallback.
+Protocol version **6**. GET `/api/state` exposes guidance plus `browser` and `execution`. POST routes: `attention`, `clear`, `automatic`, `help-mode`, `goal`, `compose`, `guide`, `pause`, `desktop`, `desktop/close`, `browser/open`, `browser/overview`, `execution/start`, `execution/resume`, `execution/stop`, `execution/decision`. The browser is opened explicitly; overview is a bounded manual fallback. No remote raw-tool/debug endpoint exists.
 
-POST /api/compose {active:true} cancels a pending automatic replacement and suppresses automatic requests while the native input holds keyboard focus. Manual requests remain available. Ordinary region requests are invalidated by a changed region or cleared observation even if the provider ignores abort. Explicit follow-ups survive those pointer changes and the six-second producer lease. Goal reset, pause/end and the 45-second deadline can still cancel them.
+Loopback only, random per-run token, Host/Origin validation, JSON limit 16 KiB. Store bridge metadata mode 0600 and pass the token by child environment. Never log it or the model credential. Harness controls use its existing exact `/api/sage-character` Fetch route and RPC envelope. Do not use the old custom RPC handler that attempted un-injected `webServer` access.
 
-Closed systems should work from visible state, with no requirement to upload documentation first. Do not invent hidden business rules or learn by trial and error on real financial/irreversible workflows. Distinguish general UI knowledge from verified page facts. An eventual execution adapter must verify post-action state and support interruption.
+The observer excludes input values; the execution accessibility snapshot can contain ordinary field values and full URLs. The user chooses the work page and explicitly delegates. Guidance and tasks use transient Harness session handles; SAGE does not turn on persistence. Broader Harness logging/telemetry is host configuration, not a plugin guarantee. Never commit `.runtime`, sessions, credentials, private test payloads or screenshots.
 
-## Interfaces
+End stops the executor before disposing the carrier, closes the owned native child and clears guidance. Plugin disposal also closes the bridge. Preserve unrelated Harness agents and browser windows. Local keys are already configured in the dedicated runtime; never copy GitHub credentials to the desktop.
 
-| Interface | Contract |
-|---|---|
-| GET /api/state | protocolVersion 3, attention/reply, replyHistorical, composing, automatic, goal, canFollowUp |
-| POST /api/attention | Publish selection; native stable events may initiate guidance |
-| POST /api/guide | {question, followup?} |
-| POST /api/automatic | {enabled}; off cancels automatic work, leaves manual guidance |
-| POST /api/goal | {goal}; set/clear explicit goal, invalidate old output |
-| POST /api/compose | {active}; protect the displayed reply while composing |
-| POST /api/clear | {adapter: windows-uia, regionId?}; clear only matching browser selection |
-| POST /api/pause | {paused}; cancel and clear short context |
-| POST /api/desktop | Open/resume the owned character |
-| POST /api/desktop/close | Close and pause; cancel pending work |
-| Harness /api/sage-character | Exact authenticated Fetch route; standard RPC envelope; status/open/close; no region text or secrets |
+## Verification and further LLM work
 
-Loopback: 127.0.0.1, ephemeral port, Host/Origin validation, 16 KiB JSON limit and per-run random token. Never print .runtime/bridge.json or include it in packages. Lab token enters via URL fragment, then tab session storage; fragment is cleared.
+Run `npm test`, Python compile, Host build and targeted real checks when affected. The disposable complex portal is used for synthetic interaction tests. The user separately authorized live fill-only previews on the named myPortal applications, with unknown fields unchanged and no submission or saving. Current real checks cover DeepSeek search-to-docs, mouse-derived guidance, retained follow-up, exact confirmed filling and Stop before filling/submitting. See [verification/LINUX.md](verification/LINUX.md).
 
-Client module id equals package name; use only host React and injected services. Register conversation.composer.dock with locale/theme tokens and owned cleanup. No iframe or mock Harness UI. Client uses connection.rpc.call("/api", "sage-character", {action}, signal). Host uses connection.fetch.register for the exact /api/sage-character route and validates the RPC envelope. The installed carrier enforces owner authentication. Do not introduce a second /api interceptor, which conflicts with the API gateway.
-
-The earlier custom connection.rpc.handle channel accessed owner.webServer and failed in the real desktop host with “cannot get property webServer without inject”. The exact Fetch route uses the existing desktop carrier and has passed startup/control checks with the installed Cordis and HostConnectionService classes, without a separate webServer injection.
-
-WPF targets C#5/.NET Framework. A named per-logon mutex allows one production pet. The apparent third leg was overlapping mirrored windows; preserve original artwork. Verification has its own mutex and upper-left placement. Close only owned processes. Never kill active Harness work or hand-edit its profile configuration.
-
-Build native changes with Windows Node after closing the owned character. Build Host changes using scripts/build-host.mjs; its development-only esbuild 0.25.12 installation lives under .runtime/build-tools. The build bundles relative dependencies into a content-hashed entry at the package root (preserving import.meta.url-based asset paths), writes prompts/guidance.txt, updates exports and then writes cordis.patch.yml last. Toggle the bundle off/on through the product manager to load the new entry; confirm the live protocol version. Source edits alone do not invalidate cached ESM imports. Prompt-only changes to prompts/guidance.txt are read per call without reload; synchronize SYSTEM_PROMPT for subsequent builds.
-
-## Sessions and verification
-
-Every model call records its full prompt/context in canonical in-memory session events, then exact timed provider chunks and assistant output. sessions.flush() without a persistence handle does not save durable chats. Do not introduce unsupported event types or describe this as persistent memory.
-
-Run npm test and build with Windows Node scripts/build-native.mjs. verify-browser.mjs uses an isolated temporary Chrome profile and its own fixture only. Native --capture renders only its own window. A local screenshot does not prove Harness Client rendering; an offline answer does not prove live DeepSeek. See verification/RESULTS.md for current evidence.
-
-Primary references: [Harness Desktop](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop/README.md), [Microsoft RangeFromPoint](https://learn.microsoft.com/en-us/dotnet/api/system.windows.automation.textpattern.rangefrompoint), [Chromium native UIA](https://developer.chrome.com/blog/windows-uia-support-update). Installed Cordis development instructions and service implementations were inspected.
-
-Artwork: [YunYueSama](https://github.com/YunYueSama/codex-deepseek-pet), revision 7661c8b304c5400701f91da01b1a643a207331de. Preserve full custom attribution license and asset notice. Source image bytes are unchanged. Do not add personal absolute directories to distributable files.
+The 13-case P0 manifest now covers intent ambiguity, references, field preservation and control failures. Continue expanding annotated trajectories and evaluating semantic field mapping and clarification quality. Add richer controls only with appropriate evidence and confirmation contracts. Separate observed outcomes from model claims. Reuse the detailed specification's LLM objectives; this migration is an implementation milestone, not completion of the entire LLM/intention workstream.

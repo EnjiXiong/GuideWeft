@@ -10,15 +10,19 @@ English is the default language for repository documentation. Start with the det
 | [Current scope and prototype status](decisions/2026-10-22-prototype-scope.md) | Subsequent decisions about DeepSeek Harness, the desktop character, retained replies and explicitly delegated operation. |
 | [Design document index](design/README.md) | Design versions, language alternatives and the Chinese PDF source. |
 
+The current [LLM/intention P0 contract](../prototypes/aoi-companion/LLM_INTENTION_P0.md) and [verification record](../prototypes/aoi-companion/verification/P0.md) describe version 0.5.0. The [Ubuntu migration milestone](decisions/2026-10-24-ubuntu-companion.md) remains historical context.
+
 ## Install and develop
 
 | Document | Purpose |
 |---|---|
-| [Installation and use](../README.md#installation-and-use) | Windows requirements, setup, update and removal. |
+| [Installation and use](../README.md#installation-and-use) | Ubuntu requirements, setup and current usage; historical Windows reference. |
 | [Companion guide](../prototypes/aoi-companion/README.md) | Interaction, development commands and data handling. |
 | [Agent development contract](../prototypes/aoi-companion/AGENT_NOTES.md) | Current component boundaries, state handling and Host integration. |
-| [Browser-control integration](../prototypes/aoi-companion/BROWSER_CONTROL.md) | Optional backend setup, tested behavior and remaining takeover work. |
-| [Verification record](../prototypes/aoi-companion/verification/RESULTS.md) | Completed checks, their scope and unverified behavior. |
+| [Browser-control integration](../prototypes/aoi-companion/BROWSER_CONTROL.md) | Official Chrome backend, restricted delegation, confirmation and Stop. |
+| [Verification record](../prototypes/aoi-companion/verification/LINUX.md) | Completed checks, their scope and unverified behavior. |
+
+The [next-stage priorities](NEXT_STEPS.md) describe the recommended sequence and acceptance targets after this checkpoint.
 
 ## Workstream checklists
 

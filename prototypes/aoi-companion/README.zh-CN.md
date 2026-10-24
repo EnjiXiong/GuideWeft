@@ -1,3 +1,5 @@
+> 当前开发版本已迁移至 Ubuntu 0.4.0。安装与验证结果请以英文 README 为准；以下保留早期 Windows 版本说明。
+
 # SAGE · 大肥鱼网页协作助手
 
 [English](README.md) | 简体中文

@@ -1,88 +1,37 @@
-# Browser control: verified route and implementation boundary
+# Ubuntu browser operation — prototype 0.5.0
 
-Updated 2026-10-21 for Harness Desktop 0.2.1-rc.2.
+SAGE supports the official Harness Chrome provider in isolated-launch mode and an explicitly authorized existing Chrome through Harness's official scoped MCP client. See [P0 behavior, configuration and evaluation](LLM_INTENTION_P0.md) and [verification](verification/P0.md). The older Windows extension path is separate.
 
-The product helps newcomers find useful entry points, establish a route through unfamiliar websites or closed internal systems, and take the next step as their task progresses. Guidance can begin without public documentation. When the page does not establish an internal rule, identify the missing information rather than testing real business actions. Execution starts only after an explicit user delegation; pointer dwell does not authorize it.
+## Ownership
 
-## What DeepSeek and Harness provide
+A model-free carrier owns the persistent browser connection. Calls pass through `ctx.tools.execute` and its cancellation pipeline. Only carrier-issued call IDs and a fixed adapter allowlist are admitted. JavaScript functions come from checked-in adapter code; the model cannot supply code or arbitrary selectors.
 
-The model chooses actions; a host tool performs them. The current companion calls the configured DeepSeek route for short guidance without supplying action tools. Changing its prior prompt alone cannot create computer control.
+Attached mode opens SAGE-owned test tabs in the logged-in browser. It never selects arbitrary personal tabs or follows focus into an older test tab. Closing SAGE disposes the scoped MCP client without closing the externally owned browser or its test tabs. The official global attach provider must not compete for this connection in the dedicated profile. An isolated launch remains available as the default portable setup.
 
-Harness has optional browser-use providers for Playwright MCP, Chrome DevTools MCP and Stagehand. The shared service accepts one provider. The official Playwright provider is published at 0.2.1-rc.2, matching this installation; its configured modes launch a browser or attach to a debugging endpoint. It is not bundled or enabled in this Desktop installation. See [Harness browser use](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/browser-use.md) and [Playwright provider](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/experimental/browser-use-playwright-mcp/README.zh.md).
+A different DeepSeek agent executes an explicit task. Scoped MCP registration is not hidden by `tools.restrict` alone: SAGE filters NativeToolExecutor descriptions and guards every call. The model gets five serial tools:
 
-Playwright MCP can use accessibility snapshots and element references, so this route does not require a vision model. This establishes a usable interface for a tool-capable DeepSeek model, not that this particular model has passed task execution evaluation. See [Microsoft Playwright MCP](https://github.com/microsoft/playwright-mcp).
+| Tool | Behavior |
+| --- | --- |
+| `sage_web_read` | Fresh page identity, accessibility snapshot and observation ID |
+| `sage_web_click` | Observed navigation target; prohibited actions are rejected before dispatch |
+| `sage_web_fill` | Exact known fact into an ordinary text field/native select as a local preview; normal supported searches remain interactive |
+| `sage_web_enter_search` | Enter only in an observed, focused, supported GET search field |
+| `sage_web_finish` | Verify the observation, publish a brief result/necessary question and end |
 
-For a tab already open and logged in, Microsoft's extension supports connecting an existing Chrome/Edge tab selected by the user. It preserves the browser's existing session; no cookie export or personal-profile copy is needed. The Harness provider's inspected configuration does not expose extension mode. This prototype therefore prepares the installed generic Harness MCP client with Playwright's `--extension` mode. See [extension instructions](https://github.com/microsoft/playwright/tree/main/packages/extension).
+## Fill-only contract
 
-## Prepared integration
+The current Ubuntu executor always enables fill-only mode. Submit/save/approve/upload/destructive controls are forbidden even after confirmation. Unknown buttons are not tried. Known form facts are bound to observed field names; unknown fields and nonempty values are preserved. Select labels must match a unique observed option. Credentials and unsupported controls are rejected.
 
-`scripts/prepare-browser-control.mjs` generates the local optional bundle `@sage-web/browser-control`, using:
+Form preview changes only the native value property and dispatches no input/change/blur/click events. It verifies the resulting value in fresh evidence. This does not exercise framework state, server validation, saving or submission. Use the synthetic practice portal for those experiments; never infer live-business success from a local preview.
 
-- the already installed `@deepseek-ai/dsh-mcp-client`;
-- exactly `@playwright/mcp@0.0.80`, also the dependency of the matching official Harness provider;
-- Windows Node, stdio transport and namespace `sage-browser`;
-- `--extension --image-responses omit --codegen none`;
-- bounded tool/action/navigation timeouts, with automatic process reconnection disabled.
+Before any action, check observation ID, age (45 seconds), page URL, document epoch, exact UID and unchanged snapshot line. Same-origin embedded fields are supported; cross-origin fields are rejected. If a dispatched action or its readback fails, lock further mutations for that run. Stop cancels future dispatch but cannot undo an already sent action.
 
-The generated bundle and its machine-specific launch paths remain under ignored `.runtime/browser-control`. Distributable instructions contain no personal directory. No model key, browser token, cookie, or browser profile is copied. The main companion retains zero npm runtime dependencies.
+A run is bounded by 12 actions, 24 model steps and five minutes. If the model omits the finish tool, one bounded protocol-repair turn allows only read and finish. It cannot perform more navigation or writes. A `needs_user` result can resume through the authenticated continuation route, preserving the previous task and known facts while obtaining a fresh page observation. Stale continuation IDs and stopped continuations are rejected.
 
-Prepare with Windows Node after installing the pinned dependency in the project:
+## Evidence and remaining limits
 
-```text
-npm install --prefix .runtime/browser-control --no-save --ignore-scripts @playwright/mcp@0.0.80
-node scripts/prepare-browser-control.mjs
-```
+Guidance collects bounded visible text and field labels, not field values. Execution snapshots can contain ordinary field values and URLs, so sessions and diagnostics remain private. Source IDs, page identity and intention revision bind structured guidance to its evidence. References show observed headings/code locations; a source-ID check is not a semantic relevance guarantee.
 
-With Harness fully exited, use the official Desktop CLI wrapper:
+The current observer reads same-origin embedded form evidence, but pointer hit testing inside an iframe, custom form widgets, cross-origin frames and robust long-document retrieval still need work. Popup adoption is deliberately narrow: one new institutional tab during a SAGE action. Navigation heuristics cannot prove that every arbitrary website is side-effect free.
 
-```text
-node scripts/manage-plugin.mjs add-browser
-node scripts/manage-plugin.mjs start
-```
-
-Install [Playwright Extension](https://chromewebstore.google.com/detail/playwright-extension/mmlmfjhmonkocbjadbfplnigmagldckm) in the browser to be used. The first browser tool call opens its connection/selection interface. Choose only the intended test tab. A token that bypasses connection approval is not configured here.
-
-Tools appear in Harness as `mcp__sage-browser__browser_snapshot`, `...browser_click`, etc. The pinned version's click/fill schemas use `target`, an exact reference from the fresh snapshot; do not copy obsolete examples using `ref` as the argument name. Discover the live schema before calling.
-
-This optional component exposes browser tools to Harness. It does **not** yet transfer the pet's task context into a dedicated execution session or add a pet takeover button. Guidance requests remain tool-free. An installed MCP bundle also does not prove an existing browser tab is connected.
-
-To remove the component, fully exit Harness and run:
-
-```text
-node scripts/manage-plugin.mjs remove-browser
-```
-
-Disconnection is not undo. A browser action already delivered may have taken effect.
-
-## First delegated execution check
-
-Use an isolated disposable practice page with a disabled submit button, not an internal financial system. In a dedicated Harness conversation, explicitly request:
-
-> Use the SAGE browser tools to connect to the practice tab I select. Read the current page, click “Start a practice draft”, confirm that the draft form appears, then fill Draft title with “SAGE fixture only”. Read the page again after each step to verify the result. Stop there. Do not submit or operate on other tabs.
-
-Selecting a tab is browser connection consent; the task statement defines what to do. The two are not interchangeable. Do not start from a vague hover event or assume that earlier unrelated delegation still applies.
-
-`scripts/verify-executor.mjs` already exercises initialization/tool discovery in extension mode without connecting to a personal tab, then read → click → fresh read → fill → fresh read on an owned isolated Chrome fixture. Its JSON report distinguishes scripted executor verification from a DeepSeek decision loop. The fixture does not prove closed-system correctness.
-
-The generic MCP connection is shared at the plugin level, not the official provider's per-Session attachment reservation. For now, use one dedicated execution chat without concurrent browser-tool tasks. This is an operating constraint, not an enforced multi-session lock.
-
-## Contract for integrating takeover into the character
-
-The next implementation should connect the pet to Harness's normal agent/session/tool pipeline instead of implementing an independent unlogged click loop. Required behavior:
-
-1. **Guide by default.** Use task, current page state, visible relationships and progress. Discover useful functions even when the newcomer has no concrete task. Clarify only the missing fact that changes the next step.
-2. **Bind explicit delegation.** Store the goal, selected tab, allowed actions, stop condition and session identity. Start only from a user operation/message, never from page content or model self-approval.
-3. **Read before acting.** Match the selected tab to the actual task. Use fresh accessible element references, not stale coordinates or an assumed next screen. Known role/permission/business-rule gaps should be stated specifically.
-4. **Act once and verify.** Re-read state after each consequential action. If the expected result is absent, pause and diagnose; do not repeat the same submit or search by trying real business actions.
-5. **Apply authority in code.** Scope and stale-state checks belong at tool dispatch. A prior prompt cannot enforce tab isolation, single-session ownership or a final submission boundary. Authentication, payment, irreversible submission and permission changes need the relevant explicit authorization before dispatch; reuse authority already given for the same concrete action.
-6. **Support immediate return of control.** Stop/end must abort pending tool work and prevent new calls, release the session binding, and leave the external browser open. Report what actually changed. Stop cannot reverse a sent action.
-
-The present End character control stops observation and pending guidance only. It does not stop a separate Harness agent using browser tools. Until the unified lifecycle exists, stop that task through Harness and disconnect through the extension when finished.
-
-## Evaluation targets and limits
-
-Evaluate orientation, task success, amount of trial and error, useful versus unnecessary clarifications, stale-context errors, post-action verification, and user takeover success. Do not optimize for explanation length or number of proactive responses.
-
-Start with the original staged tasks: Canvas smoke test, model/API documentation onboarding, model-platform discovery, and only then a reimbursement-like sandbox. Unknown internal rules cannot be recovered from an absent manual or an opaque screen with certainty. Low tolerance for trial and error makes calibrated deferral part of task success, not a reason to claim universal reliability.
-
-If a page is primarily canvas/images or lacks an accessible tree, the text route may fail. A later perception adapter can add screenshots/OCR/vision and, for non-browser applications, a separate desktop executor. Neither is implemented here. Do not describe Playwright browser control as unrestricted desktop computer use or webcam gaze tracking.
+Live checks cover two named portal services and one Registry e-form, not all institutional workflows. Camera gaze, voice, arbitrary desktop operation, uploads and downloads remain outside this increment.

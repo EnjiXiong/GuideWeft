@@ -30,7 +30,7 @@ export function validateAttention(value, now = Date.now()) {
   const dwellMs = value.dwellMs;
   if (!Number.isFinite(dwellMs) || dwellMs < 0 || dwellMs > 3600000)
     throw new InputError("dwellMs 无效。");
-  if (value.adapter !== undefined && (value.adapter !== "windows-uia" || value.source !== "pointer"))
+  if (value.adapter !== undefined && (!["windows-uia", "chrome-cdp"].includes(value.adapter) || value.source !== "pointer"))
     throw new InputError("未知的网页读取适配器。");
   const rect = value.region?.rect;
   const outline = value.page?.outline;
@@ -45,6 +45,10 @@ export function validateAttention(value, now = Date.now()) {
       id: text(value.page?.id, "页面 ID", 100),
       title: text(value.page?.title, "页面标题", 200),
       outline: (outline || []).map(label => text(label, "可见页面标签", 120)),
+      evidence: Array.isArray(value.page?.evidence) ? value.page.evidence.slice(0,24).map((e,index) => {
+        let url=''; try {const u=new URL(e.url); if(['http:','https:'].includes(u.protocol)&&!u.username&&!u.password){u.search='';url=u.href.slice(0,800);}} catch {}
+        return {id:'p'+index,label:text(e.label,'依据标题',160,true),text:text(e.text||'','依据内容',700),kind:text(e.kind||'page','依据类型',30),url,anchor:text(e.anchor||'','定位标记',200)};
+      }) : [],
       // Deliberately omit URLs, query strings, screenshots and arbitrary fields.
     },
     region: {
@@ -63,7 +67,7 @@ export function validateGoal(value) { return text(value, "当前目标", 200); }
 
 // Identity includes the content, so a changed document cannot inherit an old answer.
 export function attentionKey(a) {
-  return a ? JSON.stringify([a.source, a.adapter, a.page.id, a.page.title, a.page.outline, a.region.id, a.region.label, a.region.excerpt]) : "";
+  return a ? JSON.stringify([a.source, a.adapter, a.page.id, a.page.title, a.page.outline, a.page.evidence, a.region.id, a.region.label, a.region.excerpt]) : "";
 }
 
 export function attentionReady(a, now = Date.now()) {
@@ -98,6 +102,8 @@ export function buildInput(a, question, context = {}) {
     recentDialogue: context.history || [],
     recentRegionsOnThisPage: context.recentRegions || [],
     contextView: context.view || "live",
+    helpDecision: context.decision || null,
+    availableEvidence: [{id:"region",label:a.region.label,text:a.region.excerpt||"",kind:"current-region"},...(a.page.evidence||[])],
     evidence: {
       source: a.source, sourceLabel: SOURCE_LABELS[a.source],
       confidence: a.confidence, dwellMs: a.dwellMs,

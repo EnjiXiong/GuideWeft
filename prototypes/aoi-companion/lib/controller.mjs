@@ -3,19 +3,22 @@ import {
   validateAttention, validateQuestion, validateGoal,
 } from "./attention.mjs";
 import { createHash } from "node:crypto";
+import {createIntention} from "./intention.mjs";
 
 export function createController({ guide, mode = "harness", now = Date.now, cooldownMs = 3000,
   automatic = true, autoCooldownMs = 15000, autoDwellMs = 1400 }) {
   let attention = null, paused = false, generation = 0, active = null, lastCall = -Infinity;
   let reply = "", replyFor = "", phase = "idle", error = "", model = "";
-  let usage = null;
+  let usage = null, guidance = null;
+  const intention=createIntention();
+  let executionActive = false;
   let autoEnabled = automatic, lastAutoCall = -Infinity, activeAutomatic = false, activeFollowup = false, lease;
   const autoSeen = new Map(); // Hashes only; bounded and cleared when this controller closes.
   let goal = "", pageGroup = "", lastSelection = null, replySelection = null, history = [], recentRegions = [], composing = false;
   function resetDialogue(keepReplyContext = false) { pageGroup = ""; lastSelection = null; if (!keepReplyContext) replySelection = null; history = []; recentRegions = []; composing = false; }
   function digest() { return createHash("sha256").update(attentionKey(attention)).digest("hex"); }
   function autoNote() {
-    if (!autoEnabled || attention?.adapter !== "windows-uia") return "";
+    if (!autoEnabled || !["windows-uia", "chrome-cdp"].includes(attention?.adapter)) return "";
     if (autoSeen.has(digest())) return "已处理此区域；需要时可再次提问";
     if (now() - Math.max(lastAutoCall, lastCall) < autoCooldownMs) return "稍候自动指导；也可点帮我看看";
     return "鼠标稳定停留后自动指导";
@@ -23,11 +26,11 @@ export function createController({ guide, mode = "harness", now = Date.now, cool
   function state() {
     const ready = !paused && attentionReady(attention, now());
     return {
-      protocolVersion: 3, mode, paused, automatic: autoEnabled, composing, autoNote: autoNote(), phase: paused ? "paused" : active ? "thinking" : phase,
+      protocolVersion: 6, mode, intention:intention.state(), guidance, paused, executionActive, automatic: autoEnabled, composing, autoNote: autoNote(), phase: paused ? "paused" : active ? "thinking" : phase,
       attention, sourceLabel: attention ? SOURCE_LABELS[attention.source] : "等待选择",
       ready, stale: !!attention && now() - attention.timestamp > 6000,
       reply, replyFor, error, model, usage,
-      replyHistorical: !!reply && (!ready || attentionKey(replySelection) !== attentionKey(attention)),
+      replyHistorical: !!reply && ((guidance && guidance.userStateRevision !== intention.state().revision) || !ready || attentionKey(replySelection) !== attentionKey(attention)),
       goal, canFollowUp: !paused && !!(replySelection || lastSelection) && now() - (replySelection || lastSelection).timestamp < 600000,
     };
   }
@@ -42,10 +45,12 @@ export function createController({ guide, mode = "harness", now = Date.now, cool
     clearTimeout(lease);
     if (!keepReply || !activeFollowup) { cancel(); phase = "idle"; }
     attention = null; error = "";
-    if (!keepReply) { reply = ""; replyFor = ""; replySelection = null; }
+    if (!keepReply) { reply = ""; replyFor = ""; replySelection = null; guidance=null; }
   }
   const api = {
     state,
+    helpMode(value) { cancel(); intention.select(value); error=""; return state(); },
+    execution(value) { executionActive = value; if (value) { cancel(); phase = "observing"; } return state(); },
     attention(value) {
       if (paused) throw new InputError("关注接收已暂停。", "PAUSED", 409);
       const next = validateAttention(value, now());
@@ -69,7 +74,7 @@ export function createController({ guide, mode = "harness", now = Date.now, cool
       }, 6100);
       lease.unref?.();
       for (const [key, at] of autoSeen) if (now() - at > 600000) autoSeen.delete(key);
-      if (autoEnabled && !composing && next.adapter === "windows-uia" && next.region.excerpt && attentionReady(next, now())
+      if (autoEnabled && !executionActive && !composing && ["windows-uia", "chrome-cdp"].includes(next.adapter) && next.region.excerpt && attentionReady(next, now())
           && next.dwellMs >= autoDwellMs && !active && !autoSeen.has(digest())
           && now() - Math.max(lastAutoCall, lastCall) >= autoCooldownMs) {
         autoSeen.set(digest(), now());
@@ -80,7 +85,7 @@ export function createController({ guide, mode = "harness", now = Date.now, cool
       return state();
     },
     clear(value = {}) {
-      if (value.adapter !== "windows-uia") throw new InputError("未知的网页读取适配器。");
+      if (!["windows-uia", "chrome-cdp"].includes(value.adapter)) throw new InputError("未知的网页读取适配器。");
       if (attention?.adapter === value.adapter && (!value.regionId || value.regionId === attention.region.id)) clearAttention(true);
       return state();
     },
@@ -98,7 +103,7 @@ export function createController({ guide, mode = "harness", now = Date.now, cool
     },
     goal(value) {
       goal = validateGoal(value);
-      cancel(); history = []; autoSeen.clear(); reply = ""; replyFor = ""; replySelection = null; error = ""; phase = "observing";
+      cancel(); history = []; autoSeen.clear(); reply = ""; replyFor = ""; replySelection = null; guidance=null; error = ""; phase = "observing";
       return state();
     },
     pause(value) {
@@ -108,6 +113,7 @@ export function createController({ guide, mode = "harness", now = Date.now, cool
       return state();
     },
     async ask(value = {}, isAutomatic = false) {
+      if (executionActive) throw new InputError("正在操作网页。先停止任务再继续提问。", "EXECUTION_ACTIVE", 409);
       if (paused) throw new InputError("关注接收已暂停。", "PAUSED", 409);
       const followup = value.followup === true && typeof value.question === "string" && !!value.question.trim();
       const live = attentionReady(attention, now());
@@ -122,12 +128,13 @@ export function createController({ guide, mode = "harness", now = Date.now, cool
       const question = validateQuestion(value.question);
       const useLive = live && (!previous || attentionKey(anchor) === attentionKey(attention));
       const snapshot = structuredClone(useLive ? attention : anchor), ticket = ++generation;
+      const decision=intention.decide({question:isAutomatic?"":question,goal,automatic:isAutomatic,pageTitle:snapshot.page.title});
       const abort = new AbortController();
-      active = abort; activeAutomatic = isAutomatic; activeFollowup = followup; lastCall = now(); phase = "thinking"; error = "";
+      active = abort; activeAutomatic = isAutomatic; activeFollowup = followup || value.pin === true; lastCall = now(); phase = "thinking"; error = "";
       const timeout = setTimeout(() => abort.abort(), 45000);
       try {
         const result = await guide(snapshot, question, abort.signal, {
-          goal, history: structuredClone(history),
+          goal, decision, history: structuredClone(history),
           recentRegions: useLive ? recentRegions.filter(r => r.id !== snapshot.region.id).map(({ label, text }) => ({ label, text })) : [],
           trigger: isAutomatic ? "automatic" : followup ? "followup" : "manual",
           view: useLive ? "live" : "previous-selection",
@@ -136,11 +143,12 @@ export function createController({ guide, mode = "harness", now = Date.now, cool
           if (ticket !== generation) return { discarded: true };
           throw new InputError("请求超时或已取消，请重试。", "ABORTED", 408);
         }
-        if (!followup && !attentionReady(attention, now())) {
+        if (!followup && value.pin !== true && !attentionReady(attention, now())) {
           phase = "observing"; return { discarded: true };
         }
         if (!result?.text?.trim()) throw new InputError("模型未返回可显示的文本。", "EMPTY_REPLY", 502);
         reply = result.text.trim().slice(0, 240);
+        guidance=result.guidance||null;
         replyFor = snapshot.region.label; phase = "speaking";
         replySelection = { ...snapshot, timestamp: now() };
         model = result.model || ""; usage = result.usage || null;
@@ -159,7 +167,7 @@ export function createController({ guide, mode = "harness", now = Date.now, cool
         if (ticket === generation) { active = null; activeAutomatic = false; activeFollowup = false; }
       }
     },
-    close() { clearAttention(); resetDialogue(); goal = ""; autoSeen.clear(); },
+    close() { clearAttention(); resetDialogue(); intention.reset(); goal = ""; autoSeen.clear(); },
   };
   return api;
 }

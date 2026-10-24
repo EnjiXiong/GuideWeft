@@ -3,22 +3,41 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 
 export function desktopLauncher(root, bridge, onClosed = () => {}) {
-  let child;
+  let child, opening;
   return {
-    open() {
-      if (process.platform !== "win32") throw new Error("The native companion requires Windows.");
-      if (child && child.exitCode === null) return;
-      const exe = join(root, "native", "SageCompanion.exe");
-      if (!existsSync(exe)) throw new Error("Build native/SageCompanion.exe first.");
-      child = spawn(exe, [], {
-        cwd: root, stdio: "ignore", windowsHide: true,
+    async open() {
+      if (opening) return opening;
+      if (child && child.exitCode === null && !child.killed) return;
+      const linux = process.platform === "linux";
+      if (!linux && process.platform !== "win32") throw new Error("SAGE supports Linux and Windows.");
+      const executable = linux ? "/usr/bin/python3" : join(root, "native", "SageCompanion.exe");
+      if (!existsSync(executable)) throw new Error("Build or install the native character first.");
+      child = spawn(executable, linux ? [join(root, "native", "companion-linux.py")] : [], {
+        cwd: root, stdio: linux ? ["ignore", "pipe", "pipe"] : "ignore", windowsHide: true,
         env: { ...process.env, SAGE_AOI_ORIGIN: bridge.origin, SAGE_AOI_TOKEN: bridge.token, SAGE_AOI_ROOT: root },
       });
       const owned = child;
-      child.on("error", () => { if (child === owned) { child = undefined; onClosed(); } });
-      child.once("exit", () => { if (child === owned) { child = undefined; onClosed(); } });
+      const closed = () => { if (child === owned) { child = undefined; onClosed(); } };
+      owned.once("exit", closed);
+      if (!linux) { owned.once("error", closed); return; }
+      opening = new Promise((resolve, reject) => {
+        let output = "", settled = false;
+        const finish = error => {
+          if (settled) return; settled = true; clearTimeout(timer);
+          if (error) { owned.kill(); reject(error); } else resolve();
+        };
+        const timer = setTimeout(() => finish(new Error("GTK character did not become ready within ten seconds.")), 10000);
+        owned.stdout.on("data", data => {
+          output = (output + data).slice(-4096);
+          if (output.includes('"ready": true')) finish();
+        });
+        owned.stderr.on("data", () => {});
+        owned.once("error", () => { closed(); finish(new Error("Unable to start Python GTK character.")); });
+        owned.once("exit", code => finish(new Error(code === 73 ? "A SAGE character is already running." : "GTK character exited before startup. Check python3-gi and python3-cairo.")));
+      }).finally(() => { opening = undefined; });
+      return opening;
     },
     isOpen() { return !!child && child.exitCode === null && !child.killed; },
-    close() { if (child && child.exitCode === null) child.kill(); child = undefined; },
+    close() { const owned = child; child = undefined; if (owned && owned.exitCode === null) owned.kill(); },
   };
 }

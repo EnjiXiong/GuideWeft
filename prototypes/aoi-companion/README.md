@@ -1,76 +1,87 @@
 # SAGE · AOI Companion
 
-English | [简体中文](README.zh-CN.md)
+**Ubuntu prototype 0.5.0** connects a native whale character to DeepSeek Harness and its official Chrome DevTools browser provider. It helps newcomers progress through unfamiliar or closed websites using visible evidence, a stated goal and short dialogue. Mouse dwell is the current attention signal; webcam gaze and speech are not implemented.
 
-Help newcomers find relevant functions and work through unfamiliar websites. The companion can begin with the visible page when no manual is available. Its response should address the user's task and current need.
+The [P0 contract](LLM_INTENTION_P0.md) explains visible help modes, references, minimal clarification, the complex practice portal and live test boundaries. See [P0 results](verification/P0.md) for current verification.
 
-Prototype **0.2.2** uses the default DeepSeek model already configured in DeepSeek Harness. Mouse dwell currently stands in for attention; ordinary-webcam gaze remains planned work. See the [repository installation guide](../../README.md#installation-and-use) for prerequisites and initial setup.
+## Install on Ubuntu
+
+Tested with Ubuntu 24.04, Python 3.12 / GTK 3.24, Node 24.22.1, Chrome 155 and Harness **0.2.1-rc.3**, upstream revision `22ddee3792402c3e70ec5f86a63c3e3e895a2f60`. Use the official [Harness source installation instructions](https://github.com/deepseek-ai/deepseek-harness). Build that checkout before installing this plugin. SAGE does not require the Windows Desktop app or a Playwright browser extension.
+
+Install GTK dependencies and Google Chrome, and make Node and pnpm available:
+
+```sh
+sudo apt install python3-gi python3-cairo python3-gi-cairo gir1.2-gtk-3.0
+```
+
+From this prototype directory, select the built Harness checkout and a **private runtime outside Git**:
+
+```sh
+export SAGE_HARNESS_SOURCE=/path/to/deepseek-harness
+export DSH_HOME=/path/to/private/sage-runtime
+mkdir -p "$DSH_HOME"
+chmod 700 "$DSH_HOME"
+npm install --prefix .runtime/build-tools --no-audit --no-fund esbuild@0.25.12
+npm run build:host
+./scripts/harness-linux.sh plugin --profile web add "file:$PWD"
+./scripts/harness-linux.sh
+```
+
+Configure DeepSeek through Harness settings or its credential store and select it as the default model. Never put an API key in this repository, a command argument or an issue. The helper launches a loopback Web UI and the official browser provider using `linux/browser.yml`. Run it from the graphical desktop session; a background service also needs the correct `DISPLAY` and `XAUTHORITY`.
+
+For an existing Harness launch, install the package through `dsh plugin --profile web add file:/path/to/aoi-companion` and add `--patch /path/to/aoi-companion/linux/browser.yml` to its Web command. Do not mount a second copy of the browser provider if one is already configured. Enable SAGE in the plugin manager if it was previously disabled. Restart the dedicated Harness process after updating the installed source package. With a same-version local file package, pnpm can retain an older Client manifest even with --force; stop the owned Harness instance, remove and re-add the package through dsh plugin, then restart and verify the installed bytes.
+
+If system packages cannot be installed, `SAGE_GI_CAIRO_PATH` may point to the `gi` directory extracted from the matching Ubuntu `python3-gi-cairo` package. The desktop migration uses this project-local fallback; it does not modify system Python.
+
+## Attach an existing logged-in Chrome
+
+In Chrome, enable remote debugging at `chrome://inspect/#remote-debugging`. Then, in addition to the source/runtime variables above:
+
+```sh
+export SAGE_BROWSER_ATTACHED=1
+export SAGE_CHROME_CONFIG="$DSH_HOME/sage-chrome-private.json"
+export SAGE_BROWSER_START_URL=https://myportal.hkust-gz.edu.cn/
+node scripts/configure-attached-chrome.mjs
+./scripts/harness-linux.sh
+```
+
+Allow Chrome's connection prompt for SAGE. Reuse the persistent connection for consecutive tasks. The helper selects `linux/browser-attached.yml`; do not also load a global attach provider in this dedicated profile. After Chrome restarts, rerun the configuration helper to refresh the private endpoint. No profile/cookie copying is needed. Closing SAGE disconnects its client and preserves the external browser and test tabs.
 
 ## Use
 
-Enable **SAGE · AOI Companion** in the plugin manager (Chinese title: **SAGE · 大肥鱼关注助手**). An established conversation's composer provides **Open character / End character** controls. The sessionless home does not render that slot. Ending the character closes its window, stops observation and cancels pending guidance. The Host control route has been tested; visual verification of the conversation controls remains outstanding.
+The Harness page exposes **Open character / End character / Stop web task** controls. The native window currently uses Chinese labels:
 
-The current native window uses Chinese labels:
+1. **工作浏览器** accepts a target URL. Attached mode creates a SAGE test tab in the authorized Chrome session; isolated mode uses its own Chrome profile.
+2. Set **目标** to what you want to accomplish. Hold the mouse over visible text or a control for about two seconds. Automatic guidance gives a short useful next step or one necessary question.
+3. Type a follow-up and press Enter or **发送**. **帮我看看** requests guidance explicitly; when no region is available, it reads a bounded overview of the current work-browser page.
+4. **操作网页** takes an explicit task, for example “Search for the official DeepSeek website and open its API documentation.” It starts a separate Harness agent restricted to SAGE's five browser tools.
+5. The task dialog accepts optional known fields as `Field name=value`, one per line. Form values are local previews; unknown/default values remain unchanged. Submit/save and unrecognized action buttons are blocked, even after confirmation. When SAGE asks a task question, answer in the same entry to continue it. **取消任务** rejects a pending action. **停止** stops new actions. Escape or Ctrl+Alt+S also stops while the character window has keyboard focus; these are not global shortcuts.
 
-1. Open the page in Chrome or Edge and hold the pointer over text, a link or a button for about 1.5 to 2 seconds.
-2. The character reads nearby accessible text and a limited set of visible labels, then uses the task dialogue to offer a useful step. It asks a short question when a consequential ambiguity remains.
-3. Answer in the input field or state your goal, then press Enter or **发送** (Send). A normal reply is one or two sentences.
-4. Use **⋯ → 设置 / 清空当前目标** (Set / clear current goal) to retain a task, such as finding a model for Chinese text classification.
-5. **自动：开 / 关** toggles automatic guidance. With it off, **帮我看看** (Help me with this) still requests guidance. **Ⅱ** or **Ctrl + Alt + P** pauses; **Ctrl + Alt + G** requests guidance.
+Completed replies remain visible after the pointer leaves. Follow-ups refer to the displayed reply's original region for up to ten minutes. An explicit goal reset, pause or End clears guidance context. Completed or stopped task results remain visible until **返回指导** or a new task. Closing the character also stops its task and disposes its own browser connection; unrelated browser windows are unaffected.
 
-**Completed replies stay visible.** Pointer departure, region changes, pending replacement requests and failed replacement requests retain the previous reply. A newly completed reply replaces it. Keyboard focus in the input field suppresses automatic replacement while you type.
+Automatic calls are at least 15 seconds apart and deduplicated per region for ten minutes. Typing suppresses automatic replacement. Set **自动** off for manual guidance only. Guidance itself never operates the page.
 
-A follow-up uses the page fragment associated with the displayed reply, even if the pointer has moved to a different page. Once sent, it can finish after the pointer moves away. The fragment is available for follow-ups for ten minutes. Expiration leaves the text visible; select the region again and press **帮我看看** to refresh the evidence.
+## Browser scope and limitations
 
-Automatic requests are at least 15 seconds apart. The same region is not requested again automatically for ten minutes. A changed or cleared selection cancels an unfinished ordinary region request. Explicit pause, end or goal reset clears the reply. Pause and end also clear short dialogue; an explicitly set goal can be cleared separately.
+The working backend is the official Chrome DevTools MCP provider already mounted in Harness. A model-free carrier retains its browser connection across guidance and tasks. A task is limited to 12 browser actions, 24 model steps and five minutes. Each mutation requires fresh page/element evidence and a subsequent observation. An uncertain write locks further mutations for that task. Stop cannot undo an action already dispatched.
 
-The **⋯** menu also offers the attention lab and optional manual text entry. The lab uses its own region selection and manual requests, separate from native observation.
+Supported task actions are opening observed HTTP(S) links, clicking observed controls, filling ordinary text fields and submitting recognized GET search fields. Generic buttons and ordinary form edits require confirmation. Credentials, file uploads, downloads, arbitrary JavaScript and arbitrary URLs are not model tools. Link classification is a heuristic, not proof of business safety: a read-looking GET link can still have side effects. Do not use this prototype to infer hidden rules or experiment on irreversible internal workflows.
 
-## Supported behavior and limits
+The first Linux version does not attach existing personal Chrome sessions, operate other desktop applications, infer webcam gaze, speak, or provide a general vision model. Canvas, custom widgets, some PDFs and cross-origin frames may not be readable or operable. General Chrome/Edge parity and production business-system evaluation remain future work. The older [Windows baseline](README.windows.md) is retained as historical reference, not a claim of 0.4.0 compatibility.
 
-Reading uses Windows UI Automation and does not require public website documentation. Editable values, passwords and the address bar are excluded. Region text is limited to 2,400 characters and the visible outline to 12 labels. Images, canvas content, some PDFs and custom controls may be unreadable. Chrome has been tested; Edge has not been comprehensively tested. Webcam tracking, screenshot understanding and background browsing-history collection are not implemented.
+## Data, development and verification
 
-Guidance separates visible facts, the user's goal and missing information. When an internal rule is unavailable, the assistant should identify that gap. It must not try real business options to infer the rule. Consequential financial or submission steps need applicable evidence.
+Automatic guidance sends the bounded region, visible labels, task and short dialogue to the configured DeepSeek provider. The observer skips editable branches and never reads field values. Delegated execution needs a fuller accessibility snapshot and page URL; these can include ordinary form values. Review the page you delegate. Both paths use Harness's normal session APIs; SAGE creates transient handles and does not enable persistence or read unrelated chats. Harness logging/telemetry follows its configuration; the supplied launcher defaults telemetry off.
 
-**The character currently provides guidance only.** The [browser-control guide](BROWSER_CONTROL.md) describes the optional execution backend and work needed for explicitly delegated operation. The current character cannot claim to have performed a browser action.
+The local bridge requires a random per-run token, validates Host/Origin and listens only on loopback. The token is passed to the native child through its environment, not command arguments. API keys stay in Harness. `.runtime`, credentials, screenshots, local session files and dependencies are excluded from Git and packages.
 
-A per-session mutex prevents duplicate production windows. The earlier extra-leg appearance came from overlapping mirrored windows. The original two legs and tail remain unchanged; verification windows use a separate position and mutex.
-
-## Development
-
-Use Windows Node to build and manage the native plugin:
-
-```text
-node scripts/build-native.mjs
-node scripts/manage-plugin.mjs add
-node scripts/manage-plugin.mjs start
-```
-
-The management script locates Harness from its bundled Node runtime. With a separate Node installation, set `DSH_DESKTOP_DIR` to the installation directory. Installation and removal use the official Desktop CLI and require Harness to be fully exited. The checkout may remain in WSL, provided Windows Node can access it.
-
-After changing Host source, build a complete module so Harness does not retain cached ESM dependencies:
-
-```text
-npm install --prefix .runtime/build-tools --no-save --no-package-lock esbuild@0.25.12
-npm run build:host
-```
-
-The build updates the entry and plugin patch. Switch the SAGE bundle off and on through the Harness plugin manager, then check that the live state reports `protocolVersion: 3`. For native changes, end the character before compiling and reopen it afterward. A built package does not need esbuild at runtime.
-
-The guidance prior is in `prompts/guidance.txt` and is read before each request. Prompt edits need no restart. Also edit `SYSTEM_PROMPT` in `lib/attention.mjs` to retain them through the next build, which regenerates the prompt file from that constant.
-
-```text
+```sh
 npm test
-node scripts/demo.mjs
-node scripts/manage-plugin.mjs remove
+python3 -m py_compile native/companion-linux.py
+npm run build:host
+node scripts/practice-server.mjs
 ```
 
-The demo identifies its output as offline. Read the [verification record](verification/RESULTS.md) for measured checks and remaining gaps, and the [agent contract](AGENT_NOTES.md) for implementation details.
+The practice server is local and disposable. It has no real accounts, approvals or charges. Guidance and execution prompts are editable in `prompts/`; update their source constants before rebuilding. Package-root Loader registration is required by current Harness to discover the Client face; the root export resolves to the immutable generated Host file.
 
-## Data and artwork
-
-In automatic mode, a stable dwell sends the region, title, limited page labels and short task dialogue to DeepSeek. With automatic mode off, only explicit requests call the model. Context retains at most three dialogue turns and three region summaries; it does not read unrelated Harness chats. Goals and context remain in memory, and auxiliary model sessions do not enable disk persistence. Continuous pointer coordinates are not stored in those sessions.
-
-The bridge binds to loopback and creates a fresh token on each start. Harness controls use its existing authenticated carrier without passing bridge tokens or API keys to the Client component.
-
-The artwork is by [YunYueSama](https://github.com/YunYueSama/codex-deepseek-pet), pinned to revision `7661c8b304c5400701f91da01b1a643a207331de`. Image bytes are unchanged; the runtime selects frames, scales and mirrors them. The [asset overview](assets/README.md) links to the complete original license and source notice.
+Read [the agent contract](AGENT_NOTES.md), [browser architecture](BROWSER_CONTROL.md) and [measured verification](verification/LINUX.md). Artwork remains the original two-frame asset by [YunYueSama](https://github.com/YunYueSama/codex-deepseek-pet), revision `7661c8b304c5400701f91da01b1a643a207331de`. GTK selects one frame at a time; image bytes and the [original attribution](assets/README.md) are preserved.

@@ -11,7 +11,7 @@ const STATIC = {
   "/idle-front.png": ["assets/idle-front.png", "image/png"],
 };
 
-export async function startServer({ controller, root, port = 0, onOpenDesktop = async () => {}, onCloseDesktop = async () => {} }) {
+export async function startServer({ controller, executor, browser, root, port = 0, onOpenDesktop = async () => {}, onCloseDesktop = async () => {} }) {
   const token = randomBytes(32).toString("hex");
   let origin;
   function authorized(req) {
@@ -39,7 +39,7 @@ export async function startServer({ controller, root, port = 0, onOpenDesktop = 
         return;
       }
       if (!authorized(req)) throw new InputError("本地连接已失效，请重新打开实验页。", "UNAUTHORIZED", 401);
-      if (req.method === "GET" && path === "/api/state") return send(200, controller.state());
+      if (req.method === "GET" && path === "/api/state") return send(200, { ...controller.state(), execution: executor?.state() || null, browser: browser?.state() || null });
       if (req.method !== "POST") return send(404, { error: "NOT_FOUND" });
       if (!(req.headers["content-type"] || "").startsWith("application/json"))
         throw new InputError("需要 JSON 请求。");
@@ -52,13 +52,20 @@ export async function startServer({ controller, root, port = 0, onOpenDesktop = 
       let body;
       try { body = JSON.parse(Buffer.concat(chunks).toString("utf8")); }
       catch { throw new InputError("JSON 格式错误。"); }
+      if (path === "/api/browser/open" && browser) return send(200, await browser.open(body));
+      if (path === "/api/browser/overview" && browser) return send(200, await browser.overview());
+      if (path === "/api/execution/start" && executor) return send(200, executor.start(body));
+      if (path === "/api/execution/resume" && executor) return send(200, executor.resume(body));
+      if (path === "/api/execution/stop" && executor) return send(200, executor.stop());
+      if (path === "/api/execution/decision" && executor) return send(200, executor.decide(body));
       if (path === "/api/attention") return send(200, controller.attention(body));
       if (path === "/api/clear") return send(200, controller.clear(body));
       if (path === "/api/automatic") return send(200, controller.automatic(body.enabled));
-      if (path === "/api/goal") return send(200, controller.goal(body.goal));
+      if (path === "/api/help-mode") { executor?.stop(); return send(200,controller.helpMode(body.mode)); }
+      if (path === "/api/goal") { executor?.stop(); return send(200, controller.goal(body.goal)); }
       if (path === "/api/compose") return send(200, controller.compose(body.active));
       if (path === "/api/guide") return send(200, await controller.ask(body));
-      if (path === "/api/pause") return send(200, controller.pause(body.paused));
+      if (path === "/api/pause") { if (body.paused === true) executor?.stop(); return send(200, controller.pause(body.paused)); }
       if (path === "/api/desktop") { await onOpenDesktop(); return send(200, { opened: true }); }
       if (path === "/api/desktop/close") { await onCloseDesktop(); return send(200, { opened: false }); }
       return send(404, { error: "NOT_FOUND" });
@@ -79,6 +86,7 @@ export async function startServer({ controller, root, port = 0, onOpenDesktop = 
   return {
     origin, token, url: `${origin}/#${token}`,
     async close() {
+      await executor?.close();
       controller.close();
       await new Promise(resolve => { server.close(resolve); server.closeAllConnections(); });
     },

@@ -8,6 +8,8 @@
 **/.credentials*
 **/credentials.json
 **/*-private.json
+**/*-private.*
+**/DevToolsActivePort
 *.pem
 *.key
 *.p12

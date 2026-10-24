@@ -1,0 +1,11 @@
+# Official Harness browser provider. Launches its own headed Chrome profile.
+- insert:
+    - id: sage-browser-use
+      name: '@deepseek-ai/dsh-browser-use'
+    - id: sage-chrome-devtools
+      name: '@deepseek-ai/dsh-experimental-browser-use-chrome-devtools-mcp'
+      config:
+        mode: launch
+        headless: false
+        executablePath: /usr/bin/google-chrome
+        toolCallTimeoutMs: 30000
