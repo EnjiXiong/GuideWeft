@@ -34,31 +34,31 @@ Fixtures must use invented institutions, categories, thresholds and documents. D
 
 The small character window should show a short instruction with an expandable source excerpt. The user should be able to inspect the basis, correct a fact, defer a question or return to the document. Citation presence alone does not establish correct applicability.
 
-## Confidential-work boundary
+## Deployment and data scope
 
-For reimbursement and comparable confidential tasks, the intended assistant is **local and advisory**. The person chooses options, enters values, uploads files, signs, saves and submits. The assistant has no write tools for this scenario. Pointer attention and a request for guidance never grant operation authority.
+The current product assumes that users can configure an API-backed model through Harness. It does not assume a suitable local GPU, enough memory for local inference, or the expertise needed to deploy a model. API use remains the default development and evaluation path.
 
-**Current SAGE 0.6.0 uses cloud-backed DeepSeek through Harness. It does not implement or validate this local-only route and must not be used with real reimbursement content under this scenario's requirements.** The original guide has not been connected to that SAGE model path. Existing explicit browser delegation remains a separate capability for its authorized test scenarios.
+Reimbursement is primarily a human-operated guidance scenario: the person chooses options, enters values, uploads files, signs, saves and submits. Guidance alone grants no write authority. Existing explicitly delegated browser tests remain a separate capability with their established fill-only scope.
 
-A local-only route must cover document parsing/OCR, indexing, retrieval, inference, page evidence, user facts, caches and diagnostic records. It must fail closed when the local backend is unavailable: no cloud fallback or external search containing private content. Provider selection alone is insufficient; inherited tracing, embeddings and telemetry also need review. Start with deterministic local section retrieval if a small local model is not yet dependable. Small model size is not evidence of reliability.
+Local document processing and local inference are optional later explorations if time and resources permit. They are not P0 requirements, release criteria, or prerequisites for validating document-to-page guidance. A possible local route would need an end-to-end data-flow review, including retrieval, embeddings, diagnostics and fallback behavior; local model size alone would not establish reliability.
 
-Development can continue on invented documents and synthetic pages using the configured model, with the data boundary stated explicitly. Real confidential content is gated on a tested local data path. Existing real-portal test authorization remains fill-only with no save or submit; this document does not authorize any reimbursement operation.
+Development should use invented or appropriately de-identified documents and pages. API-backed guidance can use material that the user is authorized and willing to send to the selected provider. Keeping the UI or parser on the user's computer does not make cloud inference local. The actual reimbursement guide and financial records are not automatically authorized as model inputs by this scenario description, and no real reimbursement operation is authorized here. Keep source documents, raw questionnaire records and private test artifacts out of the shareable project bundle.
 
 ## Next milestones
 
 - [ ] Build a small synthetic guide and portal pair with traceable sections, conditional branches, similar labels, attachment requirements and deliberately missing/conflicting rules.
 - [ ] Add a source record and retrieval interface: document identity/version, locator, excerpt, applicability, and source-to-page mapping. Separate documentary rules from user facts and current-page observations.
-- [ ] Implement an advisory local-only profile with write tools disabled and a local parser/retriever/model path. Verify no private-content egress, including failure and fallback paths, before using confidential material.
 - [ ] Demonstrate a complete walkthrough from an incomplete goal through a useful question, cited next step, human action, page refresh and interruption recovery. Do not mark a suggested action as completed.
 - [ ] Review fresh trajectories for rule applicability, unsupported advice, unknown-value preservation, and correction/deletion of remembered information.
 - [ ] Run a small comparative user evaluation against guide-plus-browser use; retain consented raw records privately and publish only sanitized aggregates and synthetic examples.
+- [ ] Optional, if time permits: explore local processing or a small local model without making it a user setup requirement.
 
-This work extends the [selective-guidance increment](../decisions/2026-10-27-selective-guidance.md). Document ingestion, local inference and document-grounded walkthroughs are still planned; 0.6.0 supplies the bounded dialogue and editable session-progress foundation.
+This work extends the [selective-guidance increment](../decisions/2026-10-27-selective-guidance.md). Document ingestion and document-grounded walkthroughs remain next-stage work; local inference is an optional extension. Version 0.6.0 supplies the bounded dialogue and editable session-progress foundation.
 
 ## Evaluation
 
 Evaluate the whole interaction, not just whether the model can click a control. Tasks should include finding the next step, choosing the applicable branch, distinguishing similar labels, checking required material, resuming after interruption, and handling a missing rule versus a missing user fact.
 
-Measure task correctness and omissions, citation support and applicability, unsupported recommendations, useful/unnecessary questions, repeated questions, document/page switches, completion time, perceived effort and control. Record the task start/end definition and separate active work from waiting. For confidential trials, also verify the absence of assistant writes and private-content egress. A reduction in switching is not sufficient if accuracy or control deteriorates.
+Measure task correctness and omissions, citation support and applicability, unsupported recommendations, useful/unnecessary questions, repeated questions, document/page switches, completion time, perceived effort and control. Record the task start/end definition and separate active work from waiting. For human-operated trials, verify the absence of assistant writes and record which content is shared with the configured model. A reduction in switching is not sufficient if accuracy or control deteriorates.
 
 Use fresh reviewed cases and balanced condition order. The informal four-person reports motivate the study but are not its control group. Keep raw questionnaire responses, participant-level logs, screenshots, actual forms and source documents outside Git; release only approved aggregate findings and synthetic fixtures. Neither the existing software tests nor the AIAA4435 findings establish a SAGE reimbursement benefit.

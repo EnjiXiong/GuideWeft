@@ -9,7 +9,7 @@ English is the default language for repository documentation. Start with the det
 | [Product and implementation specification](design/SAGE-Web_agent_spec_en.md) | Primary planning reference: user experience, four modules, shared contracts, milestones and evaluation. |
 | [Current scope and prototype status](decisions/2026-10-22-prototype-scope.md) | Subsequent decisions about DeepSeek Harness, the desktop character, retained replies and explicitly delegated operation. |
 | [Selective clarification and continuous guidance](decisions/2026-10-27-selective-guidance.md) | Version 0.6.0 interaction changes, AIAA4435 evidence and limitations. |
-| [Document-guided portal scenario](scenarios/document-guided-portals.md) | Human-operated workflows, source-to-page guidance, and the planned local-only boundary for confidential work. |
+| [Document-guided portal scenario](scenarios/document-guided-portals.md) | Human-operated workflows, source-to-page guidance, and API-backed guidance and optional future local processing. |
 | [Design document index](design/README.md) | Design versions, language alternatives and the Chinese PDF source. |
 
 The [LLM/intention P0 contract](../prototypes/aoi-companion/LLM_INTENTION_P0.md) and [P0 verification record](../prototypes/aoi-companion/verification/P0.md) describe the 0.5.0 foundation. The [0.6.0 verification record](../prototypes/aoi-companion/verification/UX.md) covers selective clarification and editable session progress. The [Ubuntu migration milestone](decisions/2026-10-24-ubuntu-companion.md) remains historical context.

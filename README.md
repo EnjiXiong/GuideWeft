@@ -46,7 +46,7 @@ This increment advances LLM and intention P0. Formal intent-quality assessment, 
 
 See [recommended next tasks](docs/NEXT_STEPS.md) for the next implementation slice and priorities.
 
-The next [document-guided portal scenario](docs/scenarios/document-guided-portals.md) focuses on helping a person apply a guide to the current page. Confidential reimbursement work requires a local-only advisory path that is **not implemented in 0.6.0**; the current prototype uses cloud-backed DeepSeek.
+The next [document-guided portal scenario](docs/scenarios/document-guided-portals.md) focuses on helping a person apply a guide to the current page. The default path uses the configured DeepSeek API. Local processing/inference is an optional later exploration, not a course requirement; validation uses synthetic or authorized de-identified material, with financial actions performed by the person.
 
 ## Development
 

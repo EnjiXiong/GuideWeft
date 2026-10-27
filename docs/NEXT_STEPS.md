@@ -14,7 +14,7 @@ Updated 27 October 2026. Follow the [interaction decision](decisions/2026-10-27-
 
 - [ ] Build an invented guide/portal pair for a human-operated administrative workflow, with conditional routes, similar labels, source locations and missing-rule cases. Treat reimbursement as one motivating scenario, without copying the real guide or financial records.
 - [ ] Bind the next step to an applicable document excerpt and current-page evidence. Keep documentary rules, page state and user facts separate; expose the source/version and abstain on missing or conflicting rules.
-- [ ] Add and verify a local-only advisory route before any confidential reimbursement trial: local parsing/retrieval/inference, no private-content egress or cloud fallback, and no assistant write tools. Current 0.6.0 remains cloud-backed and does not meet this requirement.
+- [ ] Validate document-guided interaction through the configured API using synthetic or authorized de-identified material. Keep financial actions human-operated and make the model data boundary clear.
 
 ## P1 — Complete and evaluate newcomer journeys
 
@@ -25,6 +25,8 @@ Updated 27 October 2026. Follow the [interaction decision](decisions/2026-10-27-
 - [ ] Add one silent, dismissible proactive offer with expiry and same-topic suppression. Coordinate typing, clarification and execution; later coordinate speech states.
 
 ## Deferred capability work
+
+- [ ] Optional, if time permits: explore local document processing or local inference. The course prototype assumes API access, not local model hardware or deployment expertise; this extension is not required for completion.
 
 - [ ] Extend custom-control/iframe support and general natural-language field binding when a chosen journey is blocked.
 - [ ] Validate live Hugging Face candidate discovery using model-card evidence.
