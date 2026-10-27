@@ -31,7 +31,7 @@ export async function apply(ctx) {
       const route = ctx.agentDefaultModel.currentSelection();
       if (!/deepseek/i.test(route.provider))
         throw new InputError("请先在 Harness 中选择 DeepSeek 作为默认模型。", "MODEL_SELECTION", 409);
-      const call = await ctx.llm.prepareCall({ ...route, maxTokens: 1000 }, signal, (controls, model) => ({
+      const call = await ctx.llm.prepareCall({ ...route, maxTokens: 1600 }, signal, (controls, model) => ({
         ...controls,
         ...(model.reasoning?.efforts?.[0] ? { reasoningEffort: model.reasoning.efforts[0].id } : {}),
       }));

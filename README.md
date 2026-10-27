@@ -6,17 +6,20 @@ English | [简体中文](README.zh-CN.md)
 
 An AIAA 3800 Human-Centered AI course project that helps newcomers progress through unfamiliar websites and closed internal systems. Guidance starts from visible evidence and the user's goal, without requiring public manuals. Missing business rules must be identified before consequential action.
 
-The active prototype is **0.5.0 on Ubuntu**: a native whale character connected to DeepSeek Harness, visible help modes and fill-only Chrome operation. Camera gaze and speech remain planned work.
+The active prototype is **0.6.0 on Ubuntu**: a native whale character connected to DeepSeek Harness, visible help modes and fill-only Chrome operation. Camera gaze and speech remain planned work.
 
 ## Current capabilities
 
 - A GTK character offers Auto, Overview, Concept, Compare, Steps, Troubleshoot and Reference modes, with short replies that remain visible after pointer departure.
 - Guidance combines the stated goal and bounded page evidence. Next steps include expected observations; references resolve to observed headings, code or links.
+- Selective clarification offers evidence-linked choices, free text and deferral. An editable session panel tracks user statements and visited, explained, explicitly understood and unresolved topics.
 - Explicit tasks use five guarded SAGE tools. Known text/select values can be previewed; unknown fields and defaults remain unchanged. **Submission and draft saving are disabled**, including on real portal tests.
 - Attached mode opens SAGE test tabs in an authorized logged-in Chrome session. The original user tabs are preserved. An isolated-launch setup is also available.
 - A local complex portal and a 13-case task set cover applications, Registry forms, documentation references, candidate resources, clarification and Stop.
 
 Read the [P0 contract and test paths](prototypes/aoi-companion/LLM_INTENTION_P0.md) and [measured results](prototypes/aoi-companion/verification/P0.md). Local form previews are not saved applications or validation of arbitrary business workflows. Hugging Face currently has a synthetic candidate-discovery case; live Hub validation remains open.
+
+The [0.6.0 verification record](prototypes/aoi-companion/verification/UX.md) documents 51 passing automated tests, five bounded synthetic model decisions and native interaction checks. These establish an interaction path, not human UX improvement.
 
 ## Installation and use
 
@@ -26,7 +29,7 @@ Read the [P0 contract and test paths](prototypes/aoi-companion/LLM_INTENTION_P0.
 4. Configure DeepSeek in Harness. Keep the API key in its credential store, outside Git.
 5. Open the character, click **工作浏览器** (Work browser), navigate to a page, set your **目标** (Goal), and hover or ask a short question. Use **操作网页** (Operate webpage) for explicit delegation. **停止** (Stop) cancels new actions.
 
-No Windows Desktop application or Playwright extension is required on Ubuntu. The [older Windows guide](prototypes/aoi-companion/README.windows.md) is retained for reference; Windows 0.5.0 compatibility has not been established.
+No Windows Desktop application or Playwright extension is required on Ubuntu. The [older Windows guide](prototypes/aoi-companion/README.windows.md) is retained for reference; Windows 0.6.0 compatibility has not been established.
 
 ## Documentation and workstreams
 
@@ -43,8 +46,12 @@ This increment advances LLM and intention P0. Formal intent-quality assessment, 
 
 See [recommended next tasks](docs/NEXT_STEPS.md) for the next implementation slice and priorities.
 
+The next [document-guided portal scenario](docs/scenarios/document-guided-portals.md) focuses on helping a person apply a guide to the current page. Confidential reimbursement work requires a local-only advisory path that is **not implemented in 0.6.0**; the current prototype uses cloud-backed DeepSeek.
+
 ## Development
 
-From `prototypes/aoi-companion`, run `npm test` (40 checks), `python3 -m py_compile native/companion-linux.py` and `npm run build:host`. Use `npm run practice:portal` for synthetic tests; run live portal cases only within their explicit fill-only scope. The [prototype guide](prototypes/aoi-companion/README.md) describes build dependencies and official install/reload commands.
+From `prototypes/aoi-companion`, run `npm test` (51 checks), `python3 -m py_compile native/companion-linux.py` and `npm run build:host`. Use `npm run practice:portal` for synthetic tests; run live portal cases only within their explicit fill-only scope. The [prototype guide](prototypes/aoi-companion/README.md) describes build dependencies and official install/reload commands.
 
-Git excludes runtime directories, model credentials, bridge tokens, sessions, browser profiles, dependencies and local diagnostics. Do not commit `.runtime`, `.dsh`, `.env`, API keys or full debug logs. Artwork is retained with its [original license and attribution](prototypes/aoi-companion/assets/README.md).
+Git excludes runtime directories, model credentials, bridge tokens, sessions, browser profiles, dependencies and local diagnostics. Do not commit `.runtime`, `.dsh`, `.env`, API keys, full debug logs, private source documents or raw participant data. Artwork is retained with its [original license and attribution](prototypes/aoi-companion/assets/README.md).
+
+The [27 October interaction update](docs/decisions/2026-10-27-selective-guidance.md) adds selective clarification and editable session progress, informed by the AIAA4435 study and literature.

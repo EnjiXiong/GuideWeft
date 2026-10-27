@@ -1,6 +1,8 @@
-# SAGE implementation contract — Ubuntu 0.5.0
+# SAGE implementation contract — Ubuntu 0.6.0
 
 Read the detailed [English project specification](../../docs/design/SAGE-Web_agent_spec_en.md) and later decisions before extending this prototype. The product helps newcomers progress through unfamiliar complex or closed websites. Hover paraphrasing is not the objective. Explicit delegation extends the original proposal; passive attention does not authorize operation.
+
+The [27 October interaction decision](../../docs/decisions/2026-10-27-selective-guidance.md) sets the current priority. `lib/journey.mjs` owns session-local statements, clarification/defer state and editable progress. The model cannot write user facts or mark understanding. `POST /api/clarification` continues or defers a displayed question; `POST /api/progress` validates revisions, updates user statements/topic statuses or resets the task. Editing memory cancels generation and clears old dialogue. Pending questions suppress automatic replacement. Backend question checks use stable keys and normalized text, not a calibrated semantic classifier.
 
 The current P0 contract is [LLM_INTENTION_P0.md](LLM_INTENTION_P0.md), with measured outcomes in [verification/P0.md](verification/P0.md). Intention is a visible rule-based baseline; closed-portal operation remains strictly fill-only.
 
@@ -34,7 +36,7 @@ AOI version 1 includes source, timestamp, confidence, dwell, bounded page and re
 
 Automatic guidance requires age <=6 seconds, confidence >=.6 and dwell >=1,400 ms. It has a 15-second cooldown, ten-minute identity deduplication, and no automatic retries. Manual requests have a three-second cooldown. Typing and execution suppress automatic guidance.
 
-The prior combines an explicit goal, three attributed dialogue turns and three current-page region summaries of 280 characters. Goal length is 200, question 600. Navigation resets page-local context but may retain attributed dialogue. Expected response is one or two short sentences; up to 1,000 provider tokens for structured metadata and 240 displayed summary characters. Provide the likely next useful step when evidence suffices. Ask one targeted question when ambiguity changes the next action, not a ritual question after every sentence. Dwell is neither proof of confusion nor proof of understanding.
+The prior combines an explicit goal, three attributed dialogue turns and three current-page region summaries of 280 characters. Goal length is 200, question 600. Navigation resets page-local context but may retain attributed dialogue. Expected response is one or two short sentences; up to 1,600 provider tokens for structured metadata and 240 displayed summary characters. Provide the likely next useful step when evidence suffices. Ask one targeted question when ambiguity changes the next action, not a ritual question after every sentence. Dwell is neither proof of confusion nor proof of understanding.
 
 Completed replies survive pointer departure, page/region change, pending replacement and failed replacement. `replyHistorical` distinguishes retained from current context. Explicit `followup:true` plus a question anchors to the displayed reply for up to ten minutes. Ordinary region requests cancel when that region disappears; explicit follow-ups can finish after departure. Pause, End or goal reset clears guidance state. Native task summaries remain until Return to guidance or the next task.
 
@@ -48,7 +50,7 @@ Task limits: 12 mutations, 24 model steps, five minutes. Stop at the first verif
 
 ## Bridge, data and lifecycle
 
-Protocol version **6**. GET `/api/state` exposes guidance plus `browser` and `execution`. POST routes: `attention`, `clear`, `automatic`, `help-mode`, `goal`, `compose`, `guide`, `pause`, `desktop`, `desktop/close`, `browser/open`, `browser/overview`, `execution/start`, `execution/resume`, `execution/stop`, `execution/decision`. The browser is opened explicitly; overview is a bounded manual fallback. No remote raw-tool/debug endpoint exists.
+Protocol version **7**. GET `/api/state` exposes guidance plus `browser` and `execution`. POST routes: `attention`, `clear`, `automatic`, `help-mode`, `goal`, `compose`, `guide`, `pause`, `desktop`, `desktop/close`, `browser/open`, `browser/overview`, `execution/start`, `execution/resume`, `execution/stop`, `execution/decision`. The browser is opened explicitly; overview is a bounded manual fallback. No remote raw-tool/debug endpoint exists.
 
 Loopback only, random per-run token, Host/Origin validation, JSON limit 16 KiB. Store bridge metadata mode 0600 and pass the token by child environment. Never log it or the model credential. Harness controls use its existing exact `/api/sage-character` Fetch route and RPC envelope. Do not use the old custom RPC handler that attempted un-injected `webServer` access.
 

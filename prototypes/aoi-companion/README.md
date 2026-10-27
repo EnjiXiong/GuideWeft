@@ -1,8 +1,10 @@
 # SAGE · AOI Companion
 
-**Ubuntu prototype 0.5.0** connects a native whale character to DeepSeek Harness and its official Chrome DevTools browser provider. It helps newcomers progress through unfamiliar or closed websites using visible evidence, a stated goal and short dialogue. Mouse dwell is the current attention signal; webcam gaze and speech are not implemented.
+**Ubuntu prototype 0.6.0** connects a native whale character to DeepSeek Harness and its official Chrome DevTools browser provider. It helps newcomers progress through unfamiliar or closed websites using visible evidence, a stated goal and short dialogue. Mouse dwell is the current attention signal; webcam gaze and speech are not implemented.
 
-The [P0 contract](LLM_INTENTION_P0.md) explains visible help modes, references, minimal clarification, the complex practice portal and live test boundaries. See [P0 results](verification/P0.md) for current verification.
+The [selective-guidance update](../../docs/decisions/2026-10-27-selective-guidance.md) adds answer choices, deferred questions and editable session progress.
+
+The [P0 contract](LLM_INTENTION_P0.md) explains visible help modes, references, minimal clarification, the complex practice portal and live test boundaries. See [P0 results](verification/P0.md) and [interaction checks](verification/UX.md) for verification.
 
 ## Install on Ubuntu
 
@@ -52,10 +54,14 @@ Allow Chrome's connection prompt for SAGE. Reuse the persistent connection for c
 The Harness page exposes **Open character / End character / Stop web task** controls. The native window currently uses Chinese labels:
 
 1. **工作浏览器** accepts a target URL. Attached mode creates a SAGE test tab in the authorized Chrome session; isolated mode uses its own Chrome profile.
-2. Set **目标** to what you want to accomplish. Hold the mouse over visible text or a control for about two seconds. Automatic guidance gives a short useful next step or one necessary question.
+2. Set **目标** to what you want to accomplish; the first explicit request can also establish this task text. Hold the mouse over visible text or a control for about two seconds. Automatic guidance gives a short useful next step or one necessary question.
 3. Type a follow-up and press Enter or **发送**. **帮我看看** requests guidance explicitly; when no region is available, it reads a bounded overview of the current work-browser page.
 4. **操作网页** takes an explicit task, for example “Search for the official DeepSeek website and open its API documentation.” It starts a separate Harness agent restricted to SAGE's five browser tools.
 5. The task dialog accepts optional known fields as `Field name=value`, one per line. Form values are local previews; unknown/default values remain unchanged. Submit/save and unrecognized action buttons are blocked, even after confirmation. When SAGE asks a task question, answer in the same entry to continue it. **取消任务** rejects a pending action. **停止** stops new actions. Escape or Ctrl+Alt+S also stops while the character window has keyboard focus; these are not global shortcuts.
+
+Use **任务与进度** to inspect/correct user-provided information and mark topics as visited, explained, understood or unresolved. Only your feedback marks understanding. Saving edits clears old dialogue and guidance so deleted information cannot be recovered from it. **清空本轮** clears the task. Information is session-only and is sent to the configured DeepSeek provider when generating guidance.
+
+Clarification offers up to three grounded answer choices, a free-text answer and **暂不回答**. Answers continue guidance without authorizing browser operations. Pending and deferred questions suppress automatic replacement; repeating an addressed question or an unproductive question chain is blocked.
 
 Completed replies remain visible after the pointer leaves. Follow-ups refer to the displayed reply's original region for up to ten minutes. An explicit goal reset, pause or End clears guidance context. Completed or stopped task results remain visible until **返回指导** or a new task. Closing the character also stops its task and disposes its own browser connection; unrelated browser windows are unaffected.
 
@@ -67,7 +73,7 @@ The working backend is the official Chrome DevTools MCP provider already mounted
 
 Supported task actions are opening observed HTTP(S) links, clicking observed controls, filling ordinary text fields and submitting recognized GET search fields. Generic buttons and ordinary form edits require confirmation. Credentials, file uploads, downloads, arbitrary JavaScript and arbitrary URLs are not model tools. Link classification is a heuristic, not proof of business safety: a read-looking GET link can still have side effects. Do not use this prototype to infer hidden rules or experiment on irreversible internal workflows.
 
-The first Linux version does not attach existing personal Chrome sessions, operate other desktop applications, infer webcam gaze, speak, or provide a general vision model. Canvas, custom widgets, some PDFs and cross-origin frames may not be readable or operable. General Chrome/Edge parity and production business-system evaluation remain future work. The older [Windows baseline](README.windows.md) is retained as historical reference, not a claim of 0.4.0 compatibility.
+The current Linux version supports the explicitly authorized Chrome attachment described above. Other desktop applications, webcam gaze, speech and a general vision model remain unimplemented. Canvas, custom widgets, some PDFs and cross-origin frames may not be readable or operable. General Chrome/Edge parity and production business-system evaluation remain future work. The older [Windows baseline](README.windows.md) is retained as historical reference, not a claim of 0.4.0 compatibility.
 
 ## Data, development and verification
 

@@ -1,31 +1,33 @@
 # Recommended next development tasks
 
-Updated 25 October 2026. The starting point is Ubuntu SAGE 0.5.0, documented in the [P0 contract](../prototypes/aoi-companion/LLM_INTENTION_P0.md) and [verification record](../prototypes/aoi-companion/verification/P0.md). The [detailed English specification](design/SAGE-Web_agent_spec_en.md) remains the design reference.
+Updated 27 October 2026. Follow the [interaction decision](decisions/2026-10-27-selective-guidance.md), [document-guided portal scenario](scenarios/document-guided-portals.md) and [detailed specification](design/SAGE-Web_agent_spec_en.md). The existing DeepSeek browser loop supports the next newcomer prototype. Broader automation is deferred unless it blocks a selected scenario. Real form tests remain preview-only: no saving/submission, with unknown/default values preserved.
 
-These priorities continue the LLM and intention work. They do not authorize real form submission or draft saving. Unknown information remains blank/default. Use synthetic fixtures for broader mutation experiments and keep live portal values and traces outside Git.
+## P0 — Useful guidance from incomplete goals
 
-## P0 — Make partial instructions lead to accurate field actions
+- [x] Add evidence-linked clarification choices, free-text answering and a defer control; retain the question while attention moves.
+- [x] Carry answers into the next turn, expose editable task information, and suppress already addressed questions and unproductive question chains.
+- [x] Distinguish visited, explained, explicitly understood and unresolved progress; allow correction and clearing without recovering deleted information from old dialogue.
+- [ ] Review minimum-information decisions on fresh portal/document tasks: whether the answer changes the next step, whether the question is answerable, and whether missing rules are identified as evidence gaps.
+- [ ] Improve goal refinement when users change direction in ordinary conversation. Current task text is editable; automatic semantic task replacement remains limited.
 
-- [ ] **LLM + intention: bind natural-language goals and clarifications to observed fields.** Keep separate records for the goal, confirmed facts, unknown values and unresolved decisions. Ask for one fact only when it changes the next correct action. Bind each proposed value to its source, field and current observation; never ask the user to resolve an unexplained institutional category. Accept ordinary language instead of requiring technical field names. Preserve existing values and skip an already satisfied edit when continuing a task.
-- [ ] **LLM + page grounding: read legacy/custom controls accurately.** Recover actual labels, options, dependencies and same-origin frame context. Distinguish application type from adjacent cluster/status fields, and enrollment from withdrawal. Do not infer choices from nearby text. When the evidence is insufficient, explain that gap and avoid trial selections.
+## P0 — Ground guidance in a document and the current page
 
-Acceptance example: an incomplete request for HPC access leads to one useful goal/fact question, then supported preview edits with independently checked readback. Unknown/default values remain unchanged, and no save/submit operation is dispatched. This should work from ordinary user input without a developer supplying hidden field mappings.
+- [ ] Build an invented guide/portal pair for a human-operated administrative workflow, with conditional routes, similar labels, source locations and missing-rule cases. Treat reimbursement as one motivating scenario, without copying the real guide or financial records.
+- [ ] Bind the next step to an applicable document excerpt and current-page evidence. Keep documentary rules, page state and user facts separate; expose the source/version and abstain on missing or conflicting rules.
+- [ ] Add and verify a local-only advisory route before any confidential reimbursement trial: local parsing/retrieval/inference, no private-content egress or cloud fallback, and no assistant write tools. Current 0.6.0 remains cloud-backed and does not meet this requirement.
 
-## P1 — Turn the prototype into a measurable guidance workflow
+## P1 — Complete and evaluate newcomer journeys
 
-- [ ] **Evaluation: build a reproducible task runner and reviewed trajectories.** Extend the current 13-case manifest with expected targets, minimum necessary facts and independent outcome checks. Separate development/debug cases from fresh held-out tasks. Record unnecessary clarifications, unsupported choices, field/default preservation, relevant references, Stop/stale-action failures, tool steps, latency and token usage/cost. The existing 40 tests are contract checks, not a user-study result.
-- [ ] **LLM: retrieve the right documentation section for the query.** Rank headings, code and parameter evidence by the user's question; retain source/version/freshness and link the supporting location. Evaluate citation relevance as well as valid IDs. Construct public searches only from allowed public terms, with no private portal URLs, field values or credentials.
-- [ ] **Intention: add a small editable progress panel and one restrained hint scenario.** Separate visited, explained, explicitly understood and unresolved states. Support correction and clearing. A silent hint must be dismissible, expire, respect same-topic suppression, and stay quiet during typing, clarification and execution. The current automatic-guidance interval does not satisfy this hint-policy goal.
+- [ ] Compare guide-plus-browser work with document-grounded SAGE guidance using fresh, reviewed synthetic tasks. Measure correctness, source applicability, switching, time, effort and control. The four informal reports of two-to-three-hour first attempts motivate this work; they are not a measured baseline.
+- [ ] Exercise HPC onboarding, one Registry workflow and an API documentation question from incomplete request through clarification, guidance and explicit delegation where requested. Use synthetic data; named live portal checks stay fill-only.
+- [ ] Add reviewed trajectories and held-out cases. Record useful/unnecessary questions, repeat burden, unsupported advice, field preservation, reference relevance, Stop behavior, latency and cost. Software checks and synthetic model calls do not establish human UX improvement.
+- [ ] Improve query-specific document references with relevant headings/code and source/version/freshness. Keep private portal data out of public searches.
+- [ ] Add one silent, dismissible proactive offer with expiry and same-topic suppression. Coordinate typing, clarification and execution; later coordinate speech states.
 
-Start with two or three representative workflows and collect reviewed traces before broadening coverage or introducing a more complex intention classifier. Defer cross-session memory until session-level inspection and deletion are reliable.
+## Deferred capability work
 
-## P2 — Add the second core experience and input channels
-
-- [ ] **Model platform:** validate a live Hugging Face candidate-discovery task. Given an incomplete query, establish only the constraints that change the result, then show candidate resources with model-card evidence for task, language, hardware and license fit. Do not download, train or claim unobserved benchmark performance. This is the proposed first experience; the current resource cards are synthetic.
-- [ ] **Speech:** begin with push-to-talk, an editable transcript and text fallback. Then add short TTS playback with local interruption and cancellation of stale speech. Preserve exact UI labels in transcripts and replies.
-- [ ] **Vision, after the camera arrives:** implement calibration and held-out AOI validation on the actual desktop, expose unavailable/uncertain estimates, and retain pointer/manual fallback. Measure target accuracy and correction cost before connecting gaze to the guidance loop. Gaze still grants no execution authority.
-- [ ] **Intention extension:** add opt-in cross-session summaries only after the progress panel works. Let users inspect, correct, export and clear the summaries; reacquire the current page instead of replaying stale coordinates or silently reopening private tabs.
-
-## Suggested next slice
-
-Prioritize the two P0 items together with a small repeatable evaluation set. Use the HPC application and one Registry workflow to prove: **ordinary-language goal → one necessary clarification → evidence-bound fields → verified preview → explicit remaining gaps**. Public documentation references are the next low-risk expansion. Camera delivery does not block any of this work.
+- [ ] Extend custom-control/iframe support and general natural-language field binding when a chosen journey is blocked.
+- [ ] Validate live Hugging Face candidate discovery using model-card evidence.
+- [ ] Add push-to-talk, editable transcription and short interruptible TTS.
+- [ ] After camera arrival, calibrate gaze and validate AOI estimates with pointer/manual fallback.
+- [ ] Add opt-in cross-session summaries after session-local inspection, correction and clearing have been evaluated.

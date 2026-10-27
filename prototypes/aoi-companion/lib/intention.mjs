@@ -15,13 +15,14 @@ export function createIntention(){
  return {
   state:()=>({selected,mode,modeLabel:MODE_LABELS[mode],origin,manualModeLocked:selected!=='auto',revision,decision:{...decision}}),
   select(value){if(!HELP_MODES.includes(value))throw new InputError('未知的帮助模式。');selected=value;mode=value==='auto'?'unknown':value;origin=value==='auto'?'default':'user';reason=value==='auto'?'恢复自动选择':'用户选择的帮助方式';revision++;decision={mode,depth:'brief',presentation:mode==='unknown'?'clarify':'answer',reason,executionAuthorized:false};return this.state();},
-  decide({question='',goal='',automatic=false,pageTitle=''}={}){
+  decide({question='',goal='',automatic=false,pageTitle='',continuation=false}={}){
    const explicit=!automatic?patterns.find(([,re])=>re.test(question)):undefined;
    const inferred=patterns.find(([,re])=>re.test(goal));
-   const next=explicit?.[0]||(selected!=='auto'?selected:inferred?.[0]||(/文档|documentation|API Docs/i.test(pageTitle)&&question?'reference':'unknown'));
-   const nextOrigin=explicit?'request':selected!=='auto'?'user':inferred?'goal':'default';
+   const continuing=continuation&&!automatic&&mode!=='unknown';
+   const next=explicit?.[0]||(selected!=='auto'?selected:continuing?mode:inferred?.[0]||(/文档|documentation|API Docs/i.test(pageTitle)&&question?'reference':'unknown'));
+   const nextOrigin=explicit?'request':selected!=='auto'?'user':continuing?'dialogue':inferred?'goal':'default';
    if(next!==mode||nextOrigin!==origin)revision++;
-   mode=next;origin=nextOrigin;reason=explicit?'当前问题明确要求这种帮助':selected!=='auto'?'沿用用户选择的帮助方式':inferred?'依据已说明的目标':'尚缺少能确定帮助方向的信息';
+   mode=next;origin=nextOrigin;reason=explicit?'当前问题明确要求这种帮助':selected!=='auto'?'沿用用户选择的帮助方式':continuing?'沿用当前对话的帮助方式':inferred?'依据已说明的目标':'尚缺少能确定帮助方向的信息';
    // An explicit new request may change a manual mode; passive observation cannot.
    if(explicit&&selected!=='auto')selected=next;
    decision={mode,depth:'brief',presentation:mode==='unknown'?'clarify':'answer',reason,executionAuthorized:false,

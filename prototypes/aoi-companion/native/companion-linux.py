@@ -38,7 +38,7 @@ def api(path, body=None):
     request = urllib.request.Request(ORIGIN + '/api/' + path, data=data,
         headers={'X-Sage-Token': TOKEN, 'Content-Type': 'application/json'})
     try:
-        with urllib.request.urlopen(request, timeout=48 if path == 'guide' else 15) as response:
+        with urllib.request.urlopen(request, timeout=48 if path in ('guide', 'clarification') else 15) as response:
             return json.load(response)
     except urllib.error.HTTPError as error:
         try:
@@ -74,10 +74,13 @@ class Companion(Gtk.Window):
         self.closed = False
         self.local_error = ''
         self.error_until = 0
+        self.question_id = None
 
         css = Gtk.CssProvider()
         css.load_from_data(b'''
         window { background-color: transparent; }
+        .task-dialog, .task-dialog box, .task-dialog viewport, .task-dialog scrolledwindow { background-color: #f6faff; background-image: none; }
+        .task-dialog textview, .task-dialog textview text { background-color: #ffffff; color: #19304d; caret-color: #19304d; }
         .panel { background: rgba(246,250,255,0.98); border: 1px solid #bfccdd; border-radius: 18px; padding: 12px; }
         label { color: #19304d; font-family: "Noto Sans CJK SC", sans-serif; font-size: 13px; }
         .title { font-size: 16px; font-weight: 600; }
@@ -135,6 +138,14 @@ class Companion(Gtk.Window):
         scroll.add(self.reply)
         panel.pack_start(scroll, False, False, 0)
 
+        self.question_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        self.choice_buttons = []
+        for index in range(3):
+            button = self.button(self.question_box, '', lambda _b, i=index: self.answer_choice(i))
+            self.choice_buttons.append(button)
+        self.skip_question = self.button(self.question_box, '暂不回答', lambda *_: self.answer_choice(skip=True))
+        panel.pack_start(self.question_box, False, False, 0)
+
         details = Gtk.Expander(label='下一步和依据')
         self.details_text = Gtk.Label()
         self.details_text.set_line_wrap(True)
@@ -165,6 +176,7 @@ class Companion(Gtk.Window):
         self.auto_button.set_active(True)
         self.auto_button.connect('toggled', self.automatic)
         row.pack_end(self.auto_button, False, False, 0)
+        self.progress_button = self.button(self.row(panel), '任务与进度', self.progress)
         row = self.row(panel)
         self.browser_button = self.button(row, '工作浏览器', self.open_browser)
         self.execute_button = self.button(row, '操作网页', self.delegate)
@@ -187,6 +199,7 @@ class Companion(Gtk.Window):
         self.show_all()
         self.approval.hide()
         self.return_button.hide()
+        self.question_box.hide()
         GLib.timeout_add(650, self.poll)
         GLib.timeout_add(4200, self.blink)
         GLib.idle_add(self.ready)
@@ -258,7 +271,7 @@ class Companion(Gtk.Window):
                 if path == 'browser/overview':
                     GLib.idle_add(self.sent)
             finally:
-                if path == 'guide':
+                if path in ('guide', 'clarification'):
                     GLib.idle_add(self.sent)
         threading.Thread(target=work, daemon=True).start()
         return False
@@ -296,12 +309,24 @@ class Companion(Gtk.Window):
             self.mode_combo.set_active_id(selected)
         self.mode_label.set_text(intention.get('modeLabel', '待明确'))
         guidance = state.get('guidance') or {}
+        journey = state.get('userState') or {}
+        question = journey.get('pending')
+        self.question_id = question.get('id') if question else None
+        self.question_box.set_visible(bool(question) and not self.show_execution and not state.get('paused'))
+        for index, button in enumerate(self.choice_buttons):
+            option = question['options'][index] if question and index < len(question.get('options', [])) else None
+            button.set_visible(bool(option))
+            if option:
+                button.set_label(option['label'])
+                button.set_tooltip_text(option['outcome'])
+            button.set_sensitive(not self.sending)
+        self.skip_question.set_sensitive(not self.sending)
         detail_lines = []
         if guidance.get('nextStep'):
             n = guidance['nextStep']
             detail_lines += ['下一步：' + n['instruction'], '预期看到：' + n['expectedObservation']]
         if guidance.get('clarification'):
-            detail_lines += [guidance['clarification']['question']]
+            detail_lines += ['为什么问：' + guidance['clarification']['neededFor']]
         for ref in guidance.get('references', []):
             detail_lines += ['依据：' + ref['label'] + ('\n' + ref['url'] if ref.get('url') else '')]
         if guidance.get('missing'):
@@ -325,19 +350,19 @@ class Companion(Gtk.Window):
             self.reply.set_text(execution.get('summary') or execution.get('note') or '正在准备操作…')
             self.source.set_text('任务：' + execution.get('task', '')[:110])
         else:
-            if state.get('reply'):
-                self.reply.set_text(state['reply'])
+            self.reply.set_text(state.get('reply') or '告诉我现在想完成什么，或点“帮我看看”查看当前页面。')
             if state.get('reply') and state.get('replyHistorical'):
                 self.source.set_text('刚才的回复 · ' + state.get('replyFor', ''))
             elif state.get('attention'):
                 self.source.set_text('关注 · ' + state['attention']['region']['label'])
             else:
                 self.source.set_text('打开工作浏览器后，鼠标停留可提供关注线索。')
-        self.entry.set_placeholder_text('回答上面的问题，继续当前测试…' if self.show_execution and execution.get('phase') == 'needs_user' else '说说你的目标，或接着问…')
+        self.entry.set_placeholder_text('回答上面的问题，或说明其他情况…' if question or (self.show_execution and execution.get('phase') == 'needs_user') else '说说你的目标，或接着问…')
         self.return_button.set_visible(self.show_execution and not busy)
         self.help_button.set_sensitive(not busy and not self.sending)
         self.send_button.set_sensitive(not busy and not self.sending)
         self.goal_button.set_sensitive(not busy)
+        self.progress_button.set_sensitive(not busy)
         self.browser_button.set_sensitive(not busy)
         self.execute_button.set_sensitive(not busy)
         self.stop_button.set_sensitive(busy)
@@ -360,10 +385,14 @@ class Companion(Gtk.Window):
         if self.show_execution and execution.get('phase') == 'needs_user':
             self.command('execution/resume', {'id': execution['id'], 'answer': text}, lambda _r: self.entry.set_text(''))
             return
+        if self.question_id and not self.show_execution:
+            self.sending = True
+            self.command('clarification', {'id': self.question_id, 'answer': text}, lambda _r: self.entry.set_text(''))
+            return
         self.show_execution = False
         self.sending = True
         def submit(_result=None):
-            self.command('guide', {'question': text, 'followup': bool(self.state.get('canFollowUp'))}, lambda _result: self.entry.set_text(''))
+            self.command('guide', {'question': text, 'followup': bool(self.state.get('canFollowUp')), 'currentPage': True}, lambda _result: self.entry.set_text(''))
             return False
         if not self.state.get('ready') and not self.state.get('canFollowUp'):
             self.command('browser/overview', {}, submit)
@@ -383,8 +412,77 @@ class Companion(Gtk.Window):
         else:
             self.command('browser/overview', {}, submit)
 
+    def answer_choice(self, index=None, skip=False):
+        if not self.question_id or self.sending:
+            return
+        self.sending = True
+        body = {'id': self.question_id, 'skip': skip}
+        if index is not None:
+            body['option'] = index
+        self.command('clarification', body)
+
+    def progress(self, *_):
+        journey = self.state.get('userState') or {}
+        self.command('compose', {'active': True}, quiet=True)
+        dialog = Gtk.Dialog(title='当前任务与进度', transient_for=self, modal=True)
+        dialog.get_style_context().add_class('task-dialog')
+        dialog.add_button('清空本轮', 10)
+        dialog.add_button('取消', Gtk.ResponseType.CANCEL)
+        dialog.add_button('保存修改', Gtk.ResponseType.OK)
+        dialog.set_default_size(490, 490)
+        scroll = Gtk.ScrolledWindow()
+        scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        box.set_margin_start(12)
+        box.set_margin_end(12)
+        box.set_margin_top(10)
+        box.set_margin_bottom(10)
+        scroll.add(box)
+        dialog.get_content_area().pack_start(scroll, True, True, 0)
+        self.label(box, '当前目标：' + (self.state.get('goal') or '尚未设置；可用主窗口的“目标”修改'), 'reply')
+        self.label(box, '你提供的信息（每行一项，可修改或删除；最多12项）', 'muted')
+        notes = Gtk.TextView()
+        notes.set_wrap_mode(Gtk.WrapMode.WORD_CHAR)
+        notes.set_size_request(450, 100)
+        notes.get_buffer().set_text('\n'.join(f['text'] for f in journey.get('facts', [])))
+        box.pack_start(notes, False, False, 0)
+        self.label(box, '页面进度：看过和听过解释，都不会自动算作理解。', 'muted')
+        topic_controls = []
+        for topic in journey.get('topics', []):
+            row = self.row(box)
+            label = Gtk.Label(label=topic['label'][:32])
+            label.set_xalign(0)
+            label.set_ellipsize(Pango.EllipsizeMode.END)
+            label.set_max_width_chars(25)
+            label.set_tooltip_text(topic['page'])
+            row.pack_start(label, True, True, 0)
+            combo = Gtk.ComboBoxText()
+            for key, title in [('visited','看过'),('explained','已解释'),('understood','我已理解'),('unresolved','仍有问题')]:
+                combo.append(key, title)
+            combo.set_active_id(topic['status'])
+            row.pack_end(combo, False, False, 0)
+            topic_controls.append((topic['id'], combo))
+        outstanding = [q for q in journey.get('questions', []) if q['status'] in ('pending', 'deferred')]
+        if outstanding:
+            self.label(box, '待解决：\n' + '\n'.join(q['question'] for q in outstanding[-3:]), 'muted')
+        if journey.get('nextStep'):
+            self.label(box, '建议的下一步：' + journey['nextStep']['instruction'] + '\n尚未验证完成。', 'muted')
+        self.label(box, '信息仅保留在本轮；生成指导时会发送给已配置的 DeepSeek。保存修改后会重新准备指导，删除的信息不会从旧对话补回。', 'muted')
+        dialog.show_all()
+        response = dialog.run()
+        buffer = notes.get_buffer()
+        raw = buffer.get_text(buffer.get_start_iter(), buffer.get_end_iter(), True)
+        topics = [{'id': key, 'status': combo.get_active_id()} for key, combo in topic_controls]
+        dialog.destroy()
+        self.command('compose', {'active': False}, quiet=True)
+        if response == 10:
+            self.command('progress', {'action': 'reset'})
+        elif response == Gtk.ResponseType.OK:
+            self.command('progress', {'action': 'update', 'revision': journey.get('revision', 0), 'facts': [line.strip() for line in raw.splitlines() if line.strip()], 'topics': topics})
+
     def prompt(self, title, initial='', placeholder=''):
         dialog = Gtk.Dialog(title=title, transient_for=self, modal=True)
+        dialog.get_style_context().add_class('task-dialog')
         dialog.add_button('取消', Gtk.ResponseType.CANCEL)
         dialog.add_button('确定', Gtk.ResponseType.OK)
         entry = Gtk.Entry()
@@ -407,6 +505,7 @@ class Companion(Gtk.Window):
 
     def delegate(self, *_):
         dialog = Gtk.Dialog(title='网页填写测试 · 不保存、不提交', transient_for=self, modal=True)
+        dialog.get_style_context().add_class('task-dialog')
         dialog.add_button('取消', Gtk.ResponseType.CANCEL)
         dialog.add_button('开始', Gtk.ResponseType.OK)
         box = dialog.get_content_area()

@@ -64,6 +64,8 @@ export async function startServer({ controller, executor, browser, root, port = 
       if (path === "/api/help-mode") { executor?.stop(); return send(200,controller.helpMode(body.mode)); }
       if (path === "/api/goal") { executor?.stop(); return send(200, controller.goal(body.goal)); }
       if (path === "/api/compose") return send(200, controller.compose(body.active));
+      if (path === "/api/progress") return send(200, controller.progress(body));
+      if (path === "/api/clarification") return send(200, await controller.clarify(body));
       if (path === "/api/guide") return send(200, await controller.ask(body));
       if (path === "/api/pause") { if (body.paused === true) executor?.stop(); return send(200, controller.pause(body.paused)); }
       if (path === "/api/desktop") { await onOpenDesktop(); return send(200, { opened: true }); }
