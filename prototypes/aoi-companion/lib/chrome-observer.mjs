@@ -44,7 +44,8 @@ export const PAGE_EVIDENCE = `() => {
    if(!e.checkVisibility())continue;
    const field=e.matches('input,textarea,select');
    const label=(field?(e.labels?.[0]?.innerText||e.name||e.getAttribute('aria-label')):(e.innerText||e.getAttribute('aria-label')||e.closest('[title]')?.title)||'').trim().slice(0,160);
-   if(!label||seen.has(label))continue;seen.add(label);
+   const identity=(field?'field':e.tagName)+'|'+label;
+   if(!label||seen.has(identity))continue;seen.add(identity);
    const heading=/^H[1-4]$/.test(e.tagName),anchor=e.id||e.closest('[id]')?.id||'';
    let url=e.tagName==='A'?e.href:d.location.href;
    try{const u=new URL(url);if(!['http:','https:'].includes(u.protocol))continue;u.search='';u.hash=anchor&&!e.matches('a')?anchor:u.hash;url=u.href;}catch{continue;}

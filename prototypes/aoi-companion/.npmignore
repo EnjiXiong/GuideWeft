@@ -1,0 +1,6 @@
+# Keep generated vision-assets in the installable package even though Git ignores them.
+.runtime/
+node_modules/
+test/
+*.log
+*.diagnostic

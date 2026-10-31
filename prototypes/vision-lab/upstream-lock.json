@@ -1,0 +1,72 @@
+{
+  "repository": "RedForestAI/WebEyeTrack",
+  "commit": "75fbd2f5f784f2eb3a39675a8dcbf1b01c697f1c",
+  "retrievedDate": "2026-10-28",
+  "files": [
+    {
+      "path": "LICENSE",
+      "gitBlobSha": "c7cac08da6d94238f7de9e041ac4bede06b7a2b5",
+      "size": 1103
+    },
+    {
+      "path": "js/examples/minimal-example/public/web/group1-shard1of1.bin",
+      "gitBlobSha": "4934aeb0740d32a2b02d952d2d6ce8f229ba36b6",
+      "size": 624072
+    },
+    {
+      "path": "js/examples/minimal-example/public/web/model.json",
+      "gitBlobSha": "7963db6c21ef15c8d1ede988503b420960981d25",
+      "size": 44988
+    },
+    {
+      "path": "js/src/BlazeGaze.ts",
+      "gitBlobSha": "f424587c41a7f9c14469436ebe202c5ec1a2b83d",
+      "size": 1649
+    },
+    {
+      "path": "js/src/FaceLandmarkerClient.ts",
+      "gitBlobSha": "1e900e11d252849b9e63a8f837c9a6bb298dbb5a",
+      "size": 1212
+    },
+    {
+      "path": "js/src/FacemeshDatas.ts",
+      "gitBlobSha": "b32d8dcca978bce53ddbfea05ad499e10040f858",
+      "size": 92768
+    },
+    {
+      "path": "js/src/WebEyeTrack.ts",
+      "gitBlobSha": "387a080d4344e6b267b4fbdb119f6e7e9bb4dd1e",
+      "size": 16933
+    },
+    {
+      "path": "js/src/types.ts",
+      "gitBlobSha": "967b2658e98a81cbabeaa6fc3ca010eba618b5a2",
+      "size": 962
+    },
+    {
+      "path": "js/src/utils/filter.ts",
+      "gitBlobSha": "483aad3bae9e91b8f040bfab2d06c675adb1512b",
+      "size": 1581
+    },
+    {
+      "path": "js/src/utils/mathUtils.ts",
+      "gitBlobSha": "724d71a0caca0738b973140d1122e863acdc9d2d",
+      "size": 22034
+    },
+    {
+      "path": "js/src/utils/misc.ts",
+      "gitBlobSha": "403474672ded232f4ca681ce88a12fdf1d187b9f",
+      "size": 888
+    },
+    {
+      "path": "js/src/utils/safeSVD.ts",
+      "gitBlobSha": "bb18fb200fee5756838df80a310896e63068c477",
+      "size": 552
+    },
+    {
+      "path": "python/webeyetrack/model_weights/face_landmarker_v2_with_blendshapes.task",
+      "gitBlobSha": "c50c845d113e02ac6e3627b8121db7fb9a35bb4b",
+      "size": 3758596
+    }
+  ]
+}

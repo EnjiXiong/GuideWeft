@@ -1,7 +1,10 @@
 import {readFile} from 'node:fs/promises';
 import { randomUUID, createHash } from 'node:crypto';
 import { PAGE_STATE, POINTER_OBSERVER, PAGE_OVERVIEW, PAGE_EVIDENCE } from './chrome-observer.mjs';
+import {taskTargetScript} from './task-cue.mjs';
+import {actionPolicy} from './browser-rules.mjs';
 import { InputError } from './attention.mjs';
+import {GAZE_FRAME,frameIdentity,gazePointScript,calibrationTargetScript} from './gaze-observer.mjs';
 
 const PREFIX='mcp__chrome-devtools-mcp__';
 const ALLOWED=new Set(['new_page','list_pages','select_page','navigate_page','take_snapshot','evaluate_script','click','fill','press_key']);
@@ -19,10 +22,11 @@ export function pagesIn(text) {
 export function createChromeCarrier(ctx,root,controller,{NativeToolExecutor,McpClient,createScope}) {
  let mcpScope,handle,opening,closing,abort,queue=Promise.resolve(),pageId,busy=false,paused=false,polling=false,pollDone=Promise.resolve(),timer;
  let status={connected:false,pageTitle:'',url:'',error:''};
+ let attentionSource=()=> 'pointer';
  const permits=new Set(),ownedPages=new Set();
  const attached=process.env.SAGE_BROWSER_ATTACHED==='1';
  const initialUrl=process.env.SAGE_BROWSER_START_URL||'https://www.bing.com/';
- let beforeActionPages=new Set();
+ let beforeActionPages=new Set(),taskSnapshot=null;
  async function ensure() {
   if(closing)throw new Error('工作浏览器正在关闭。');
   if(handle)return;
@@ -88,7 +92,7 @@ export function createChromeCarrier(ctx,root,controller,{NativeToolExecutor,McpC
   try {
    const id=await selected(undefined,true);
    const meta=evaluation(await call('evaluate_script',{pageId:id,function:POINTER_OBSERVER,waitForStableDom:false}));
-   if(busy||paused||controller.state().paused)return;
+   if(busy||paused||controller.state().paused||attentionSource()==='gaze')return;
    if(meta){meta.evidence=evaluation(await call('evaluate_script',{pageId:id,function:PAGE_EVIDENCE,waitForStableDom:false}));status={...status,pageTitle:meta.title,url:meta.url,error:''};controller.attention(attention(meta));}
    else controller.clear({adapter:'chrome-cdp'});
   } catch(error){status.error='网页关注暂不可用；可重新打开工作浏览器。';controller.clear({adapter:'chrome-cdp'});}
@@ -98,28 +102,56 @@ export function createChromeCarrier(ctx,root,controller,{NativeToolExecutor,McpC
  return {
   call,selected,
   state:()=>({...status}),
-  async open(value={}){
+  setAttentionSource(getSource){attentionSource=getSource;},
+  async gazeContext(){
+   if(!handle||busy||paused||controller.state().paused)throw new InputError('工作浏览器当前不可用于关注输入。');
+   const id=await selected();
+   const meta=evaluation(await call('evaluate_script',{pageId:id,function:GAZE_FRAME,waitForStableDom:false}));
+   if(!meta?.focused||!meta?.visible)throw new InputError('请将目标工作页面置于前台。');
+   return frameIdentity(meta,id);
+  },
+  async gazePoint(target,point,radius){
+   if(!handle||busy||paused||controller.state().paused)return null;
+   const id=await selected();if(id!==target.pageId)return null;
+   const meta=evaluation(await call('evaluate_script',{pageId:id,function:gazePointScript(point,radius),waitForStableDom:false}));
+   if(!meta||frameIdentity(meta,id).frameKey!==target.frameKey||frameIdentity(meta,id).layoutKey!==target.layoutKey)return null;
+   const result=attention(meta,'gaze');
+   // Page evidence is bounded and read again only for an accepted coarse region.
+   meta.evidence=evaluation(await call('evaluate_script',{pageId:id,function:PAGE_EVIDENCE,waitForStableDom:false}));
+   const after=evaluation(await call('evaluate_script',{pageId:id,function:GAZE_FRAME,waitForStableDom:false}));
+   if(busy||paused||!after?.focused||!after?.visible||frameIdentity(after,id).layoutKey!==target.layoutKey)return null;
+   result.page.evidence=meta.evidence;return result;
+  },
+  async gazeTarget(target,point,owner){
+   if(!handle||busy||paused)return false;
+   const id=await selected();if(id!==target.pageId)return false;
+   const meta=evaluation(await call('evaluate_script',{pageId:id,function:GAZE_FRAME,waitForStableDom:false}));
+   if(point!==null&&(!meta.focused||!meta.visible||frameIdentity(meta,id).frameKey!==target.frameKey))return false;
+   await call('evaluate_script',{pageId:id,function:calibrationTargetScript(point,owner),waitForStableDom:false});return true;
+  },
+  async open(value={},signal){
+   signal?.throwIfAborted();
    if(busy)throw new InputError('正在操作网页，请先停止任务。','EXECUTION_BUSY',409);
    if(closing)await closing;
    let id;
-   if(attached && (!pageId||value.newTab)){
+   if(value.newTab || (attached && !pageId)){
     const url=new URL(value.url||initialUrl);
     if(!['http:','https:'].includes(url.protocol)||url.username||url.password)throw new InputError('请输入 HTTP/HTTPS 网页地址。');
-    const before=new Set(pagesIn(await call('list_pages')).map(p=>p.id));
-    const pages=pagesIn(await call('new_page',{url:url.href}));
+    const before=new Set(pagesIn(await call('list_pages',{},signal)).map(p=>p.id));
+    const pages=pagesIn(await call('new_page',{url:url.href},signal));
     const created=pages.filter(p=>!before.has(p.id));
     if(created.length!==1)throw new InputError('无法唯一识别新建测试标签页。');
     id=pageId=created[0].id;ownedPages.add(id);
    }else{
-    const wasOpen=!!handle;id=await selected();
+    const wasOpen=!!handle;id=await selected(signal);
     if(!wasOpen||value.url){
      const url=new URL(value.url||initialUrl);
      if(!['http:','https:'].includes(url.protocol)||url.username||url.password)throw new InputError('请输入 HTTP/HTTPS 网页地址。');
-     await call('navigate_page',{pageId:id,type:'url',url:url.href});
+     await call('navigate_page',{pageId:id,type:'url',url:url.href},signal);
     }
    }
-   await call('select_page',{pageId:id,bringToFront:true});
-   const meta=evaluation(await call('evaluate_script',{pageId:id,function:PAGE_STATE,waitForStableDom:false}));
+   await call('select_page',{pageId:id,bringToFront:true},signal);
+   const meta=evaluation(await call('evaluate_script',{pageId:id,function:PAGE_STATE,waitForStableDom:false},signal));
    status={connected:true,pageTitle:meta.title,url:meta.url,error:''};return this.state();
   },
   async overview(){
@@ -128,10 +160,47 @@ export function createChromeCarrier(ctx,root,controller,{NativeToolExecutor,McpC
    const id=await selected();
    const meta=evaluation(await call('evaluate_script',{pageId:id,function:PAGE_OVERVIEW,waitForStableDom:false}));
    meta.evidence=evaluation(await call('evaluate_script',{pageId:id,function:PAGE_EVIDENCE,waitForStableDom:false}));
+   taskSnapshot={id,meta,attention:attention(meta,'manual')};
    if(meta.evidence.length)meta.text += '\n'+meta.evidence.map(e=>e.label).join('\n');
    meta.text=meta.text.slice(0,2400);
    if(!meta.text)throw new InputError('当前页没有可读取的文字。');
    controller.attention(attention(meta,'manual'));return controller.state();
+  },
+  async taskPage(){
+   if(!handle)throw new InputError('请先打开任务页面。');
+   const id=await selected();
+   const meta=evaluation(await call('evaluate_script',{pageId:id,function:PAGE_STATE,waitForStableDom:false}));
+   return {key:JSON.stringify([id,meta.url,meta.epoch]),pageTitle:meta.title};
+  },
+  async clearTaskCue(){
+   if(!handle||!taskSnapshot)return;
+   await call('evaluate_script',{pageId:taskSnapshot.id,function:taskTargetScript({clear:true}),waitForStableDom:false});
+  },
+  async taskTarget(value,options={},signal){
+   if(busy||paused||controller.state().paused)throw new InputError('页面当前不可定位。');
+   const snapshot=taskSnapshot,index=/^p(\d+)$/.exec(value.targetId||'');
+   if(!snapshot||snapshot.attention.page.id!==value.pageId||!index||!snapshot.meta.evidence[Number(index[1])])
+    throw new InputError('页面依据已过期，请刷新当前步骤。','STALE_TARGET',409);
+   const id=await selected(signal);if(id!==snapshot.id)throw new InputError('任务标签页已变化。');
+   const target=snapshot.meta.evidence[Number(index[1])];
+   const result=evaluation(await call('evaluate_script',{pageId:id,function:taskTargetScript({
+    url:snapshot.meta.url,epoch:snapshot.meta.epoch,target,...options}),waitForStableDom:false},signal));
+   if(result.error)throw new InputError('目标已变化、不唯一或不在当前视口，请刷新步骤或手动定位。','STALE_TARGET',409);
+   return result;
+  },
+  async taskCue(value,signal){
+   if(value.scroll)await call('select_page',{pageId:await selected(signal),bringToFront:true},signal);
+   return this.taskTarget(value,{scroll:!!value.scroll},signal);
+  },
+  async openTaskTarget(value,signal){
+   const meta=await this.taskTarget(value,{inspect:true},signal);
+   signal?.throwIfAborted();
+   const policy=actionPolicy('click',meta,meta.pageUrl);
+   if(policy.operation!=='navigate'||policy.approval||/save|submit|delete|create|logout|token|password/i.test(new URL(policy.url).pathname+new URL(policy.url).search))
+    throw new InputError('该目标不是可直接打开的普通页面链接，请在网页中自行处理。');
+   await this.clearTaskCue();
+   signal?.throwIfAborted();
+   return this.open({url:policy.url,newTab:true},signal);
   },
   async beforeAction(signal){beforeActionPages=new Set(pagesIn(await call('list_pages',{},signal)).map(p=>p.id));},
   async afterAction(signal){

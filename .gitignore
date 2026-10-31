@@ -31,3 +31,10 @@ prototypes/aoi-companion/verification/native-capture.json
 prototypes/aoi-companion/verification/browser-probe.json
 .DS_Store
 Thumbs.db
+
+# Reproducible gaze-provider downloads and generated browser bundles
+prototypes/vision-lab/vendor/
+prototypes/vision-lab/public/
+prototypes/vision-lab/artifacts/
+prototypes/vision-lab/private-data/
+prototypes/aoi-companion/vision-assets/

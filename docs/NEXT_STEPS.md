@@ -1,35 +1,38 @@
-# Recommended next development tasks
+# Next development tasks
 
-Updated 27 October 2026. Follow the [interaction decision](decisions/2026-10-27-selective-guidance.md), [document-guided portal scenario](scenarios/document-guided-portals.md) and [detailed specification](design/SAGE-Web_agent_spec_en.md). The existing DeepSeek browser loop supports the next newcomer prototype. Broader automation is deferred unless it blocks a selected scenario. Real form tests remain preview-only: no saving/submission, with unknown/default values preserved.
+Updated 1 November 2026. Follow the [task-completion decision](decisions/2026-11-01-task-completion.md) and the revised four GitHub issues. Correct task completion time and effort are the main outcome.
 
-## P0 — Useful guidance from incomplete goals
+## Current increment
 
-- [x] Add evidence-linked clarification choices, free-text answering and a defer control; retain the question while attention moves.
-- [x] Carry answers into the next turn, expose editable task information, and suppress already addressed questions and unproductive question chains.
-- [x] Distinguish visited, explained, explicitly understood and unresolved progress; allow correction and clearing without recovering deleted information from old dialogue.
-- [ ] Review minimum-information decisions on fresh portal/document tasks: whether the answer changes the next step, whether the question is answerable, and whether missing rules are identified as evidence gaps.
-- [ ] Improve goal refinement when users change direction in ordinary conversation. Current task text is editable; automatic semantic task replacement remains limited.
+SAGE 0.8.0 introduces unified task intake, bounded titled guide excerpts, separate document/page evidence, a compact current-step card, attributed user confirmations, fresh top-level target rectangles and ordinary-link opening followed by guidance. The avatar can be shown/hidden independently. See [verification](../prototypes/aoi-companion/verification/TASK_FLOW.md) for the tested scope.
 
-## P0 — Ground guidance in a document and the current page
+## P0 — Complete and harden a useful task journey
 
-- [ ] Build an invented guide/portal pair for a human-operated administrative workflow, with conditional routes, similar labels, source locations and missing-rule cases. Treat reimbursement as one motivating scenario, without copying the real guide or financial records.
-- [ ] Bind the next step to an applicable document excerpt and current-page evidence. Keep documentary rules, page state and user facts separate; expose the source/version and abstain on missing or conflicting rules.
-- [ ] Validate document-guided interaction through the configured API using synthetic or authorized de-identified material. Keep financial actions human-operated and make the model data boundary clear.
+- Review fresh guide-to-field/material mappings and missing/conflicting rules. Citation IDs alone do not prove semantic support.
+- Expand the invented guide/portal pair with alternative routes and matched tasks; add a no-guide case.
+- Validate task correction/deletion, Stop, pending questions across navigation and active typing.
+- Add independently observed completion only for explicitly supported fields and permitted data. The existing guidance observer does not read input values; a user confirmation is not verified completion.
+- Add longer-document ingestion and retrieval only with real source/section locators and version/applicability checks. The current 3,000-character excerpt is a bounded first path.
+- Extend custom controls and embedded frames when a selected task needs them. Current task rectangles resolve unambiguous top-level DOM targets.
 
-## P1 — Complete and evaluate newcomer journeys
+## P0 — Speech within the same task
 
-- [ ] Compare guide-plus-browser work with document-grounded SAGE guidance using fresh, reviewed synthetic tasks. Measure correctness, source applicability, switching, time, effort and control. The four informal reports of two-to-three-hour first attempts motivate this work; they are not a measured baseline.
-- [ ] Exercise HPC onboarding, one Registry workflow and an API documentation question from incomplete request through clarification, guidance and explicit delegation where requested. Use synthetic data; named live portal checks stay fill-only.
-- [ ] Add reviewed trajectories and held-out cases. Record useful/unnecessary questions, repeat burden, unsupported advice, field preservation, reference relevance, Stop behavior, latency and cost. Software checks and synthetic model calls do not establish human UX improvement.
-- [ ] Improve query-specific document references with relevant headings/code and source/version/freshness. Keep private portal data out of public searches.
-- [ ] Add one silent, dismissible proactive offer with expiry and same-topic suppression. Coordinate typing, clarification and execution; later coordinate speech states.
+- Inspect and reuse the installed-version official Harness Voice Input / SenseVoice STT interfaces.
+- Add push-to-talk, an editable final transcript, mixed-language field names and text fallback.
+- Add short TTS synchronized with the current instruction, repeat and local Stop. Keep model generation and queued audio cancellation coordinated.
+- Keep provider interfaces replaceable. Voice cloning, automatic barge-in and local-model benchmarks are later options.
 
-## Deferred capability work
+## P1 — Evidence of efficiency
 
-- [ ] Optional, if time permits: explore local document processing or local inference. The course prototype assumes API access, not local model hardware or deployment expertise; this extension is not required for completion.
+- Compare website + guide with SAGE text + target cues; add a matched voice condition when usable.
+- Measure correct completion, failures, total time including model waits, errors/rework, page/document switches and unnecessary questions.
+- Use balanced order and fresh reviewed tasks. Report initial failures and corrections rather than only selected successful trajectories.
+- Confirm independent setup and interruption recovery on the declared desktop/browser configuration.
 
-- [ ] Extend custom-control/iframe support and general natural-language field binding when a chosen journey is blocked.
-- [ ] Validate live Hugging Face candidate discovery using model-card evidence.
-- [ ] Add push-to-talk, editable transcription and short interruptible TTS.
-- [ ] After camera arrival, calibrate gaze and validate AOI estimates with pointer/manual fallback.
-- [ ] Add opt-in cross-session summaries after session-local inspection, correction and clearing have been evaluated.
+## Optional camera and model work
+
+- Preserve WebEyeTrack and pointer/manual input. Measure actual camera preprocessing, frame rate, calibration and held-out AOI accuracy when hardware is available.
+- Explore gaze/facial-motion signals only with consent and task/self-report comparison. They are not emotion or intention ground truth.
+- Keep DeepSeek API as the baseline. Local/small-model exploration must not become a user hardware requirement; evaluate reliability, latency and deployment effort. A visual locator is a separate component from task reasoning.
+
+Live forms remain preview-only: no saving/submission, unknown/default values preserved. Financial actions remain human-operated. Keep private guides, raw participant records, runtime endpoints and credentials outside Git.

@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "status": "planned_not_measured",
+  "date": "2026-10-28",
+  "providers": [
+    {"id":"webeyetrack-frozen-affine","source":"https://github.com/RedForestAI/WebEyeTrack","revision":"75fbd2f5f784f2eb3a39675a8dcbf1b01c697f1c","role":"browser baseline","output":"centered normalized point; calibrated only to lab viewport","prepared":true,"live_validated":false},
+    {"id":"unigaze_b16_joint","source":"https://github.com/ut-vision/UniGaze","role":"research comparator","output":"gaze direction requiring screen mapping","training_domains":["ETH-XGaze","GazeCapture","MPIIGaze","EYEDIAP","Gaze360"],"prepared":false,"live_validated":false}
+  ],
+  "splits": {"unit":["subject","session","domain"],"separate_calibration_and_evaluation":true,"random_adjacent_frame_split":false,"disclose_pretraining_overlap":true},
+  "conditions":["illumination","background","glasses","head_pose","camera_position","camera_resolution","viewing_distance","display_geometry"],
+  "metrics": {
+    "engineering":["weights_load","face_pipeline_initialization","no_face_abstention","no_automatic_camera_request","stop_releases_tracks","geometry_invalidation"],
+    "gaze_direction":["angular_error_degrees_by_subject_and_domain","valid_frame_fraction"],
+    "screen_mapping":["median_error_css_px","p90_error_css_px","error_fraction_of_viewport_diagonal","calibration_seconds","mapping_failure_rate","inference_latency_ms"],
+    "application":["coarse_aoi_accuracy","aoi_coverage","abstention_rate","referent_corrections","unnecessary_interruptions","task_time","calibration_burden"]
+  },
+  "lab_only_provisional_gate": {"held_out_targets":5,"max_p90_error_fraction_of_diagonal":0.12,"minimum_dwell_ms":750,"is_statistical_confidence_bound":false,"justified_by_user_study":false},
+  "training_trigger":"A repeatable provider/domain failure after input, geometry, calibration and data-compatibility checks.",
+  "data_policy":{"auto_record_faces":false,"auto_export_gaze_traces":false,"upload_to_model_api":false,"gaze_authorizes_actions":false,"collect_personal_training_data_first":false}
+}

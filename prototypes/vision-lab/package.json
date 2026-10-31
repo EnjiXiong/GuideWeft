@@ -1,0 +1,21 @@
+{
+  "name": "sage-vision-preparation",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {"node": ">=22"},
+  "scripts": {
+    "fetch:upstream": "python3 scripts/fetch_upstream.py",
+    "build": "node scripts/build.mjs",
+    "build:plugin": "node scripts/build.mjs --integrated",
+    "test": "node --test test/*.test.mjs",
+    "smoke:model": "node scripts/model-smoke.mjs",
+    "start": "node scripts/serve.mjs"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "0.10.18",
+    "@tensorflow/tfjs": "4.22.0",
+    "ml-matrix": "6.12.1"
+  },
+  "devDependencies": {"esbuild": "0.28.2"}
+}

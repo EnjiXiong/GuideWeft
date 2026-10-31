@@ -1,7 +1,8 @@
+import {gazeQualityReady,boundedGazeQuality} from './gaze-quality.mjs';
 export const SOURCE_LABELS = Object.freeze({
   pointer: "鼠标停留（模拟）",
   manual: "手动指定",
-  gaze: "注视输入（外部适配器）",
+  gaze: "注视候选（需校准）",
 });
 
 export class InputError extends Error {
@@ -24,13 +25,15 @@ export function validateAttention(value, now = Date.now()) {
   const timestamp = value.timestamp;
   if (!Number.isFinite(timestamp) || now - timestamp > 6000 || timestamp > now + 1000)
     throw new InputError("关注事件已过期，请重新选择区域。", "STALE_ATTENTION");
-  const confidence = value.confidence;
-  if (!Number.isFinite(confidence) || confidence < 0 || confidence > 1)
+  const isWebEyeTrack=value.adapter==='webeyetrack'&&value.source==='gaze';
+  const confidence = isWebEyeTrack ? null : value.confidence;
+  if (!isWebEyeTrack && (!Number.isFinite(confidence) || confidence < 0 || confidence > 1))
     throw new InputError("confidence 必须在 0 到 1 之间。");
+  if(isWebEyeTrack&&!gazeQualityReady(value.quality))throw new InputError('注视候选缺少有效的独立校准验证。');
   const dwellMs = value.dwellMs;
   if (!Number.isFinite(dwellMs) || dwellMs < 0 || dwellMs > 3600000)
     throw new InputError("dwellMs 无效。");
-  if (value.adapter !== undefined && (!["windows-uia", "chrome-cdp"].includes(value.adapter) || value.source !== "pointer"))
+  if (value.adapter !== undefined && !isWebEyeTrack && (!["windows-uia", "chrome-cdp"].includes(value.adapter) || value.source !== "pointer"))
     throw new InputError("未知的网页读取适配器。");
   const rect = value.region?.rect;
   const outline = value.page?.outline;
@@ -41,6 +44,7 @@ export function validateAttention(value, now = Date.now()) {
   return {
     version: 1, source: value.source, timestamp, confidence, dwellMs,
     ...(value.adapter ? { adapter: value.adapter } : {}),
+    ...(isWebEyeTrack ? {quality:boundedGazeQuality(value.quality)} : {}),
     page: {
       id: text(value.page?.id, "页面 ID", 100),
       title: text(value.page?.title, "页面标题", 200),
@@ -71,13 +75,13 @@ export function attentionKey(a) {
 }
 
 export function attentionReady(a, now = Date.now()) {
-  return !!a && now - a.timestamp <= 6000 && a.confidence >= 0.6
-    && (a.source !== "pointer" || a.dwellMs >= 750);
+  return !!a && now - a.timestamp <= 6000
+    && (a.adapter==='webeyetrack' ? gazeQualityReady(a.quality)&&a.dwellMs>=750 : a.confidence>=0.6&&(a.source!=="pointer"||a.dwellMs>=750));
 }
 
 export const SYSTEM_PROMPT = `你是 SAGE 的大肥鱼，帮助第一次接触陌生、复杂或封闭网页系统的人建立操作路线并完成任务。用户可以还没有具体任务；这时帮助他找到与自身背景有关的入口、理解功能之间的关系。你的任务不是做区域文本的解释器。
 没有文档、没有互联网资料都不能成为无法开始帮助的理由。先使用当前可见的入口、页面状态、区域提示、用户目标和进度。只给能从这些证据支持的指导，不编造内部业务规则。可见入口摘要不保证覆盖整页，未列出不代表不存在。
-判断顺序：用户明确说的目标和本轮回答 > 最近对话 > 同页最近关注内容 > 页面标题和当前区域。把鼠标停留当作弱线索，不等同于眼动、困惑或已确认的意图。
+判断顺序：用户明确说的目标和本轮回答 > 最近对话 > 同页最近关注内容 > 页面标题和当前区域。把鼠标停留当作弱线索，不等同于眼动、困惑或已确认的意图。校准后的注视候选也只是目标区域的线索；它不证明用户困惑、理解了内容或授权操作。
 当上下文足以支持一种明显更合理的需求，直接提供解决当前这一步所需的信息、区别或建议，不先问“需要解释吗”。只推进一步，不一次展开完整教程。
 当存在会导致明显不同答案的关键歧义，先问一个具体短问题，必要时给两个自然的选项。不要先机械解释整段，再附上问题。用户回答后沿用答案直接推进；不要重复问已知道的事，不要每轮都以提问结尾。
 例如：新手在模型平台说明自己想找文本分类模型，应帮助他对照任务标签和输入限制选择入口，不先解释“模型卡是一段说明”。在内网报销页，若目标是开始一份申请且页面已显示“新建申请”，就指出这个入口和当前必要准备；若页面没有说明某财务类别该选哪项，不轮流试选，应只询问决定该项的必要信息。
@@ -105,10 +109,12 @@ export function buildInput(a, question, context = {}) {
     contextView: context.view || "live",
     helpDecision: context.decision || null,
     userState: context.userState || null,
-    availableEvidence: [{id:"region",label:a.region.label,text:a.region.excerpt||"",kind:"current-region"},...(a.page.evidence||[])],
+    taskProgress: context.taskProgress || null,
+    availableEvidence: [{id:"region",label:a.region.label,text:a.region.excerpt||"",kind:"current-region"},...(a.page.evidence||[]),...(context.extraEvidence||[])],
     evidence: {
       source: a.source, sourceLabel: SOURCE_LABELS[a.source],
       confidence: a.confidence, dwellMs: a.dwellMs,
+      ...(a.quality?{gazeQuality:a.quality}:{}),
       pageTitle: a.page.title, regionLabel: a.region.label,
       visiblePageOutline: a.page.outline || [],
       regionText: a.region.excerpt || "未提供区域文字，不能推断屏幕内容。",

@@ -1,6 +1,8 @@
 # SAGE · AOI Companion
 
-**Ubuntu prototype 0.6.0** connects a native whale character to DeepSeek Harness and its official Chrome DevTools browser provider. It helps newcomers progress through unfamiliar or closed websites using visible evidence, a stated goal and short dialogue. Mouse dwell is the current attention signal; webcam gaze and speech are not implemented.
+> **1 November 2026 / 0.8.0:** The desktop now opens a compact task window. Use 开始任务 for goal + URL + optional titled guide excerpt, 方框定位 for a current target, 打开此入口 for an observed ordinary link, and 我已完成，继续 for attributed user confirmation. Show/hide the whale under settings. Speech and independent form verification remain open. Read the current task-completion decision and verification/TASK_FLOW.md; older instructions below describe the retained 0.7.0 capability.
+
+**Ubuntu prototype 0.7.0** connects a native whale character to DeepSeek Harness and its official Chrome DevTools browser provider. It helps newcomers progress through unfamiliar or closed websites using visible evidence, a stated goal and short dialogue. Mouse dwell remains the default attention signal. WebEyeTrack's model, lifecycle, calibration workflow and guarded AOI adapter are integrated; live gaze accuracy awaits camera hardware. Speech is not implemented.
 
 The [selective-guidance update](../../docs/decisions/2026-10-27-selective-guidance.md) adds answer choices, deferred questions and editable session progress.
 
@@ -24,6 +26,9 @@ export DSH_HOME=/path/to/private/sage-runtime
 mkdir -p "$DSH_HOME"
 chmod 700 "$DSH_HOME"
 npm install --prefix .runtime/build-tools --no-audit --no-fund esbuild@0.25.12
+npm --prefix ../vision-lab ci --ignore-scripts --no-audit --no-fund
+npm --prefix ../vision-lab run fetch:upstream
+npm --prefix ../vision-lab run build:plugin
 npm run build:host
 ./scripts/harness-linux.sh plugin --profile web add "file:$PWD"
 ./scripts/harness-linux.sh
@@ -51,7 +56,7 @@ Allow Chrome's connection prompt for SAGE. Reuse the persistent connection for c
 
 ## Use
 
-The Harness page exposes **Open character / End character / Stop web task** controls. The native window currently uses Chinese labels:
+The Harness page exposes **Open character / End character / Stop web task** and a **Vision input** menu. The native window currently uses Chinese labels. **视觉输入** opens the integrated provider page, **停止视觉** releases its session and **鼠标模式** restores pointer preference. Model-only loading does not request a camera or switch input. See the [vision workflow](../vision-lab/README.md) for work-page calibration and the camera-free checks.
 
 1. **工作浏览器** accepts a target URL. Attached mode creates a SAGE test tab in the authorized Chrome session; isolated mode uses its own Chrome profile.
 2. Set **目标** to what you want to accomplish; the first explicit request can also establish this task text. Hold the mouse over visible text or a control for about two seconds. Automatic guidance gives a short useful next step or one necessary question.
@@ -73,7 +78,7 @@ The working backend is the official Chrome DevTools MCP provider already mounted
 
 Supported task actions are opening observed HTTP(S) links, clicking observed controls, filling ordinary text fields and submitting recognized GET search fields. Generic buttons and ordinary form edits require confirmation. Credentials, file uploads, downloads, arbitrary JavaScript and arbitrary URLs are not model tools. Link classification is a heuristic, not proof of business safety: a read-looking GET link can still have side effects. Do not use this prototype to infer hidden rules or experiment on irreversible internal workflows.
 
-The current Linux version supports the explicitly authorized Chrome attachment described above. Other desktop applications, webcam gaze, speech and a general vision model remain unimplemented. Canvas, custom widgets, some PDFs and cross-origin frames may not be readable or operable. General Chrome/Edge parity and production business-system evaluation remain future work. The older [Windows baseline](README.windows.md) is retained as historical reference, not a claim of 0.4.0 compatibility.
+The current Linux version supports the explicitly authorized Chrome attachment described above. Webcam software integration is present, but live targeting accuracy, background capture performance and cross-condition robustness remain unmeasured. Other desktop applications, speech and screenshot-based page understanding remain unimplemented. Canvas, custom widgets, some PDFs and cross-origin frames may not be readable or operable. General Chrome/Edge parity and production business-system evaluation remain future work. The older [Windows baseline](README.windows.md) is retained as historical reference, not a claim of current Windows compatibility.
 
 ## Data, development and verification
 

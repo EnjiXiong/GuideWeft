@@ -16,7 +16,7 @@ await mkdir(join(root, "prompts"), { recursive: true });
 await writeFile(join(root, "prompts", "guidance.txt"), SYSTEM_PROMPT + "\n", {flag:"wx"}).catch(e=>{if(e.code!=="EEXIST")throw e;});
 await writeFile(join(root, "prompts", "execution.txt"), EXECUTION_PROMPT + "\n", {flag:"wx"}).catch(e=>{if(e.code!=="EEXIST")throw e;});
 const pkg = JSON.parse(await readFile(join(root, "package.json"), "utf8"));
-pkg.version = "0.6.0";
+pkg.version = "0.8.0";
 for (const name of Object.keys(pkg.exports)) if (name.startsWith("./host-runtime-")) delete pkg.exports[name];
 pkg.exports["."] = `./${file}`;
 pkg.exports[`./${entry}`] = `./${file}`;
@@ -24,6 +24,7 @@ pkg.exports[`./${entry}/locale/*.json`] = "./locale/*.json";
 pkg.exports[`./${entry}/icon`] = "./icon.svg";
 pkg.files = pkg.files.filter(name => !name.startsWith("host-runtime-"));
 pkg.files.push(file); if (!pkg.files.includes("prompts/")) pkg.files.push("prompts/");
+if (!pkg.files.includes('vision-assets/')) pkg.files.push('vision-assets/');
 pkg.scripts["build:host"] = "node scripts/build-host.mjs";
 await writeFile(join(root, "package.json"), JSON.stringify(pkg, null, 2) + "\n");
 // Update the Loader entry last, after the complete generation is present.

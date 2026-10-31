@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { mkdir, readFile, writeFile, rm } from "node:fs/promises";
+import { mkdir, readFile, writeFile, rm, access } from "node:fs/promises";
+import {spawn} from 'node:child_process';
 import { SYSTEM_PROMPT, buildInput, InputError } from "./lib/attention.mjs";
 import { message, collectStream } from "./lib/harness-messages.mjs";
 import { createController } from "./lib/controller.mjs";
@@ -15,15 +16,20 @@ import { NativeToolExecutor } from "@deepseek-ai/dsh-tool-executor-native";
 import { createChromeCarrier } from "./lib/chrome-carrier.mjs";
 import { createLinuxExecutor } from "./lib/linux-executor.mjs";
 import {STRUCTURED_GUIDANCE_PROMPT, validateGuidance} from "./lib/guidance.mjs";
+import {requestValidatedGuidance} from './lib/guidance-repair.mjs';
+import {createTaskFlow} from './lib/task-flow.mjs';
+import {createVision} from './lib/vision.mjs';
 
 export const name = "sage-aoi-companion";
 export const inject = ["llm", "agentDefaultModel", "sessions", "connection", "agents", "tools", "systemPrompt"];
 const root = dirname(fileURLToPath(import.meta.url));
 
 export async function apply(ctx) {
-  let desktop, bridge, control, browser, executor;
+  let desktop, bridge, control, browser, executor, vision, taskFlow;
   const controller = createController({
     async guide(attention, question, signal, context) {
+      const taskContext=taskFlow?.context()||{evidence:[],taskProgress:null};
+      context={...context,extraEvidence:taskContext.evidence,taskProgress:taskContext.taskProgress};
       const prior = await readFile(join(root, "prompts", "guidance.txt"), "utf8").catch(error => {
         if (error.code === "ENOENT") return SYSTEM_PROMPT;
         throw error;
@@ -45,39 +51,66 @@ export async function apply(ctx) {
         { surfaceOp: "append" });
       session.append("request/header", { header: { config: call.config }, reason: "initial" });
       await ctx.sessions.flush(session);
-      const result = await collectStream(call.stream({
-        ...call.config, messages: session.deriveMessages(), sessionId: session.id, signal,
-      }));
-      const { finish, content } = result;
-      session.append("assistant/message", {
-        turn: 0, step: 0,
-        message: message("assistant", content, { kind: "model", provider: route.provider, model: route.model }),
-        stream: result.records,
-      }, { surfaceOp: "append" });
-      await ctx.sessions.flush(session);
-      if (finish.kind === "error" || finish.kind === "aborted")
-        throw new InputError(`DeepSeek 未完成请求（${finish.failure?.code || finish.kind}），请检查模型设置。`, "MODEL_ERROR", 502);
-      const guidance=validateGuidance(result.text,{selection:attention,decision:context.decision});
+      const {result,guidance}=await requestValidatedGuidance({
+        signal,
+        async request(attempt){
+          const result=await collectStream(call.stream({
+            ...call.config,messages:session.deriveMessages(),sessionId:session.id,signal,
+          }));
+          session.append("assistant/message",{
+            turn:attempt,step:0,
+            message:message("assistant",result.content,{kind:"model",provider:route.provider,model:route.model}),
+            stream:result.records,
+          },{surfaceOp:"append"});
+          await ctx.sessions.flush(session);
+          if(result.finish.kind==="error"||result.finish.kind==="aborted")
+            throw new InputError("DeepSeek 未完成请求，请检查模型设置。","MODEL_ERROR",502);
+          return result;
+        },
+        validate:text=>validateGuidance(text,{selection:attention,decision:context.decision,extraEvidence:taskContext.evidence}),
+        async repair(error){
+          const repair={task:"Repair only the JSON schema of the previous response using the same supplied evidence. Return the complete corrected JSON, not prose. Do not add actions or invent sources.",
+            validationCode:error.code,allowedEvidenceIds:["region",...(attention.page.evidence||[]).map(e=>e.id),...taskContext.evidence.map(e=>e.id)],
+            rules:"sourceIds must be an array of at most 4 existing IDs everywhere, including each material. nextStep needs instruction, preconditions array, expectedObservation, sourceIds array, targetId (p-prefixed ID or null), materials array of {label,sourceIds}. clarification is null unless asking a necessary question. missing is [] or {field,blocking,handling:'leave_unchanged'} objects. If unsupported, use insufficient_evidence and nextStep:null. Keep the supplied help mode."};
+          session.append("user/message",message("user",[{type:"text",text:JSON.stringify(repair)}],{kind:"user"}),{surfaceOp:"append"});
+          // A same-series retry inherits the existing request/header envelope.
+          await ctx.sessions.flush(session);
+        },
+      });
       return {text:guidance.summary,guidance,model:route.model,usage:result.usage};
+
     },
   });
   if (process.platform === "linux") {
     browser = createChromeCarrier(ctx, root, controller, { NativeToolExecutor, McpClient, createScope });
     executor = createLinuxExecutor(ctx, root, browser, controller, { NativeToolExecutor });
   }
+  if(browser)taskFlow=createTaskFlow({controller,browser,executor});
+  const assetsAvailable=await access(join(root,'vision-assets','asset-manifest.json')).then(()=>true,()=>false);
+  vision=createVision({controller,browser,assetsAvailable});
+  browser?.setAttentionSource(()=>vision.state().activeSource);
+  async function openVision(){
+    if(!assetsAvailable)throw new InputError('请先构建并安装视觉资源。','VISION_ASSETS',409);
+    if(process.platform!=='linux')throw new InputError('当前视觉集成面向 Ubuntu。');
+    if(executor?.state().busy)throw new InputError('请先停止网页任务。');
+    await new Promise((resolve,reject)=>{
+      const child=spawn('xdg-open',[`${bridge.origin}/vision/#${bridge.token}`],{stdio:'ignore',detached:true});
+      child.once('error',reject);child.once('spawn',()=>{child.unref();resolve();});
+    });
+  }
   ctx.effect(() => async () => {
-    desktop?.close();
+    taskFlow?.close();vision?.close();desktop?.close();
     await executor?.close();
     await browser?.dispose();
     if (bridge) await bridge.close();
     await rm(join(root, ".runtime", "bridge.json"), { force: true });
   });
-  bridge = await startServer({ controller, executor, browser, root, onOpenDesktop: async () => control("open"), onCloseDesktop: async () => control("close") });
+  bridge = await startServer({ controller, executor, browser, vision, taskFlow, root, onOpenDesktop: async () => control("open"), onCloseDesktop: async () => control("close"),onOpenVision:openVision });
   desktop = desktopLauncher(root, bridge, () => {
-    executor?.stop(); controller.pause(true);
+    taskFlow?.stop();executor?.stop();vision?.stop(); controller.pause(true);
     void executor?.close().then(() => browser?.close()).catch(() => {});
   });
-  control = characterControls(controller, desktop, executor, browser);
+  control = characterControls(controller, desktop, executor, browser, vision,openVision);
   // Authenticated Harness RPC; no loopback token or model credential is sent to the client.
   registerCharacterRoute(ctx.connection, control);
   await mkdir(join(root, ".runtime"), { recursive: true });

@@ -38,7 +38,7 @@ def api(path, body=None):
     request = urllib.request.Request(ORIGIN + '/api/' + path, data=data,
         headers={'X-Sage-Token': TOKEN, 'Content-Type': 'application/json'})
     try:
-        with urllib.request.urlopen(request, timeout=48 if path in ('guide', 'clarification') else 15) as response:
+        with urllib.request.urlopen(request, timeout=100 if path.startswith('task/') or path in ('guide', 'clarification') else 15) as response:
             return json.load(response)
     except urllib.error.HTTPError as error:
         try:
@@ -52,7 +52,7 @@ def api(path, body=None):
 
 class Companion(Gtk.Window):
     def __init__(self):
-        super().__init__(title='SAGE · 大肥鱼')
+        super().__init__(title='SAGE · 任务指导')
         self.set_wmclass('sage-companion', 'SageCompanion')
         self.set_decorated(False)
         self.set_resizable(False)
@@ -94,7 +94,7 @@ class Companion(Gtk.Window):
         ''')
         Gtk.StyleContext.add_provider_for_screen(self.get_screen(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
         outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
-        outer.set_size_request(364, -1)
+        outer.set_size_request(390, -1)
         outer.set_margin_top(4)
         outer.set_margin_start(4)
         outer.set_margin_end(4)
@@ -103,7 +103,7 @@ class Companion(Gtk.Window):
         panel.get_style_context().add_class('panel')
         outer.pack_start(panel, False, False, 0)
         header = self.row(panel)
-        title = Gtk.Label(label='大肥鱼  ·  SAGE')
+        title = Gtk.Label(label='SAGE  ·  任务指导')
         title.get_style_context().add_class('title')
         title.set_xalign(0)
         drag = Gtk.EventBox()
@@ -112,7 +112,10 @@ class Companion(Gtk.Window):
         header.pack_start(drag, True, True, 0)
         self.pause_button = self.button(header, '暂停', self.pause)
         self.button(header, '结束', self.end)
-        mode_row = self.row(panel)
+        advanced = Gtk.Expander(label='设置与其他帮助')
+        advanced_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        advanced.add(advanced_box)
+        mode_row = self.row(advanced_box)
         self.mode_combo = Gtk.ComboBoxText()
         for key, label in [('auto','自动判断'),('overview','页面导览'),('concept','理解概念'),('compare','比较选择'),('steps','下一步'),('troubleshoot','排查问题'),('reference','查找依据')]:
             self.mode_combo.append(key, label)
@@ -120,12 +123,26 @@ class Companion(Gtk.Window):
         self.mode_combo.connect('changed', self.change_mode)
         mode_row.pack_start(self.mode_combo, False, False, 0)
         self.mode_label = self.label(mode_row, '待明确', 'muted')
-        self.source = self.label(panel, '先打开工作浏览器，再把鼠标停在想了解的区域。', 'muted')
+        self.source = self.label(panel, '点击“开始任务”，提供目标、网站和可选指南。', 'muted')
+
+        self.task_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        self.task_title = self.label(self.task_card, '当前步骤', 'title')
+        self.task_instruction = self.label(self.task_card, '', 'reply')
+        self.task_materials = self.label(self.task_card, '', 'muted')
+        self.task_progress_label = self.label(self.task_card, '', 'muted')
+        action_row = self.row(self.task_card)
+        self.locate_button = self.button(action_row, '方框定位', lambda *_: self.task_action('locate'))
+        self.open_target_button = self.button(action_row, '打开此入口', lambda *_: self.task_action('open'))
+        self.dismiss_button = self.button(action_row, '收起方框', lambda *_: self.command('task/dismiss', {}))
+        action_row = self.row(self.task_card)
+        self.completed_button = self.button(action_row, '我已完成，继续', lambda *_: self.task_action('progress', 'completed'))
+        self.blocked_button = self.button(action_row, '这步有问题', lambda *_: self.task_action('progress', 'blocked'))
+        panel.pack_start(self.task_card, False, False, 0)
 
         scroll = Gtk.ScrolledWindow()
         scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
-        scroll.set_min_content_height(106)
-        scroll.set_max_content_height(150)
+        scroll.set_min_content_height(58)
+        scroll.set_max_content_height(100)
         scroll.set_propagate_natural_height(True)
         self.reply = Gtk.Label(label='我会结合你的目标，帮你找到下一步。需要我操作网页时，请点“操作网页”。')
         self.reply.set_line_wrap(True)
@@ -146,7 +163,7 @@ class Companion(Gtk.Window):
         self.skip_question = self.button(self.question_box, '暂不回答', lambda *_: self.answer_choice(skip=True))
         panel.pack_start(self.question_box, False, False, 0)
 
-        details = Gtk.Expander(label='下一步和依据')
+        details = Gtk.Expander(label='依据与预期结果')
         self.details_text = Gtk.Label()
         self.details_text.set_line_wrap(True)
         self.details_text.set_max_width_chars(36)
@@ -169,20 +186,26 @@ class Companion(Gtk.Window):
         self.entry.connect('focus-out-event', lambda *_: self.command('compose', {'active': False}, quiet=True))
         panel.pack_start(self.entry, False, False, 0)
         row = self.row(panel)
-        self.help_button = self.button(row, '帮我看看', self.help)
+        self.help_button = self.button(row, '查看当前步骤', self.help)
         self.send_button = self.button(row, '发送', self.send)
-        self.goal_button = self.button(row, '目标', self.goal)
+        self.goal_button = self.button(row, '开始任务', self.start_task)
         self.auto_button = Gtk.CheckButton(label='自动')
         self.auto_button.set_active(True)
         self.auto_button.connect('toggled', self.automatic)
-        row.pack_end(self.auto_button, False, False, 0)
-        self.progress_button = self.button(self.row(panel), '任务与进度', self.progress)
-        row = self.row(panel)
+        self.row(advanced_box).pack_start(self.auto_button, False, False, 0)
+        self.progress_button = self.button(self.row(advanced_box), '用户信息与历史', self.progress)
+        row = self.row(advanced_box)
+        self.vision_button = self.button(row, '视觉输入', lambda *_: self.command('vision/open', {}))
+        self.pointer_button = self.button(row, '鼠标模式', lambda *_: self.command('vision/source', {'source': 'pointer'}))
+        self.vision_stop_button = self.button(row, '停止视觉', lambda *_: self.command('vision/stop', {}))
+        self.vision_source = self.label(advanced_box, '输入：鼠标模拟关注', 'muted')
+        row = self.row(advanced_box)
         self.browser_button = self.button(row, '工作浏览器', self.open_browser)
         self.execute_button = self.button(row, '操作网页', self.delegate)
-        self.stop_button = self.button(row, '停止', lambda *_: self.command('execution/stop', {}))
+        self.stop_button = self.button(self.row(panel), '停止', lambda *_: self.command('execution/stop', {}))
         self.stop_button.get_style_context().add_class('stop')
         self.return_button = self.button(self.row(panel), '返回指导', self.return_to_guidance)
+        panel.pack_start(advanced, False, False, 0)
         self.status = self.label(panel, '正在连接 Harness…', 'muted')
         # The existing atlas contains open/closed eyes side by side. Render one frame.
         atlas = GdkPixbuf.Pixbuf.new_from_file(str(ROOT / 'assets/idle-front.png'))
@@ -191,12 +214,18 @@ class Companion(Gtk.Window):
         self.frames = [atlas.new_subpixbuf(x * frame_width, 0, frame_width, frame_height).scale_simple(width, 210, GdkPixbuf.InterpType.BILINEAR) for x in range(2)]
         self.image = Gtk.Image.new_from_pixbuf(self.frames[0])
         image_box = Gtk.EventBox()
+        self.avatar_box = image_box
         image_box.set_visible_window(False)
         image_box.add(self.image)
         image_box.connect('button-press-event', self.drag)
         outer.pack_start(image_box, False, False, 0)
+        avatar_toggle = Gtk.CheckButton(label='显示大肥鱼')
+        avatar_toggle.connect('toggled', lambda b: self.avatar_box.set_visible(b.get_active()))
+        advanced_box.pack_start(avatar_toggle, False, False, 0)
         self.move(28, 85)
         self.show_all()
+        self.avatar_box.hide()
+        self.task_card.hide()
         self.approval.hide()
         self.return_button.hide()
         self.question_box.hide()
@@ -271,7 +300,7 @@ class Companion(Gtk.Window):
                 if path == 'browser/overview':
                     GLib.idle_add(self.sent)
             finally:
-                if path in ('guide', 'clarification'):
+                if path in ('guide', 'clarification') or path.startswith('task/'):
                     GLib.idle_add(self.sent)
         threading.Thread(target=work, daemon=True).start()
         return False
@@ -363,6 +392,10 @@ class Companion(Gtk.Window):
         self.send_button.set_sensitive(not busy and not self.sending)
         self.goal_button.set_sensitive(not busy)
         self.progress_button.set_sensitive(not busy)
+        self.vision_button.set_sensitive(not busy)
+        vision = state.get('vision') or {}
+        self.vision_source.set_text('输入：' + ('注视候选' if vision.get('activeSource') == 'gaze' else '鼠标模拟关注'))
+        self.vision_source.set_tooltip_text(vision.get('note', ''))
         self.browser_button.set_sensitive(not busy)
         self.execute_button.set_sensitive(not busy)
         self.stop_button.set_sensitive(busy)
@@ -371,6 +404,34 @@ class Companion(Gtk.Window):
             self.auto_button.set_active(state.get('automatic', True))
         note = execution.get('note', '') if busy else ('已暂停' if state.get('paused') else '正在思考…' if state.get('phase') == 'thinking' else state.get('error') or ('已连接 · DeepSeek' if (state.get('browser') or {}).get('connected') else '先打开工作浏览器'))
         self.status.set_text(self.local_error if time.monotonic() < self.error_until else note)
+        task = state.get('taskFlow') or {}
+        step = task.get('current') or {}
+        self.task_card.set_visible(bool(task.get('active')))
+        task_busy = bool(task.get('busy')) or busy or state.get('phase') == 'thinking'
+        if task.get('active'):
+            self.source.set_text('任务：' + task.get('goal', '')[:110])
+            self.task_title.set_text('当前步骤' if step else '准备当前步骤')
+            self.task_instruction.set_text(step.get('instruction') or task.get('note') or '正在读取页面…')
+            materials = [m['label'] for m in step.get('materials', [])]
+            missing = [m['field'] for m in step.get('missing', [])]
+            extra = ('需准备：' + '、'.join(materials)) if materials else ''
+            if missing:
+                extra += ('\n' if extra else '') + '尚缺：' + '、'.join(missing)
+            self.task_materials.set_text(extra)
+            status_label = {'needs_review':'待核对', 'blocked':'这步有问题', 'completed':'用户确认完成'}.get(step.get('status'), '等待指导')
+            self.task_progress_label.set_text(status_label + ' · 已记录 ' + str(len(task.get('completed', []))) + ' 项用户确认')
+            for b in [self.locate_button, self.completed_button, self.blocked_button]:
+                b.set_sensitive(bool(step) and not task_busy and not state.get('paused'))
+            self.locate_button.set_sensitive(bool(step.get('targetId')) and not task_busy and not state.get('paused'))
+            target = next((r for r in step.get('references', []) if r['id'] == step.get('targetId')), {})
+            self.open_target_button.set_visible(target.get('kind') == 'link')
+            self.open_target_button.set_sensitive(not task_busy and not state.get('paused'))
+            self.help_button.set_sensitive(not task_busy and not self.sending)
+            self.send_button.set_sensitive(not task_busy and not self.sending)
+            self.goal_button.set_sensitive(not task_busy)
+            if task.get('error'):
+                self.status.set_text(task['error'])
+        self.stop_button.set_sensitive(task_busy or bool(task.get('active')))
         return False
 
     def sent(self):
@@ -391,6 +452,9 @@ class Companion(Gtk.Window):
             return
         self.show_execution = False
         self.sending = True
+        if (self.state.get('taskFlow') or {}).get('active'):
+            self.command('task/refresh', {'question': text}, lambda _r: self.entry.set_text(''))
+            return
         def submit(_result=None):
             self.command('guide', {'question': text, 'followup': bool(self.state.get('canFollowUp')), 'currentPage': True}, lambda _result: self.entry.set_text(''))
             return False
@@ -401,6 +465,10 @@ class Companion(Gtk.Window):
 
     def help(self, *_):
         if self.sending:
+            return
+        if (self.state.get('taskFlow') or {}).get('active'):
+            self.sending = True
+            self.command('task/refresh', {'question': self.entry.get_text().strip()})
             return
         self.show_execution = False
         self.sending = True
@@ -536,6 +604,55 @@ class Companion(Gtk.Window):
                 facts.append({'field': field.strip(), 'value': value.strip()})
             self.show_execution = True
             self.command('execution/start', {'task': task, 'facts': facts})
+
+    def task_action(self, action, status=None):
+        step = (self.state.get('taskFlow') or {}).get('current') or {}
+        body = {'stepId': step.get('id')}
+        if status:
+            body['status'] = status
+        self.sending = True
+        self.command('task/' + action, body)
+
+    def start_task(self, *_):
+        self.command('compose', {'active': True}, quiet=True)
+        task = self.state.get('taskFlow') or {}
+        dialog = Gtk.Dialog(title='开始任务', transient_for=self, modal=True)
+        dialog.get_style_context().add_class('task-dialog')
+        dialog.add_button('取消', Gtk.ResponseType.CANCEL)
+        dialog.add_button('打开网站并指导', Gtk.ResponseType.OK)
+        box = dialog.get_content_area()
+        entries = []
+        for label, initial in [
+            ('需要完成什么（最多 200 字）', self.state.get('goal', '')),
+            ('网站地址', (self.state.get('browser') or {}).get('url', '')),
+            ('指南标题 / 版本（选填）', task.get('guideTitle', ''))]:
+            self.label(box, label, 'muted')
+            entry = Gtk.Entry()
+            entry.set_size_request(480, -1)
+            entry.set_text(initial)
+            box.pack_start(entry, False, False, 5)
+            entries.append(entry)
+        self.label(box, '指南片段（选填，最多 3000 字；保留章节标题）', 'muted')
+        scroll = Gtk.ScrolledWindow()
+        scroll.set_size_request(480, 160)
+        notes = Gtk.TextView()
+        notes.set_wrap_mode(Gtk.WrapMode.WORD_CHAR)
+        notes.get_buffer().set_text(task.get('guideText', ''))
+        scroll.add(notes)
+        box.pack_start(scroll, True, True, 5)
+        self.label(box, '目标、指南片段和页面文字将交给已配置的模型。新任务在新标签页打开；填写和上传仍由你完成。', 'muted')
+        dialog.show_all()
+        response = dialog.run()
+        values = [e.get_text().strip() for e in entries]
+        buf = notes.get_buffer()
+        text = buf.get_text(buf.get_start_iter(), buf.get_end_iter(), True)
+        dialog.destroy()
+        self.command('compose', {'active': False}, quiet=True)
+        if response == Gtk.ResponseType.OK:
+            self.show_execution = False
+            self.sending = True
+            self.command('task/start', {'goal': values[0], 'url': values[1],
+                'guide': {'title': values[2], 'text': text}})
 
     def goal(self, *_):
         goal = self.prompt('当前目标（留空可清除）', self.state.get('goal', ''))

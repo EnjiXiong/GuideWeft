@@ -1,4 +1,6 @@
-> 当前开发版本已迁移至 Ubuntu 0.4.0。安装与验证结果请以英文 README 为准；以下保留早期 Windows 版本说明。
+> 当前开发版本为 Ubuntu 0.7.0，已接入 WebEyeTrack 的模型、状态控制与页面坐标校验；默认仍使用鼠标模拟关注，真人眼动精度待摄像头到位后验证。安装以英文 README 为准；下文保留早期 Windows 版本说明。
+
+> **1 November 2026 / 0.8.0:** The desktop now opens a compact task window. Use 开始任务 for goal + URL + optional titled guide excerpt, 方框定位 for a current target, 打开此入口 for an observed ordinary link, and 我已完成，继续 for attributed user confirmation. Show/hide the whale under settings. Speech and independent form verification remain open. Read the current task-completion decision and verification/TASK_FLOW.md; older instructions below describe the retained 0.7.0 capability.
 
 # SAGE · 大肥鱼网页协作助手
 

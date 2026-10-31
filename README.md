@@ -4,13 +4,21 @@ English | [简体中文](README.zh-CN.md)
 
 **SAGE-Web: Source-grounded, Attention-aware Guidance Engine for the Web.**
 
-An AIAA 3800 Human-Centered AI course project that helps newcomers progress through unfamiliar websites and closed internal systems. Guidance starts from visible evidence and the user's goal, without requiring public manuals. Missing business rules must be identified before consequential action.
+An AIAA 3800 Human-Centered AI course project for efficient, evidence-grounded completion of unfamiliar web tasks. Start from a goal, a website and optional instructions; receive the current action, material requirements and a correctly located next step.
 
-The active prototype is **0.6.0 on Ubuntu**: a native whale character connected to DeepSeek Harness, visible help modes and fill-only Chrome operation. Camera gaze and speech remain planned work.
+The active desktop increment is **0.8.0 on Ubuntu**. A compact native task card, bounded guide excerpts and fresh page-target rectangles extend the existing DeepSeek Harness / Chrome foundation. The whale appearance and user camera are optional. Read the [current design decision](docs/decisions/2026-11-01-task-completion.md) and [verification](prototypes/aoi-companion/verification/TASK_FLOW.md).
 
 ## Current capabilities
 
-- A GTK character offers Auto, Overview, Concept, Compare, Steps, Troubleshoot and Reference modes, with short replies that remain visible after pointer departure.
+- **Start task** accepts a goal, website and optional titled guide excerpt (plain text/Markdown, up to 3,000 characters). Document and page evidence remain separate.
+- The task card shows one current instruction, required materials, missing information and sources. **Locate** shows a non-blocking rectangle; **Open this entry** follows a freshly observed ordinary link in a new task tab and continues guidance.
+- **I completed this, continue** records a user confirmation, not verified form completion. Stop and cue dismissal remain available. The compact UI works with the whale hidden.
+- Page navigation can refresh guidance once typing/clarification is idle. Full document ingestion, semantic form verification and speech remain open.
+
+
+- Harness and the whale expose vision settings, Stop and pointer fallback. WebEyeTrack loads local pretrained assets without requiring a camera. Work-page calibration and guarded gaze-to-AOI routing are implemented and checked with synthetic inputs; a camera is still needed to measure actual accuracy. See the [vision integration decision](docs/decisions/2026-10-28-vision-provider.md) and [provider setup](prototypes/vision-lab/README.md).
+
+- A compact GTK task window retains optional Overview, Concept, Compare, Steps, Troubleshoot and Reference modes under settings, with retained replies.
 - Guidance combines the stated goal and bounded page evidence. Next steps include expected observations; references resolve to observed headings, code or links.
 - Selective clarification offers evidence-linked choices, free text and deferral. An editable session panel tracks user statements and visited, explained, explicitly understood and unresolved topics.
 - Explicit tasks use five guarded SAGE tools. Known text/select values can be previewed; unknown fields and defaults remain unchanged. **Submission and draft saving are disabled**, including on real portal tests.
@@ -20,6 +28,8 @@ The active prototype is **0.6.0 on Ubuntu**: a native whale character connected 
 Read the [P0 contract and test paths](prototypes/aoi-companion/LLM_INTENTION_P0.md) and [measured results](prototypes/aoi-companion/verification/P0.md). Local form previews are not saved applications or validation of arbitrary business workflows. Hugging Face currently has a synthetic candidate-discovery case; live Hub validation remains open.
 
 The [0.6.0 verification record](prototypes/aoi-companion/verification/UX.md) documents 51 passing automated tests, five bounded synthetic model decisions and native interaction checks. These establish an interaction path, not human UX improvement.
+
+The [0.7.0 vision verification record](prototypes/aoi-companion/verification/VISION.md) adds 62 companion and 13 vision-component checks, installed browser/model lifecycle verification and a synthetic DeepSeek regression. Live gaze accuracy remains unmeasured.
 
 ## Installation and use
 
@@ -50,8 +60,8 @@ The next [document-guided portal scenario](docs/scenarios/document-guided-portal
 
 ## Development
 
-From `prototypes/aoi-companion`, run `npm test` (51 checks), `python3 -m py_compile native/companion-linux.py` and `npm run build:host`. Use `npm run practice:portal` for synthetic tests; run live portal cases only within their explicit fill-only scope. The [prototype guide](prototypes/aoi-companion/README.md) describes build dependencies and official install/reload commands.
+Build the optional vision assets from `prototypes/vision-lab` with `npm ci --ignore-scripts`, `npm run fetch:upstream` and `npm run build:plugin`. From `prototypes/aoi-companion`, run `npm test`, `python3 -m py_compile native/companion-linux.py` and `npm run build:host`. Use `npm run practice:portal` for synthetic tests; run live portal cases only within their explicit fill-only scope. The [prototype guide](prototypes/aoi-companion/README.md) describes build dependencies and official install/reload commands.
 
 Git excludes runtime directories, model credentials, bridge tokens, sessions, browser profiles, dependencies and local diagnostics. Do not commit `.runtime`, `.dsh`, `.env`, API keys, full debug logs, private source documents or raw participant data. Artwork is retained with its [original license and attribution](prototypes/aoi-companion/assets/README.md).
 
-The [27 October interaction update](docs/decisions/2026-10-27-selective-guidance.md) adds selective clarification and editable session progress, informed by the AIAA4435 study and literature.
+The [27 October interaction update](docs/decisions/2026-10-27-selective-guidance.md) adds selective clarification and editable session progress, informed by our questionnaire study and the literature.

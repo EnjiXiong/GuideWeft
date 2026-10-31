@@ -13,7 +13,7 @@ export function createController({ guide, mode = "harness", now = Date.now, cool
   let usage = null, guidance = null;
   const intention=createIntention();
   const journey=createJourney();
-  let executionActive = false;
+  let executionActive = false, taskMode = false;
   let autoEnabled = automatic, lastAutoCall = -Infinity, activeAutomatic = false, activeFollowup = false, lease;
   const autoSeen = new Map(); // Hashes only; bounded and cleared when this controller closes.
   let goal = "", pageGroup = "", lastSelection = null, replySelection = null, history = [], recentRegions = [], composing = false;
@@ -29,7 +29,7 @@ export function createController({ guide, mode = "harness", now = Date.now, cool
   function state() {
     const ready = !paused && attentionReady(attention, now());
     return {
-      protocolVersion: 7, mode, intention:intention.state(), userState:journey.state(), guidance, paused, executionActive, automatic: autoEnabled, composing, autoNote: autoNote(), phase: paused ? "paused" : active ? "thinking" : phase,
+      protocolVersion: 9, mode, intention:intention.state(), userState:journey.state(), guidance, paused, executionActive, automatic: autoEnabled, composing, autoNote: autoNote(), phase: paused ? "paused" : active ? "thinking" : phase,
       attention, sourceLabel: attention ? SOURCE_LABELS[attention.source] : "等待选择",
       ready, stale: !!attention && now() - attention.timestamp > 6000,
       reply, replyFor, error, model, usage,
@@ -52,6 +52,8 @@ export function createController({ guide, mode = "harness", now = Date.now, cool
   }
   const api = {
     state,
+    taskMode(value) { taskMode=!!value; return state(); },
+    cancelGuidance() { cancel(); phase='observing'; return state(); },
     progress(value) {
       if (executionActive) throw new InputError("先停止网页任务，再修改进度。", "EXECUTION_ACTIVE", 409);
       if (value.action === 'reset') return api.goal('');
@@ -99,7 +101,7 @@ export function createController({ guide, mode = "harness", now = Date.now, cool
       }, 6100);
       lease.unref?.();
       for (const [key, at] of autoSeen) if (now() - at > 600000) autoSeen.delete(key);
-      if (autoEnabled && !journey.state().automaticHeld && !executionActive && !composing && ["windows-uia", "chrome-cdp"].includes(next.adapter) && next.region.excerpt && attentionReady(next, now())
+      if (autoEnabled && !taskMode && !journey.state().automaticHeld && !executionActive && !composing && ["windows-uia", "chrome-cdp"].includes(next.adapter) && next.region.excerpt && attentionReady(next, now())
           && next.dwellMs >= autoDwellMs && !active && !autoSeen.has(digest())
           && now() - Math.max(lastAutoCall, lastCall) >= autoCooldownMs) {
         autoSeen.set(digest(), now());
@@ -110,7 +112,7 @@ export function createController({ guide, mode = "harness", now = Date.now, cool
       return state();
     },
     clear(value = {}) {
-      if (!["windows-uia", "chrome-cdp"].includes(value.adapter)) throw new InputError("未知的网页读取适配器。");
+      if (!["windows-uia", "chrome-cdp", "webeyetrack"].includes(value.adapter)) throw new InputError("未知的网页读取适配器。");
       if (attention?.adapter === value.adapter && (!value.regionId || value.regionId === attention.region.id)) clearAttention(true);
       return state();
     },
@@ -135,7 +137,7 @@ export function createController({ guide, mode = "harness", now = Date.now, cool
     pause(value) {
       if (typeof value !== "boolean") throw new InputError("paused 必须是布尔值。");
       paused = value;
-      if (paused) { clearAttention(); resetDialogue(); journey.reset(); }
+      if (paused) { if(taskMode){cancel();phase="observing";composing=false;}else{clearAttention();resetDialogue();journey.reset();} }
       return state();
     },
     async ask(value = {}, isAutomatic = false) {
@@ -159,9 +161,10 @@ export function createController({ guide, mode = "harness", now = Date.now, cool
       const newPage = value.currentPage === true && !!attention?.page.id && !!anchor?.page.id && attention.page.id !== anchor.page.id;
       const useLive = live && (!previous || newPage || attentionKey(anchor) === attentionKey(attention));
       const snapshot = structuredClone(useLive ? attention : anchor), ticket = ++generation;
+      const pinned=value.pin===true||(!isAutomatic&&snapshot.adapter==='webeyetrack');
       const decision=intention.decide({question:isAutomatic?"":question,goal,automatic:isAutomatic,pageTitle:snapshot.page.title,continuation:followup});
       const abort = new AbortController();
-      active = abort; activeAutomatic = isAutomatic; activeFollowup = followup || value.pin === true; lastCall = now(); phase = "thinking"; error = "";
+      active = abort; activeAutomatic = isAutomatic; activeFollowup = followup || pinned; lastCall = now(); phase = "thinking"; error = "";
       const timeout = setTimeout(() => abort.abort(), 45000);
       try {
         const result = await guide(snapshot, question, abort.signal, {
@@ -174,7 +177,7 @@ export function createController({ guide, mode = "harness", now = Date.now, cool
           if (ticket !== generation) return { discarded: true };
           throw new InputError("请求超时或已取消，请重试。", "ABORTED", 408);
         }
-        if (!followup && value.pin !== true && !attentionReady(attention, now())) {
+        if (!followup && !pinned && !attentionReady(attention, now())) {
           phase = "observing"; return { discarded: true };
         }
         if (!result?.text?.trim()) throw new InputError("模型未返回可显示的文本。", "EMPTY_REPLY", 502);

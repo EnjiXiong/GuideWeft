@@ -11,7 +11,7 @@ const STATIC = {
   "/idle-front.png": ["assets/idle-front.png", "image/png"],
 };
 
-export async function startServer({ controller, executor, browser, root, port = 0, onOpenDesktop = async () => {}, onCloseDesktop = async () => {} }) {
+export async function startServer({ controller, executor, browser, vision, taskFlow, root, port = 0, onOpenDesktop = async () => {}, onCloseDesktop = async () => {}, onOpenVision = async () => {} }) {
   const token = randomBytes(32).toString("hex");
   let origin;
   function authorized(req) {
@@ -32,6 +32,15 @@ export async function startServer({ controller, executor, browser, root, port = 
       if (req.headers.host !== new URL(origin).host || (req.headers.origin && req.headers.origin !== origin))
         throw new InputError("不允许此来源。", "ORIGIN", 403);
       const path = new URL(req.url, origin).pathname;
+      if (req.method === 'GET' && path.startsWith('/vision/')) {
+        const relative=path.slice('/vision/'.length)||'index.html';
+        // Serve only a build manifest, never arbitrary files under the plugin root.
+        const manifest=JSON.parse(await readFile(join(root,'vision-assets','asset-manifest.json'),'utf8'));
+        if(!Object.hasOwn(manifest,relative))return send(404,{error:'NOT_FOUND'});
+        res.setHeader('Permissions-Policy','camera=(self), microphone=()');
+        res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
+        res.writeHead(200,{'Content-Type':manifest[relative]});res.end(await readFile(join(root,'vision-assets',relative)));return;
+      }
       if (req.method === "GET" && Object.hasOwn(STATIC, path)) {
         const [file, type] = STATIC[path];
         res.writeHead(200, { "Content-Type": type });
@@ -39,7 +48,7 @@ export async function startServer({ controller, executor, browser, root, port = 
         return;
       }
       if (!authorized(req)) throw new InputError("本地连接已失效，请重新打开实验页。", "UNAUTHORIZED", 401);
-      if (req.method === "GET" && path === "/api/state") return send(200, { ...controller.state(), execution: executor?.state() || null, browser: browser?.state() || null });
+      if (req.method === "GET" && path === "/api/state") return send(200, { ...controller.state(), execution: executor?.state() || null, browser: browser?.state() || null, vision: vision?.state() || null, taskFlow:taskFlow?.state()||null });
       if (req.method !== "POST") return send(404, { error: "NOT_FOUND" });
       if (!(req.headers["content-type"] || "").startsWith("application/json"))
         throw new InputError("需要 JSON 请求。");
@@ -52,22 +61,44 @@ export async function startServer({ controller, executor, browser, root, port = 
       let body;
       try { body = JSON.parse(Buffer.concat(chunks).toString("utf8")); }
       catch { throw new InputError("JSON 格式错误。"); }
+      if(!body||typeof body!=='object'||Array.isArray(body))throw new InputError('需要 JSON 对象。');
+      if(path==='/api/task/start'&&taskFlow)return send(200,await taskFlow.start(body));
+      if(path==='/api/task/refresh'&&taskFlow)return send(200,await taskFlow.refresh(body.question));
+      if(path==='/api/task/locate'&&taskFlow)return send(200,await taskFlow.locate(body));
+      if(path==='/api/task/open'&&taskFlow)return send(200,await taskFlow.open(body));
+      if(path==='/api/task/progress'&&taskFlow)return send(200,await taskFlow.progress(body));
+      if(path==='/api/task/dismiss'&&taskFlow)return send(200,await taskFlow.dismiss());
+      if(path==='/api/task/stop'&&taskFlow){executor?.stop();return send(200,taskFlow.stop());}
+      if(path==='/api/task/reset'&&taskFlow){taskFlow.reset();return send(200,controller.goal(''));}
+      if(path==='/api/vision/open' && vision){await onOpenVision();return send(200,vision.state());}
+      if(path==='/api/vision/start' && vision)return send(200,vision.start());
+      if(path==='/api/vision/report' && vision)return send(200,vision.report(body));
+      if(path==='/api/vision/heartbeat' && vision)return send(200,vision.heartbeat(body));
+      if(path==='/api/vision/source' && vision)return send(200,vision.select(body.source));
+      if(path==='/api/vision/stop' && vision)return send(200,vision.stop());
+      if(path==='/api/vision/context' && vision)return send(200,await vision.context(body));
+      if(path==='/api/vision/calibration' && vision)return send(200,await vision.calibrate(body));
+      if(path==='/api/vision/target' && vision)return send(200,await vision.target(body));
+      if(path==='/api/vision/sample' && vision)return send(200,await vision.sample(body));
       if (path === "/api/browser/open" && browser) return send(200, await browser.open(body));
       if (path === "/api/browser/overview" && browser) return send(200, await browser.overview());
       if (path === "/api/execution/start" && executor) return send(200, executor.start(body));
       if (path === "/api/execution/resume" && executor) return send(200, executor.resume(body));
-      if (path === "/api/execution/stop" && executor) return send(200, executor.stop());
+      if (path === "/api/execution/stop" && executor) {taskFlow?.stop();return send(200, executor.stop());}
       if (path === "/api/execution/decision" && executor) return send(200, executor.decide(body));
-      if (path === "/api/attention") return send(200, controller.attention(body));
+      if (path === "/api/attention") {
+        if(body.adapter==='webeyetrack')throw new InputError('注视输入必须经过页面绑定校验。','VISION_ROUTE',409);
+        return send(200, controller.attention(body));
+      }
       if (path === "/api/clear") return send(200, controller.clear(body));
       if (path === "/api/automatic") return send(200, controller.automatic(body.enabled));
       if (path === "/api/help-mode") { executor?.stop(); return send(200,controller.helpMode(body.mode)); }
-      if (path === "/api/goal") { executor?.stop(); return send(200, controller.goal(body.goal)); }
+      if (path === "/api/goal") { taskFlow?.reset();executor?.stop(); return send(200, controller.goal(body.goal)); }
       if (path === "/api/compose") return send(200, controller.compose(body.active));
-      if (path === "/api/progress") return send(200, controller.progress(body));
-      if (path === "/api/clarification") return send(200, await controller.clarify(body));
+      if (path === "/api/progress") {const result=controller.progress(body);if(body.action==="reset")taskFlow?.reset();else taskFlow?.invalidate();return send(200,result);}
+      if (path === "/api/clarification") return send(200, await (taskFlow?.state().active?taskFlow.clarify(body):controller.clarify(body)));
       if (path === "/api/guide") return send(200, await controller.ask(body));
-      if (path === "/api/pause") { if (body.paused === true) executor?.stop(); return send(200, controller.pause(body.paused)); }
+      if (path === "/api/pause") { if (body.paused === true) {taskFlow?.stop();executor?.stop();vision?.stop();} return send(200, controller.pause(body.paused)); }
       if (path === "/api/desktop") { await onOpenDesktop(); return send(200, { opened: true }); }
       if (path === "/api/desktop/close") { await onCloseDesktop(); return send(200, { opened: false }); }
       return send(404, { error: "NOT_FOUND" });
@@ -88,7 +119,8 @@ export async function startServer({ controller, executor, browser, root, port = 
   return {
     origin, token, url: `${origin}/#${token}`,
     async close() {
-      await executor?.close();
+      taskFlow?.close();await executor?.close();
+      vision?.close();
       controller.close();
       await new Promise(resolve => { server.close(resolve); server.closeAllConnections(); });
     },

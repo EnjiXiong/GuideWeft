@@ -1,4 +1,12 @@
-# SAGE implementation contract — Ubuntu 0.6.0
+# SAGE implementation contract — Ubuntu 0.8.0
+
+Read [the 1 November task-completion decision](../../docs/decisions/2026-11-01-task-completion.md) first. It supersedes earlier learning-first/camera-required priorities. Protocol 9 adds authenticated task/start, refresh, locate, open, progress, dismiss, stop and reset routes; task-flow state and bounded guide excerpts; separate page/document evidence; and fixed top-level DOM cues. No model receives raw browser evaluation. Completion from the UI is explicitly user-confirmed. Keep unverified form values unknown. The avatar is optional artwork; End retains session shutdown semantics.
+
+The [vision integration decision](../../docs/decisions/2026-10-28-vision-provider.md) and [provider README](../vision-lab/README.md) govern the new WebEyeTrack path. Default input remains pointer. Camera-free software tests are not evidence of live gaze accuracy. Build `../vision-lab` assets before the Host/package build; do not commit generated models/WASM or camera data.
+
+`lib/vision.mjs` owns a single expiring provider session, ordered reports, source preference, target leases, calibration metadata and point ingress. `lib/gaze-observer.mjs` contains only fixed numeric DOM reads and owned temporary target overlays. Targets expire after 12 seconds; editable values are excluded. No vision endpoint is a model-facing tool. Validate page/frame/layout before and after the DOM read; reject late results after Stop or source/session changes. Manual selection, pause and execution take priority. Work-page calibration and background capture are implemented but await real-camera performance/accuracy checks.
+
+The `webeyetrack` AOI adapter uses `source:gaze`, `confidence:null` and bounded `held-out-session` quality metadata. It never fabricates a confidence probability and never starts an automatic LLM call. An explicit guidance request pins its gaze referent while attention moves or falls back; pause, End and goal correction still cancel. Source loss preserves completed replies. Keep the existing pointer automatic-guidance path intact.
 
 Read the detailed [English project specification](../../docs/design/SAGE-Web_agent_spec_en.md) and later decisions before extending this prototype. The product helps newcomers progress through unfamiliar complex or closed websites. Hover paraphrasing is not the objective. Explicit delegation extends the original proposal; passive attention does not authorize operation.
 
@@ -32,7 +40,7 @@ The Linux Host imports NativeToolExecutor from the existing Harness runtime. Do 
 
 ## Guidance and retained interaction
 
-AOI version 1 includes source, timestamp, confidence, dwell, bounded page and region. `chrome-cdp` and `windows-uia` adapters accept pointer source only. Linux pointer observation runs every second, requires focus and a real hit, and excludes editable ancestors/descendants. Text is limited to 2,400 characters, title 200 and outline 12 labels of 120. Gaze is a schema contract only.
+AOI version 1 includes source, timestamp, confidence or gaze quality, dwell, bounded page and region. `chrome-cdp` and `windows-uia` adapters accept pointer source only. Linux pointer observation runs every second, requires focus and a real hit, and excludes editable ancestors/descendants. Text is limited to 2,400 characters, title 200 and outline 12 labels of 120. Gaze now has the guarded adapter described above; hardware accuracy is unmeasured.
 
 Automatic guidance requires age <=6 seconds, confidence >=.6 and dwell >=1,400 ms. It has a 15-second cooldown, ten-minute identity deduplication, and no automatic retries. Manual requests have a three-second cooldown. Typing and execution suppress automatic guidance.
 
@@ -50,7 +58,7 @@ Task limits: 12 mutations, 24 model steps, five minutes. Stop at the first verif
 
 ## Bridge, data and lifecycle
 
-Protocol version **7**. GET `/api/state` exposes guidance plus `browser` and `execution`. POST routes: `attention`, `clear`, `automatic`, `help-mode`, `goal`, `compose`, `guide`, `pause`, `desktop`, `desktop/close`, `browser/open`, `browser/overview`, `execution/start`, `execution/resume`, `execution/stop`, `execution/decision`. The browser is opened explicitly; overview is a bounded manual fallback. No remote raw-tool/debug endpoint exists.
+Protocol version **9**. GET `/api/state` exposes guidance plus `browser`, `execution` and `vision`. Existing POST routes are preserved. `vision/*` adds `open`, `start`, `report`, `heartbeat`, `source`, `stop`, `context`, `target`, `calibration` and `sample`. Direct WebEyeTrack injection through `attention` is rejected. The browser is opened explicitly; overview is a bounded manual fallback. No remote raw-tool/debug endpoint exists.
 
 Loopback only, random per-run token, Host/Origin validation, JSON limit 16 KiB. Store bridge metadata mode 0600 and pass the token by child environment. Never log it or the model credential. Harness controls use its existing exact `/api/sage-character` Fetch route and RPC envelope. Do not use the old custom RPC handler that attempted un-injected `webServer` access.
 

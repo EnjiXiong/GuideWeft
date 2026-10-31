@@ -8,7 +8,7 @@ const api=async(path,body)=>{
  const data=await r.json();if(!r.ok)throw new Error(data.code||'BRIDGE_ERROR');return data;
 };
 const initial=await api('state');
-if(initial.protocolVersion!==7)throw new Error('The installed bridge must use protocol 7.');
+if(![7,8,9].includes(initial.protocolVersion))throw new Error('The installed bridge must use protocol 7, 8 or 9.');
 if(initial.execution?.busy)throw new Error('Stop the active user task before running synthetic checks.');
 if(initial.userState?.facts.length||initial.userState?.pending||initial.goal)throw new Error('Use a fresh empty SAGE session for this check.');
 if(initial.browser?.connected)throw new Error('Use a session with no active work-browser observer for synthetic checks.');

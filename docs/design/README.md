@@ -1,5 +1,7 @@
 # Design documents
 
+> **2026-11-01：当前方向已更新。** 以正确完成任务的效率为主，支持目标、网站与可选指南、适时方框提示和入口导航；角色形象与用户摄像头可选。详见任务完成方向决策 docs/decisions/2026-11-01-task-completion.md。旧设计文档保留历史背景，冲突的验收目标以新决策为准。
+
 The default design reference is the [English product and implementation specification](SAGE-Web_agent_spec_en.md). It covers the product rationale, intended experience, vision, speech, LLM and intention modules, proposed interfaces, milestones and evaluation.
 
 Read [current scope and prototype status](../decisions/2026-10-22-prototype-scope.md) alongside it. That note records decisions made after the original proposal, including the DeepSeek Harness prototype and exploration of explicitly delegated operation. Planned capabilities in the proposal are not claims about the current build.
