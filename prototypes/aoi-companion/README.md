@@ -1,5 +1,8 @@
 # SAGE · AOI Companion
 
+> **1 November 2026 / desktop 0.9.0:** Official local voice input now feeds an editable task draft. Short online TTS reads the current step and can be interrupted. Read the [speech setup](../../docs/decisions/2026-11-01-speech.md) and [verification](verification/SPEECH.md). The published 0.8.0 checkpoint and prior milestone records remain historical.
+
+
 > **1 November 2026 / 0.8.0:** The desktop now opens a compact task window. Use 开始任务 for goal + URL + optional titled guide excerpt, 方框定位 for a current target, 打开此入口 for an observed ordinary link, and 我已完成，继续 for attributed user confirmation. Show/hide the whale under settings. Speech and independent form verification remain open. Read the current task-completion decision and verification/TASK_FLOW.md; older instructions below describe the retained 0.7.0 capability.
 
 **Ubuntu prototype 0.7.0** connects a native whale character to DeepSeek Harness and its official Chrome DevTools browser provider. It helps newcomers progress through unfamiliar or closed websites using visible evidence, a stated goal and short dialogue. Mouse dwell remains the default attention signal. WebEyeTrack's model, lifecycle, calibration workflow and guarded AOI adapter are integrated; live gaze accuracy awaits camera hardware. Speech is not implemented.
@@ -78,7 +81,7 @@ The working backend is the official Chrome DevTools MCP provider already mounted
 
 Supported task actions are opening observed HTTP(S) links, clicking observed controls, filling ordinary text fields and submitting recognized GET search fields. Generic buttons and ordinary form edits require confirmation. Credentials, file uploads, downloads, arbitrary JavaScript and arbitrary URLs are not model tools. Link classification is a heuristic, not proof of business safety: a read-looking GET link can still have side effects. Do not use this prototype to infer hidden rules or experiment on irreversible internal workflows.
 
-The current Linux version supports the explicitly authorized Chrome attachment described above. Webcam software integration is present, but live targeting accuracy, background capture performance and cross-condition robustness remain unmeasured. Other desktop applications, speech and screenshot-based page understanding remain unimplemented. Canvas, custom widgets, some PDFs and cross-origin frames may not be readable or operable. General Chrome/Edge parity and production business-system evaluation remain future work. The older [Windows baseline](README.windows.md) is retained as historical reference, not a claim of current Windows compatibility.
+The current Linux version supports the explicitly authorized Chrome attachment described above. Webcam software integration is present, but live targeting accuracy, background capture performance and cross-condition robustness remain unmeasured. Other desktop applications and screenshot-based page understanding remain unimplemented; real microphone quality and human speech evaluation remain open. Canvas, custom widgets, some PDFs and cross-origin frames may not be readable or operable. General Chrome/Edge parity and production business-system evaluation remain future work. The older [Windows baseline](README.windows.md) is retained as historical reference, not a claim of current Windows compatibility.
 
 ## Data, development and verification
 

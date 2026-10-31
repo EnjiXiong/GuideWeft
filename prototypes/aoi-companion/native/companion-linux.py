@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """GTK character for SAGE's authenticated loopback bridge; no model credentials."""
+import base64
 import fcntl
+import uuid
+from speech_audio import Recorder, merge_transcript
 import json
 import os
 from pathlib import Path
@@ -23,14 +26,6 @@ ORIGIN = os.environ['SAGE_AOI_ORIGIN']
 TOKEN = os.environ['SAGE_AOI_TOKEN']
 RUNTIME = ROOT / '.runtime'
 RUNTIME.mkdir(exist_ok=True)
-lock_path = Path(os.environ.get('XDG_RUNTIME_DIR', '/tmp')) / ('sage-character-%s.lock' % os.getuid())
-lock = open(lock_path, 'a')
-os.chmod(lock_path, 0o600)
-try:
-    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-except BlockingIOError:
-    print(json.dumps({'error': 'another_character_is_running'}), flush=True)
-    raise SystemExit(73)
 
 
 def api(path, body=None):
@@ -38,7 +33,7 @@ def api(path, body=None):
     request = urllib.request.Request(ORIGIN + '/api/' + path, data=data,
         headers={'X-Sage-Token': TOKEN, 'Content-Type': 'application/json'})
     try:
-        with urllib.request.urlopen(request, timeout=100 if path.startswith('task/') or path in ('guide', 'clarification') else 15) as response:
+        with urllib.request.urlopen(request, timeout=100 if path.startswith(('task/', 'speech/')) or path in ('guide', 'clarification') else 15) as response:
             return json.load(response)
     except urllib.error.HTTPError as error:
         try:
@@ -67,6 +62,7 @@ class Companion(Gtk.Window):
         self.connect('key-press-event', self.keypress)
         self.state = {}
         self.polling = False
+        self.poll_count = 0
         self.show_execution = False
         self.execution_id = ''
         self.pending_id = None
@@ -75,6 +71,16 @@ class Companion(Gtk.Window):
         self.local_error = ''
         self.error_until = 0
         self.question_id = None
+        self.voice_id = None
+        self.recorder = None
+        self.voice_phase = 'idle'
+        self.entry_revision = 0
+        self.voice_draft = None
+        self.pending_transcript = ''
+        self.last_spoken_step = None
+        self.tts_id = None
+        self.voice_notice = ''
+        self.voice_notice_until = 0
 
         css = Gtk.CssProvider()
         css.load_from_data(b'''
@@ -182,9 +188,29 @@ class Companion(Gtk.Window):
         self.entry.set_placeholder_text('说说你的目标，或接着问…')
         self.entry.set_max_length(600)
         self.entry.connect('activate', self.send)
+        self.entry.connect('changed', self.draft_changed)
         self.entry.connect('focus-in-event', lambda *_: self.command('compose', {'active': True}, quiet=True))
         self.entry.connect('focus-out-event', lambda *_: self.command('compose', {'active': False}, quiet=True))
         panel.pack_start(self.entry, False, False, 0)
+        voice_row = self.row(panel)
+        self.mic_button = self.button(voice_row, '录音', self.microphone)
+        self.read_button = self.button(voice_row, '朗读当前步骤', self.read_step)
+        self.voice_stop_button = self.button(voice_row, '停止语音', self.stop_voice)
+        self.voice_label = self.label(panel, '本地转写 · 点录音后开始，最多 30 秒', 'muted')
+        self.voice_level = Gtk.ProgressBar()
+        panel.pack_start(self.voice_level, False, False, 0)
+        self.transcript_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        self.transcript_label = self.label(self.transcript_box, '', 'reply')
+        self.transcript_label.set_selectable(True)
+        transcript_row = self.row(self.transcript_box)
+        self.button(transcript_row, '插入转写', self.insert_transcript)
+        self.button(transcript_row, '丢弃', self.discard_transcript)
+        panel.pack_start(self.transcript_box, False, False, 0)
+        self.tts_auto = Gtk.CheckButton(label='自动短播报（在线）')
+        self.tts_auto.set_tooltip_text('只把当前步骤的简短文字发送给 Edge TTS。录音在本机识别。')
+        self.tts_auto.connect('toggled', self.tts_toggled)
+        advanced_box.pack_start(self.tts_auto, False, False, 0)
+        self.button(self.row(advanced_box), '准备本地语音', self.prepare_voice)
         row = self.row(panel)
         self.help_button = self.button(row, '查看当前步骤', self.help)
         self.send_button = self.button(row, '发送', self.send)
@@ -202,7 +228,7 @@ class Companion(Gtk.Window):
         row = self.row(advanced_box)
         self.browser_button = self.button(row, '工作浏览器', self.open_browser)
         self.execute_button = self.button(row, '操作网页', self.delegate)
-        self.stop_button = self.button(self.row(panel), '停止', lambda *_: self.command('execution/stop', {}))
+        self.stop_button = self.button(self.row(panel), '停止', self.stop_all)
         self.stop_button.get_style_context().add_class('stop')
         self.return_button = self.button(self.row(panel), '返回指导', self.return_to_guidance)
         panel.pack_start(advanced, False, False, 0)
@@ -229,6 +255,8 @@ class Companion(Gtk.Window):
         self.approval.hide()
         self.return_button.hide()
         self.question_box.hide()
+        self.voice_level.hide()
+        self.transcript_box.hide()
         GLib.timeout_add(650, self.poll)
         GLib.timeout_add(4200, self.blink)
         GLib.idle_add(self.ready)
@@ -284,11 +312,14 @@ class Companion(Gtk.Window):
 
     def keypress(self, _widget, event):
         if event.keyval == Gdk.KEY_Escape or (event.keyval in (Gdk.KEY_s, Gdk.KEY_S) and event.state & Gdk.ModifierType.CONTROL_MASK and event.state & Gdk.ModifierType.MOD1_MASK):
-            self.command('execution/stop', {})
+            self.stop_all()
             return True
         return False
 
     def command(self, path, body, done=None, quiet=False):
+        if path in ('task/start', 'task/refresh', 'task/progress', 'task/open', 'goal',
+                    'guide', 'clarification', 'execution/start', 'pause', 'desktop/close'):
+            self.stop_voice(quiet=True)
         def work():
             try:
                 result = api(path, body)
@@ -306,6 +337,7 @@ class Companion(Gtk.Window):
         return False
 
     def poll(self):
+        self.poll_count += 1
         if self.closed:
             return False
         if self.polling:
@@ -431,8 +463,220 @@ class Companion(Gtk.Window):
             self.goal_button.set_sensitive(not task_busy)
             if task.get('error'):
                 self.status.set_text(task['error'])
-        self.stop_button.set_sensitive(task_busy or bool(task.get('active')))
+        self.stop_button.set_sensitive(task_busy or bool(task.get('active')) or self.voice_phase != 'idle' or (state.get('speech') or {}).get('tts', {}).get('phase') in ('playing', 'synthesizing'))
+        self.update_voice(state)
         return False
+
+    def draft_changed(self, *_):
+        self.entry_revision += 1
+
+    def voice_context(self):
+        return (self.state.get('goal'), (self.state.get('taskFlow') or {}).get('id'),
+                (self.state.get('browser') or {}).get('url'), self.question_id)
+
+    def voice_message(self, text):
+        self.voice_notice = text
+        self.voice_notice_until = time.monotonic() + 8
+        self.voice_label.set_text(text)
+        return False
+
+    def prepare_voice(self, *_):
+        self.voice_message('正在准备本地语音…首次使用需要下载模型。')
+        def done(result):
+            if result.get('needsRestart'):
+                self.voice_message('官方语音已启用，请重启 Harness 后准备模型。')
+            return False
+        self.command('speech/prepare', {}, done)
+
+    def microphone(self, *_):
+        if self.voice_phase == 'recording':
+            self.voice_phase = 'transcribing'
+            self.mic_button.set_label('正在转写…')
+            self.mic_button.set_sensitive(False)
+            self.recorder.finish()
+            return
+        if self.voice_phase != 'idle':
+            return
+        speech = self.state.get('speech') or {}
+        if speech.get('preparation', {}).get('phase') not in ('ready', 'standby'):
+            self.prepare_voice()
+            return
+        self.stop_voice(quiet=True)
+        self.voice_notice_until = 0
+        request_id = str(uuid.uuid4())
+        self.voice_id = request_id
+        self.voice_phase = 'starting'
+        self.voice_draft = (self.entry_revision, self.voice_context(), self.entry.get_text())
+        self.mic_button.set_sensitive(False)
+        self.send_button.set_sensitive(False)
+        self.command('compose', {'active': True}, quiet=True)
+        def begin():
+            try:
+                api('speech/begin', {'id': request_id})
+                GLib.idle_add(start_capture)
+            except RuntimeError as exc:
+                GLib.idle_add(self.voice_failed, request_id, str(exc))
+        def start_capture():
+            if self.closed or self.voice_id != request_id:
+                self.command('speech/stop', {'id': request_id}, quiet=True)
+                return False
+            self.voice_phase = 'recording'
+            self.recorder = Recorder(
+                lambda data, error, cancelled: GLib.idle_add(self.recorded, request_id, data, error, cancelled),
+                lambda seconds, level: GLib.idle_add(self.recording_level, request_id, seconds, level))
+            self.recorder.start()
+            self.voice_level.show()
+            self.mic_button.set_label('完成录音')
+            self.mic_button.set_sensitive(True)
+            return False
+        threading.Thread(target=begin, daemon=True).start()
+
+    def recording_level(self, request_id, seconds, level):
+        if self.voice_id == request_id and self.voice_phase == 'recording':
+            self.voice_level.set_fraction(level)
+            self.voice_label.set_text('录音 %.1f / 30 秒 · 完成后转写，发送前可修改' % seconds)
+        return False
+
+    def recorded(self, request_id, data, error, cancelled):
+        if self.closed or self.voice_id != request_id:
+            return False
+        self.recorder = None
+        self.voice_level.hide()
+        if cancelled or error:
+            self.voice_failed(request_id, error or '录音已取消。')
+            return False
+        self.voice_phase = 'transcribing'
+        self.voice_label.set_text('正在本地转写…')
+        def work():
+            try:
+                result = api('speech/transcribe', {'id': request_id, 'audioBase64': base64.b64encode(data).decode('ascii')})
+                GLib.idle_add(self.transcribed, request_id, result)
+            except RuntimeError as exc:
+                GLib.idle_add(self.voice_failed, request_id, str(exc))
+        threading.Thread(target=work, daemon=True).start()
+        return False
+
+    def voice_failed(self, request_id, error):
+        if self.voice_id == request_id:
+            self.stop_voice(quiet=True)
+            self.voice_message(error)
+        return False
+
+    def transcribed(self, request_id, result):
+        if self.closed or self.voice_id != request_id:
+            return False
+        draft = self.voice_draft
+        self.voice_id = None
+        self.voice_phase = 'idle'
+        self.command('compose', {'active': self.entry.has_focus()}, quiet=True)
+        text = result.get('text', '').strip()
+        if not text:
+            self.voice_message('没有识别到语音，可以重录或直接输入。')
+            return False
+        self.pending_transcript = text
+        if draft and draft[:2] == (self.entry_revision, self.voice_context()):
+            try:
+                self.entry.set_text(merge_transcript(draft[2], text))
+                self.entry.set_position(-1)
+                self.pending_transcript = ''
+                self.voice_message('已转写到输入框；检查后点击发送。')
+            except ValueError:
+                pass
+        if self.pending_transcript:
+            self.transcript_label.set_text(text)
+            self.transcript_box.show_all()
+            self.voice_message('输入已变化，转写保留在下方，尚未插入或发送。')
+        return False
+
+    def insert_transcript(self, *_):
+        try:
+            self.entry.set_text(merge_transcript(self.entry.get_text(), self.pending_transcript))
+            self.entry.set_position(-1)
+            self.discard_transcript()
+        except ValueError as exc:
+            self.voice_message(str(exc))
+
+    def discard_transcript(self, *_):
+        self.pending_transcript = ''
+        self.transcript_label.set_text('')
+        self.transcript_box.hide()
+
+    def stop_voice(self, *_, quiet=False):
+        ids = [self.voice_id, self.tts_id]
+        self.voice_id = self.tts_id = None
+        if self.recorder:
+            self.recorder.cancel()
+            self.recorder = None
+        self.voice_phase = 'idle'
+        self.voice_level.hide()
+        self.mic_button.set_label('录音')
+        self.mic_button.set_sensitive(True)
+        for request_id in filter(None, ids):
+            self.command('speech/stop', {'id': request_id}, quiet=True)
+        if any(ids):
+            self.command('compose', {'active': self.entry.has_focus()}, quiet=True)
+        if not quiet:
+            self.command('speech/stop', {}, quiet=True)
+            self.voice_message('语音已停止。')
+        return False
+
+    def stop_all(self, *_):
+        self.stop_voice()
+        self.command('execution/stop', {})
+
+    def tts_toggled(self, button):
+        if not button.get_active():
+            self.stop_voice(quiet=True)
+        else:
+            self.last_spoken_step = None
+
+    def read_step(self, *_):
+        step = (self.state.get('taskFlow') or {}).get('current') or {}
+        if not step.get('id') or self.voice_phase != 'idle':
+            return
+        self.stop_voice(quiet=True)
+        self.tts_id = str(uuid.uuid4())
+        self.last_spoken_step = step['id']
+        self.voice_notice_until = 0
+        self.command('speech/speak', {'id': self.tts_id, 'stepId': step['id']})
+
+    def update_voice(self, state):
+        speech = state.get('speech') or {}
+        preparation = speech.get('preparation') or {}
+        tts = speech.get('tts') or {}
+        if tts.get('phase') == 'idle' and tts.get('requestId') == self.tts_id:
+            self.tts_id = None
+        phase = preparation.get('phase', 'disabled')
+        if self.voice_id and self.voice_draft and self.voice_draft[1] != self.voice_context():
+            self.stop_voice(quiet=True)
+            self.voice_message('任务已变化，旧录音和转写已取消。')
+        if state.get('paused') and self.voice_phase != 'idle':
+            self.stop_voice(quiet=True)
+        self.mic_button.set_sensitive(self.voice_phase in ('idle', 'recording') and not self.sending and not state.get('paused'))
+        self.mic_button.set_label({'recording': '完成录音', 'transcribing': '正在转写…', 'starting': '打开麦克风…'}.get(self.voice_phase,
+            '录音' if phase in ('ready', 'standby') else '准备语音'))
+        self.voice_level.set_visible(self.voice_phase == 'recording')
+        step = (state.get('taskFlow') or {}).get('current') or {}
+        can_read = bool(step) and bool(tts.get('available')) and not state.get('paused') and state.get('phase') != 'thinking' and self.voice_phase == 'idle'
+        self.read_button.set_sensitive(can_read)
+        self.read_button.set_tooltip_text('在线朗读当前步骤；文字同时保留。')
+        self.voice_stop_button.set_sensitive(self.voice_phase != 'idle' or bool(self.tts_id) or tts.get('phase') in ('synthesizing', 'playing'))
+        if self.voice_phase != 'idle':
+            self.send_button.set_sensitive(False)
+        if self.voice_phase == 'idle':
+            note = {'disabled':'点击“准备语音”启用本地识别。', 'unprepared':'点击“准备语音”下载本地识别模型。',
+                'checking':'正在检查语音模型…', 'downloading':'正在下载本地语音模型…', 'loading':'正在加载本地语音…',
+                'waking':'正在唤醒本地语音…', 'failed':'本地语音准备失败，点击“准备语音”重试。',
+                'ready':'本地转写 · 点录音后开始，最多 30 秒', 'standby':'本地转写 · 点录音后开始，最多 30 秒'}.get(phase, '本地语音准备中…')
+            if preparation.get('totalBytes'):
+                note += ' %.0f / %.0f MB' % (preparation.get('completedBytes', 0) / 1e6, preparation['totalBytes'] / 1e6)
+            if tts.get('phase') in ('synthesizing', 'playing'):
+                note = '正在生成短播报…' if tts['phase'] == 'synthesizing' else '正在朗读 · 点击停止语音可打断'
+            if tts.get('error'):
+                note = tts['error']
+            self.voice_label.set_text(self.voice_notice if time.monotonic() < self.voice_notice_until else note)
+        if can_read and self.tts_auto.get_active() and not self.entry.has_focus() and not state.get('composing') and step['id'] != self.last_spoken_step:
+            self.read_step()
 
     def sent(self):
         self.sending = False
@@ -440,7 +684,7 @@ class Companion(Gtk.Window):
 
     def send(self, *_):
         text = self.entry.get_text().strip()
-        if not text or self.sending:
+        if not text or self.sending or self.voice_phase != 'idle':
             return
         execution = self.state.get('execution') or {}
         if self.show_execution and execution.get('phase') == 'needs_user':
@@ -623,7 +867,7 @@ class Companion(Gtk.Window):
         box = dialog.get_content_area()
         entries = []
         for label, initial in [
-            ('需要完成什么（最多 200 字）', self.state.get('goal', '')),
+            ('需要完成什么（最多 200 字）', self.entry.get_text().strip() or self.state.get('goal', '')),
             ('网站地址', (self.state.get('browser') or {}).get('url', '')),
             ('指南标题 / 版本（选填）', task.get('guideTitle', ''))]:
             self.label(box, label, 'muted')
@@ -682,24 +926,49 @@ class Companion(Gtk.Window):
         self.update(self.state)
 
     def capture(self):
-        width, height = self.get_size()
-        surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, width, height)
-        self.draw(cairo.Context(surface))
-        surface.write_to_png(str(RUNTIME / 'linux-character.png'))
+        (RUNTIME / 'native-ui-private.json').write_text(json.dumps({
+            'pid': os.getpid(), 'pollCount': self.poll_count, 'polling': self.polling,
+            'closed': self.closed, 'stateLoaded': bool(self.state),
+            'taskActive': bool((self.state.get('taskFlow') or {}).get('active')),
+            'taskCardVisible': self.task_card.get_visible()}))
+        # Render just this window after GTK has processed pending layout and damage.
+        self.present()
+        self.queue_draw()
+        def save():
+            width, height = self.get_size()
+            pixbuf = Gdk.pixbuf_get_from_window(self.get_window(), 0, 0, width, height)
+            if pixbuf:
+                pixbuf.savev(str(RUNTIME / 'linux-character.png'), 'png', [], [])
+            return False
+        GLib.timeout_add(160, save)
         return False
 
     def end(self, *_):
+        self.stop_voice(quiet=True)
         self.closed = True
         self.command('desktop/close', {}, quiet=True)
         GLib.timeout_add(150, Gtk.main_quit)
         return True
 
 
-window = Companion()
-signal.signal(signal.SIGUSR1, lambda *_: GLib.idle_add(window.capture))
-signal.signal(signal.SIGTERM, lambda *_: os._exit(0))
-Gtk.main()
-try:
-    (RUNTIME / 'linux-character.pid').unlink(missing_ok=True)
-finally:
-    lock.close()
+def main():
+    lock_path = Path(os.environ.get('XDG_RUNTIME_DIR', '/tmp')) / ('sage-character-%s.lock' % os.getuid())
+    lock = open(lock_path, 'a')
+    os.chmod(lock_path, 0o600)
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        print(json.dumps({'error': 'another_character_is_running'}), flush=True)
+        raise SystemExit(73)
+    window = Companion()
+    signal.signal(signal.SIGUSR1, lambda *_: GLib.idle_add(window.capture))
+    signal.signal(signal.SIGTERM, lambda *_: GLib.idle_add(window.end))
+    Gtk.main()
+    try:
+        (RUNTIME / 'linux-character.pid').unlink(missing_ok=True)
+    finally:
+        lock.close()
+
+
+if __name__ == '__main__':
+    main()

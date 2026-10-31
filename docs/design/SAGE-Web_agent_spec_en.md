@@ -1,6 +1,6 @@
 # SAGE-Web: product and implementation specification
 
-> **Current direction, 1 November 2026:** Read the [task-completion decision](../decisions/2026-11-01-task-completion.md) first. It supersedes conflicting priorities in this historical proposal. Correct task completion and efficiency are primary; guidance documents move into the core workflow; page-target cues and task-scoped navigation support current/next steps; voice is prioritized; the avatar and user camera are optional. Historical learning/gaze requirements below are no longer current release gates. The first bounded implementation is SAGE 0.8.0; full document ingestion, semantic form verification and speech remain open.
+> **Current direction, 1 November 2026:** Read the [task-completion decision](../decisions/2026-11-01-task-completion.md) first. It supersedes conflicting priorities in this historical proposal. Correct task completion and efficiency are primary; guidance documents move into the core workflow; page-target cues and task-scoped navigation support current/next steps; voice is prioritized; the avatar and user camera are optional. Historical learning/gaze requirements below are no longer current release gates. The first bounded implementation is SAGE 0.8.0. The subsequent desktop [0.9.0 speech increment](../decisions/2026-11-01-speech.md) adds official local transcription and interruptible short TTS; full document ingestion, semantic form verification and real-user speech evaluation remain open.
 
 Version: 0.2 · 2026-10-18 · AIAA 3800 · Four-person course project
 

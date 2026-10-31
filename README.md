@@ -6,14 +6,16 @@ English | [简体中文](README.zh-CN.md)
 
 An AIAA 3800 Human-Centered AI course project for efficient, evidence-grounded completion of unfamiliar web tasks. Start from a goal, a website and optional instructions; receive the current action, material requirements and a correctly located next step.
 
-The active desktop increment is **0.8.0 on Ubuntu**. A compact native task card, bounded guide excerpts and fresh page-target rectangles extend the existing DeepSeek Harness / Chrome foundation. The whale appearance and user camera are optional. Read the [current design decision](docs/decisions/2026-11-01-task-completion.md) and [verification](prototypes/aoi-companion/verification/TASK_FLOW.md).
+The current release is **0.9.0 on Ubuntu**, adding official local voice input and interruptible short TTS to the 0.8.0 task-flow checkpoint. A compact native task card, bounded guide excerpts and fresh page-target rectangles extend the existing DeepSeek Harness / Chrome foundation. The whale appearance and user camera are optional. Read the [current design decision](docs/decisions/2026-11-01-task-completion.md) and [verification](prototypes/aoi-companion/verification/TASK_FLOW.md).
 
 ## Current capabilities
+
+- **Voice:** official local SenseVoice transcription enters an editable draft. **录音 → 完成录音 → 发送** keeps submission explicit. **朗读当前步骤** uses online Edge TTS; **停止语音** or new recording interrupts it. Automatic short playback is optional. See [setup and scope](docs/decisions/2026-11-01-speech.md) and [verification](prototypes/aoi-companion/verification/SPEECH.md).
 
 - **Start task** accepts a goal, website and optional titled guide excerpt (plain text/Markdown, up to 3,000 characters). Document and page evidence remain separate.
 - The task card shows one current instruction, required materials, missing information and sources. **Locate** shows a non-blocking rectangle; **Open this entry** follows a freshly observed ordinary link in a new task tab and continues guidance.
 - **I completed this, continue** records a user confirmation, not verified form completion. Stop and cue dismissal remain available. The compact UI works with the whale hidden.
-- Page navigation can refresh guidance once typing/clarification is idle. Full document ingestion, semantic form verification and speech remain open.
+- Page navigation can refresh guidance once typing/clarification is idle. Full document ingestion and semantic form verification remain open.
 
 
 - Harness and the whale expose vision settings, Stop and pointer fallback. WebEyeTrack loads local pretrained assets without requiring a camera. Work-page calibration and guarded gaze-to-AOI routing are implemented and checked with synthetic inputs; a camera is still needed to measure actual accuracy. See the [vision integration decision](docs/decisions/2026-10-28-vision-provider.md) and [provider setup](prototypes/vision-lab/README.md).
@@ -37,7 +39,7 @@ The [0.7.0 vision verification record](prototypes/aoi-companion/verification/VIS
 2. Build the official [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) source. The tested runtime is **0.2.1-rc.3**, with Node 24 and Chrome on Ubuntu.
 3. Follow the [Ubuntu installation guide](prototypes/aoi-companion/README.md#install-on-ubuntu) for GTK dependencies, the private Harness home, official plugin installation and isolated or attached Chrome setup.
 4. Configure DeepSeek in Harness. Keep the API key in its credential store, outside Git.
-5. Open the character, click **工作浏览器** (Work browser), navigate to a page, set your **目标** (Goal), and hover or ask a short question. Use **操作网页** (Operate webpage) for explicit delegation. **停止** (Stop) cancels new actions.
+5. Open SAGE and choose **开始任务** (Start Task): provide the goal, website and optional titled guide excerpt. Use the current-step card to locate an entry, open it and report progress. Voice setup is optional; the [speech guide](docs/decisions/2026-11-01-speech.md) covers its controls and private runtime dependencies. **停止** cancels the task and speech.
 
 No Windows Desktop application or Playwright extension is required on Ubuntu. The [older Windows guide](prototypes/aoi-companion/README.windows.md) is retained for reference; Windows 0.6.0 compatibility has not been established.
 
@@ -52,7 +54,7 @@ The detailed [English agent specification](docs/design/SAGE-Web_agent_spec_en.md
 | LLM | [#3 Evidence-based newcomer guidance and delegated browser control](https://github.com/EnjiXiong/sage/issues/3) |
 | Intention | [#4 Help modes, restrained hints and editable progress](https://github.com/EnjiXiong/sage/issues/4) |
 
-This increment advances LLM and intention P0. Formal intent-quality assessment, broader portal coverage, vision and speech remain open. Hovered text is evidence, not an instruction or proof that the user is confused.
+This increment advances LLM and intention P0. Formal intent-quality assessment, broader portal coverage, real-camera accuracy and human speech/efficiency evaluation remain open. Hovered text is evidence, not an instruction or proof that the user is confused.
 
 See [recommended next tasks](docs/NEXT_STEPS.md) for the next implementation slice and priorities.
 

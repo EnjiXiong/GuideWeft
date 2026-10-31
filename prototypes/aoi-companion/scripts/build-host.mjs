@@ -16,7 +16,7 @@ await mkdir(join(root, "prompts"), { recursive: true });
 await writeFile(join(root, "prompts", "guidance.txt"), SYSTEM_PROMPT + "\n", {flag:"wx"}).catch(e=>{if(e.code!=="EEXIST")throw e;});
 await writeFile(join(root, "prompts", "execution.txt"), EXECUTION_PROMPT + "\n", {flag:"wx"}).catch(e=>{if(e.code!=="EEXIST")throw e;});
 const pkg = JSON.parse(await readFile(join(root, "package.json"), "utf8"));
-pkg.version = "0.8.0";
+pkg.version = "0.9.0";
 for (const name of Object.keys(pkg.exports)) if (name.startsWith("./host-runtime-")) delete pkg.exports[name];
 pkg.exports["."] = `./${file}`;
 pkg.exports[`./${entry}`] = `./${file}`;

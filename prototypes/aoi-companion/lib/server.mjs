@@ -3,6 +3,7 @@ import { randomBytes, timingSafeEqual } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { InputError } from "./attention.mjs";
+import {MAX_SPEECH_BODY} from './speech.mjs';
 
 const STATIC = {
   "/": ["web/index.html", "text/html; charset=utf-8"],
@@ -11,7 +12,7 @@ const STATIC = {
   "/idle-front.png": ["assets/idle-front.png", "image/png"],
 };
 
-export async function startServer({ controller, executor, browser, vision, taskFlow, root, port = 0, onOpenDesktop = async () => {}, onCloseDesktop = async () => {}, onOpenVision = async () => {} }) {
+export async function startServer({ controller, executor, browser, vision, taskFlow, speech, root, port = 0, onOpenDesktop = async () => {}, onCloseDesktop = async () => {}, onOpenVision = async () => {} }) {
   const token = randomBytes(32).toString("hex");
   let origin;
   function authorized(req) {
@@ -48,20 +49,35 @@ export async function startServer({ controller, executor, browser, vision, taskF
         return;
       }
       if (!authorized(req)) throw new InputError("本地连接已失效，请重新打开实验页。", "UNAUTHORIZED", 401);
-      if (req.method === "GET" && path === "/api/state") return send(200, { ...controller.state(), execution: executor?.state() || null, browser: browser?.state() || null, vision: vision?.state() || null, taskFlow:taskFlow?.state()||null });
+      if (req.method === "GET" && path === "/api/state") return send(200, { ...controller.state(), execution: executor?.state() || null, browser: browser?.state() || null, vision: vision?.state() || null, taskFlow:taskFlow?.state()||null, speech:speech?.state()||null });
       if (req.method !== "POST") return send(404, { error: "NOT_FOUND" });
       if (!(req.headers["content-type"] || "").startsWith("application/json"))
         throw new InputError("需要 JSON 请求。");
       const chunks = []; let bytes = 0;
+      const limit=path==='/api/speech/transcribe'?MAX_SPEECH_BODY:16384;
       for await (const chunk of req) {
         bytes += chunk.length;
-        if (bytes > 16384) throw new InputError("请求过大。", "TOO_LARGE", 413);
+        if (bytes > limit) throw new InputError("请求过大。", "TOO_LARGE", 413);
         chunks.push(chunk);
       }
       let body;
       try { body = JSON.parse(Buffer.concat(chunks).toString("utf8")); }
       catch { throw new InputError("JSON 格式错误。"); }
       if(!body||typeof body!=='object'||Array.isArray(body))throw new InputError('需要 JSON 对象。');
+      if(path==='/api/speech/prepare'&&speech)return send(200,await speech.prepare());
+      if(path==='/api/speech/begin'&&speech)return send(200,speech.begin(body));
+      if(path==='/api/speech/stop'&&speech)return send(200,speech.stop(body.id));
+      if(path==='/api/speech/speak'&&speech)return send(200,speech.speak(body));
+      if(path==='/api/speech/transcribe'&&speech){
+        const abort=new AbortController();
+        const disconnected=()=>{if(!res.writableEnded)abort.abort();};
+        res.once('close',disconnected);
+        try{return send(200,await speech.transcribe(body,abort.signal));}
+        finally{res.off('close',disconnected);}
+      }
+      if(['/api/task/start','/api/task/stop','/api/task/reset','/api/task/progress','/api/task/open',
+        '/api/task/refresh','/api/goal','/api/execution/start','/api/execution/stop','/api/desktop/close'].includes(path)
+        ||(path==='/api/pause'&&body.paused===true))speech?.stop();
       if(path==='/api/task/start'&&taskFlow)return send(200,await taskFlow.start(body));
       if(path==='/api/task/refresh'&&taskFlow)return send(200,await taskFlow.refresh(body.question));
       if(path==='/api/task/locate'&&taskFlow)return send(200,await taskFlow.locate(body));
@@ -119,6 +135,7 @@ export async function startServer({ controller, executor, browser, vision, taskF
   return {
     origin, token, url: `${origin}/#${token}`,
     async close() {
+      speech?.close();
       taskFlow?.close();await executor?.close();
       vision?.close();
       controller.close();

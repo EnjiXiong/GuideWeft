@@ -1,5 +1,8 @@
 > 当前开发版本为 Ubuntu 0.7.0，已接入 WebEyeTrack 的模型、状态控制与页面坐标校验；默认仍使用鼠标模拟关注，真人眼动精度待摄像头到位后验证。安装以英文 README 为准；下文保留早期 Windows 版本说明。
 
+> **2026-11-01 / 台式机 0.9.0：** 已接入官方本地语音识别与可打断的简短在线 TTS。点击“录音”，说完点“完成录音”，检查文字后“发送”；“朗读当前步骤”播报当前建议，“停止语音”或开始新录音可打断。详见[语音说明](../../docs/decisions/2026-11-01-speech.md)与[验证记录](verification/SPEECH.md)。下文的 0.8.0 等记录保留历史状态。
+
+
 > **1 November 2026 / 0.8.0:** The desktop now opens a compact task window. Use 开始任务 for goal + URL + optional titled guide excerpt, 方框定位 for a current target, 打开此入口 for an observed ordinary link, and 我已完成，继续 for attributed user confirmation. Show/hide the whale under settings. Speech and independent form verification remain open. Read the current task-completion decision and verification/TASK_FLOW.md; older instructions below describe the retained 0.7.0 capability.
 
 # SAGE · 大肥鱼网页协作助手

@@ -1,6 +1,7 @@
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import {writeFile} from 'node:fs/promises';
 
 export function desktopLauncher(root, bridge, onClosed = () => {}) {
   let child, opening;
@@ -31,7 +32,13 @@ export function desktopLauncher(root, bridge, onClosed = () => {}) {
           output = (output + data).slice(-4096);
           if (output.includes('"ready": true')) finish();
         });
-        owned.stderr.on("data", () => {});
+        // Keep a bounded private diagnostic instead of silently swallowing GTK callback errors.
+        let diagnostic='', writing=Promise.resolve();
+        owned.stderr.on("data", data => {
+          diagnostic=(diagnostic+data.toString()).slice(-8192);
+          const snapshot=diagnostic;
+          writing=writing.then(()=>writeFile(join(root,'.runtime','native-error-private.log'),snapshot,{mode:0o600})).catch(()=>{});
+        });
         owned.once("error", () => { closed(); finish(new Error("Unable to start Python GTK character.")); });
         owned.once("exit", code => finish(new Error(code === 73 ? "A SAGE character is already running." : "GTK character exited before startup. Check python3-gi and python3-cairo.")));
       }).finally(() => { opening = undefined; });

@@ -6,6 +6,8 @@ English is the default language for repository documentation. Start with the det
 
 | Document | Purpose |
 |---|---|
+| [Task-completion direction](decisions/2026-11-01-task-completion.md) | Efficiency-first scope and the published 0.8.0 task-flow checkpoint. |
+| [Speech increment](decisions/2026-11-01-speech.md) | Desktop 0.9.0 official local input, short online TTS, setup and verification. |
 | [Product and implementation specification](design/SAGE-Web_agent_spec_en.md) | Primary planning reference: user experience, four modules, shared contracts, milestones and evaluation. |
 | [Current scope and prototype status](decisions/2026-10-22-prototype-scope.md) | Subsequent decisions about DeepSeek Harness, the desktop character, retained replies and explicitly delegated operation. |
 | [Selective clarification and continuous guidance](decisions/2026-10-27-selective-guidance.md) | Version 0.6.0 interaction changes, AIAA4435 evidence and limitations. |

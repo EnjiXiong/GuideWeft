@@ -19,13 +19,14 @@ import {STRUCTURED_GUIDANCE_PROMPT, validateGuidance} from "./lib/guidance.mjs";
 import {requestValidatedGuidance} from './lib/guidance-repair.mjs';
 import {createTaskFlow} from './lib/task-flow.mjs';
 import {createVision} from './lib/vision.mjs';
+import {createSpeech} from './lib/speech.mjs';
 
 export const name = "sage-aoi-companion";
 export const inject = ["llm", "agentDefaultModel", "sessions", "connection", "agents", "tools", "systemPrompt"];
 const root = dirname(fileURLToPath(import.meta.url));
 
 export async function apply(ctx) {
-  let desktop, bridge, control, browser, executor, vision, taskFlow;
+  let desktop, bridge, control, browser, executor, vision, taskFlow, speech;
   const controller = createController({
     async guide(attention, question, signal, context) {
       const taskContext=taskFlow?.context()||{evidence:[],taskProgress:null};
@@ -86,6 +87,15 @@ export async function apply(ctx) {
     executor = createLinuxExecutor(ctx, root, browser, controller, { NativeToolExecutor });
   }
   if(browser)taskFlow=createTaskFlow({controller,browser,executor});
+  speech=createSpeech({root,getStep:()=>{
+    const task=taskFlow?.state(), state=controller.state();
+    return task?.active&&!task.busy&&!state.paused&&state.phase!=='thinking'&&!executor?.state().busy?task.current:null;
+  }});
+  // Optional official capabilities: text guidance remains usable with voice disabled.
+  ctx.inject(['speechController'], child=>{child.effect(()=>speech.attach(child.speechController));});
+  ctx.inject(['pluginManager'], child=>{child.effect(()=>speech.setEnable(()=>
+    child.pluginManager.setBundleEnabled('@deepseek-ai/dsh-experimental-voice-input-bundle',true)));});
+  const speechTimer=setInterval(()=>speech.reconcile(),250);speechTimer.unref?.();
   const assetsAvailable=await access(join(root,'vision-assets','asset-manifest.json')).then(()=>true,()=>false);
   vision=createVision({controller,browser,assetsAvailable});
   browser?.setAttentionSource(()=>vision.state().activeSource);
@@ -99,18 +109,20 @@ export async function apply(ctx) {
     });
   }
   ctx.effect(() => async () => {
+    clearInterval(speechTimer);speech?.close();
     taskFlow?.close();vision?.close();desktop?.close();
     await executor?.close();
     await browser?.dispose();
     if (bridge) await bridge.close();
     await rm(join(root, ".runtime", "bridge.json"), { force: true });
   });
-  bridge = await startServer({ controller, executor, browser, vision, taskFlow, root, onOpenDesktop: async () => control("open"), onCloseDesktop: async () => control("close"),onOpenVision:openVision });
+  bridge = await startServer({ controller, executor, browser, vision, taskFlow, speech, root, onOpenDesktop: async () => control("open"), onCloseDesktop: async () => control("close"),onOpenVision:openVision });
   desktop = desktopLauncher(root, bridge, () => {
-    taskFlow?.stop();executor?.stop();vision?.stop(); controller.pause(true);
+    speech?.stop();taskFlow?.stop();executor?.stop();vision?.stop(); controller.pause(true);
     void executor?.close().then(() => browser?.close()).catch(() => {});
   });
-  control = characterControls(controller, desktop, executor, browser, vision,openVision);
+  const characterControl=characterControls(controller, desktop, executor, browser, vision,openVision);
+  control=async action=>{if(['stop','close'].includes(action))speech.stop();return characterControl(action);};
   // Authenticated Harness RPC; no loopback token or model credential is sent to the client.
   registerCharacterRoute(ctx.connection, control);
   await mkdir(join(root, ".runtime"), { recursive: true });

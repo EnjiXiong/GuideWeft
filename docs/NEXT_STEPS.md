@@ -6,6 +6,8 @@ Updated 1 November 2026. Follow the [task-completion decision](decisions/2026-11
 
 SAGE 0.8.0 introduces unified task intake, bounded titled guide excerpts, separate document/page evidence, a compact current-step card, attributed user confirmations, fresh top-level target rectangles and ordinary-link opening followed by guidance. The avatar can be shown/hidden independently. See [verification](../prototypes/aoi-companion/verification/TASK_FLOW.md) for the tested scope.
 
+The desktop 0.9.0 increment adds official local SenseVoice, editable drafts and interruptible short Edge TTS. See [speech verification](../prototypes/aoi-companion/verification/SPEECH.md). This does not establish human speech quality or efficiency improvement.
+
 ## P0 — Complete and harden a useful task journey
 
 - Review fresh guide-to-field/material mappings and missing/conflicting rules. Citation IDs alone do not prove semantic support.
@@ -15,12 +17,12 @@ SAGE 0.8.0 introduces unified task intake, bounded titled guide excerpts, separa
 - Add longer-document ingestion and retrieval only with real source/section locators and version/applicability checks. The current 3,000-character excerpt is a bounded first path.
 - Extend custom controls and embedded frames when a selected task needs them. Current task rectangles resolve unambiguous top-level DOM targets.
 
-## P0 — Speech within the same task
+## P0 — Speech quality and recovery
 
-- Inspect and reuse the installed-version official Harness Voice Input / SenseVoice STT interfaces.
-- Add push-to-talk, an editable final transcript, mixed-language field names and text fallback.
-- Add short TTS synchronized with the current instruction, repeat and local Stop. Keep model generation and queued audio cancellation coordinated.
-- Keep provider interfaces replaceable. Voice cloning, automatic barge-in and local-model benchmarks are later options.
+- After the microphone is connected, run physical microphone/speaker checks and representative Chinese, English and mixed field-name dictation with the user. Do not start real voice tests before that.
+- Measure recognition errors, correction effort, first playback latency and interruption latency across repeated runs, including network failures and long sessions.
+- Keep the shipped official recognizer and current-step TTS adapters replaceable. The editable draft, explicit Send, stale-result guards and text fallback are implemented in 0.9.0.
+- Voice cloning, automatic always-listening barge-in, streaming partial transcripts and gaze/utterance alignment remain later options.
 
 ## P1 — Evidence of efficiency
 

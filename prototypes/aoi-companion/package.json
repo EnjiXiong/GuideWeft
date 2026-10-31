@@ -1,20 +1,20 @@
 {
   "name": "@sage-web/aoi-companion",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "private": true,
   "type": "module",
   "description": "A desktop whale companion for newcomer guidance and explicitly delegated Chrome tasks.",
   "exports": {
-    ".": "./host-runtime-eead688d8cf7.mjs",
+    ".": "./host-runtime-77f6be44a696.mjs",
     "./client": "./client.js",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg",
     "./host": "./host.js",
     "./host/locale/*.json": "./locale/*.json",
     "./host/icon": "./icon.svg",
-    "./host-runtime-eead688d8cf7": "./host-runtime-eead688d8cf7.mjs",
-    "./host-runtime-eead688d8cf7/locale/*.json": "./locale/*.json",
-    "./host-runtime-eead688d8cf7/icon": "./icon.svg"
+    "./host-runtime-77f6be44a696": "./host-runtime-77f6be44a696.mjs",
+    "./host-runtime-77f6be44a696/locale/*.json": "./locale/*.json",
+    "./host-runtime-77f6be44a696/icon": "./icon.svg"
   },
   "files": [
     "index.js",
@@ -22,7 +22,10 @@
     "client.js",
     "lib/",
     "web/",
-    "scripts/",
+    "scripts/*.mjs",
+    "scripts/*.sh",
+    "scripts/*.ps1",
+    "scripts/*.py",
     "assets/",
     "cordis.patch.yml",
     "locale/",
@@ -45,9 +48,14 @@
     "verification/P0.md",
     "verification/UX.md",
     "vision-assets/",
-    "host-runtime-eead688d8cf7.mjs",
     "verification/TASK_FLOW.md",
-    "verification/VISION.md"
+    "verification/VISION.md",
+    "lib/speech.mjs",
+    "native/speech_audio.py",
+    "native/tts-worker.py",
+    "verification/SPEECH.md",
+    "scripts/check-speech-installed.py",
+    "host-runtime-77f6be44a696.mjs"
   ],
   "scripts": {
     "test": "node --test test/*.test.mjs",
