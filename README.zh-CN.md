@@ -1,3 +1,5 @@
+> **0.12.0：** 明确请求采用本地意图处理，页面证据未变化时复用近期指导；支持单条任务信息的纠正与删除。复杂表达仍交给模型。详见[设计](docs/decisions/2026-11-01-efficient-task-turns.md)与[验证](prototypes/aoi-companion/verification/EFFICIENCY.md)。真人语音测试等待麦克风。
+
 # SAGE
 
 [English](README.md) | 简体中文
@@ -6,7 +8,7 @@
 
 AIAA 3800 Human-Centered AI 课程项目。用户提供任务目标、网站和可选指南，SAGE 找到当前页面，说明现在需要做什么、准备哪些材料，并在合适时机用方框或入口导航提示下一步。主要目标是提高正确完成任务的效率。
 
-**当前版本为 0.11.0，台式机已部署悬浮任务条，并同步发布代码与文档。** 默认收起，拖动标题即可移动，展开后只突出当前步骤和主要操作。语音入口常驻，设置及次要操作放在“···”中。详见[界面决策](docs/decisions/2026-11-01-task-hud.md)与[验证记录](prototypes/aoi-companion/verification/HUD.md)。官方本地语音输入与可打断的简短 TTS 继续沿用。 当前平台为 Ubuntu、DeepSeek Harness 0.2.1-rc.3、Node 24、GTK 和 Chrome。安装以[英文指南](prototypes/aoi-companion/README.md)为准。
+**当前版本为 0.12.0，台式机已部署悬浮任务条，并同步发布代码与文档。** 默认收起，拖动标题即可移动，展开后只突出当前步骤和主要操作。语音入口常驻，设置及次要操作放在“···”中。详见[界面决策](docs/decisions/2026-11-01-task-hud.md)与[验证记录](prototypes/aoi-companion/verification/HUD.md)。官方本地语音输入与可打断的简短 TTS 继续沿用。 当前平台为 Ubuntu、DeepSeek Harness 0.2.1-rc.3、Node 24、GTK 和 Chrome。安装以[英文指南](prototypes/aoi-companion/README.md)为准。
 
 **0.11.0：** 任务中可以直接说明新的目标；明确改目标会清除旧任务信息与进度，再读取当前页面。普通追问、假设句和网页引述不会自动改目标；含糊的改动先问清楚。详见[意图决策](docs/decisions/2026-11-01-task-intention.md)及[验证](prototypes/aoi-companion/verification/INTENTION.md)。0.11.0 代码与验证文档同步发布。
 

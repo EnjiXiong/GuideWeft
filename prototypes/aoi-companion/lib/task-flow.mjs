@@ -1,6 +1,7 @@
-import {randomUUID} from 'node:crypto';
+import {randomUUID,createHash} from 'node:crypto';
 import {InputError,validateQuestion} from './attention.mjs';
 import {validateTaskIntent,isExplicitStop} from './task-intent.mjs';
+import {localTaskIntent} from './task-router.mjs';
 
 export function parseGuide(value={}) {
   if (!value || typeof value!=='object' || Array.isArray(value)) throw new InputError('指南格式无效。');
@@ -25,14 +26,22 @@ export function parseGuide(value={}) {
 }
 
 // Task guidance has no form-writing capability. Step completion is always attributed.
-export function createTaskFlow({controller,browser,executor,interpret,intervalMs=1500,intentTimeoutMs=25000}) {
+export function createTaskFlow({controller,browser,executor,interpret,intervalMs=1500,intentTimeoutMs=25000,
+  localRouting=true,refreshReuseMs=30000,now=Date.now,modelStats=()=>null}) {
   let active=false, id='', revision=0, guide=parseGuide(), current=null, completed=[], materials=[], busy=false, note='', error='';
   let operationAbort=null,ticking=false;
   let turn={phase:'idle',action:null,question:'',notice:''}, pendingChange=null, guidanceTurn=null;
+  let reusable=null;
   const turnHeld=()=>['interpreting','needs_clarification','error'].includes(turn.phase);
   let generation=0, seen=null, pageKey='', pendingPage='', timer, cancelled=false, dismissed=false;
   const state=()=>{sync();return structuredClone({active,id,revision,busy,stopped:cancelled,turn,current,completed,materials,note,error,
-    guideTitle:guide.title,guideText:guide.text,goal:active?controller.state().goal:'',dismissed});};
+    guideTitle:guide.title,guideText:guide.text,goal:active?controller.state().goal:'',dismissed,modelCalls:modelStats()});};
+  function fingerprint() {
+    const c=controller.state(),a=c.attention;
+    return createHash('sha256').update(JSON.stringify({page:a?.page,region:a?.region,goal:c.goal,
+      userRevision:c.userState.revision,question:c.userState.pending?.id,guide:guide.text,mode:c.intention.mode,
+      completed:completed.map(s=>s.id)})).digest('hex');
+  }
   function sync() {
     if(!active)return;
     const g=controller.state().guidance;
@@ -69,17 +78,28 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
     if(turnHeld())throw new InputError('请先说明这次要如何调整目标，或停止后继续原任务。','TASK_INTENT_PENDING',409);
     if(!active)throw new InputError('请先开始一个任务。');
     if(controller.state().userState.pending&&userTurn!=='answer_only')throw new InputError('请先回答或暂缓当前问题。');
+    const previous=current,wasStopped=cancelled;
     current=null;seen=controller.state().guidance;busy=true; error='';cancelled=false;operationAbort=new AbortController();const ticket=++generation;
     try{
       await clearCue();await browser.overview();
       if(ticket!==generation)return state();
       const before=await browser.taskPage();pageKey=before.key;pendingPage='';
+      const key=fingerprint();
+      if(!question&&!userTurn&&!wasStopped&&previous&&reusable?.key===key&&reusable.guidance===controller.state().guidance
+          &&now()-reusable.at<refreshReuseMs) {
+        current={...previous,id:randomUUID()};revision++;dismissed=false;
+        turn={phase:'resolved',action:'follow_up',question:'',notice:'页面和任务信息未变化，沿用当前指导。',route:'fresh_evidence_reuse'};
+        if(current.targetId&&!controller.state().composing)
+          await browser.taskCue({pageId:current.pageId,targetId:current.targetId,scroll:false},operationAbort.signal).catch(()=>{});
+        return state();
+      }
       guidanceTurn=userTurn;
       await controller.ask({question:question||'请依据当前目标、指南和页面，给出现在需要完成的一步、所需材料，以及可定位的页面目标。',pin:true,currentPage:true,preserveQuestion:userTurn==='answer_only'});
       if(ticket!==generation)return state();
       const after=await browser.taskPage();
       if(after.key!==pageKey){current=null;seen=controller.state().guidance;pendingPage=after.key;note='页面已变化，正在等待新页面就绪。';return state();}
       sync();
+      reusable=current?{key:fingerprint(),at:now(),guidance:controller.state().guidance}:null;
       if(current?.targetId&&!dismissed&&!controller.state().composing)
         await browser.taskCue({pageId:current.pageId,targetId:current.targetId,scroll:false},operationAbort.signal).catch(()=>{});
       return state();
@@ -130,9 +150,16 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
       const text=validateQuestion(value.text);
       if(isExplicitStop(text)) {this.stop();turn.action='stop';turn.notice='已停止指导，任务仍保留。';return state();}
       available();
-      if(!interpret)throw new InputError('意图判断暂不可用，可用开始新任务明确设置目标。','TASK_INTENT_UNAVAILABLE',503);
       const pending=controller.state().userState.pending;
       if((value.questionId??null)!==(pending?.id??null))throw new InputError('当前问题已变化，请重新查看。','STALE_CLARIFICATION',409);
+      const userBefore=controller.state().userState,facts=userBefore.facts;
+      const input={text,goal:controller.state().goal,pendingQuestion:pending,pendingChange,facts};
+      const local=localRouting?localTaskIntent(input):null;
+      if(local?.acknowledge) {
+        turn={phase:'resolved',action:'follow_up',question:'',route:local.route,notice:'已收到完成说明；如需推进，请确认当前步骤。'};
+        revision++;return state();
+      }
+      if(!local&&!interpret)throw new InputError('意图判断暂不可用，可用开始新任务明确设置目标。','TASK_INTENT_UNAVAILABLE',503);
       current=null;seen=controller.state().guidance;revision++;
       controller.cancelGuidance?.();busy=true;cancelled=false;error='';
       const ticket=++generation, abort=new AbortController();operationAbort=abort;
@@ -144,15 +171,15 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
         if(ticket!==generation)return state();
         if(abort.signal.aborted)throw new InputError('意图判断超时，目标尚未更改。请重试。','TASK_INTENT_ABORTED',408);
         const result=await Promise.race([
-          interpret({text,goal:controller.state().goal,pendingQuestion:pending,pendingChange},abort.signal),
+          local?Promise.resolve(local):interpret(input,abort.signal),
           new Promise((_,reject)=>{onAbort=()=>reject(new InputError('意图判断超时或已取消，目标尚未更改。请重试。','TASK_INTENT_ABORTED',408));
             if(abort.signal.aborted)onAbort();else abort.signal.addEventListener('abort',onAbort,{once:true});})
         ]);
         if(ticket!==generation)return state();
         if(abort.signal.aborted)throw new InputError('意图判断已取消，目标尚未更改。','TASK_INTENT_ABORTED',408);
-        plan=validateTaskIntent(result.raw,text);
+        plan=validateTaskIntent(result.raw,text,facts);
         turn={phase:plan.action==='clarify'?'needs_clarification':'resolved',action:plan.action,
-          question:plan.question||'',notice:'',model:result.model||''};
+          question:plan.question||'',notice:'',model:result.model||'',route:result.route||'model'};
       } catch(e) {
         if(ticket!==generation)return state();
         error=e instanceof InputError?e.message:'意图判断失败，目标尚未更改。请重试或停止后继续原任务。';
@@ -173,6 +200,22 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
         controller.goal(plan.goal);controller.helpMode('steps');
         turn.notice='目标已更新，旧任务信息和进度已清除；指南保留供核对。';
         return refresh(text,false,'replace_goal');
+      }
+      if(['edit_fact','delete_fact'].includes(plan.action)) {
+        const user=controller.state().userState;
+        if(user.revision!==userBefore.revision||!user.facts.some(f=>f.id===plan.factId))
+          throw new InputError('任务信息已经变化，请重新发送。','STALE_PROGRESS',409);
+        const updated=user.facts.flatMap(f=>{
+          if(f.id!==plan.factId)return [f.text];
+          if(plan.action==='delete_fact')return [];
+          const parts=f.text.split(' → ');
+          return [parts.length>1?parts.slice(0,-1).join(' → ')+' → '+plan.factQuote:plan.factQuote];
+        });
+        controller.progress({action:'update',revision:user.revision,facts:updated,topics:[]});
+        completed=[];materials=[];current=null;seen=null;reusable=null;pendingPage='';revision++;
+        turn.notice=plan.action==='delete_fact'?'已删除这条任务信息，并清除旧对话和相关进度。':'已更新这条任务信息，并清除旧对话和相关进度。';
+        // Do not send deleted text back to guidance as a new user message.
+        return refresh('用户已修改任务信息。仅依据现在保留的信息重新指导；已删除内容保持未知。',false,plan.action);
       }
       if(plan.action==='answer_only')return refresh(text,false,'answer_only');
       if(pending)return this.clarify({id:pending.id,answer:text});
@@ -208,7 +251,7 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
       current={...current,status:value.status,origin:'user'};revision++;await clearCue();return state();
     },
     async dismiss(){dismissed=true;await clearCue();return state();},
-    stop(){guidanceTurn=null;operationAbort?.abort();generation++;busy=false;cancelled=true;pendingChange=null;turn={phase:'cancelled',action:null,question:'',notice:''};note='已停止提示；任务和指南仍保留，可主动刷新继续。';controller.cancelGuidance?.();void clearCue();return state();},
+    stop(){reusable=null;guidanceTurn=null;operationAbort?.abort();generation++;busy=false;cancelled=true;pendingChange=null;turn={phase:'cancelled',action:null,question:'',notice:''};note='已停止提示；任务和指南仍保留，可主动刷新继续。';controller.cancelGuidance?.();void clearCue();return state();},
     invalidate(){this.stop();current=null;completed=[];materials=[];seen=controller.state().guidance;revision++;return state();},
     reset(){this.stop();active=false;guide=parseGuide();current=null;completed=[];materials=[];seen=null;pageKey='';pendingPage='';controller.taskMode?.(false);revision++;return state();},
     close(){clearInterval(timer);this.reset();},

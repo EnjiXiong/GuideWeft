@@ -1,3 +1,5 @@
+> **0.12.0:** Explicit task turns use bounded local routes; unchanged fresh evidence can reuse recent guidance. Single-fact correction/deletion preserves unrelated facts. Complex language retains model fallback. See [design](docs/decisions/2026-11-01-efficient-task-turns.md) and [verification](prototypes/aoi-companion/verification/EFFICIENCY.md). Real microphone testing remains deferred.
+
 # SAGE
 
 English | [简体中文](README.zh-CN.md)
@@ -6,7 +8,7 @@ English | [简体中文](README.zh-CN.md)
 
 An AIAA 3800 Human-Centered AI course project for efficient, evidence-grounded completion of unfamiliar web tasks. Start from a goal, a website and optional instructions; receive the current action, material requirements and a correctly located next step.
 
-The current release is **0.11.0 on Ubuntu**, combining the task HUD with official local voice input and interruptible short TTS. A compact native task card, bounded guide excerpts and fresh page-target rectangles extend the existing DeepSeek Harness / Chrome foundation. The whale appearance and user camera are optional. Read the [current design decision](docs/decisions/2026-11-01-task-completion.md) and [verification](prototypes/aoi-companion/verification/TASK_FLOW.md).
+The current release is **0.12.0 on Ubuntu**, combining the task HUD with official local voice input and interruptible short TTS. A compact native task card, bounded guide excerpts and fresh page-target rectangles extend the existing DeepSeek Harness / Chrome foundation. The whale appearance and user camera are optional. Read the [current design decision](docs/decisions/2026-11-01-task-completion.md) and [verification](prototypes/aoi-companion/verification/TASK_FLOW.md).
 
 The **0.10.0** release adds a draggable task HUD: collapse to a small strip, expand one current step, and keep the microphone and active Stop close at hand. The primary action follows the current target; settings and secondary actions move into More. See the [HUD decision](docs/decisions/2026-11-01-task-hud.md) and [verification](prototypes/aoi-companion/verification/HUD.md).
 

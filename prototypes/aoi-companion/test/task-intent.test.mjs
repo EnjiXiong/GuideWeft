@@ -8,18 +8,18 @@ import {startServer} from '../lib/server.mjs';
 const plan=(action,goalQuote=null,question=null)=>({raw:JSON.stringify({action,goalQuote,question}),model:'synthetic'});
 const event=()=>({version:1,source:'manual',timestamp:Date.now(),confidence:1,dwellMs:0,
  page:{id:'page',title:'Invented portal',evidence:[{id:'p0',label:'Application records',text:'Open your records',kind:'link'}]},region:{id:'overview',label:'Portal',excerpt:'New application and records'}});
-function fixture({interpret=async()=>plan('follow_up'),firstQuestion=false,intentTimeoutMs=1000}={}) {
- let calls=[],intentInputs=[],openings=0,clears=0,key='p1';
+function fixture({interpret=async()=>plan('follow_up'),firstQuestion=false,intentTimeoutMs=1000,localRouting=false,refreshReuseMs=0,now=Date.now}={}) {
+ let calls=[],intentInputs=[],openings=0,clears=0,key='p1',content='Open your records';
  const c=createController({cooldownMs:0,automatic:false,guide:async(a,q,signal,context)=>{
   calls.push(structuredClone({question:q,...context}));
   const clarification=firstQuestion&&calls.length===1?{slot:'route',kind:'goal',question:'申请还是查询？',neededFor:'选择入口',options:[{label:'申请',outcome:'新申请',sourceIds:['p0']},{label:'查询',outcome:'申请记录',sourceIds:['p0']}]}:null;
   return {text:'Use the observed entry',guidance:{status:clarification?'clarification_needed':'ready',summary:'Use the observed entry',clarification,
    nextStep:clarification?null:{instruction:'Open records',targetId:'p0',materials:[],preconditions:[],expectedObservation:'Records visible',sourceIds:['p0']},missing:[],references:[{id:'p0',kind:'link',label:'Records'}],pageId:'page',userStateRevision:context.decision.revision}};
  }});
- const browser={state:()=>({connected:true}),open:async()=>{openings++;},overview:async()=>c.attention(event()),
+ const browser={state:()=>({connected:true}),open:async()=>{openings++;},overview:async()=>{const a=event();a.page.evidence[0].text=content;return c.attention(a);},
   taskPage:async()=>({key}),taskCue:async()=>({shown:true}),clearTaskCue:async()=>{clears++;},openTaskTarget:async()=>{throw Error('No automatic navigation is allowed in an intention turn');}};
- const flow=createTaskFlow({controller:c,browser,intervalMs:0,intentTimeoutMs,interpret:async(input,signal)=>{intentInputs.push(input);return interpret(input,signal);}});
- return {c,flow,calls,intentInputs,get openings(){return openings;},get clears(){return clears;},setKey(v){key=v;},
+ const flow=createTaskFlow({controller:c,browser,intervalMs:0,localRouting,refreshReuseMs,now,intentTimeoutMs,interpret:async(input,signal)=>{intentInputs.push(input);return interpret(input,signal);}});
+ return {c,flow,calls,intentInputs,get openings(){return openings;},get clears(){return clears;},setKey(v){key=v;},setContent(v){content=v;},
   async start(){return flow.start({goal:'申请新的计算资源',url:'https://example.org',guide:{title:'Invented rules v1',text:'# Materials\n\nUse a project summary for a new application.'}});},
   send(text,overrides={}){const s=flow.state();return flow.message({taskId:s.id,revision:s.revision,questionId:c.state().userState.pending?.id??null,text,...overrides});},
   close(){flow.close();c.close();}};
@@ -27,7 +27,7 @@ function fixture({interpret=async()=>plan('follow_up'),firstQuestion=false,inten
 
 test('intent input excludes page/guide/model-history text; schema rejects invented goals and extra permissions',()=>{
  const input=JSON.parse(buildTaskIntentInput({text:'改成查询进度',goal:'申请',page:'UNTRUSTED',guide:'UNTRUSTED',history:['UNTRUSTED']}));
- assert.deepEqual(Object.keys(input),['latestUserMessage','currentGoal','pendingQuestion','pendingChange']);
+ assert.deepEqual(Object.keys(input),['latestUserMessage','currentGoal','pendingQuestion','pendingChange','facts']);
  assert.ok(!JSON.stringify(input).includes('UNTRUSTED'));
  assert.deepEqual(validateTaskIntent(plan('replace_goal','查询进度').raw,'改成查询进度'),{action:'replace_goal',goal:'查询进度',question:null});
  for(const raw of [plan('replace_goal','查询并提交').raw,JSON.stringify({action:'stop',goalQuote:null,question:null,authorized:true}),plan('follow_up','申请').raw,'not json'])
@@ -148,4 +148,66 @@ test('a held change rejects the old question choice until the new request is res
   await assert.rejects(f.flow.clarify({id:q.id,option:0}),e=>e.code==='TASK_INTENT_PENDING');
   assert.equal(f.calls.length,1);assert.deepEqual(f.c.state().userState.facts,[]);
  }finally{f.close();}
+});
+
+
+test('local routes avoid classification for explanation, exact choice, deferral and completion reports',async()=>{
+ const f=fixture({localRouting:true});try{
+  await f.start();await f.send('申请用途是什么意思？');
+  assert.equal(f.intentInputs.length,0);assert.equal(f.calls.length,2);assert.equal(f.flow.state().current,null);
+  await f.flow.refresh();const before=f.flow.state();await f.send('完成了');
+  assert.equal(f.calls.length,3);assert.equal(f.intentInputs.length,0);assert.equal(f.flow.state().current.id,before.current.id);
+  assert.deepEqual(f.flow.state().completed,[]);assert.equal(f.flow.state().turn.route,'completion_report');
+ }finally{f.close();}
+ for(const answer of ['查询','不知道']){
+  const g=fixture({localRouting:true,firstQuestion:true});try{
+   await g.start();await g.send(answer);assert.equal(g.intentInputs.length,0);
+   assert.equal(g.calls.length,answer==='查询'?2:1);assert.equal(g.c.state().userState.facts.length,answer==='查询'?1:0);
+  }finally{g.close();}
+ }
+});
+test('literal fact correction/deletion preserve unrelated facts and never restore removed text through dialogue',async()=>{
+ const f=fixture({localRouting:true});try{
+  await f.start();let user=f.c.state().userState;
+  f.c.progress({action:'update',revision:user.revision,facts:['用途是教学','日期是周三'],topics:[]});
+  await f.send('把“用途是教学”改为“用途是科研”');
+  assert.deepEqual(f.c.state().userState.facts.map(x=>x.text),['用途是科研','日期是周三']);
+  assert.equal(f.flow.state().goal,'申请新的计算资源');assert.deepEqual(f.calls.at(-1).history,[]);
+  await f.send('删除“日期是周三”');
+  assert.deepEqual(f.c.state().userState.facts.map(x=>x.text),['用途是科研']);
+  assert.ok(!JSON.stringify(f.calls.at(-1)).includes('周三'));assert.equal(f.intentInputs.length,0);
+  assert.deepEqual(f.flow.state().completed,[]);
+ }finally{f.close();}
+});
+test('refresh reuse re-observes evidence and expires on changed content, facts, Stop or elapsed time',async()=>{
+ let clock=1000;const f=fixture({localRouting:true,refreshReuseMs:30000,now:()=>clock});try{
+  await f.start();const old=f.flow.state().current;
+  await f.flow.refresh();assert.equal(f.calls.length,1);assert.notEqual(f.flow.state().current.id,old.id);
+  await assert.rejects(f.flow.locate({stepId:old.id}),/变化/);
+  f.setContent('Different observed route');await f.flow.refresh();assert.equal(f.calls.length,2);
+  const u=f.c.state().userState;f.c.progress({action:'update',revision:u.revision,facts:['新事实'],topics:[]});
+  await f.flow.refresh();assert.equal(f.calls.length,3);
+  f.flow.stop();await f.flow.refresh();assert.equal(f.calls.length,4);
+  clock+=31000;await f.flow.refresh();assert.equal(f.calls.length,5);
+ }finally{f.close();}
+});
+test('complex language retains model fallback; explicit goal syntax uses the literal local path',async()=>{
+ const f=fixture({localRouting:true,interpret:async()=>plan('answer_only')});try{
+  await f.start();await f.send('如果换成另外一类资源会怎样？');assert.equal(f.intentInputs.length,1);
+  await f.send('把目标改为查询进度');assert.equal(f.intentInputs.length,1);assert.equal(f.flow.state().goal,'查询进度');
+ }finally{f.close();}
+});
+test('fact schema rejects unknown identities, paraphrased replacements and mixed goal edits',()=>{
+ const facts=[{id:'f1',text:'用途是教学'}],raw={action:'edit_fact',goalQuote:null,question:null,factId:'f1',factQuote:'用途是科研'};
+ assert.equal(validateTaskIntent(raw,'把用途是教学改为用途是科研',facts).factId,'f1');
+ for(const v of [{...raw,factId:'unknown'},{...raw,factQuote:'invented'},{...raw,goalQuote:'科研'}])
+  assert.throws(()=>validateTaskIntent(v,'用途是科研',facts),/未通过/);
+});
+test('uncooperative guidance times out and late replies cannot mutate a newer task',async()=>{
+ let finish;const c=createController({requestTimeoutMs:15,cooldownMs:0,guide:()=>new Promise(r=>finish=r)});
+ try{
+  c.attention(event());await assert.rejects(c.ask(),e=>e.code==='ABORTED');assert.equal(c.state().phase,'error');
+  c.goal('New goal');finish({text:'late old reply'});await new Promise(r=>setImmediate(r));
+  assert.equal(c.state().goal,'New goal');assert.equal(c.state().reply,'');
+ }finally{c.close();}
 });

@@ -12,6 +12,8 @@ The 0.10.0 UI increment adds a collapsible draggable task HUD, one contextual pr
 
 The published 0.11.0 desktop increment adds a bounded task-change interpreter and separates task follow-ups, answer-only questions, literal goal replacement, change clarification and Stop. See the [decision](decisions/2026-11-01-task-intention.md) and [verification](../prototypes/aoi-companion/verification/INTENTION.md). Selective natural-language edits/deletion of individual facts remain open; the existing history panel still provides explicit correction.
 
+The 0.12.0 release adds local intent routes, one-fact corrections/deletion, fresh-evidence guidance reuse, call counters and bounded cancellation. See [verification](../prototypes/aoi-companion/verification/EFFICIENCY.md). The next step is a frozen comparison of routing and target selection, including VLX-Seek as a visual target selector.
+
 ## P0 — Complete and harden a useful task journey
 
 - Review fresh guide-to-field/material mappings and missing/conflicting rules. Citation IDs alone do not prove semantic support.

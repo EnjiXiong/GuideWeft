@@ -6,8 +6,8 @@ import { createHash } from "node:crypto";
 import {createIntention} from "./intention.mjs";
 import {createJourney} from "./journey.mjs";
 
-export function createController({ guide, mode = "harness", now = Date.now, cooldownMs = 3000,
-  automatic = true, autoCooldownMs = 15000, autoDwellMs = 1400 }) {
+export function createController({ guide, mode = "harness", now = Date.now, cooldownMs = 250,
+  automatic = true, requestTimeoutMs = 45000, autoCooldownMs = 15000, autoDwellMs = 1400 }) {
   let attention = null, paused = false, generation = 0, active = null, lastCall = -Infinity;
   let reply = "", replyFor = "", phase = "idle", error = "", model = "";
   let usage = null, guidance = null;
@@ -67,7 +67,7 @@ export function createController({ guide, mode = "harness", now = Date.now, cool
       if (active) throw new InputError('正在思考，请稍候。', 'BUSY', 409);
       if (!journey.state().pending || journey.state().pending.id !== value.id) throw new InputError('这条问题已过期，请使用当前问题。', 'STALE_CLARIFICATION', 409);
       if (value.skip !== true && (!replySelection || now()-replySelection.timestamp >= 600000)) throw new InputError('这条问题的页面依据已过期，请重新查看页面。', 'STALE_CLARIFICATION', 409);
-      if (value.skip !== true && now()-lastCall < cooldownMs) throw new InputError('请稍候几秒再回答。', 'COOLDOWN', 429);
+      if (value.skip !== true && now()-lastCall < cooldownMs) throw new InputError('请求过于密集，请稍候再回答。', 'COOLDOWN', 429);
       const result=journey.answer(value);
       if (result.skipped) {
         cancel(); reply='这个问题先放在一边；已有信息会保留。你可以补充目标，或主动查看其他入口。';
@@ -152,7 +152,7 @@ export function createController({ guide, mode = "harness", now = Date.now, cool
       if (!live && !previous)
         throw new InputError("请先选择一个可靠的关注区域。鼠标需停留至少 0.75 秒。", "NO_ATTENTION", 409);
       if (active) throw new InputError("正在思考，请稍候。", "BUSY", 409);
-      if (now() - lastCall < cooldownMs) throw new InputError("请稍候几秒再提问。", "COOLDOWN", 429);
+      if (now() - lastCall < cooldownMs) throw new InputError("请求过于密集，请稍候再提问。", "COOLDOWN", 429);
       const question = validateQuestion(value.question);
       if (!isAutomatic) {
         if (!(value.preserveQuestion === true && journey.state().pending)) journey.beginRequest();
@@ -165,14 +165,18 @@ export function createController({ guide, mode = "harness", now = Date.now, cool
       const decision=intention.decide({question:isAutomatic?"":question,goal,automatic:isAutomatic,pageTitle:snapshot.page.title,continuation:followup});
       const abort = new AbortController();
       active = abort; activeAutomatic = isAutomatic; activeFollowup = followup || pinned; lastCall = now(); phase = "thinking"; error = "";
-      const timeout = setTimeout(() => abort.abort(), 45000);
+      let onAbort;
+      const timeout = setTimeout(() => abort.abort(), requestTimeoutMs);
       try {
-        const result = await guide(snapshot, question, abort.signal, {
+        const result = await Promise.race([guide(snapshot, question, abort.signal, {
           goal, decision, userState:journey.state(), history: structuredClone(history),
           recentRegions: useLive ? recentRegions.filter(r => r.id !== snapshot.region.id).map(({ label, text }) => ({ label, text })) : [],
           trigger: isAutomatic ? "automatic" : followup ? "followup" : "manual",
           view: useLive ? "live" : "previous-selection",
-        });
+        }), new Promise((_,reject)=>{
+          onAbort=()=>reject(new InputError("请求超时或已取消，请重试。","ABORTED",408));
+          if(abort.signal.aborted)onAbort();else abort.signal.addEventListener("abort",onAbort,{once:true});
+        })]);
         if (ticket !== generation || abort.signal.aborted) {
           if (ticket !== generation) return { discarded: true };
           throw new InputError("请求超时或已取消，请重试。", "ABORTED", 408);
@@ -198,6 +202,7 @@ export function createController({ guide, mode = "harness", now = Date.now, cool
         throw new InputError(error, e instanceof InputError ? e.code : "MODEL_ERROR", e instanceof InputError ? e.status : 502);
       } finally {
         clearTimeout(timeout);
+        if(onAbort)abort.signal.removeEventListener("abort",onAbort);
         if (ticket === generation) { active = null; activeAutomatic = false; activeFollowup = false; }
       }
     },

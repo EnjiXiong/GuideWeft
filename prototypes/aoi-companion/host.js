@@ -1,3 +1,4 @@
+import {createModelMetrics} from './lib/model-metrics.mjs';
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -28,6 +29,7 @@ const root = dirname(fileURLToPath(import.meta.url));
 
 export async function apply(ctx) {
   let desktop, bridge, control, browser, executor, vision, taskFlow, speech;
+  const modelMetrics=createModelMetrics();
   const controller = createController({
     async guide(attention, question, signal, context) {
       const taskContext=taskFlow?.context()||{evidence:[],taskProgress:null};
@@ -56,6 +58,7 @@ export async function apply(ctx) {
       const {result,guidance}=await requestValidatedGuidance({
         signal,
         async request(attempt){
+          modelMetrics.begin(attempt?'repair':'guidance');
           const result=await collectStream(call.stream({
             ...call.config,messages:session.deriveMessages(),sessionId:session.id,signal,
           }));
@@ -87,7 +90,7 @@ export async function apply(ctx) {
     browser = createChromeCarrier(ctx, root, controller, { NativeToolExecutor, McpClient, createScope });
     executor = createLinuxExecutor(ctx, root, browser, controller, { NativeToolExecutor });
   }
-  if(browser)taskFlow=createTaskFlow({controller,browser,executor,interpret:taskIntentModel(ctx,root)});
+  if(browser)taskFlow=createTaskFlow({controller,browser,executor,interpret:taskIntentModel(ctx,root,modelMetrics),modelStats:()=>modelMetrics.state()});
   speech=createSpeech({root,getStep:()=>{
     const task=taskFlow?.state(), state=controller.state();
     return task?.active&&!task.stopped&&!task.busy&&!state.paused&&state.phase!=='thinking'&&!executor?.state().busy?task.current:null;

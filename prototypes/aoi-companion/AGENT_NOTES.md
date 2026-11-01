@@ -1,4 +1,6 @@
-# SAGE implementation contract — Ubuntu 0.11.0
+# SAGE implementation contract — Ubuntu 0.12.0
+
+The [efficiency decision](../../docs/decisions/2026-11-01-efficient-task-turns.md) governs local routing and guidance reuse. Reuse requires fresh evidence and unchanged task context; never replay stale coordinates. Fact deletion clears dialogue and does not resend the deleted content to guidance. Keep actual model-call counters distinct from user request counts.
 
 The [task-intention decision](../../docs/decisions/2026-11-01-task-intention.md) governs explicit free-text turns in an active task. `task/message` requires task ID, revision and current question ID. Its separate tool-free classifier receives no page/guide text; a replacement goal must quote the latest user message exactly. Rotate the task identity and clear old user facts/history/derived progress before reacquiring the current page. Ambiguity/errors hold old actions; Stop aborts interpretation and invalidates late results. Guidance-only answers must remain visible when nextStep is null. Keep automatic page transitions and explicit buttons off the extra classification path.
 

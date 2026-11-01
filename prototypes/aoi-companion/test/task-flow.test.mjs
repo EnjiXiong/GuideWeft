@@ -14,7 +14,7 @@ function fixture({reply,opening}={}){
  const browser={state:()=>({connected:true}),open:async(v,signal)=>{openings++;await opening?.(signal);},
   overview:async()=>c.attention({...page,timestamp:Date.now()}),taskPage:async()=>({key}),
   taskCue:async()=>({shown:true}),clearTaskCue:async()=>{},openTaskTarget:async()=>{}};
- const flow=createTaskFlow({controller:c,browser,intervalMs:0});
+ const flow=createTaskFlow({controller:c,browser,intervalMs:0,refreshReuseMs:0});
  return {flow,c,browser,setKey:v=>key=v,calls:()=>count,openings:()=>openings,close(){flow.close();c.close();}};
 }
 test('guide locators retain supplied headings and reject oversized/untitled input',()=>{
@@ -92,7 +92,7 @@ test('a cited guide requirement survives an omitted material field, but expires 
  }});
  const browser={state:()=>({connected:true}),open:async()=>{},overview:async()=>c.attention({...page,timestamp:Date.now()}),
   taskPage:async()=>({key:'page'}),taskCue:async()=>({shown:true}),clearTaskCue:async()=>{}};
- const flow=createTaskFlow({controller:c,browser,intervalMs:0});
+ const flow=createTaskFlow({controller:c,browser,intervalMs:0,refreshReuseMs:0});
  try{
   await flow.start({goal:'Prepare',url:'https://example.org',guide});
   await flow.refresh();assert.equal(flow.state().current.materials[0].label,'Project summary');

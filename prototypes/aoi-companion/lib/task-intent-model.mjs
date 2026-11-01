@@ -5,7 +5,7 @@ import {TASK_INTENT_PROMPT,buildTaskIntentInput} from './task-intent.mjs';
 
 // Same official model service as guidance, but a separate bounded, tool-free
 // call containing only user-authored task context. No page/guide text enters it.
-export function taskIntentModel(ctx,root) {
+export function taskIntentModel(ctx,root,metrics=null) {
   return async(input,signal)=>{
     const route=ctx.agentDefaultModel.currentSelection();
     if(!/deepseek/i.test(route.provider))throw new InputError('请先在 Harness 中选择 DeepSeek 作为默认模型。','MODEL_SELECTION',409);
@@ -16,6 +16,7 @@ export function taskIntentModel(ctx,root) {
     session.append('user/message',message('user',[{type:'text',text:buildTaskIntentInput(input)}],{kind:'user'}),{surfaceOp:'append'});
     session.append('request/header',{header:{config:call.config},reason:'initial'});
     await ctx.sessions.flush(session);
+    metrics?.begin('intent');
     const result=await collectStream(call.stream({...call.config,messages:session.deriveMessages(),sessionId:session.id,signal}));
     if(result.finish.kind==='error'||result.finish.kind==='aborted')throw new InputError('意图判断未完成，目标尚未更改。请重试。','TASK_INTENT_MODEL',502);
     return {raw:result.text,model:route.model,usage:result.usage};
