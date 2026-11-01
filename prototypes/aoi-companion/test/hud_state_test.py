@@ -1,0 +1,94 @@
+"""Behavior checks for contextual task controls; no GTK, model or microphone."""
+import copy
+from pathlib import Path
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'native'))
+from hud_state import presentation, clamp_position
+
+
+def task_state(kind='link'):
+    return {'taskFlow': {'active': True, 'current': {'id': 'step1', 'targetId': 'p0',
+            'references': [{'id': 'p0', 'kind': kind}]}}}
+
+
+class TaskControls(unittest.TestCase):
+    def test_link_and_field_have_distinct_primary_actions(self):
+        self.assertEqual(presentation(task_state())['primary'], 'open')
+        self.assertEqual(presentation(task_state('form-field'))['primary'], 'locate')
+        self.assertEqual(presentation(task_state('heading'))['primary_label'], '定位当前步骤')
+
+    def test_document_evidence_is_not_a_navigation_target(self):
+        state = task_state('guide-excerpt')
+        state['taskFlow']['current'].pop('targetId')
+        self.assertEqual(presentation(state)['primary'], 'refresh')
+
+    def test_completion_stays_explicit(self):
+        view = presentation(task_state())
+        self.assertTrue(view['complete'])
+        self.assertNotEqual(view['primary'], 'complete')
+
+    def test_busy_and_recording_disable_task_actions_but_keep_stop(self):
+        state = task_state()
+        state['taskFlow']['busy'] = True
+        for view in (presentation(state), presentation(task_state(), sending=True),
+                     presentation(task_state(), voice_phase='transcribing')):
+            self.assertFalse(view['primary_enabled'])
+            self.assertFalse(view['complete_enabled'])
+            self.assertFalse(view['send_enabled'])
+            self.assertTrue(view['stop'])
+
+    def test_pending_question_takes_priority_over_old_task_step(self):
+        state = task_state()
+        state['userState'] = {'pending': {'id': 'q'}}
+        view = presentation(state)
+        self.assertIsNone(view['primary'])
+        self.assertFalse(view['task_card'])
+        self.assertFalse(view['complete'])
+        self.assertTrue(view['reply'])
+
+    def test_paused_resume_cannot_complete_or_send(self):
+        state = task_state()
+        state['paused'] = True
+        view = presentation(state)
+        self.assertEqual(view['primary'], 'resume')
+        self.assertTrue(view['primary_enabled'])
+        self.assertFalse(view['complete_enabled'])
+        self.assertFalse(view['send_enabled'])
+
+    def test_stop_available_for_audio_without_task(self):
+        self.assertTrue(presentation({}, voice_phase='recording')['stop'])
+        self.assertTrue(presentation({'speech': {'tts': {'phase': 'playing'}}})['stop'])
+        self.assertFalse(presentation({})['stop'])
+
+    def test_stopped_task_needs_fresh_guidance_not_old_navigation(self):
+        state = task_state()
+        state['taskFlow']['stopped'] = True
+        view = presentation(state)
+        self.assertEqual(view['primary'], 'refresh')
+        self.assertEqual(view['primary_label'], '继续当前任务')
+        self.assertFalse(view['complete'])
+        self.assertFalse(view['stop'])
+        self.assertEqual(view['badge'], '已停止指导')
+
+    def test_execution_approval_is_not_hidden_by_task_actions(self):
+        view = presentation(task_state(), execution_view=True)
+        self.assertIsNone(view['primary'])
+        self.assertFalse(view['task_card'])
+        self.assertTrue(view['reply'])
+
+    def test_presentation_does_not_modify_task(self):
+        state = task_state()
+        before = copy.deepcopy(state)
+        presentation(state)
+        self.assertEqual(state, before)
+
+    def test_expansion_at_screen_edge_stays_reachable(self):
+        self.assertEqual(clamp_position(1800, 950, 376, 550, (0, 24, 1920, 1056)), (1544, 530))
+        self.assertEqual(clamp_position(-1800, 60, 376, 550, (-1920, 0, 1920, 1080)), (-1800, 60))
+        self.assertEqual(clamp_position(500, 800, 376, 900, (0, 0, 1024, 768)), (500, 0))
+
+
+if __name__ == '__main__':
+    unittest.main()

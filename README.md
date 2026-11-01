@@ -6,11 +6,13 @@ English | [简体中文](README.zh-CN.md)
 
 An AIAA 3800 Human-Centered AI course project for efficient, evidence-grounded completion of unfamiliar web tasks. Start from a goal, a website and optional instructions; receive the current action, material requirements and a correctly located next step.
 
-The current release is **0.9.0 on Ubuntu**, adding official local voice input and interruptible short TTS to the 0.8.0 task-flow checkpoint. A compact native task card, bounded guide excerpts and fresh page-target rectangles extend the existing DeepSeek Harness / Chrome foundation. The whale appearance and user camera are optional. Read the [current design decision](docs/decisions/2026-11-01-task-completion.md) and [verification](prototypes/aoi-companion/verification/TASK_FLOW.md).
+The current release is **0.10.0 on Ubuntu**, combining the task HUD with official local voice input and interruptible short TTS. A compact native task card, bounded guide excerpts and fresh page-target rectangles extend the existing DeepSeek Harness / Chrome foundation. The whale appearance and user camera are optional. Read the [current design decision](docs/decisions/2026-11-01-task-completion.md) and [verification](prototypes/aoi-companion/verification/TASK_FLOW.md).
+
+The **0.10.0** release adds a draggable task HUD: collapse to a small strip, expand one current step, and keep the microphone and active Stop close at hand. The primary action follows the current target; settings and secondary actions move into More. See the [HUD decision](docs/decisions/2026-11-01-task-hud.md) and [verification](prototypes/aoi-companion/verification/HUD.md).
 
 ## Current capabilities
 
-- **Voice:** official local SenseVoice transcription enters an editable draft. **录音 → 完成录音 → 发送** keeps submission explicit. **朗读当前步骤** uses online Edge TTS; **停止语音** or new recording interrupts it. Automatic short playback is optional. See [setup and scope](docs/decisions/2026-11-01-speech.md) and [verification](prototypes/aoi-companion/verification/SPEECH.md).
+- **Voice:** official local SenseVoice transcription enters an editable draft. **录音 → 完成录音 → 发送** keeps submission explicit. **朗读** on the expanded card uses online Edge TTS; **停止播报** / **仅停止语音** or new recording interrupts it. Automatic short playback is optional. See [setup and scope](docs/decisions/2026-11-01-speech.md) and [verification](prototypes/aoi-companion/verification/SPEECH.md).
 
 - **Start task** accepts a goal, website and optional titled guide excerpt (plain text/Markdown, up to 3,000 characters). Document and page evidence remain separate.
 - The task card shows one current instruction, required materials, missing information and sources. **Locate** shows a non-blocking rectangle; **Open this entry** follows a freshly observed ordinary link in a new task tab and continues guidance.
@@ -39,7 +41,7 @@ The [0.7.0 vision verification record](prototypes/aoi-companion/verification/VIS
 2. Build the official [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) source. The tested runtime is **0.2.1-rc.3**, with Node 24 and Chrome on Ubuntu.
 3. Follow the [Ubuntu installation guide](prototypes/aoi-companion/README.md#install-on-ubuntu) for GTK dependencies, the private Harness home, official plugin installation and isolated or attached Chrome setup.
 4. Configure DeepSeek in Harness. Keep the API key in its credential store, outside Git.
-5. Open SAGE and choose **开始任务** (Start Task): provide the goal, website and optional titled guide excerpt. Use the current-step card to locate an entry, open it and report progress. Voice setup is optional; the [speech guide](docs/decisions/2026-11-01-speech.md) covers its controls and private runtime dependencies. **停止** cancels the task and speech.
+5. Open SAGE, click **展开**, then **开始一个任务** (Start Task): provide the goal, website and optional titled guide excerpt. Use the current-step card to locate an entry, open it and report progress. Voice setup is optional; the [speech guide](docs/decisions/2026-11-01-speech.md) covers its controls and private runtime dependencies. **停止** cancels the task and speech.
 
 No Windows Desktop application or Playwright extension is required on Ubuntu. The [older Windows guide](prototypes/aoi-companion/README.windows.md) is retained for reference; Windows 0.6.0 compatibility has not been established.
 

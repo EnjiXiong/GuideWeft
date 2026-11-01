@@ -99,3 +99,15 @@ test('a cited guide requirement survives an omitted material field, but expires 
   await flow.refresh();assert.equal(flow.state().materials.length,0);
  }finally{flow.close();c.close();}
 });
+
+test('HUD receives explicit stopped state until a fresh guidance request',async()=>{
+ const f=fixture();try{
+  await f.flow.start({goal:'Prepare',url:'https://example.org',guide});
+  const before=f.flow.state();assert.equal(before.stopped,false);
+  f.flow.stop();const stopped=f.flow.state();
+  assert.equal(stopped.stopped,true);assert.equal(stopped.active,true);
+  assert.equal(stopped.current.id,before.current.id);
+  await f.flow.refresh();assert.equal(f.flow.state().stopped,false);
+  assert.notEqual(f.flow.state().current.id,before.current.id);
+ }finally{f.close();}
+});

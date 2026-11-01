@@ -1,3 +1,5 @@
+> **1 November 2026 / desktop 0.10.0:** The native UI is now a draggable strip with an expandable current-step card. The microphone stays accessible, the primary action follows the current page target, and More holds secondary controls. Read the [HUD decision](../../docs/decisions/2026-11-01-task-hud.md) and [verification](verification/HUD.md). Source and documentation for 0.10.0 are published together.
+
 # SAGE · AOI Companion
 
 > **1 November 2026 / desktop 0.9.0:** Official local voice input now feeds an editable task draft. Short online TTS reads the current step and can be interrupted. Read the [speech setup](../../docs/decisions/2026-11-01-speech.md) and [verification](verification/SPEECH.md). The published 0.8.0 checkpoint and prior milestone records remain historical.
@@ -59,15 +61,42 @@ Allow Chrome's connection prompt for SAGE. Reuse the persistent connection for c
 
 ## Use
 
-The Harness page exposes **Open character / End character / Stop web task** and a **Vision input** menu. The native window currently uses Chinese labels. **视觉输入** opens the integrated provider page, **停止视觉** releases its session and **鼠标模式** restores pointer preference. Model-only loading does not request a camera or switch input. See the [vision workflow](../vision-lab/README.md) for work-page calibration and the camera-free checks.
+Open the SAGE desktop surface from the Harness controls. The Ubuntu UI starts as
+an always-on-top strip. Drag the **SAGE title**, click **展开**, or use Ctrl+M while
+SAGE has focus. Moving it does not change the bound work page shown on the card.
 
-1. **工作浏览器** accepts a target URL. Attached mode creates a SAGE test tab in the authorized Chrome session; isolated mode uses its own Chrome profile.
-2. Set **目标** to what you want to accomplish; the first explicit request can also establish this task text. Hold the mouse over visible text or a control for about two seconds. Automatic guidance gives a short useful next step or one necessary question.
-3. Type a follow-up and press Enter or **发送**. **帮我看看** requests guidance explicitly; when no region is available, it reads a bounded overview of the current work-browser page.
-4. **操作网页** takes an explicit task, for example “Search for the official DeepSeek website and open its API documentation.” It starts a separate Harness agent restricted to SAGE's five browser tools.
-5. The task dialog accepts optional known fields as `Field name=value`, one per line. Form values are local previews; unknown/default values remain unchanged. Submit/save and unrecognized action buttons are blocked, even after confirmation. When SAGE asks a task question, answer in the same entry to continue it. **取消任务** rejects a pending action. **停止** stops new actions. Escape or Ctrl+Alt+S also stops while the character window has keyboard focus; these are not global shortcuts.
+1. Choose **开始一个任务** and provide the goal, URL and optional titled guide excerpt.
+   A dictated draft can be used as the goal. New tasks open a separate task tab.
+2. Follow the current instruction and material requirements. The emphasized button
+   becomes **打开所需页面** for an observed link, **定位填写位置** for a form field, or
+   **定位当前步骤** for another target. Sources and expected results expand on demand.
+3. **我已完成** records your confirmation and requests the next supported step. It
+   does not independently verify values or submission. Ask a question in the
+   composer when the current step is unclear.
+4. The header microphone starts explicit recording; click its check icon when
+   finished. Check/edit the transcript, then **发送**. **朗读** reads the current
+   step and changes to **停止播报** while speaking. Automatic online short playback
+   is available in **···**, off by default. Real microphone testing remains deferred.
+5. **停止** stays visible during task/voice activity, including while collapsed.
+   A stopped task offers **继续当前任务** to read fresh page evidence. Esc / Ctrl+Alt+S
+   also stop when SAGE has focus; these are not global shortcuts. Collapse only
+   hides the card and preserves the draft and task.
 
-Use **任务与进度** to inspect/correct user-provided information and mark topics as visited, explained, understood or unresolved. Only your feedback marks understanding. Saving edits clears old dialogue and guidance so deleted information cannot be recovered from it. **清空本轮** clears the task. Information is session-only and is sent to the configured DeepSeek provider when generating guidance.
+**···** contains refresh, cue dismissal, reporting a blocked step, starting a new
+task, **任务信息与历史**, audio-only Stop and optional TTS. **其他设置** holds help
+modes, visual input/pointer fallback, the optional whale and browser experiments.
+Pause and End remain in the menu. End closes the owned session.
+
+The retained **网页填写测试** is an explicit, separate delegation experiment. It
+can preview known ordinary fields; unknown/default values remain unchanged.
+Saving, submission and unclassified business controls remain blocked. Exact
+operation approval appears on the card; an intention clarification does not
+itself authorize an operation.
+
+Use **任务信息与历史** to inspect/correct statements and prior progress. Saving edits
+clears old dialogue and guidance so deleted information cannot be recovered from
+it. **清空本轮** clears the task. Information is session-only and sent to the
+configured model when generating guidance.
 
 Clarification offers up to three grounded answer choices, a free-text answer and **暂不回答**. Answers continue guidance without authorizing browser operations. Pending and deferred questions suppress automatic replacement; repeating an addressed question or an unproductive question chain is blocked.
 

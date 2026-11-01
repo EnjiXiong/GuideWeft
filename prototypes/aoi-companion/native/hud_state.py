@@ -1,0 +1,70 @@
+"""Presentation decisions for the task HUD. No browser or speech side effects."""
+
+
+def presentation(state, *, sending=False, voice_phase='idle', execution_view=False):
+    task = state.get('taskFlow') or {}
+    step = task.get('current') or {}
+    execution = state.get('execution') or {}
+    speech = state.get('speech') or {}
+    tts = speech.get('tts') or {}
+    question = (state.get('userState') or {}).get('pending')
+    paused = bool(state.get('paused'))
+    working = bool(task.get('busy') or execution.get('busy') or state.get('phase') == 'thinking' or sending)
+    voice_busy = voice_phase != 'idle' or tts.get('phase') in ('playing', 'synthesizing')
+    enabled = not working and voice_phase == 'idle' and not paused
+    primary, label = 'start', '开始一个任务'
+    if paused:
+        primary, label = 'resume', '继续指导'
+    elif question or execution_view:
+        primary, label = None, ''
+    elif task.get('active') and task.get('stopped'):
+        primary, label = 'refresh', '继续当前任务'
+    elif task.get('active'):
+        target = next((r for r in step.get('references', []) if r.get('id') == step.get('targetId')), {})
+        if target.get('kind') == 'link':
+            primary, label = 'open', '打开所需页面'
+        elif step.get('targetId'):
+            primary, label = 'locate', '定位填写位置' if target.get('kind') == 'form-field' else '定位当前步骤'
+        else:
+            primary, label = 'refresh', '查看当前步骤'
+    if voice_phase == 'recording':
+        badge = '正在录音'
+    elif voice_phase in ('starting', 'transcribing'):
+        badge = '语音处理中'
+    elif tts.get('phase') in ('playing', 'synthesizing'):
+        badge = '正在播报'
+    elif paused:
+        badge = '已暂停'
+    elif working:
+        badge = '正在准备下一步'
+    elif execution.get('pending'):
+        badge = '有操作需要确认'
+    elif question:
+        badge = '有一个问题'
+    elif task.get('active') and task.get('stopped'):
+        badge = '已停止指导'
+    elif task.get('error') or state.get('error'):
+        badge = '需要查看'
+    elif step and task.get('active'):
+        badge = '当前步骤已就绪'
+    else:
+        badge = '随时帮你继续'
+    return {
+        'primary': primary, 'primary_label': label,
+        'primary_enabled': (not working and voice_phase == 'idle') if paused else enabled,
+        'task_card': bool(task.get('active')) and not question and not execution_view,
+        'reply': bool(question or execution_view or (not task.get('active') and state.get('reply'))),
+        'welcome': not task.get('active') and not question and not execution_view and not state.get('reply'),
+        'complete': bool(task.get('active') and step) and not task.get('stopped') and not question and not execution_view,
+        'complete_enabled': enabled,
+        'send_enabled': enabled,
+        'stop': bool(working or voice_busy or (task.get('active') and not task.get('stopped')) or execution.get('pending')),
+        'badge': badge,
+    }
+
+
+def clamp_position(x, y, width, height, area):
+    """Keep the title/controls reachable after a resize or monitor change."""
+    left, top, available_width, available_height = area
+    return (max(left, min(int(x), left + max(0, available_width - width))),
+            max(top, min(int(y), top + max(0, available_height - height))))

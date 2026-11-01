@@ -28,7 +28,7 @@ export function createTaskFlow({controller,browser,executor,intervalMs=1500}) {
   let active=false, id='', revision=0, guide=parseGuide(), current=null, completed=[], materials=[], busy=false, note='', error='';
   let operationAbort=null,ticking=false;
   let generation=0, seen=null, pageKey='', pendingPage='', timer, cancelled=false, dismissed=false;
-  const state=()=>{sync();return structuredClone({active,id,revision,busy,current,completed,materials,note,error,
+  const state=()=>{sync();return structuredClone({active,id,revision,busy,stopped:cancelled,current,completed,materials,note,error,
     guideTitle:guide.title,guideText:guide.text,goal:active?controller.state().goal:'',dismissed});};
   function sync() {
     if(!active)return;

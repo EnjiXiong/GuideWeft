@@ -1,4 +1,6 @@
-# SAGE implementation contract — Ubuntu 0.9.0
+# SAGE implementation contract — Ubuntu 0.10.0
+
+The [HUD decision](../../docs/decisions/2026-11-01-task-hud.md) governs the 0.10.0 native surface. `native/hud_state.py` derives presentation only; it must not dispatch browser actions. Keep contextual navigation separate from explicit user completion, draft/voice identities intact, and Stop available when collapsed. Dragging never changes the bound browser. `scripts/check-hud-native.py` uses synthetic state and mocked commands, and renders the actual GTK tree without reading display pixels. It never uses a microphone.
 
 Speech is an additive protocol-9 capability. Read [the speech decision](../../docs/decisions/2026-11-01-speech.md) and [verification](verification/SPEECH.md). `lib/speech.mjs` consumes optional official `speechController` / `pluginManager` services; do not duplicate ASR or modify official vendor source. `native/speech_audio.py` captures explicitly requested 30-second in-memory WAV. `native/tts-worker.py` streams one short Edge utterance through FFmpeg/paplay without saving audio. Keep default recognition pinned to `sensevoice-local`, never silently use a cloud recognizer. Keep recording identities, task/draft revisions and TTS cancellation separate. Only the current step ID selects speakable text; the public route does not accept arbitrary speech text. Ordinary routes retain 16 KiB bodies. Voice caches, Python environments and `SAGE_TTS_PYTHON` belong to private runtime configuration.
 

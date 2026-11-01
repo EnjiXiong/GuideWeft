@@ -8,6 +8,8 @@ SAGE 0.8.0 introduces unified task intake, bounded titled guide excerpts, separa
 
 The desktop 0.9.0 increment adds official local SenseVoice, editable drafts and interruptible short Edge TTS. See [speech verification](../prototypes/aoi-companion/verification/SPEECH.md). This does not establish human speech quality or efficiency improvement.
 
+The 0.10.0 UI increment adds a collapsible draggable task HUD, one contextual primary action, a persistent voice entry and on-demand secondary controls. Read the [HUD decision](decisions/2026-11-01-task-hud.md) and [verification](../prototypes/aoi-companion/verification/HUD.md). This increment is published with its source and verification documents.
+
 ## P0 — Complete and harden a useful task journey
 
 - Review fresh guide-to-field/material mappings and missing/conflicting rules. Citation IDs alone do not prove semantic support.
@@ -29,6 +31,8 @@ The desktop 0.9.0 increment adds official local SenseVoice, editable drafts and 
 - Compare website + guide with SAGE text + target cues; add a matched voice condition when usable.
 - Measure correct completion, failures, total time including model waits, errors/rework, page/document switches and unnecessary questions.
 - Use balanced order and fresh reviewed tasks. Report initial failures and corrections rather than only selected successful trajectories.
+- Compare the old panel and new HUD on the same tasks, including time spent finding hidden controls. A lower button count is not itself an efficiency result.
+- Treat position-based cross-window context as a separate future feature; HUD dragging currently preserves the task/browser binding.
 - Confirm independent setup and interruption recovery on the declared desktop/browser configuration.
 
 ## Optional camera and model work
