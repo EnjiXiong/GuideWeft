@@ -57,14 +57,14 @@ The detailed [English agent specification](docs/design/SAGE-Web_agent_spec_en.md
 |---|---|
 | Vision | [#1 Webcam attention, page AOIs and consistent grounding](https://github.com/EnjiXiong/sage/issues/1) |
 | Speech | [#2 Editable speech input, brief playback and interruption](https://github.com/EnjiXiong/sage/issues/2) |
-| LLM | [#3 Evidence-based newcomer guidance and delegated browser control](https://github.com/EnjiXiong/sage/issues/3) |
-| Intention | [#4 Help modes, restrained hints and editable progress](https://github.com/EnjiXiong/sage/issues/4) |
+| LLM | [#3 Goal-to-page guidance and document-grounded support](https://github.com/EnjiXiong/sage/issues/3) |
+| Intention | [#4 Task goals, minimal clarification and progress recovery](https://github.com/EnjiXiong/sage/issues/4) |
 
-This increment advances LLM and intention P0. Formal intent-quality assessment, broader portal coverage, real-camera accuracy and human speech/efficiency evaluation remain open. Hovered text is evidence, not an instruction or proof that the user is confused.
+The LLM and Intention basic-capability checkpoint is documented in the [scope and evidence matrix](docs/decisions/2026-11-01-llm-intention-scope.md). The [frozen computational comparison](experiments/task-efficiency-20261101/REPORT.md) evaluates routing calls/latency, DeepSeek versus VLX-Seek target selection, and guide contracts. Broader portals, real-camera accuracy and human speech/efficiency evaluation remain research extensions. Hovered text is evidence, not an instruction or proof that the user is confused.
 
 See [recommended next tasks](docs/NEXT_STEPS.md) for the next implementation slice and priorities.
 
-The next [document-guided portal scenario](docs/scenarios/document-guided-portals.md) focuses on helping a person apply a guide to the current page. The default path uses the configured DeepSeek API. Local processing/inference is an optional later exploration, not a course requirement; validation uses synthetic or authorized de-identified material, with financial actions performed by the person.
+The next [document-guided portal scenario](docs/scenarios/document-guided-portals.md) focuses on helping a person apply a guide to the current page. The default path uses the configured DeepSeek API. VLX-Seek has been evaluated as an optional local visual target selector; the configured DeepSeek API remains the task-reasoning baseline; validation uses synthetic or authorized de-identified material, with financial actions performed by the person.
 
 ## Development
 

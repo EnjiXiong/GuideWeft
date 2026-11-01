@@ -1,0 +1,1730 @@
+[
+  {
+    "index": 0,
+    "case": "i39",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 1,
+    "case": "i39",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 2,
+    "case": "i37",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 3,
+    "case": "i37",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 4,
+    "case": "i13",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 5,
+    "case": "i13",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 6,
+    "case": "i44",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 7,
+    "case": "i44",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 8,
+    "case": "i30",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 9,
+    "case": "i30",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 10,
+    "case": "i36",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 11,
+    "case": "i36",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 12,
+    "case": "i09",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 13,
+    "case": "i09",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 14,
+    "case": "i42",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 15,
+    "case": "i42",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 16,
+    "case": "i18",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 17,
+    "case": "i18",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 18,
+    "case": "i26",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 19,
+    "case": "i26",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 20,
+    "case": "i00",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 21,
+    "case": "i00",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 22,
+    "case": "i12",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 23,
+    "case": "i12",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 24,
+    "case": "i10",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 25,
+    "case": "i10",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 26,
+    "case": "i35",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 27,
+    "case": "i35",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 28,
+    "case": "i09",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 29,
+    "case": "i09",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 30,
+    "case": "i05",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 31,
+    "case": "i05",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 32,
+    "case": "i02",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 33,
+    "case": "i02",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 34,
+    "case": "i11",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 35,
+    "case": "i11",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 36,
+    "case": "i29",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 37,
+    "case": "i29",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 38,
+    "case": "i16",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 39,
+    "case": "i16",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 40,
+    "case": "i19",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 41,
+    "case": "i19",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 42,
+    "case": "i04",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 43,
+    "case": "i04",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 44,
+    "case": "i28",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 45,
+    "case": "i28",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 46,
+    "case": "i44",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 47,
+    "case": "i44",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 48,
+    "case": "i36",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 49,
+    "case": "i36",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 50,
+    "case": "i08",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 51,
+    "case": "i08",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 52,
+    "case": "i03",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 53,
+    "case": "i03",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 54,
+    "case": "i10",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 55,
+    "case": "i10",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 56,
+    "case": "i00",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 57,
+    "case": "i00",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 58,
+    "case": "i07",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 59,
+    "case": "i07",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 60,
+    "case": "i29",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 61,
+    "case": "i29",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 62,
+    "case": "i08",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 63,
+    "case": "i08",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 64,
+    "case": "i42",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 65,
+    "case": "i42",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 66,
+    "case": "i47",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 67,
+    "case": "i47",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 68,
+    "case": "i20",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 69,
+    "case": "i20",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 70,
+    "case": "i37",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 71,
+    "case": "i37",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 72,
+    "case": "i35",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 73,
+    "case": "i35",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 74,
+    "case": "i17",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 75,
+    "case": "i17",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 76,
+    "case": "i15",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 77,
+    "case": "i15",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 78,
+    "case": "i11",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 79,
+    "case": "i11",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 80,
+    "case": "i31",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 81,
+    "case": "i31",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 82,
+    "case": "i46",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 83,
+    "case": "i46",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 84,
+    "case": "i06",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 85,
+    "case": "i06",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 86,
+    "case": "i38",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 87,
+    "case": "i38",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 88,
+    "case": "i29",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 89,
+    "case": "i29",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 90,
+    "case": "i15",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 91,
+    "case": "i15",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 92,
+    "case": "i19",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 93,
+    "case": "i19",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 94,
+    "case": "i14",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 95,
+    "case": "i14",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 96,
+    "case": "i44",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 97,
+    "case": "i44",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 98,
+    "case": "i05",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 99,
+    "case": "i05",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 100,
+    "case": "i25",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 101,
+    "case": "i25",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 102,
+    "case": "i22",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 103,
+    "case": "i22",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 104,
+    "case": "i46",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 105,
+    "case": "i46",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 106,
+    "case": "i21",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 107,
+    "case": "i21",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 108,
+    "case": "i32",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 109,
+    "case": "i32",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 110,
+    "case": "i31",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 111,
+    "case": "i31",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 112,
+    "case": "i16",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 113,
+    "case": "i16",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 114,
+    "case": "i07",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 115,
+    "case": "i07",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 116,
+    "case": "i32",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 117,
+    "case": "i32",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 118,
+    "case": "i26",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 119,
+    "case": "i26",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 120,
+    "case": "i08",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 121,
+    "case": "i08",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 122,
+    "case": "i43",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 123,
+    "case": "i43",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 124,
+    "case": "i03",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 125,
+    "case": "i03",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 126,
+    "case": "i42",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 127,
+    "case": "i42",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 128,
+    "case": "i33",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 129,
+    "case": "i33",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 130,
+    "case": "i39",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 131,
+    "case": "i39",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 132,
+    "case": "i41",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 133,
+    "case": "i41",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 134,
+    "case": "i34",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 135,
+    "case": "i34",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 136,
+    "case": "i38",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 137,
+    "case": "i38",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 138,
+    "case": "i33",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 139,
+    "case": "i33",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 140,
+    "case": "i24",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 141,
+    "case": "i24",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 142,
+    "case": "i25",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 143,
+    "case": "i25",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 144,
+    "case": "i17",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 145,
+    "case": "i17",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 146,
+    "case": "i21",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 147,
+    "case": "i21",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 148,
+    "case": "i40",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 149,
+    "case": "i40",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 150,
+    "case": "i14",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 151,
+    "case": "i14",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 152,
+    "case": "i09",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 153,
+    "case": "i09",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 154,
+    "case": "i47",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 155,
+    "case": "i47",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 156,
+    "case": "i05",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 157,
+    "case": "i05",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 158,
+    "case": "i40",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 159,
+    "case": "i40",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 160,
+    "case": "i43",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 161,
+    "case": "i43",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 162,
+    "case": "i28",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 163,
+    "case": "i28",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 164,
+    "case": "i38",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 165,
+    "case": "i38",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 166,
+    "case": "i30",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 167,
+    "case": "i30",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 168,
+    "case": "i17",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 169,
+    "case": "i17",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 170,
+    "case": "i26",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 171,
+    "case": "i26",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 172,
+    "case": "i11",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 173,
+    "case": "i11",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 174,
+    "case": "i37",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 175,
+    "case": "i37",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 176,
+    "case": "i10",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 177,
+    "case": "i10",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 178,
+    "case": "i23",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 179,
+    "case": "i23",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 180,
+    "case": "i28",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 181,
+    "case": "i28",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 182,
+    "case": "i16",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 183,
+    "case": "i16",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 184,
+    "case": "i18",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 185,
+    "case": "i18",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 186,
+    "case": "i45",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 187,
+    "case": "i45",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 188,
+    "case": "i35",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 189,
+    "case": "i35",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 190,
+    "case": "i20",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 191,
+    "case": "i20",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 192,
+    "case": "i06",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 193,
+    "case": "i06",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 194,
+    "case": "i12",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 195,
+    "case": "i12",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 196,
+    "case": "i27",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 197,
+    "case": "i27",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 198,
+    "case": "i02",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 199,
+    "case": "i02",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 200,
+    "case": "i41",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 201,
+    "case": "i41",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 202,
+    "case": "i06",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 203,
+    "case": "i06",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 204,
+    "case": "i02",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 205,
+    "case": "i02",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 206,
+    "case": "i36",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 207,
+    "case": "i36",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 208,
+    "case": "i01",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 209,
+    "case": "i01",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 210,
+    "case": "i23",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 211,
+    "case": "i23",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 212,
+    "case": "i20",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 213,
+    "case": "i20",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 214,
+    "case": "i19",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 215,
+    "case": "i19",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 216,
+    "case": "i04",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 217,
+    "case": "i04",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 218,
+    "case": "i25",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 219,
+    "case": "i25",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 220,
+    "case": "i22",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 221,
+    "case": "i22",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 222,
+    "case": "i27",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 223,
+    "case": "i27",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 224,
+    "case": "i24",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 225,
+    "case": "i24",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 226,
+    "case": "i24",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 227,
+    "case": "i24",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 228,
+    "case": "i47",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 229,
+    "case": "i47",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 230,
+    "case": "i45",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 231,
+    "case": "i45",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 232,
+    "case": "i39",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 233,
+    "case": "i39",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 234,
+    "case": "i07",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 235,
+    "case": "i07",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 236,
+    "case": "i45",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 237,
+    "case": "i45",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 238,
+    "case": "i31",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 239,
+    "case": "i31",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 240,
+    "case": "i27",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 241,
+    "case": "i27",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 242,
+    "case": "i13",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 243,
+    "case": "i13",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 244,
+    "case": "i13",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 245,
+    "case": "i13",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 246,
+    "case": "i22",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 247,
+    "case": "i22",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 248,
+    "case": "i01",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 249,
+    "case": "i01",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 250,
+    "case": "i21",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 251,
+    "case": "i21",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 252,
+    "case": "i34",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 253,
+    "case": "i34",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 254,
+    "case": "i43",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 255,
+    "case": "i43",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 256,
+    "case": "i01",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 257,
+    "case": "i01",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 258,
+    "case": "i34",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 259,
+    "case": "i34",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 260,
+    "case": "i33",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 261,
+    "case": "i33",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 262,
+    "case": "i23",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 263,
+    "case": "i23",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 264,
+    "case": "i40",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 265,
+    "case": "i40",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 266,
+    "case": "i46",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 267,
+    "case": "i46",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 268,
+    "case": "i14",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 269,
+    "case": "i14",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 270,
+    "case": "i30",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 271,
+    "case": "i30",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 272,
+    "case": "i32",
+    "repeat": 2,
+    "arm": "model"
+  },
+  {
+    "index": 273,
+    "case": "i32",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 274,
+    "case": "i41",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 275,
+    "case": "i41",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 276,
+    "case": "i04",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 277,
+    "case": "i04",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 278,
+    "case": "i12",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 279,
+    "case": "i12",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 280,
+    "case": "i03",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 281,
+    "case": "i03",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 282,
+    "case": "i18",
+    "repeat": 0,
+    "arm": "hybrid"
+  },
+  {
+    "index": 283,
+    "case": "i18",
+    "repeat": 0,
+    "arm": "model"
+  },
+  {
+    "index": 284,
+    "case": "i15",
+    "repeat": 1,
+    "arm": "model"
+  },
+  {
+    "index": 285,
+    "case": "i15",
+    "repeat": 1,
+    "arm": "hybrid"
+  },
+  {
+    "index": 286,
+    "case": "i00",
+    "repeat": 2,
+    "arm": "hybrid"
+  },
+  {
+    "index": 287,
+    "case": "i00",
+    "repeat": 2,
+    "arm": "model"
+  }
+]

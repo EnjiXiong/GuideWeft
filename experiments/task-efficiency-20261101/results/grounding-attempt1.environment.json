@@ -1,0 +1,36 @@
+{
+  "startedUtc": "2026-11-01T09:42:35.690475+00:00",
+  "endedUtc": "2026-11-01T09:48:52.520136+00:00",
+  "elapsedSeconds": 376.21548774700204,
+  "smokeOnly": false,
+  "peakAllocatedBytes": 11162795008,
+  "peakReservedBytes": 11607736320,
+  "torchThreads": 20,
+  "torchInteropThreads": 20,
+  "load": {
+    "loadSeconds": 13.96093013099744,
+    "allocatedBytes": 10639084032,
+    "reservedBytes": 10640949248,
+    "quantizedLinearModules": 248
+  },
+  "warmups": [
+    {
+      "query": "The Continue control",
+      "vlxMs": 3345.3651089948835,
+      "vlxValid": true,
+      "vlxTarget": "r0",
+      "apiMs": 783.745134001947,
+      "apiTarget": "r0",
+      "apiValid": true
+    },
+    {
+      "query": "The upload-file control",
+      "vlxMs": 1784.6301719982876,
+      "vlxValid": true,
+      "vlxTarget": null,
+      "apiMs": 603.7806870008353,
+      "apiTarget": null,
+      "apiValid": true
+    }
+  ]
+}

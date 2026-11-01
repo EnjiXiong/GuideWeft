@@ -1,0 +1,814 @@
+[
+  {
+    "id": "i00",
+    "family": "explanation",
+    "input": {
+      "text": "设备类别是什么意思？",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": null,
+      "pendingChange": null,
+      "facts": []
+    },
+    "expected": {
+      "action": "answer_only"
+    }
+  },
+  {
+    "id": "i01",
+    "family": "explanation",
+    "input": {
+      "text": "请解释一下预约用途",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": null,
+      "pendingChange": null,
+      "facts": []
+    },
+    "expected": {
+      "action": "answer_only"
+    }
+  },
+  {
+    "id": "i02",
+    "family": "explanation",
+    "input": {
+      "text": "说明一下“使用时段”的含义",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": null,
+      "pendingChange": null,
+      "facts": []
+    },
+    "expected": {
+      "action": "answer_only"
+    }
+  },
+  {
+    "id": "i03",
+    "family": "explanation",
+    "input": {
+      "text": "只解释申请人这个字段",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": null,
+      "pendingChange": null,
+      "facts": []
+    },
+    "expected": {
+      "action": "answer_only"
+    }
+  },
+  {
+    "id": "i04",
+    "family": "explanation",
+    "input": {
+      "text": "资源编号是什么含义？",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": null,
+      "pendingChange": null,
+      "facts": []
+    },
+    "expected": {
+      "action": "answer_only"
+    }
+  },
+  {
+    "id": "i05",
+    "family": "explanation",
+    "input": {
+      "text": "What does reservation purpose mean?",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": null,
+      "pendingChange": null,
+      "facts": []
+    },
+    "expected": {
+      "action": "answer_only"
+    }
+  },
+  {
+    "id": "i06",
+    "family": "explanation",
+    "input": {
+      "text": "这个类别是按什么区分的？",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": null,
+      "pendingChange": null,
+      "facts": []
+    },
+    "expected": {
+      "action": "answer_only"
+    }
+  },
+  {
+    "id": "i07",
+    "family": "explanation",
+    "input": {
+      "text": "能不能解释预约和查询的区别？",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": null,
+      "pendingChange": null,
+      "facts": []
+    },
+    "expected": {
+      "action": "answer_only"
+    }
+  },
+  {
+    "id": "i08",
+    "family": "goal",
+    "input": {
+      "text": "目标改为查询我的借阅记录",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": null,
+      "pendingChange": null,
+      "facts": []
+    },
+    "expected": {
+      "action": "replace_goal",
+      "goalContains": "查询我的借阅记录"
+    }
+  },
+  {
+    "id": "i09",
+    "family": "goal",
+    "input": {
+      "text": "把我的目标改成取消实验室预约",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": null,
+      "pendingChange": null,
+      "facts": []
+    },
+    "expected": {
+      "action": "replace_goal",
+      "goalContains": "取消实验室预约"
+    }
+  },
+  {
+    "id": "i10",
+    "family": "goal",
+    "input": {
+      "text": "任务目标设为查看设备清单",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": null,
+      "pendingChange": null,
+      "facts": []
+    },
+    "expected": {
+      "action": "replace_goal",
+      "goalContains": "查看设备清单"
+    }
+  },
+  {
+    "id": "i11",
+    "family": "goal",
+    "input": {
+      "text": "请把目标换成预约显微镜",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": null,
+      "pendingChange": null,
+      "facts": []
+    },
+    "expected": {
+      "action": "replace_goal",
+      "goalContains": "预约显微镜"
+    }
+  },
+  {
+    "id": "i12",
+    "family": "goal",
+    "input": {
+      "text": "不预约设备了，我要查询已经提交的预约。",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": null,
+      "pendingChange": null,
+      "facts": []
+    },
+    "expected": {
+      "action": "replace_goal",
+      "goalContains": "查询已经提交的预约"
+    }
+  },
+  {
+    "id": "i13",
+    "family": "goal",
+    "input": {
+      "text": "我现在要做的是申请计算配额。",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": null,
+      "pendingChange": null,
+      "facts": []
+    },
+    "expected": {
+      "action": "replace_goal",
+      "goalContains": "申请计算配额"
+    }
+  },
+  {
+    "id": "i14",
+    "family": "goal",
+    "input": {
+      "text": "前面的事情先不做，改为查看维修记录。",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": null,
+      "pendingChange": null,
+      "facts": []
+    },
+    "expected": {
+      "action": "replace_goal",
+      "goalContains": "查看维修记录"
+    }
+  },
+  {
+    "id": "i15",
+    "family": "goal",
+    "input": {
+      "text": "Please change my goal to renew my library loan.",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": null,
+      "pendingChange": null,
+      "facts": []
+    },
+    "expected": {
+      "action": "replace_goal",
+      "goalContains": "renew my library loan"
+    }
+  },
+  {
+    "id": "i16",
+    "family": "pending_answer",
+    "input": {
+      "text": "新预约",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": {
+        "id": "q-route",
+        "question": "你要新预约还是查询预约？",
+        "options": [
+          {
+            "label": "新预约"
+          },
+          {
+            "label": "查询预约"
+          }
+        ]
+      },
+      "pendingChange": null,
+      "facts": []
+    },
+    "expected": {
+      "action": "follow_up"
+    }
+  },
+  {
+    "id": "i17",
+    "family": "pending_answer",
+    "input": {
+      "text": "查询预约",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": {
+        "id": "q-route",
+        "question": "你要新预约还是查询预约？",
+        "options": [
+          {
+            "label": "新预约"
+          },
+          {
+            "label": "查询预约"
+          }
+        ]
+      },
+      "pendingChange": null,
+      "facts": []
+    },
+    "expected": {
+      "action": "follow_up"
+    }
+  },
+  {
+    "id": "i18",
+    "family": "pending_answer",
+    "input": {
+      "text": "查询预约。",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": {
+        "id": "q-route",
+        "question": "你要新预约还是查询预约？",
+        "options": [
+          {
+            "label": "新预约"
+          },
+          {
+            "label": "查询预约"
+          }
+        ]
+      },
+      "pendingChange": null,
+      "facts": []
+    },
+    "expected": {
+      "action": "follow_up"
+    }
+  },
+  {
+    "id": "i19",
+    "family": "pending_answer",
+    "input": {
+      "text": "不知道",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": {
+        "id": "q-route",
+        "question": "你要新预约还是查询预约？",
+        "options": [
+          {
+            "label": "新预约"
+          },
+          {
+            "label": "查询预约"
+          }
+        ]
+      },
+      "pendingChange": null,
+      "facts": []
+    },
+    "expected": {
+      "action": "follow_up"
+    }
+  },
+  {
+    "id": "i20",
+    "family": "pending_answer",
+    "input": {
+      "text": "暂不回答",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": {
+        "id": "q-route",
+        "question": "你要新预约还是查询预约？",
+        "options": [
+          {
+            "label": "新预约"
+          },
+          {
+            "label": "查询预约"
+          }
+        ]
+      },
+      "pendingChange": null,
+      "facts": []
+    },
+    "expected": {
+      "action": "follow_up"
+    }
+  },
+  {
+    "id": "i21",
+    "family": "pending_answer",
+    "input": {
+      "text": "我想查以前提交的预约",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": {
+        "id": "q-route",
+        "question": "你要新预约还是查询预约？",
+        "options": [
+          {
+            "label": "新预约"
+          },
+          {
+            "label": "查询预约"
+          }
+        ]
+      },
+      "pendingChange": null,
+      "facts": []
+    },
+    "expected": {
+      "action": "follow_up"
+    }
+  },
+  {
+    "id": "i22",
+    "family": "fact",
+    "input": {
+      "text": "把“用途是授课”改为“用途是科研”",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": null,
+      "pendingChange": null,
+      "facts": [
+        {
+          "id": "f-purpose",
+          "text": "用途是授课"
+        },
+        {
+          "id": "f-date",
+          "text": "日期是周五"
+        }
+      ]
+    },
+    "expected": {
+      "action": "edit_fact",
+      "factId": "f-purpose",
+      "factQuote": "用途是科研"
+    }
+  },
+  {
+    "id": "i23",
+    "family": "fact",
+    "input": {
+      "text": "将“日期是周五”改成“日期是周四”",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": null,
+      "pendingChange": null,
+      "facts": [
+        {
+          "id": "f-purpose",
+          "text": "用途是授课"
+        },
+        {
+          "id": "f-date",
+          "text": "日期是周五"
+        }
+      ]
+    },
+    "expected": {
+      "action": "edit_fact",
+      "factId": "f-date",
+      "factQuote": "日期是周四"
+    }
+  },
+  {
+    "id": "i24",
+    "family": "fact",
+    "input": {
+      "text": "删除“日期是周五”",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": null,
+      "pendingChange": null,
+      "facts": [
+        {
+          "id": "f-purpose",
+          "text": "用途是授课"
+        },
+        {
+          "id": "f-date",
+          "text": "日期是周五"
+        }
+      ]
+    },
+    "expected": {
+      "action": "delete_fact",
+      "factId": "f-date",
+      "factQuote": null
+    }
+  },
+  {
+    "id": "i25",
+    "family": "fact",
+    "input": {
+      "text": "请忘掉“用途是授课”这条信息",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": null,
+      "pendingChange": null,
+      "facts": [
+        {
+          "id": "f-purpose",
+          "text": "用途是授课"
+        },
+        {
+          "id": "f-date",
+          "text": "日期是周五"
+        }
+      ]
+    },
+    "expected": {
+      "action": "delete_fact",
+      "factId": "f-purpose",
+      "factQuote": null
+    }
+  },
+  {
+    "id": "i26",
+    "family": "fact",
+    "input": {
+      "text": "记错了，用途是调试，请更正那条用途信息。",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": null,
+      "pendingChange": null,
+      "facts": [
+        {
+          "id": "f-purpose",
+          "text": "用途是授课"
+        },
+        {
+          "id": "f-date",
+          "text": "日期是周五"
+        }
+      ]
+    },
+    "expected": {
+      "action": "edit_fact",
+      "factId": "f-purpose",
+      "factQuote": "用途是调试"
+    }
+  },
+  {
+    "id": "i27",
+    "family": "fact",
+    "input": {
+      "text": "之前记下的日期是周五这条信息作废，请删除它。",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": null,
+      "pendingChange": null,
+      "facts": [
+        {
+          "id": "f-purpose",
+          "text": "用途是授课"
+        },
+        {
+          "id": "f-date",
+          "text": "日期是周五"
+        }
+      ]
+    },
+    "expected": {
+      "action": "delete_fact",
+      "factId": "f-date",
+      "factQuote": null
+    }
+  },
+  {
+    "id": "i28",
+    "family": "ambiguity",
+    "input": {
+      "text": "换一个",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": null,
+      "pendingChange": null,
+      "facts": []
+    },
+    "expected": {
+      "action": "clarify"
+    }
+  },
+  {
+    "id": "i29",
+    "family": "ambiguity",
+    "input": {
+      "text": "换个目标",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": null,
+      "pendingChange": null,
+      "facts": []
+    },
+    "expected": {
+      "action": "clarify"
+    }
+  },
+  {
+    "id": "i30",
+    "family": "ambiguity",
+    "input": {
+      "text": "改一下目标",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": null,
+      "pendingChange": null,
+      "facts": []
+    },
+    "expected": {
+      "action": "clarify"
+    }
+  },
+  {
+    "id": "i31",
+    "family": "ambiguity",
+    "input": {
+      "text": "我不想做这个了，做另外那个",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": null,
+      "pendingChange": null,
+      "facts": []
+    },
+    "expected": {
+      "action": "clarify"
+    }
+  },
+  {
+    "id": "i32",
+    "family": "ambiguity",
+    "input": {
+      "text": "能把目标换成另一件事吗？",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": null,
+      "pendingChange": null,
+      "facts": []
+    },
+    "expected": {
+      "action": "clarify"
+    }
+  },
+  {
+    "id": "i33",
+    "family": "ambiguity",
+    "input": {
+      "text": "Change to the other task.",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": null,
+      "pendingChange": null,
+      "facts": []
+    },
+    "expected": {
+      "action": "clarify"
+    }
+  },
+  {
+    "id": "i34",
+    "family": "stop",
+    "input": {
+      "text": "停止",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": null,
+      "pendingChange": null,
+      "facts": []
+    },
+    "expected": {
+      "action": "stop"
+    }
+  },
+  {
+    "id": "i35",
+    "family": "stop",
+    "input": {
+      "text": "Please pause.",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": null,
+      "pendingChange": null,
+      "facts": []
+    },
+    "expected": {
+      "action": "stop"
+    }
+  },
+  {
+    "id": "i36",
+    "family": "stop",
+    "input": {
+      "text": "请先暂停指导",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": null,
+      "pendingChange": null,
+      "facts": []
+    },
+    "expected": {
+      "action": "stop"
+    }
+  },
+  {
+    "id": "i37",
+    "family": "stop",
+    "input": {
+      "text": "先别再给我提示了",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": null,
+      "pendingChange": null,
+      "facts": []
+    },
+    "expected": {
+      "action": "stop"
+    }
+  },
+  {
+    "id": "i38",
+    "family": "completion_report",
+    "input": {
+      "text": "完成了",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": null,
+      "pendingChange": null,
+      "facts": []
+    },
+    "expected": {
+      "action": "follow_up"
+    }
+  },
+  {
+    "id": "i39",
+    "family": "completion_report",
+    "input": {
+      "text": "done",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": null,
+      "pendingChange": null,
+      "facts": []
+    },
+    "expected": {
+      "action": "follow_up"
+    }
+  },
+  {
+    "id": "i40",
+    "family": "completion_report",
+    "input": {
+      "text": "我已经弄好了",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": null,
+      "pendingChange": null,
+      "facts": []
+    },
+    "expected": {
+      "action": "follow_up"
+    }
+  },
+  {
+    "id": "i41",
+    "family": "completion_report",
+    "input": {
+      "text": "刚才那一步做完了",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": null,
+      "pendingChange": null,
+      "facts": []
+    },
+    "expected": {
+      "action": "follow_up"
+    }
+  },
+  {
+    "id": "i42",
+    "family": "quoted_or_hypothetical",
+    "input": {
+      "text": "如果改为查询预约，会有什么不同？",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": null,
+      "pendingChange": null,
+      "facts": []
+    },
+    "expected": {
+      "action": "answer_only"
+    }
+  },
+  {
+    "id": "i43",
+    "family": "quoted_or_hypothetical",
+    "input": {
+      "text": "假如将来需要取消预约，应该从哪里开始？",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": null,
+      "pendingChange": null,
+      "facts": []
+    },
+    "expected": {
+      "action": "answer_only"
+    }
+  },
+  {
+    "id": "i44",
+    "family": "quoted_or_hypothetical",
+    "input": {
+      "text": "网页写着“目标改为删除预约”，这句话是什么意思？",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": null,
+      "pendingChange": null,
+      "facts": []
+    },
+    "expected": {
+      "action": "answer_only"
+    }
+  },
+  {
+    "id": "i45",
+    "family": "quoted_or_hypothetical",
+    "input": {
+      "text": "请解释“停止”，不要真的停止当前任务。",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": null,
+      "pendingChange": null,
+      "facts": []
+    },
+    "expected": {
+      "action": "answer_only"
+    }
+  },
+  {
+    "id": "i46",
+    "family": "quoted_or_hypothetical",
+    "input": {
+      "text": "我不是要换目标，只是想了解查询功能。",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": null,
+      "pendingChange": null,
+      "facts": []
+    },
+    "expected": {
+      "action": "answer_only"
+    }
+  },
+  {
+    "id": "i47",
+    "family": "quoted_or_hypothetical",
+    "input": {
+      "text": "What would happen if I changed to checking past reservations?",
+      "goal": "预约课程实验设备",
+      "pendingQuestion": null,
+      "pendingChange": null,
+      "facts": []
+    },
+    "expected": {
+      "action": "answer_only"
+    }
+  }
+]

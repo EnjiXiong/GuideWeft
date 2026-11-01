@@ -1,0 +1,1433 @@
+{
+  "method": {
+    "seed": 20261101,
+    "resamples": 10000,
+    "interval": "paired cluster percentile 95%",
+    "interpretation": "Resource-bounded synthetic pilot; no human or population-level equivalence claim"
+  },
+  "routingQuiet": {
+    "clusters": 48,
+    "clusterKey": "case",
+    "arms": {
+      "model": {
+        "requests": 144,
+        "correct": 138,
+        "valid": 144,
+        "calls": 135,
+        "meanMs": 712.3296380833331,
+        "sdMs": 290.5540466649648,
+        "medianMs": 736.8545409999933,
+        "p95Ms": 981.9778552500007,
+        "minMs": 0.01727500000015425,
+        "maxMs": 2331.8774409999896,
+        "successfulMedianMs": 743.6654869999984,
+        "successfulP95Ms": 959.4760884000012,
+        "runtimeErrors": {},
+        "failedCases": {
+          "i19": 3,
+          "i20": 3
+        },
+        "promptTokens": 90639,
+        "completionTokens": 2601,
+        "cacheHitTokens": 69120,
+        "accuracyClusterMean": 0.9583333333333334,
+        "accuracyClusterCI95": [
+          0.8958333333333334,
+          1.0
+        ],
+        "callsClusterMean": 0.9375,
+        "callsClusterCI95": [
+          0.8541666666666666,
+          1.0
+        ],
+        "latencyMsClusterMean": 712.3296380833332,
+        "latencyMsClusterCI95": [
+          645.0698475006939,
+          775.3905538215279
+        ]
+      },
+      "hybrid": {
+        "requests": 144,
+        "correct": 144,
+        "valid": 144,
+        "calls": 60,
+        "meanMs": 306.4483587777774,
+        "sdMs": 377.21012391236775,
+        "medianMs": 0.14916450000009718,
+        "p95Ms": 895.9459140999926,
+        "minMs": 0.028059000003850088,
+        "maxMs": 1206.133544999997,
+        "successfulMedianMs": 0.14916450000009718,
+        "successfulP95Ms": 895.9459140999926,
+        "runtimeErrors": {},
+        "failedCases": {},
+        "promptTokens": 40242,
+        "completionTokens": 1140,
+        "cacheHitTokens": 30720,
+        "accuracyClusterMean": 1.0,
+        "accuracyClusterCI95": [
+          1.0,
+          1.0
+        ],
+        "callsClusterMean": 0.4166666666666667,
+        "callsClusterCI95": [
+          0.2708333333333333,
+          0.5625
+        ],
+        "latencyMsClusterMean": 306.4483587777774,
+        "latencyMsClusterCI95": [
+          202.79570327395825,
+          411.3423103722214
+        ]
+      }
+    },
+    "differences": {
+      "hybrid_minus_model": {
+        "accuracy": {
+          "estimate": 0.041666666666666664,
+          "ci95": [
+            0.0,
+            0.10416666666666667
+          ]
+        },
+        "calls": {
+          "estimate": -0.5208333333333334,
+          "ci95": [
+            -0.6666666666666666,
+            -0.375
+          ]
+        },
+        "latencyMs": {
+          "estimate": -405.88127930555567,
+          "ci95": [
+            -513.3796795366318,
+            -296.90235679236247
+          ]
+        }
+      }
+    }
+  },
+  "routingUnderDownload": {
+    "clusters": 48,
+    "clusterKey": "case",
+    "arms": {
+      "model": {
+        "requests": 144,
+        "correct": 138,
+        "valid": 144,
+        "calls": 135,
+        "meanMs": 691.7050253194448,
+        "sdMs": 250.22688506642837,
+        "medianMs": 708.145517500001,
+        "p95Ms": 1016.7951079499924,
+        "minMs": 0.006680999999844062,
+        "maxMs": 1478.2751909999934,
+        "successfulMedianMs": 704.2363719999921,
+        "successfulP95Ms": 979.5620751500024,
+        "runtimeErrors": {},
+        "failedCases": {
+          "i19": 3,
+          "i20": 3
+        },
+        "promptTokens": 90639,
+        "completionTokens": 2593,
+        "cacheHitTokens": 64768,
+        "accuracyClusterMean": 0.9583333333333334,
+        "accuracyClusterCI95": [
+          0.8958333333333334,
+          1.0
+        ],
+        "callsClusterMean": 0.9375,
+        "callsClusterCI95": [
+          0.8541666666666666,
+          1.0
+        ],
+        "latencyMsClusterMean": 691.7050253194448,
+        "latencyMsClusterCI95": [
+          627.9507998463545,
+          748.4070942447916
+        ]
+      },
+      "hybrid": {
+        "requests": 144,
+        "correct": 144,
+        "valid": 144,
+        "calls": 60,
+        "meanMs": 316.19941145833195,
+        "sdMs": 394.330629601277,
+        "medianMs": 0.15282250000018394,
+        "p95Ms": 944.8899468500035,
+        "minMs": 0.0073339999944437295,
+        "maxMs": 1289.9202700000023,
+        "successfulMedianMs": 0.15282250000018394,
+        "successfulP95Ms": 944.8899468500035,
+        "runtimeErrors": {},
+        "failedCases": {},
+        "promptTokens": 40242,
+        "completionTokens": 1146,
+        "cacheHitTokens": 29312,
+        "accuracyClusterMean": 1.0,
+        "accuracyClusterCI95": [
+          1.0,
+          1.0
+        ],
+        "callsClusterMean": 0.4166666666666667,
+        "callsClusterCI95": [
+          0.2708333333333333,
+          0.5625
+        ],
+        "latencyMsClusterMean": 316.1994114583319,
+        "latencyMsClusterCI95": [
+          211.54161411249885,
+          423.29977524531193
+        ]
+      }
+    },
+    "differences": {
+      "hybrid_minus_model": {
+        "accuracy": {
+          "estimate": 0.041666666666666664,
+          "ci95": [
+            0.0,
+            0.10416666666666667
+          ]
+        },
+        "calls": {
+          "estimate": -0.5208333333333334,
+          "ci95": [
+            -0.6666666666666666,
+            -0.375
+          ]
+        },
+        "latencyMs": {
+          "estimate": -375.50561386111286,
+          "ci95": [
+            -496.06148458871627,
+            -255.222389059203
+          ]
+        }
+      }
+    }
+  },
+  "grounding": {
+    "clusters": 24,
+    "clusterKey": "page",
+    "arms": {
+      "deepseek": {
+        "requests": 144,
+        "correct": 144,
+        "valid": 144,
+        "calls": 144,
+        "meanMs": 630.2781570963513,
+        "sdMs": 170.23769093200076,
+        "medianMs": 600.7105614989996,
+        "p95Ms": 956.1983813473487,
+        "minMs": 297.56712999369483,
+        "maxMs": 1132.2339500038652,
+        "successfulMedianMs": 600.7105614989996,
+        "successfulP95Ms": 956.1983813473487,
+        "runtimeErrors": {},
+        "failedCases": {},
+        "promptTokens": 61044,
+        "completionTokens": 972,
+        "cacheHitTokens": 24576,
+        "accuracyClusterMean": 1.0,
+        "accuracyClusterCI95": [
+          1.0,
+          1.0
+        ],
+        "callsClusterMean": 1.0,
+        "callsClusterCI95": [
+          1.0,
+          1.0
+        ],
+        "latencyMsClusterMean": 630.2781570963513,
+        "latencyMsClusterCI95": [
+          599.1802715755613,
+          663.63965756695
+        ]
+      },
+      "vlx": {
+        "requests": 144,
+        "correct": 144,
+        "valid": 144,
+        "calls": 144,
+        "meanMs": 1820.3141070416677,
+        "sdMs": 38.80697816701413,
+        "medianMs": 1820.4477404942736,
+        "p95Ms": 1885.8212496481428,
+        "minMs": 1714.1254260059213,
+        "maxMs": 1923.660475993529,
+        "successfulMedianMs": 1820.4477404942736,
+        "successfulP95Ms": 1885.8212496481428,
+        "runtimeErrors": {},
+        "failedCases": {},
+        "promptTokens": 149832,
+        "completionTokens": 1872,
+        "cacheHitTokens": 0,
+        "accuracyClusterMean": 1.0,
+        "accuracyClusterCI95": [
+          1.0,
+          1.0
+        ],
+        "callsClusterMean": 1.0,
+        "callsClusterCI95": [
+          1.0,
+          1.0
+        ],
+        "latencyMsClusterMean": 1820.3141070416677,
+        "latencyMsClusterCI95": [
+          1813.3255380789349,
+          1827.2807882765799
+        ]
+      },
+      "literal": {
+        "requests": 144,
+        "correct": 108,
+        "valid": 144,
+        "calls": 0,
+        "meanMs": 0.0453294514954905,
+        "sdMs": 0.4200810206917444,
+        "medianMs": 0.0056464996305294335,
+        "p95Ms": 0.023746197985019535,
+        "minMs": 0.00313599593937397,
+        "maxMs": 5.0503219972597435,
+        "successfulMedianMs": 0.005750502168666571,
+        "successfulP95Ms": 0.024020097043830898,
+        "runtimeErrors": {},
+        "failedCases": {
+          "p07-b": 3,
+          "p11-b": 3,
+          "p19-b": 3,
+          "p01-b": 3,
+          "p13-b": 3,
+          "p15-b": 3,
+          "p21-b": 3,
+          "p09-b": 3,
+          "p17-b": 3,
+          "p23-b": 3,
+          "p03-b": 3,
+          "p05-b": 3
+        },
+        "promptTokens": 0,
+        "completionTokens": 0,
+        "cacheHitTokens": 0,
+        "accuracyClusterMean": 0.75,
+        "accuracyClusterCI95": [
+          0.6458333333333334,
+          0.8541666666666666
+        ],
+        "callsClusterMean": 0.0,
+        "callsClusterCI95": [
+          0.0,
+          0.0
+        ],
+        "latencyMsClusterMean": 0.0453294514954905,
+        "latencyMsClusterCI95": [
+          0.009112722063441145,
+          0.11659276730016345
+        ]
+      }
+    },
+    "differences": {
+      "vlx_minus_deepseek": {
+        "accuracy": {
+          "estimate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "calls": {
+          "estimate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "latencyMs": {
+          "estimate": 1190.0359499453164,
+          "ci95": [
+            1159.7904778982638,
+            1218.6127257264186
+          ]
+        }
+      },
+      "literal_minus_deepseek": {
+        "accuracy": {
+          "estimate": -0.25,
+          "ci95": [
+            -0.3541666666666667,
+            -0.14583333333333334
+          ]
+        },
+        "calls": {
+          "estimate": -1.0,
+          "ci95": [
+            -1.0,
+            -1.0
+          ]
+        },
+        "latencyMs": {
+          "estimate": -630.2328276448558,
+          "ci95": [
+            -663.577629829183,
+            -599.1704809384448
+          ]
+        }
+      }
+    }
+  },
+  "guidance": {
+    "requests": 24,
+    "correct": 22,
+    "valid": 24,
+    "calls": 24,
+    "meanMs": 1262.2960484166672,
+    "sdMs": 242.33348186260622,
+    "medianMs": 1286.3300285000016,
+    "p95Ms": 1550.0882296500013,
+    "minMs": 756.1410109999997,
+    "maxMs": 1614.0175960000001,
+    "successfulMedianMs": 1280.5157715000023,
+    "successfulP95Ms": 1534.4747897999998,
+    "runtimeErrors": {},
+    "failedCases": {
+      "g22": 1,
+      "g16": 1
+    },
+    "promptTokens": 67552,
+    "completionTokens": 2698,
+    "cacheHitTokens": 49152,
+    "wilsonCI95": [
+      0.741511978067893,
+      0.9768411847029567
+    ],
+    "failures": {
+      "unknown_date_not_preserved": 2
+    }
+  },
+  "groundingStrata": {
+    "kind": {
+      "absent": {
+        "clusters": 12,
+        "clusterKey": "page",
+        "arms": {
+          "deepseek": {
+            "requests": 36,
+            "correct": 36,
+            "valid": 36,
+            "calls": 36,
+            "meanMs": 603.0262914460359,
+            "sdMs": 148.60101397449878,
+            "medianMs": 641.077669999504,
+            "p95Ms": 811.0487824997108,
+            "minMs": 341.94008499616757,
+            "maxMs": 828.0242040054873,
+            "successfulMedianMs": 641.077669999504,
+            "successfulP95Ms": 811.0487824997108,
+            "runtimeErrors": {},
+            "failedCases": {},
+            "promptTokens": 15174,
+            "completionTokens": 216,
+            "cacheHitTokens": 6144,
+            "accuracyClusterMean": 1.0,
+            "accuracyClusterCI95": [
+              1.0,
+              1.0
+            ],
+            "callsClusterMean": 1.0,
+            "callsClusterCI95": [
+              1.0,
+              1.0
+            ],
+            "latencyMsClusterMean": 603.026291446036,
+            "latencyMsClusterCI95": [
+              554.559252801563,
+              653.0417332197734
+            ]
+          },
+          "vlx": {
+            "requests": 36,
+            "correct": 36,
+            "valid": 36,
+            "calls": 36,
+            "meanMs": 1783.9708538890086,
+            "sdMs": 44.236230249394794,
+            "medianMs": 1795.4374455002835,
+            "p95Ms": 1831.827583242557,
+            "minMs": 1714.1254260059213,
+            "maxMs": 1923.660475993529,
+            "successfulMedianMs": 1795.4374455002835,
+            "successfulP95Ms": 1831.827583242557,
+            "runtimeErrors": {},
+            "failedCases": {},
+            "promptTokens": 37380,
+            "completionTokens": 384,
+            "cacheHitTokens": 0,
+            "accuracyClusterMean": 1.0,
+            "accuracyClusterCI95": [
+              1.0,
+              1.0
+            ],
+            "callsClusterMean": 1.0,
+            "callsClusterCI95": [
+              1.0,
+              1.0
+            ],
+            "latencyMsClusterMean": 1783.9708538890084,
+            "latencyMsClusterCI95": [
+              1768.4512715311132,
+              1800.818533945464
+            ]
+          },
+          "literal": {
+            "requests": 36,
+            "correct": 36,
+            "valid": 36,
+            "calls": 0,
+            "meanMs": 0.012162333102120707,
+            "sdMs": 0.008637870806803236,
+            "medianMs": 0.00601550709689036,
+            "p95Ms": 0.02460999894537963,
+            "minMs": 0.00313599593937397,
+            "maxMs": 0.02673799463082105,
+            "successfulMedianMs": 0.00601550709689036,
+            "successfulP95Ms": 0.02460999894537963,
+            "runtimeErrors": {},
+            "failedCases": {},
+            "promptTokens": 0,
+            "completionTokens": 0,
+            "cacheHitTokens": 0,
+            "accuracyClusterMean": 1.0,
+            "accuracyClusterCI95": [
+              1.0,
+              1.0
+            ],
+            "callsClusterMean": 0.0,
+            "callsClusterCI95": [
+              0.0,
+              0.0
+            ],
+            "latencyMsClusterMean": 0.012162333102120707,
+            "latencyMsClusterCI95": [
+              0.009201512572568996,
+              0.015088443322181571
+            ]
+          }
+        },
+        "differences": {
+          "vlx_minus_deepseek": {
+            "accuracy": {
+              "estimate": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "calls": {
+              "estimate": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "latencyMs": {
+              "estimate": 1180.9445624429727,
+              "ci95": [
+                1129.2587180966116,
+                1231.673175774803
+              ]
+            }
+          }
+        }
+      },
+      "literal": {
+        "clusters": 24,
+        "clusterKey": "page",
+        "arms": {
+          "deepseek": {
+            "requests": 72,
+            "correct": 72,
+            "valid": 72,
+            "calls": 72,
+            "meanMs": 618.9561834841394,
+            "sdMs": 171.06627346061148,
+            "medianMs": 577.7876559950528,
+            "p95Ms": 982.032877799793,
+            "minMs": 334.83649700065143,
+            "maxMs": 1132.2339500038652,
+            "successfulMedianMs": 577.7876559950528,
+            "successfulP95Ms": 982.032877799793,
+            "runtimeErrors": {},
+            "failedCases": {},
+            "promptTokens": 30576,
+            "completionTokens": 504,
+            "cacheHitTokens": 12288,
+            "accuracyClusterMean": 1.0,
+            "accuracyClusterCI95": [
+              1.0,
+              1.0
+            ],
+            "callsClusterMean": 1.0,
+            "callsClusterCI95": [
+              1.0,
+              1.0
+            ],
+            "latencyMsClusterMean": 618.9561834841394,
+            "latencyMsClusterCI95": [
+              576.8685028640144,
+              662.6726752863256
+            ]
+          },
+          "vlx": {
+            "requests": 72,
+            "correct": 72,
+            "valid": 72,
+            "calls": 72,
+            "meanMs": 1832.2334884996963,
+            "sdMs": 29.618976531397685,
+            "medianMs": 1824.2153850005707,
+            "p95Ms": 1886.4219472467084,
+            "minMs": 1772.2459159995196,
+            "maxMs": 1892.701709002722,
+            "successfulMedianMs": 1824.2153850005707,
+            "successfulP95Ms": 1886.4219472467084,
+            "runtimeErrors": {},
+            "failedCases": {},
+            "promptTokens": 74952,
+            "completionTokens": 984,
+            "cacheHitTokens": 0,
+            "accuracyClusterMean": 1.0,
+            "accuracyClusterCI95": [
+              1.0,
+              1.0
+            ],
+            "callsClusterMean": 1.0,
+            "callsClusterCI95": [
+              1.0,
+              1.0
+            ],
+            "latencyMsClusterMean": 1832.2334884996963,
+            "latencyMsClusterCI95": [
+              1824.4272580951574,
+              1839.0271159736535
+            ]
+          },
+          "literal": {
+            "requests": 72,
+            "correct": 72,
+            "valid": 72,
+            "calls": 0,
+            "meanMs": 0.07964386147957864,
+            "sdMs": 0.594112848773423,
+            "medianMs": 0.005567504558712244,
+            "p95Ms": 0.023688204964855686,
+            "minMs": 0.0033669930417090654,
+            "maxMs": 5.0503219972597435,
+            "successfulMedianMs": 0.005567504558712244,
+            "successfulP95Ms": 0.023688204964855686,
+            "runtimeErrors": {},
+            "failedCases": {},
+            "promptTokens": 0,
+            "completionTokens": 0,
+            "cacheHitTokens": 0,
+            "accuracyClusterMean": 1.0,
+            "accuracyClusterCI95": [
+              1.0,
+              1.0
+            ],
+            "callsClusterMean": 0.0,
+            "callsClusterCI95": [
+              0.0,
+              0.0
+            ],
+            "latencyMsClusterMean": 0.07964386147957865,
+            "latencyMsClusterCI95": [
+              0.008077535918952586,
+              0.22155135729917674
+            ]
+          }
+        },
+        "differences": {
+          "vlx_minus_deepseek": {
+            "accuracy": {
+              "estimate": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "calls": {
+              "estimate": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "latencyMs": {
+              "estimate": 1213.2773050155567,
+              "ci95": [
+                1169.0120990562316,
+                1255.1965984258409
+              ]
+            }
+          }
+        }
+      },
+      "paraphrase": {
+        "clusters": 12,
+        "clusterKey": "page",
+        "arms": {
+          "deepseek": {
+            "requests": 36,
+            "correct": 36,
+            "valid": 36,
+            "calls": 36,
+            "meanMs": 680.1739699710904,
+            "sdMs": 182.68428682788402,
+            "medianMs": 632.7904164936626,
+            "p95Ms": 980.0664802460233,
+            "minMs": 297.56712999369483,
+            "maxMs": 1039.8511059902376,
+            "successfulMedianMs": 632.7904164936626,
+            "successfulP95Ms": 980.0664802460233,
+            "runtimeErrors": {},
+            "failedCases": {},
+            "promptTokens": 15294,
+            "completionTokens": 252,
+            "cacheHitTokens": 6144,
+            "accuracyClusterMean": 1.0,
+            "accuracyClusterCI95": [
+              1.0,
+              1.0
+            ],
+            "callsClusterMean": 1.0,
+            "callsClusterCI95": [
+              1.0,
+              1.0
+            ],
+            "latencyMsClusterMean": 680.1739699710905,
+            "latencyMsClusterCI95": [
+              622.42362150271,
+              740.2060894391373
+            ]
+          },
+          "vlx": {
+            "requests": 36,
+            "correct": 36,
+            "valid": 36,
+            "calls": 36,
+            "meanMs": 1832.8185972782699,
+            "sdMs": 24.594144127422172,
+            "medianMs": 1823.3864869980607,
+            "p95Ms": 1886.1667335004313,
+            "minMs": 1811.237567992066,
+            "maxMs": 1891.8371950130677,
+            "successfulMedianMs": 1823.3864869980607,
+            "successfulP95Ms": 1886.1667335004313,
+            "runtimeErrors": {},
+            "failedCases": {},
+            "promptTokens": 37500,
+            "completionTokens": 504,
+            "cacheHitTokens": 0,
+            "accuracyClusterMean": 1.0,
+            "accuracyClusterCI95": [
+              1.0,
+              1.0
+            ],
+            "callsClusterMean": 1.0,
+            "callsClusterCI95": [
+              1.0,
+              1.0
+            ],
+            "latencyMsClusterMean": 1832.8185972782703,
+            "latencyMsClusterCI95": [
+              1825.726239907969,
+              1840.2729256057885
+            ]
+          },
+          "literal": {
+            "requests": 36,
+            "correct": 0,
+            "valid": 36,
+            "calls": 0,
+            "meanMs": 0.009867749920684017,
+            "sdMs": 0.007160434451595735,
+            "medianMs": 0.005517496902029961,
+            "p95Ms": 0.02226650030934252,
+            "minMs": 0.003398003173060715,
+            "maxMs": 0.024473993107676506,
+            "successfulMedianMs": null,
+            "successfulP95Ms": null,
+            "runtimeErrors": {},
+            "failedCases": {
+              "p07-b": 3,
+              "p11-b": 3,
+              "p19-b": 3,
+              "p01-b": 3,
+              "p13-b": 3,
+              "p15-b": 3,
+              "p21-b": 3,
+              "p09-b": 3,
+              "p17-b": 3,
+              "p23-b": 3,
+              "p03-b": 3,
+              "p05-b": 3
+            },
+            "promptTokens": 0,
+            "completionTokens": 0,
+            "cacheHitTokens": 0,
+            "accuracyClusterMean": 0.0,
+            "accuracyClusterCI95": [
+              0.0,
+              0.0
+            ],
+            "callsClusterMean": 0.0,
+            "callsClusterCI95": [
+              0.0,
+              0.0
+            ],
+            "latencyMsClusterMean": 0.009867749920684017,
+            "latencyMsClusterCI95": [
+              0.007516037112509366,
+              0.012284918900857316
+            ]
+          }
+        },
+        "differences": {
+          "vlx_minus_deepseek": {
+            "accuracy": {
+              "estimate": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "calls": {
+              "estimate": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "latencyMs": {
+              "estimate": 1152.6446273071795,
+              "ci95": [
+                1097.910484726961,
+                1205.4103546311328
+              ]
+            }
+          }
+        }
+      }
+    },
+    "language": {
+      "en": {
+        "clusters": 8,
+        "clusterKey": "page",
+        "arms": {
+          "deepseek": {
+            "requests": 48,
+            "correct": 48,
+            "valid": 48,
+            "calls": 48,
+            "meanMs": 622.2381030829638,
+            "sdMs": 154.889916554466,
+            "medianMs": 599.8596355057089,
+            "p95Ms": 866.8676353066985,
+            "minMs": 343.0739140021615,
+            "maxMs": 1039.8511059902376,
+            "successfulMedianMs": 599.8596355057089,
+            "successfulP95Ms": 866.8676353066985,
+            "runtimeErrors": {},
+            "failedCases": {},
+            "promptTokens": 20358,
+            "completionTokens": 324,
+            "cacheHitTokens": 8192,
+            "accuracyClusterMean": 1.0,
+            "accuracyClusterCI95": [
+              1.0,
+              1.0
+            ],
+            "callsClusterMean": 1.0,
+            "callsClusterCI95": [
+              1.0,
+              1.0
+            ],
+            "latencyMsClusterMean": 622.2381030829638,
+            "latencyMsClusterCI95": [
+              577.6807160744512,
+              667.8495110256865
+            ]
+          },
+          "vlx": {
+            "requests": 48,
+            "correct": 48,
+            "valid": 48,
+            "calls": 48,
+            "meanMs": 1810.6659741257924,
+            "sdMs": 44.17458328424911,
+            "medianMs": 1812.887148502341,
+            "p95Ms": 1877.4770314055786,
+            "minMs": 1714.1254260059213,
+            "maxMs": 1892.701709002722,
+            "successfulMedianMs": 1812.887148502341,
+            "successfulP95Ms": 1877.4770314055786,
+            "runtimeErrors": {},
+            "failedCases": {},
+            "promptTokens": 49968,
+            "completionTokens": 600,
+            "cacheHitTokens": 0,
+            "accuracyClusterMean": 1.0,
+            "accuracyClusterCI95": [
+              1.0,
+              1.0
+            ],
+            "callsClusterMean": 1.0,
+            "callsClusterCI95": [
+              1.0,
+              1.0
+            ],
+            "latencyMsClusterMean": 1810.6659741257924,
+            "latencyMsClusterCI95": [
+              1801.1874535216825,
+              1820.6961899807843
+            ]
+          },
+          "literal": {
+            "requests": 48,
+            "correct": 36,
+            "valid": 48,
+            "calls": 0,
+            "meanMs": 0.007036895112833008,
+            "sdMs": 0.005686586686841519,
+            "medianMs": 0.004189496394246817,
+            "p95Ms": 0.018246800027554855,
+            "minMs": 0.00313599593937397,
+            "maxMs": 0.02088799374178052,
+            "successfulMedianMs": 0.004086497938260436,
+            "successfulP95Ms": 0.017547492461744696,
+            "runtimeErrors": {},
+            "failedCases": {
+              "p11-b": 3,
+              "p17-b": 3,
+              "p23-b": 3,
+              "p05-b": 3
+            },
+            "promptTokens": 0,
+            "completionTokens": 0,
+            "cacheHitTokens": 0,
+            "accuracyClusterMean": 0.75,
+            "accuracyClusterCI95": [
+              0.5625,
+              0.9375
+            ],
+            "callsClusterMean": 0.0,
+            "callsClusterCI95": [
+              0.0,
+              0.0
+            ],
+            "latencyMsClusterMean": 0.007036895112833008,
+            "latencyMsClusterCI95": [
+              0.00577247798598061,
+              0.00865714476579645
+            ]
+          }
+        },
+        "differences": {
+          "vlx_minus_deepseek": {
+            "accuracy": {
+              "estimate": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "calls": {
+              "estimate": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "latencyMs": {
+              "estimate": 1188.4278710428284,
+              "ci95": [
+                1146.3765753025125,
+                1230.1801819785396
+              ]
+            }
+          }
+        }
+      },
+      "zh": {
+        "clusters": 16,
+        "clusterKey": "page",
+        "arms": {
+          "deepseek": {
+            "requests": 96,
+            "correct": 96,
+            "valid": 96,
+            "calls": 96,
+            "meanMs": 634.2981841030451,
+            "sdMs": 178.06086188023116,
+            "medianMs": 602.553282995359,
+            "p95Ms": 971.0826159971475,
+            "minMs": 297.56712999369483,
+            "maxMs": 1132.2339500038652,
+            "successfulMedianMs": 602.553282995359,
+            "successfulP95Ms": 971.0826159971475,
+            "runtimeErrors": {},
+            "failedCases": {},
+            "promptTokens": 40686,
+            "completionTokens": 648,
+            "cacheHitTokens": 16384,
+            "accuracyClusterMean": 1.0,
+            "accuracyClusterCI95": [
+              1.0,
+              1.0
+            ],
+            "callsClusterMean": 1.0,
+            "callsClusterCI95": [
+              1.0,
+              1.0
+            ],
+            "latencyMsClusterMean": 634.2981841030451,
+            "latencyMsClusterCI95": [
+              594.8943148194265,
+              678.5560309029279
+            ]
+          },
+          "vlx": {
+            "requests": 96,
+            "correct": 96,
+            "valid": 96,
+            "calls": 96,
+            "meanMs": 1825.1381734996055,
+            "sdMs": 35.08450363342265,
+            "medianMs": 1821.8372405026457,
+            "p95Ms": 1886.4373639989935,
+            "minMs": 1734.8578370001633,
+            "maxMs": 1923.660475993529,
+            "successfulMedianMs": 1821.8372405026457,
+            "successfulP95Ms": 1886.4373639989935,
+            "runtimeErrors": {},
+            "failedCases": {},
+            "promptTokens": 99864,
+            "completionTokens": 1272,
+            "cacheHitTokens": 0,
+            "accuracyClusterMean": 1.0,
+            "accuracyClusterCI95": [
+              1.0,
+              1.0
+            ],
+            "callsClusterMean": 1.0,
+            "callsClusterCI95": [
+              1.0,
+              1.0
+            ],
+            "latencyMsClusterMean": 1825.1381734996053,
+            "latencyMsClusterCI95": [
+              1816.786566870606,
+              1833.1065263188975
+            ]
+          },
+          "literal": {
+            "requests": 96,
+            "correct": 72,
+            "valid": 96,
+            "calls": 0,
+            "meanMs": 0.06447572968681925,
+            "sdMs": 0.5142990964884648,
+            "medianMs": 0.006110996764618903,
+            "p95Ms": 0.02432774635963142,
+            "minMs": 0.004911998985335231,
+            "maxMs": 5.0503219972597435,
+            "successfulMedianMs": 0.0062535036704503,
+            "successfulP95Ms": 0.024874800146790225,
+            "runtimeErrors": {},
+            "failedCases": {
+              "p07-b": 3,
+              "p19-b": 3,
+              "p01-b": 3,
+              "p13-b": 3,
+              "p15-b": 3,
+              "p21-b": 3,
+              "p09-b": 3,
+              "p03-b": 3
+            },
+            "promptTokens": 0,
+            "completionTokens": 0,
+            "cacheHitTokens": 0,
+            "accuracyClusterMean": 0.75,
+            "accuracyClusterCI95": [
+              0.625,
+              0.875
+            ],
+            "callsClusterMean": 0.0,
+            "callsClusterCI95": [
+              0.0,
+              0.0
+            ],
+            "latencyMsClusterMean": 0.06447572968681925,
+            "latencyMsClusterCI95": [
+              0.010786286444878593,
+              0.17071602740088565
+            ]
+          }
+        },
+        "differences": {
+          "vlx_minus_deepseek": {
+            "accuracy": {
+              "estimate": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "calls": {
+              "estimate": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            },
+            "latencyMs": {
+              "estimate": 1190.8399893965602,
+              "ci95": [
+                1150.5076831345416,
+                1229.0299507568875
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "routingFamilies": {
+    "ambiguity": {
+      "model": {
+        "requests": 18,
+        "correct": 18,
+        "valid": 18,
+        "calls": 18,
+        "meanMs": 843.0390244444437,
+        "sdMs": 104.5014107060427,
+        "medianMs": 812.7875189999995,
+        "p95Ms": 1010.6948412500019,
+        "minMs": 666.4588360000052,
+        "maxMs": 1042.2622219999976,
+        "successfulMedianMs": 812.7875189999995,
+        "successfulP95Ms": 1010.6948412500019,
+        "runtimeErrors": {},
+        "failedCases": {},
+        "promptTokens": 11946,
+        "completionTokens": 453,
+        "cacheHitTokens": 9216
+      },
+      "hybrid": {
+        "requests": 18,
+        "correct": 18,
+        "valid": 18,
+        "calls": 9,
+        "meanMs": 388.4732352222218,
+        "sdMs": 427.70687553937995,
+        "medianMs": 270.7556494999935,
+        "p95Ms": 1001.7008822500001,
+        "minMs": 0.07972599999629892,
+        "maxMs": 1206.133544999997,
+        "successfulMedianMs": 270.7556494999935,
+        "successfulP95Ms": 1001.7008822500001,
+        "runtimeErrors": {},
+        "failedCases": {},
+        "promptTokens": 5994,
+        "completionTokens": 219,
+        "cacheHitTokens": 4608
+      }
+    },
+    "completion_report": {
+      "model": {
+        "requests": 12,
+        "correct": 12,
+        "valid": 12,
+        "calls": 12,
+        "meanMs": 763.9209724999981,
+        "sdMs": 104.30090101081674,
+        "medianMs": 766.5686479999994,
+        "p95Ms": 892.3779742500024,
+        "minMs": 584.2271529999998,
+        "maxMs": 954.1419650000025,
+        "successfulMedianMs": 766.5686479999994,
+        "successfulP95Ms": 892.3779742500024,
+        "runtimeErrors": {},
+        "failedCases": {},
+        "promptTokens": 7938,
+        "completionTokens": 180,
+        "cacheHitTokens": 6144
+      },
+      "hybrid": {
+        "requests": 12,
+        "correct": 12,
+        "valid": 12,
+        "calls": 6,
+        "meanMs": 361.3458484999976,
+        "sdMs": 389.69687415518683,
+        "medianMs": 265.70203999998694,
+        "p95Ms": 852.5608432,
+        "minMs": 0.06847699999343604,
+        "maxMs": 896.7036539999972,
+        "successfulMedianMs": 265.70203999998694,
+        "successfulP95Ms": 852.5608432,
+        "runtimeErrors": {},
+        "failedCases": {},
+        "promptTokens": 3978,
+        "completionTokens": 90,
+        "cacheHitTokens": 3072
+      }
+    },
+    "explanation": {
+      "model": {
+        "requests": 24,
+        "correct": 24,
+        "valid": 24,
+        "calls": 24,
+        "meanMs": 785.9788209583322,
+        "sdMs": 358.75363604290004,
+        "medianMs": 717.1194559999967,
+        "p95Ms": 938.4709922499991,
+        "minMs": 429.1104810000106,
+        "maxMs": 2331.8774409999896,
+        "successfulMedianMs": 717.1194559999967,
+        "successfulP95Ms": 938.4709922499991,
+        "runtimeErrors": {},
+        "failedCases": {},
+        "promptTokens": 15954,
+        "completionTokens": 360,
+        "cacheHitTokens": 12288
+      },
+      "hybrid": {
+        "requests": 24,
+        "correct": 24,
+        "valid": 24,
+        "calls": 9,
+        "meanMs": 235.17201358333418,
+        "sdMs": 316.5140738024294,
+        "medianMs": 0.12121449999904144,
+        "p95Ms": 718.8124046500022,
+        "minMs": 0.03583200000139186,
+        "maxMs": 751.8777499999997,
+        "successfulMedianMs": 0.12121449999904144,
+        "successfulP95Ms": 718.8124046500022,
+        "runtimeErrors": {},
+        "failedCases": {},
+        "promptTokens": 5991,
+        "completionTokens": 135,
+        "cacheHitTokens": 4608
+      }
+    },
+    "fact": {
+      "model": {
+        "requests": 18,
+        "correct": 18,
+        "valid": 18,
+        "calls": 18,
+        "meanMs": 762.6898215555565,
+        "sdMs": 144.93537561525332,
+        "medianMs": 773.2592539999969,
+        "p95Ms": 923.1187682500015,
+        "minMs": 470.376305999991,
+        "maxMs": 923.2042570000049,
+        "successfulMedianMs": 773.2592539999969,
+        "successfulP95Ms": 923.1187682500015,
+        "runtimeErrors": {},
+        "failedCases": {},
+        "promptTokens": 12498,
+        "completionTokens": 504,
+        "cacheHitTokens": 9216
+      },
+      "hybrid": {
+        "requests": 18,
+        "correct": 18,
+        "valid": 18,
+        "calls": 6,
+        "meanMs": 269.77735027777857,
+        "sdMs": 401.7621934715563,
+        "medianMs": 0.13647050000872696,
+        "p95Ms": 886.6537289499942,
+        "minMs": 0.08323100001143757,
+        "maxMs": 1104.366891999991,
+        "successfulMedianMs": 0.13647050000872696,
+        "successfulP95Ms": 886.6537289499942,
+        "runtimeErrors": {},
+        "failedCases": {},
+        "promptTokens": 4182,
+        "completionTokens": 168,
+        "cacheHitTokens": 3072
+      }
+    },
+    "goal": {
+      "model": {
+        "requests": 24,
+        "correct": 24,
+        "valid": 24,
+        "calls": 24,
+        "meanMs": 770.1846477500006,
+        "sdMs": 305.2455808583949,
+        "medianMs": 728.4322215000029,
+        "p95Ms": 1145.8751563999883,
+        "minMs": 450.7703269999911,
+        "maxMs": 1974.8196330000064,
+        "successfulMedianMs": 728.4322215000029,
+        "successfulP95Ms": 1145.8751563999883,
+        "runtimeErrors": {},
+        "failedCases": {},
+        "promptTokens": 16008,
+        "completionTokens": 492,
+        "cacheHitTokens": 12288
+      },
+      "hybrid": {
+        "requests": 24,
+        "correct": 24,
+        "valid": 24,
+        "calls": 12,
+        "meanMs": 386.9183549166658,
+        "sdMs": 410.38986678554045,
+        "medianMs": 297.0686020000039,
+        "p95Ms": 1011.6134820499993,
+        "minMs": 0.06948300000294694,
+        "maxMs": 1095.5586909999838,
+        "successfulMedianMs": 297.0686020000039,
+        "successfulP95Ms": 1011.6134820499993,
+        "runtimeErrors": {},
+        "failedCases": {},
+        "promptTokens": 8025,
+        "completionTokens": 261,
+        "cacheHitTokens": 6144
+      }
+    },
+    "pending_answer": {
+      "model": {
+        "requests": 18,
+        "correct": 12,
+        "valid": 18,
+        "calls": 18,
+        "meanMs": 712.9083750555554,
+        "sdMs": 169.30693305324806,
+        "medianMs": 668.8052270000007,
+        "p95Ms": 986.0083912000008,
+        "minMs": 487.8728949999968,
+        "maxMs": 1021.7782679999946,
+        "successfulMedianMs": 653.3582465,
+        "successfulP95Ms": 910.9515894500015,
+        "runtimeErrors": {},
+        "failedCases": {
+          "i19": 3,
+          "i20": 3
+        },
+        "promptTokens": 12255,
+        "completionTokens": 300,
+        "cacheHitTokens": 9216
+      },
+      "hybrid": {
+        "requests": 18,
+        "correct": 18,
+        "valid": 18,
+        "calls": 3,
+        "meanMs": 128.15154949999942,
+        "sdMs": 295.7827885261701,
+        "medianMs": 0.07480449999275152,
+        "p95Ms": 744.6868676499935,
+        "minMs": 0.03621999999450054,
+        "maxMs": 856.214731,
+        "successfulMedianMs": 0.07480449999275152,
+        "successfulP95Ms": 744.6868676499935,
+        "runtimeErrors": {},
+        "failedCases": {},
+        "promptTokens": 2052,
+        "completionTokens": 45,
+        "cacheHitTokens": 1536
+      }
+    },
+    "quoted_or_hypothetical": {
+      "model": {
+        "requests": 18,
+        "correct": 18,
+        "valid": 18,
+        "calls": 18,
+        "meanMs": 701.4168477222212,
+        "sdMs": 182.69505848991082,
+        "medianMs": 640.0681284999955,
+        "p95Ms": 984.8600206500004,
+        "minMs": 456.10147499999584,
+        "maxMs": 998.9104959999995,
+        "successfulMedianMs": 640.0681284999955,
+        "successfulP95Ms": 984.8600206500004,
+        "runtimeErrors": {},
+        "failedCases": {},
+        "promptTokens": 12048,
+        "completionTokens": 270,
+        "cacheHitTokens": 9216
+      },
+      "hybrid": {
+        "requests": 18,
+        "correct": 18,
+        "valid": 18,
+        "calls": 12,
+        "meanMs": 481.14119061111137,
+        "sdMs": 366.3747528228485,
+        "medianMs": 623.7582670000011,
+        "p95Ms": 896.5405696500025,
+        "minMs": 0.028059000003850088,
+        "maxMs": 1026.862221999996,
+        "successfulMedianMs": 623.7582670000011,
+        "successfulP95Ms": 896.5405696500025,
+        "runtimeErrors": {},
+        "failedCases": {},
+        "promptTokens": 8028,
+        "completionTokens": 180,
+        "cacheHitTokens": 6144
+      }
+    },
+    "stop": {
+      "model": {
+        "requests": 12,
+        "correct": 12,
+        "valid": 12,
+        "calls": 3,
+        "meanMs": 141.62664391666797,
+        "sdMs": 260.37248968027086,
+        "medianMs": 0.05007799999475537,
+        "p95Ms": 589.2412710500065,
+        "minMs": 0.01727500000015425,
+        "maxMs": 693.1207880000002,
+        "successfulMedianMs": 0.05007799999475537,
+        "successfulP95Ms": 589.2412710500065,
+        "runtimeErrors": {},
+        "failedCases": {},
+        "promptTokens": 1992,
+        "completionTokens": 42,
+        "cacheHitTokens": 1536
+      },
+      "hybrid": {
+        "requests": 12,
+        "correct": 12,
+        "valid": 12,
+        "calls": 3,
+        "meanMs": 170.53873141666452,
+        "sdMs": 312.42395983087533,
+        "medianMs": 0.05633700000180397,
+        "p95Ms": 716.2761747499958,
+        "minMs": 0.033540000000357395,
+        "maxMs": 815.0901729999896,
+        "successfulMedianMs": 0.05633700000180397,
+        "successfulP95Ms": 716.2761747499958,
+        "runtimeErrors": {},
+        "failedCases": {},
+        "promptTokens": 1992,
+        "completionTokens": 42,
+        "cacheHitTokens": 1536
+      }
+    }
+  }
+}

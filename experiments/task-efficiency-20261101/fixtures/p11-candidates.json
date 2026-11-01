@@ -1,0 +1,90 @@
+[
+  {
+    "id": "r0",
+    "label": "Reserve equipment",
+    "role": "link",
+    "box": [
+      260,
+      148,
+      579.328125,
+      272
+    ]
+  },
+  {
+    "id": "r1",
+    "label": "Reservation history",
+    "role": "link",
+    "box": [
+      591.328125,
+      148,
+      910.65625,
+      272
+    ]
+  },
+  {
+    "id": "r2",
+    "label": "Save draft",
+    "role": "button",
+    "box": [
+      922.65625,
+      148,
+      1242,
+      272
+    ]
+  },
+  {
+    "id": "r3",
+    "label": "Start date",
+    "role": "field",
+    "box": [
+      260,
+      284,
+      579.328125,
+      408
+    ]
+  },
+  {
+    "id": "r4",
+    "label": "Purpose",
+    "role": "field",
+    "box": [
+      591.328125,
+      284,
+      910.65625,
+      408
+    ]
+  },
+  {
+    "id": "r5",
+    "label": "Read guide",
+    "role": "link",
+    "box": [
+      922.65625,
+      284,
+      1242,
+      408
+    ]
+  },
+  {
+    "id": "r6",
+    "label": "End date",
+    "role": "field",
+    "box": [
+      260,
+      420,
+      579.328125,
+      544
+    ]
+  },
+  {
+    "id": "r7",
+    "label": "Repair history",
+    "role": "link",
+    "box": [
+      591.328125,
+      420,
+      910.65625,
+      544
+    ]
+  }
+]

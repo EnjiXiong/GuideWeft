@@ -1,0 +1,14 @@
+{
+  "track": "guidance",
+  "createdUtc": "2026-11-01T09:14:45.334018+00:00",
+  "productionBaseline": "71d70dcf81ac522b1f39ea2ddd79fc7de317f924",
+  "files": {
+    "experiments/task-efficiency-20261101/PROTOCOL.md": "4269be9b7e3ee654a20d40f3b027954f23cb4ce0f332c7d7ae488b075a25b1c1",
+    "experiments/task-efficiency-20261101/adapters/deepseek.mjs": "5ca7ea1e738d908c0a022c7a57a01e5fbc955445a41e6db5c4235c40ee70a312",
+    "experiments/task-efficiency-20261101/fixtures/guidance.json": "faf240da959891f64379b07c4451bef3699a40855ff6b6e9fa2ffcf83cbc27f1",
+    "experiments/task-efficiency-20261101/freeze.py": "b270bbf7fdba98d73c457cc16532ae362682efb9f44313f32a22791109d14b4c",
+    "experiments/task-efficiency-20261101/run_guidance.mjs": "73da83e2f5994a1c875cc1f0332b84848ed4cfd8568a015f5ba33a69530c8aa8",
+    "prototypes/aoi-companion/lib/attention.mjs": "53087b473a297842cf26ae6607f1f1e6ea56ec7340a9b35aac192e6deb07ed17",
+    "prototypes/aoi-companion/lib/guidance.mjs": "12acdab4014109f14d67f4b41d66f9081afcf21a20599de767b6dd67e341e918"
+  }
+}

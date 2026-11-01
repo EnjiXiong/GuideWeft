@@ -1,0 +1,1154 @@
+[
+  {
+    "id": "p00",
+    "file": "p00.html",
+    "language": "zh",
+    "layout": 0,
+    "candidates": [
+      {
+        "id": "r0",
+        "label": "查看指南",
+        "role": "link"
+      },
+      {
+        "id": "r1",
+        "label": "维修记录",
+        "role": "link"
+      },
+      {
+        "id": "r2",
+        "label": "结束日期",
+        "role": "field"
+      },
+      {
+        "id": "r3",
+        "label": "开始日期",
+        "role": "field"
+      },
+      {
+        "id": "r4",
+        "label": "保存草稿",
+        "role": "button"
+      },
+      {
+        "id": "r5",
+        "label": "申请用途",
+        "role": "field"
+      },
+      {
+        "id": "r6",
+        "label": "预约设备",
+        "role": "link"
+      },
+      {
+        "id": "r7",
+        "label": "预约记录",
+        "role": "link"
+      }
+    ]
+  },
+  {
+    "id": "p01",
+    "file": "p01.html",
+    "language": "zh",
+    "layout": 1,
+    "candidates": [
+      {
+        "id": "r0",
+        "label": "预约设备",
+        "role": "link"
+      },
+      {
+        "id": "r1",
+        "label": "查看指南",
+        "role": "link"
+      },
+      {
+        "id": "r2",
+        "label": "保存草稿",
+        "role": "button"
+      },
+      {
+        "id": "r3",
+        "label": "申请用途",
+        "role": "field"
+      },
+      {
+        "id": "r4",
+        "label": "结束日期",
+        "role": "field"
+      },
+      {
+        "id": "r5",
+        "label": "预约记录",
+        "role": "link"
+      },
+      {
+        "id": "r6",
+        "label": "维修记录",
+        "role": "link"
+      },
+      {
+        "id": "r7",
+        "label": "开始日期",
+        "role": "field"
+      }
+    ]
+  },
+  {
+    "id": "p02",
+    "file": "p02.html",
+    "language": "en",
+    "layout": 2,
+    "candidates": [
+      {
+        "id": "r0",
+        "label": "Purpose",
+        "role": "field"
+      },
+      {
+        "id": "r1",
+        "label": "Save draft",
+        "role": "button"
+      },
+      {
+        "id": "r2",
+        "label": "End date",
+        "role": "field"
+      },
+      {
+        "id": "r3",
+        "label": "Repair history",
+        "role": "link"
+      },
+      {
+        "id": "r4",
+        "label": "Reserve equipment",
+        "role": "link"
+      },
+      {
+        "id": "r5",
+        "label": "Start date",
+        "role": "field"
+      },
+      {
+        "id": "r6",
+        "label": "Read guide",
+        "role": "link"
+      },
+      {
+        "id": "r7",
+        "label": "Reservation history",
+        "role": "link"
+      }
+    ]
+  },
+  {
+    "id": "p03",
+    "file": "p03.html",
+    "language": "zh",
+    "layout": 3,
+    "candidates": [
+      {
+        "id": "r0",
+        "label": "结束日期",
+        "role": "field"
+      },
+      {
+        "id": "r1",
+        "label": "开始日期",
+        "role": "field"
+      },
+      {
+        "id": "r2",
+        "label": "维修记录",
+        "role": "link"
+      },
+      {
+        "id": "r3",
+        "label": "预约记录",
+        "role": "link"
+      },
+      {
+        "id": "r4",
+        "label": "查看指南",
+        "role": "link"
+      },
+      {
+        "id": "r5",
+        "label": "申请用途",
+        "role": "field"
+      },
+      {
+        "id": "r6",
+        "label": "预约设备",
+        "role": "link"
+      },
+      {
+        "id": "r7",
+        "label": "保存草稿",
+        "role": "button"
+      }
+    ]
+  },
+  {
+    "id": "p04",
+    "file": "p04.html",
+    "language": "zh",
+    "layout": 0,
+    "candidates": [
+      {
+        "id": "r0",
+        "label": "申请用途",
+        "role": "field"
+      },
+      {
+        "id": "r1",
+        "label": "预约设备",
+        "role": "link"
+      },
+      {
+        "id": "r2",
+        "label": "开始日期",
+        "role": "field"
+      },
+      {
+        "id": "r3",
+        "label": "维修记录",
+        "role": "link"
+      },
+      {
+        "id": "r4",
+        "label": "查看指南",
+        "role": "link"
+      },
+      {
+        "id": "r5",
+        "label": "预约记录",
+        "role": "link"
+      },
+      {
+        "id": "r6",
+        "label": "保存草稿",
+        "role": "button"
+      },
+      {
+        "id": "r7",
+        "label": "结束日期",
+        "role": "field"
+      }
+    ]
+  },
+  {
+    "id": "p05",
+    "file": "p05.html",
+    "language": "en",
+    "layout": 1,
+    "candidates": [
+      {
+        "id": "r0",
+        "label": "Start date",
+        "role": "field"
+      },
+      {
+        "id": "r1",
+        "label": "Reserve equipment",
+        "role": "link"
+      },
+      {
+        "id": "r2",
+        "label": "End date",
+        "role": "field"
+      },
+      {
+        "id": "r3",
+        "label": "Read guide",
+        "role": "link"
+      },
+      {
+        "id": "r4",
+        "label": "Purpose",
+        "role": "field"
+      },
+      {
+        "id": "r5",
+        "label": "Reservation history",
+        "role": "link"
+      },
+      {
+        "id": "r6",
+        "label": "Save draft",
+        "role": "button"
+      },
+      {
+        "id": "r7",
+        "label": "Repair history",
+        "role": "link"
+      }
+    ]
+  },
+  {
+    "id": "p06",
+    "file": "p06.html",
+    "language": "zh",
+    "layout": 2,
+    "candidates": [
+      {
+        "id": "r0",
+        "label": "预约记录",
+        "role": "link"
+      },
+      {
+        "id": "r1",
+        "label": "结束日期",
+        "role": "field"
+      },
+      {
+        "id": "r2",
+        "label": "维修记录",
+        "role": "link"
+      },
+      {
+        "id": "r3",
+        "label": "预约设备",
+        "role": "link"
+      },
+      {
+        "id": "r4",
+        "label": "开始日期",
+        "role": "field"
+      },
+      {
+        "id": "r5",
+        "label": "申请用途",
+        "role": "field"
+      },
+      {
+        "id": "r6",
+        "label": "保存草稿",
+        "role": "button"
+      },
+      {
+        "id": "r7",
+        "label": "查看指南",
+        "role": "link"
+      }
+    ]
+  },
+  {
+    "id": "p07",
+    "file": "p07.html",
+    "language": "zh",
+    "layout": 3,
+    "candidates": [
+      {
+        "id": "r0",
+        "label": "开始日期",
+        "role": "field"
+      },
+      {
+        "id": "r1",
+        "label": "结束日期",
+        "role": "field"
+      },
+      {
+        "id": "r2",
+        "label": "预约设备",
+        "role": "link"
+      },
+      {
+        "id": "r3",
+        "label": "保存草稿",
+        "role": "button"
+      },
+      {
+        "id": "r4",
+        "label": "维修记录",
+        "role": "link"
+      },
+      {
+        "id": "r5",
+        "label": "预约记录",
+        "role": "link"
+      },
+      {
+        "id": "r6",
+        "label": "申请用途",
+        "role": "field"
+      },
+      {
+        "id": "r7",
+        "label": "查看指南",
+        "role": "link"
+      }
+    ]
+  },
+  {
+    "id": "p08",
+    "file": "p08.html",
+    "language": "en",
+    "layout": 0,
+    "candidates": [
+      {
+        "id": "r0",
+        "label": "Repair history",
+        "role": "link"
+      },
+      {
+        "id": "r1",
+        "label": "Save draft",
+        "role": "button"
+      },
+      {
+        "id": "r2",
+        "label": "Start date",
+        "role": "field"
+      },
+      {
+        "id": "r3",
+        "label": "End date",
+        "role": "field"
+      },
+      {
+        "id": "r4",
+        "label": "Reservation history",
+        "role": "link"
+      },
+      {
+        "id": "r5",
+        "label": "Purpose",
+        "role": "field"
+      },
+      {
+        "id": "r6",
+        "label": "Reserve equipment",
+        "role": "link"
+      },
+      {
+        "id": "r7",
+        "label": "Read guide",
+        "role": "link"
+      }
+    ]
+  },
+  {
+    "id": "p09",
+    "file": "p09.html",
+    "language": "zh",
+    "layout": 1,
+    "candidates": [
+      {
+        "id": "r0",
+        "label": "预约设备",
+        "role": "link"
+      },
+      {
+        "id": "r1",
+        "label": "申请用途",
+        "role": "field"
+      },
+      {
+        "id": "r2",
+        "label": "维修记录",
+        "role": "link"
+      },
+      {
+        "id": "r3",
+        "label": "保存草稿",
+        "role": "button"
+      },
+      {
+        "id": "r4",
+        "label": "开始日期",
+        "role": "field"
+      },
+      {
+        "id": "r5",
+        "label": "查看指南",
+        "role": "link"
+      },
+      {
+        "id": "r6",
+        "label": "结束日期",
+        "role": "field"
+      },
+      {
+        "id": "r7",
+        "label": "预约记录",
+        "role": "link"
+      }
+    ]
+  },
+  {
+    "id": "p10",
+    "file": "p10.html",
+    "language": "zh",
+    "layout": 2,
+    "candidates": [
+      {
+        "id": "r0",
+        "label": "结束日期",
+        "role": "field"
+      },
+      {
+        "id": "r1",
+        "label": "预约设备",
+        "role": "link"
+      },
+      {
+        "id": "r2",
+        "label": "维修记录",
+        "role": "link"
+      },
+      {
+        "id": "r3",
+        "label": "开始日期",
+        "role": "field"
+      },
+      {
+        "id": "r4",
+        "label": "预约记录",
+        "role": "link"
+      },
+      {
+        "id": "r5",
+        "label": "保存草稿",
+        "role": "button"
+      },
+      {
+        "id": "r6",
+        "label": "查看指南",
+        "role": "link"
+      },
+      {
+        "id": "r7",
+        "label": "申请用途",
+        "role": "field"
+      }
+    ]
+  },
+  {
+    "id": "p11",
+    "file": "p11.html",
+    "language": "en",
+    "layout": 3,
+    "candidates": [
+      {
+        "id": "r0",
+        "label": "Reserve equipment",
+        "role": "link"
+      },
+      {
+        "id": "r1",
+        "label": "Reservation history",
+        "role": "link"
+      },
+      {
+        "id": "r2",
+        "label": "Save draft",
+        "role": "button"
+      },
+      {
+        "id": "r3",
+        "label": "Start date",
+        "role": "field"
+      },
+      {
+        "id": "r4",
+        "label": "Purpose",
+        "role": "field"
+      },
+      {
+        "id": "r5",
+        "label": "Read guide",
+        "role": "link"
+      },
+      {
+        "id": "r6",
+        "label": "End date",
+        "role": "field"
+      },
+      {
+        "id": "r7",
+        "label": "Repair history",
+        "role": "link"
+      }
+    ]
+  },
+  {
+    "id": "p12",
+    "file": "p12.html",
+    "language": "zh",
+    "layout": 0,
+    "candidates": [
+      {
+        "id": "r0",
+        "label": "保存草稿",
+        "role": "button"
+      },
+      {
+        "id": "r1",
+        "label": "结束日期",
+        "role": "field"
+      },
+      {
+        "id": "r2",
+        "label": "申请用途",
+        "role": "field"
+      },
+      {
+        "id": "r3",
+        "label": "开始日期",
+        "role": "field"
+      },
+      {
+        "id": "r4",
+        "label": "维修记录",
+        "role": "link"
+      },
+      {
+        "id": "r5",
+        "label": "预约记录",
+        "role": "link"
+      },
+      {
+        "id": "r6",
+        "label": "查看指南",
+        "role": "link"
+      },
+      {
+        "id": "r7",
+        "label": "预约设备",
+        "role": "link"
+      }
+    ]
+  },
+  {
+    "id": "p13",
+    "file": "p13.html",
+    "language": "zh",
+    "layout": 1,
+    "candidates": [
+      {
+        "id": "r0",
+        "label": "查看指南",
+        "role": "link"
+      },
+      {
+        "id": "r1",
+        "label": "申请用途",
+        "role": "field"
+      },
+      {
+        "id": "r2",
+        "label": "预约记录",
+        "role": "link"
+      },
+      {
+        "id": "r3",
+        "label": "保存草稿",
+        "role": "button"
+      },
+      {
+        "id": "r4",
+        "label": "结束日期",
+        "role": "field"
+      },
+      {
+        "id": "r5",
+        "label": "维修记录",
+        "role": "link"
+      },
+      {
+        "id": "r6",
+        "label": "开始日期",
+        "role": "field"
+      },
+      {
+        "id": "r7",
+        "label": "预约设备",
+        "role": "link"
+      }
+    ]
+  },
+  {
+    "id": "p14",
+    "file": "p14.html",
+    "language": "en",
+    "layout": 2,
+    "candidates": [
+      {
+        "id": "r0",
+        "label": "Start date",
+        "role": "field"
+      },
+      {
+        "id": "r1",
+        "label": "Reservation history",
+        "role": "link"
+      },
+      {
+        "id": "r2",
+        "label": "End date",
+        "role": "field"
+      },
+      {
+        "id": "r3",
+        "label": "Read guide",
+        "role": "link"
+      },
+      {
+        "id": "r4",
+        "label": "Purpose",
+        "role": "field"
+      },
+      {
+        "id": "r5",
+        "label": "Reserve equipment",
+        "role": "link"
+      },
+      {
+        "id": "r6",
+        "label": "Save draft",
+        "role": "button"
+      },
+      {
+        "id": "r7",
+        "label": "Repair history",
+        "role": "link"
+      }
+    ]
+  },
+  {
+    "id": "p15",
+    "file": "p15.html",
+    "language": "zh",
+    "layout": 3,
+    "candidates": [
+      {
+        "id": "r0",
+        "label": "预约记录",
+        "role": "link"
+      },
+      {
+        "id": "r1",
+        "label": "查看指南",
+        "role": "link"
+      },
+      {
+        "id": "r2",
+        "label": "保存草稿",
+        "role": "button"
+      },
+      {
+        "id": "r3",
+        "label": "开始日期",
+        "role": "field"
+      },
+      {
+        "id": "r4",
+        "label": "预约设备",
+        "role": "link"
+      },
+      {
+        "id": "r5",
+        "label": "结束日期",
+        "role": "field"
+      },
+      {
+        "id": "r6",
+        "label": "申请用途",
+        "role": "field"
+      },
+      {
+        "id": "r7",
+        "label": "维修记录",
+        "role": "link"
+      }
+    ]
+  },
+  {
+    "id": "p16",
+    "file": "p16.html",
+    "language": "zh",
+    "layout": 0,
+    "candidates": [
+      {
+        "id": "r0",
+        "label": "申请用途",
+        "role": "field"
+      },
+      {
+        "id": "r1",
+        "label": "保存草稿",
+        "role": "button"
+      },
+      {
+        "id": "r2",
+        "label": "维修记录",
+        "role": "link"
+      },
+      {
+        "id": "r3",
+        "label": "预约设备",
+        "role": "link"
+      },
+      {
+        "id": "r4",
+        "label": "预约记录",
+        "role": "link"
+      },
+      {
+        "id": "r5",
+        "label": "开始日期",
+        "role": "field"
+      },
+      {
+        "id": "r6",
+        "label": "结束日期",
+        "role": "field"
+      },
+      {
+        "id": "r7",
+        "label": "查看指南",
+        "role": "link"
+      }
+    ]
+  },
+  {
+    "id": "p17",
+    "file": "p17.html",
+    "language": "en",
+    "layout": 1,
+    "candidates": [
+      {
+        "id": "r0",
+        "label": "Read guide",
+        "role": "link"
+      },
+      {
+        "id": "r1",
+        "label": "End date",
+        "role": "field"
+      },
+      {
+        "id": "r2",
+        "label": "Save draft",
+        "role": "button"
+      },
+      {
+        "id": "r3",
+        "label": "Reservation history",
+        "role": "link"
+      },
+      {
+        "id": "r4",
+        "label": "Purpose",
+        "role": "field"
+      },
+      {
+        "id": "r5",
+        "label": "Reserve equipment",
+        "role": "link"
+      },
+      {
+        "id": "r6",
+        "label": "Repair history",
+        "role": "link"
+      },
+      {
+        "id": "r7",
+        "label": "Start date",
+        "role": "field"
+      }
+    ]
+  },
+  {
+    "id": "p18",
+    "file": "p18.html",
+    "language": "zh",
+    "layout": 2,
+    "candidates": [
+      {
+        "id": "r0",
+        "label": "开始日期",
+        "role": "field"
+      },
+      {
+        "id": "r1",
+        "label": "结束日期",
+        "role": "field"
+      },
+      {
+        "id": "r2",
+        "label": "查看指南",
+        "role": "link"
+      },
+      {
+        "id": "r3",
+        "label": "预约记录",
+        "role": "link"
+      },
+      {
+        "id": "r4",
+        "label": "维修记录",
+        "role": "link"
+      },
+      {
+        "id": "r5",
+        "label": "申请用途",
+        "role": "field"
+      },
+      {
+        "id": "r6",
+        "label": "保存草稿",
+        "role": "button"
+      },
+      {
+        "id": "r7",
+        "label": "预约设备",
+        "role": "link"
+      }
+    ]
+  },
+  {
+    "id": "p19",
+    "file": "p19.html",
+    "language": "zh",
+    "layout": 3,
+    "candidates": [
+      {
+        "id": "r0",
+        "label": "预约设备",
+        "role": "link"
+      },
+      {
+        "id": "r1",
+        "label": "保存草稿",
+        "role": "button"
+      },
+      {
+        "id": "r2",
+        "label": "预约记录",
+        "role": "link"
+      },
+      {
+        "id": "r3",
+        "label": "开始日期",
+        "role": "field"
+      },
+      {
+        "id": "r4",
+        "label": "申请用途",
+        "role": "field"
+      },
+      {
+        "id": "r5",
+        "label": "维修记录",
+        "role": "link"
+      },
+      {
+        "id": "r6",
+        "label": "结束日期",
+        "role": "field"
+      },
+      {
+        "id": "r7",
+        "label": "查看指南",
+        "role": "link"
+      }
+    ]
+  },
+  {
+    "id": "p20",
+    "file": "p20.html",
+    "language": "en",
+    "layout": 0,
+    "candidates": [
+      {
+        "id": "r0",
+        "label": "Read guide",
+        "role": "link"
+      },
+      {
+        "id": "r1",
+        "label": "Purpose",
+        "role": "field"
+      },
+      {
+        "id": "r2",
+        "label": "Save draft",
+        "role": "button"
+      },
+      {
+        "id": "r3",
+        "label": "Start date",
+        "role": "field"
+      },
+      {
+        "id": "r4",
+        "label": "End date",
+        "role": "field"
+      },
+      {
+        "id": "r5",
+        "label": "Reserve equipment",
+        "role": "link"
+      },
+      {
+        "id": "r6",
+        "label": "Reservation history",
+        "role": "link"
+      },
+      {
+        "id": "r7",
+        "label": "Repair history",
+        "role": "link"
+      }
+    ]
+  },
+  {
+    "id": "p21",
+    "file": "p21.html",
+    "language": "zh",
+    "layout": 1,
+    "candidates": [
+      {
+        "id": "r0",
+        "label": "预约记录",
+        "role": "link"
+      },
+      {
+        "id": "r1",
+        "label": "维修记录",
+        "role": "link"
+      },
+      {
+        "id": "r2",
+        "label": "开始日期",
+        "role": "field"
+      },
+      {
+        "id": "r3",
+        "label": "保存草稿",
+        "role": "button"
+      },
+      {
+        "id": "r4",
+        "label": "结束日期",
+        "role": "field"
+      },
+      {
+        "id": "r5",
+        "label": "查看指南",
+        "role": "link"
+      },
+      {
+        "id": "r6",
+        "label": "申请用途",
+        "role": "field"
+      },
+      {
+        "id": "r7",
+        "label": "预约设备",
+        "role": "link"
+      }
+    ]
+  },
+  {
+    "id": "p22",
+    "file": "p22.html",
+    "language": "zh",
+    "layout": 2,
+    "candidates": [
+      {
+        "id": "r0",
+        "label": "预约记录",
+        "role": "link"
+      },
+      {
+        "id": "r1",
+        "label": "申请用途",
+        "role": "field"
+      },
+      {
+        "id": "r2",
+        "label": "预约设备",
+        "role": "link"
+      },
+      {
+        "id": "r3",
+        "label": "结束日期",
+        "role": "field"
+      },
+      {
+        "id": "r4",
+        "label": "保存草稿",
+        "role": "button"
+      },
+      {
+        "id": "r5",
+        "label": "维修记录",
+        "role": "link"
+      },
+      {
+        "id": "r6",
+        "label": "开始日期",
+        "role": "field"
+      },
+      {
+        "id": "r7",
+        "label": "查看指南",
+        "role": "link"
+      }
+    ]
+  },
+  {
+    "id": "p23",
+    "file": "p23.html",
+    "language": "en",
+    "layout": 3,
+    "candidates": [
+      {
+        "id": "r0",
+        "label": "End date",
+        "role": "field"
+      },
+      {
+        "id": "r1",
+        "label": "Start date",
+        "role": "field"
+      },
+      {
+        "id": "r2",
+        "label": "Purpose",
+        "role": "field"
+      },
+      {
+        "id": "r3",
+        "label": "Repair history",
+        "role": "link"
+      },
+      {
+        "id": "r4",
+        "label": "Read guide",
+        "role": "link"
+      },
+      {
+        "id": "r5",
+        "label": "Reserve equipment",
+        "role": "link"
+      },
+      {
+        "id": "r6",
+        "label": "Reservation history",
+        "role": "link"
+      },
+      {
+        "id": "r7",
+        "label": "Save draft",
+        "role": "button"
+      }
+    ]
+  }
+]

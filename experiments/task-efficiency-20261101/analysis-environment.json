@@ -1,0 +1,7 @@
+{
+  "python": "3.12.12",
+  "numpy": "2.5.1",
+  "matplotlib": "3.10.8",
+  "scipy": "1.17.0",
+  "scope": "Offline metric analysis and plotting only; all measured model runs occurred on the desktop."
+}

@@ -1,0 +1,338 @@
+[
+  {
+    "id": "p00-a",
+    "page": "p00",
+    "query": "标有“预约设备”的控件",
+    "expected": "r6",
+    "kind": "literal"
+  },
+  {
+    "id": "p00-b",
+    "page": "p00",
+    "query": "用于上传附件文件的控件",
+    "expected": null,
+    "kind": "absent"
+  },
+  {
+    "id": "p01-a",
+    "page": "p01",
+    "query": "标有“预约记录”的控件",
+    "expected": "r5",
+    "kind": "literal"
+  },
+  {
+    "id": "p01-b",
+    "page": "p01",
+    "query": "用来查看以前提交的设备预约的入口",
+    "expected": "r5",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "p02-a",
+    "page": "p02",
+    "query": "The control labeled \"Repair history\"",
+    "expected": "r3",
+    "kind": "literal"
+  },
+  {
+    "id": "p02-b",
+    "page": "p02",
+    "query": "The upload-file control",
+    "expected": null,
+    "kind": "absent"
+  },
+  {
+    "id": "p03-a",
+    "page": "p03",
+    "query": "标有“申请用途”的控件",
+    "expected": "r5",
+    "kind": "literal"
+  },
+  {
+    "id": "p03-b",
+    "page": "p03",
+    "query": "用来查看以前提交的设备预约的入口",
+    "expected": "r3",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "p04-a",
+    "page": "p04",
+    "query": "标有“开始日期”的控件",
+    "expected": "r2",
+    "kind": "literal"
+  },
+  {
+    "id": "p04-b",
+    "page": "p04",
+    "query": "用于上传附件文件的控件",
+    "expected": null,
+    "kind": "absent"
+  },
+  {
+    "id": "p05-a",
+    "page": "p05",
+    "query": "The control labeled \"End date\"",
+    "expected": "r2",
+    "kind": "literal"
+  },
+  {
+    "id": "p05-b",
+    "page": "p05",
+    "query": "The entry for reviewing previously submitted equipment reservations",
+    "expected": "r5",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "p06-a",
+    "page": "p06",
+    "query": "标有“保存草稿”的控件",
+    "expected": "r6",
+    "kind": "literal"
+  },
+  {
+    "id": "p06-b",
+    "page": "p06",
+    "query": "用于上传附件文件的控件",
+    "expected": null,
+    "kind": "absent"
+  },
+  {
+    "id": "p07-a",
+    "page": "p07",
+    "query": "标有“查看指南”的控件",
+    "expected": "r7",
+    "kind": "literal"
+  },
+  {
+    "id": "p07-b",
+    "page": "p07",
+    "query": "用来查看以前提交的设备预约的入口",
+    "expected": "r5",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "p08-a",
+    "page": "p08",
+    "query": "The control labeled \"Reserve equipment\"",
+    "expected": "r6",
+    "kind": "literal"
+  },
+  {
+    "id": "p08-b",
+    "page": "p08",
+    "query": "The upload-file control",
+    "expected": null,
+    "kind": "absent"
+  },
+  {
+    "id": "p09-a",
+    "page": "p09",
+    "query": "标有“预约记录”的控件",
+    "expected": "r7",
+    "kind": "literal"
+  },
+  {
+    "id": "p09-b",
+    "page": "p09",
+    "query": "用来查看以前提交的设备预约的入口",
+    "expected": "r7",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "p10-a",
+    "page": "p10",
+    "query": "标有“维修记录”的控件",
+    "expected": "r2",
+    "kind": "literal"
+  },
+  {
+    "id": "p10-b",
+    "page": "p10",
+    "query": "用于上传附件文件的控件",
+    "expected": null,
+    "kind": "absent"
+  },
+  {
+    "id": "p11-a",
+    "page": "p11",
+    "query": "The control labeled \"Purpose\"",
+    "expected": "r4",
+    "kind": "literal"
+  },
+  {
+    "id": "p11-b",
+    "page": "p11",
+    "query": "The entry for reviewing previously submitted equipment reservations",
+    "expected": "r1",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "p12-a",
+    "page": "p12",
+    "query": "标有“开始日期”的控件",
+    "expected": "r3",
+    "kind": "literal"
+  },
+  {
+    "id": "p12-b",
+    "page": "p12",
+    "query": "用于上传附件文件的控件",
+    "expected": null,
+    "kind": "absent"
+  },
+  {
+    "id": "p13-a",
+    "page": "p13",
+    "query": "标有“结束日期”的控件",
+    "expected": "r4",
+    "kind": "literal"
+  },
+  {
+    "id": "p13-b",
+    "page": "p13",
+    "query": "用来查看以前提交的设备预约的入口",
+    "expected": "r2",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "p14-a",
+    "page": "p14",
+    "query": "The control labeled \"Save draft\"",
+    "expected": "r6",
+    "kind": "literal"
+  },
+  {
+    "id": "p14-b",
+    "page": "p14",
+    "query": "The upload-file control",
+    "expected": null,
+    "kind": "absent"
+  },
+  {
+    "id": "p15-a",
+    "page": "p15",
+    "query": "标有“查看指南”的控件",
+    "expected": "r1",
+    "kind": "literal"
+  },
+  {
+    "id": "p15-b",
+    "page": "p15",
+    "query": "用来查看以前提交的设备预约的入口",
+    "expected": "r0",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "p16-a",
+    "page": "p16",
+    "query": "标有“预约设备”的控件",
+    "expected": "r3",
+    "kind": "literal"
+  },
+  {
+    "id": "p16-b",
+    "page": "p16",
+    "query": "用于上传附件文件的控件",
+    "expected": null,
+    "kind": "absent"
+  },
+  {
+    "id": "p17-a",
+    "page": "p17",
+    "query": "The control labeled \"Reservation history\"",
+    "expected": "r3",
+    "kind": "literal"
+  },
+  {
+    "id": "p17-b",
+    "page": "p17",
+    "query": "The entry for reviewing previously submitted equipment reservations",
+    "expected": "r3",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "p18-a",
+    "page": "p18",
+    "query": "标有“维修记录”的控件",
+    "expected": "r4",
+    "kind": "literal"
+  },
+  {
+    "id": "p18-b",
+    "page": "p18",
+    "query": "用于上传附件文件的控件",
+    "expected": null,
+    "kind": "absent"
+  },
+  {
+    "id": "p19-a",
+    "page": "p19",
+    "query": "标有“申请用途”的控件",
+    "expected": "r4",
+    "kind": "literal"
+  },
+  {
+    "id": "p19-b",
+    "page": "p19",
+    "query": "用来查看以前提交的设备预约的入口",
+    "expected": "r2",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "p20-a",
+    "page": "p20",
+    "query": "The control labeled \"Start date\"",
+    "expected": "r3",
+    "kind": "literal"
+  },
+  {
+    "id": "p20-b",
+    "page": "p20",
+    "query": "The upload-file control",
+    "expected": null,
+    "kind": "absent"
+  },
+  {
+    "id": "p21-a",
+    "page": "p21",
+    "query": "标有“结束日期”的控件",
+    "expected": "r4",
+    "kind": "literal"
+  },
+  {
+    "id": "p21-b",
+    "page": "p21",
+    "query": "用来查看以前提交的设备预约的入口",
+    "expected": "r0",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "p22-a",
+    "page": "p22",
+    "query": "标有“保存草稿”的控件",
+    "expected": "r4",
+    "kind": "literal"
+  },
+  {
+    "id": "p22-b",
+    "page": "p22",
+    "query": "用于上传附件文件的控件",
+    "expected": null,
+    "kind": "absent"
+  },
+  {
+    "id": "p23-a",
+    "page": "p23",
+    "query": "The control labeled \"Read guide\"",
+    "expected": "r4",
+    "kind": "literal"
+  },
+  {
+    "id": "p23-b",
+    "page": "p23",
+    "query": "The entry for reviewing previously submitted equipment reservations",
+    "expected": "r6",
+    "kind": "paraphrase"
+  }
+]

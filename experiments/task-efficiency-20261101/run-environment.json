@@ -1,0 +1,14 @@
+{
+  "measuredHost": "Ubuntu desktop",
+  "node": "24.22.1",
+  "productionBaseline": "71d70dcf81ac522b1f39ea2ddd79fc7de317f924",
+  "routingQuietCondition": "Started after model/package downloads, offline installation and the grounding process had ended; no overlapping model workload was requested.",
+  "routingFirstCondition": "Concurrent public dependency/model downloads; retained separately.",
+  "guidanceCondition": "Concurrent public dependency/model downloads; contract coverage is primary.",
+  "completionUtc": {
+    "grounding-attempt1.jsonl": "2026-11-01T09:48:52.518601+00:00",
+    "intention-quiet.jsonl": "2026-11-01T09:51:36.999288+00:00",
+    "guidance-attempt1.jsonl": "2026-11-01T09:15:17.964961+00:00",
+    "intention-attempt1.jsonl": "2026-11-01T09:10:58.280381+00:00"
+  }
+}

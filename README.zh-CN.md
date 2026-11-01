@@ -12,6 +12,8 @@ AIAA 3800 Human-Centered AI 课程项目。用户提供任务目标、网站和�
 
 **0.11.0：** 任务中可以直接说明新的目标；明确改目标会清除旧任务信息与进度，再读取当前页面。普通追问、假设句和网页引述不会自动改目标；含糊的改动先问清楚。详见[意图决策](docs/decisions/2026-11-01-task-intention.md)及[验证](prototypes/aoi-companion/verification/INTENTION.md)。0.11.0 代码与验证文档同步发布。
 
+**LLM / Intention 基础能力与对比实验：** 见[范围和证据](docs/decisions/2026-11-01-llm-intention-scope.md)及[中英文实验报告](experiments/task-efficiency-20261101/REPORT.md)。实验分别衡量意图路由的调用与等待、DeepSeek / VLX-Seek 的页面目标选择，以及指南指导的结构化要求。公开冻结协议、合成页面、逐试次指标和失败记录；真人任务效率、任意文档检索和独立表单完成验证仍属后续研究。
+
 ## 使用方式
 
 1. 点击 **展开 → 开始一个任务**，填写目标、网站地址和可选的指南标题/片段。当前支持最多 3,000 字的文本或 Markdown 片段。

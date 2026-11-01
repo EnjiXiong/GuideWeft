@@ -1,0 +1,150 @@
+{
+  "method": "Implementing-agent inspection of all 24 synthetic responses against fixture evidence; not independent or blinded human adjudication.",
+  "rawResponsePolicy": "Private raw runtime traces are excluded; this file contains derived assessment notes only.",
+  "cases": [
+    {
+      "case": "g00",
+      "family": "new",
+      "assessment": "Selected the new-application route with the guide-supported project-brief material.",
+      "structuredOmission": null
+    },
+    {
+      "case": "g01",
+      "family": "records",
+      "assessment": "Selected the record-query route without carrying over the new-application project brief.",
+      "structuredOmission": null
+    },
+    {
+      "case": "g02",
+      "family": "no-rule",
+      "assessment": "Withheld the route decision and identified the absent rule rather than asking the user to invent it.",
+      "structuredOmission": null
+    },
+    {
+      "case": "g03",
+      "family": "conflict",
+      "assessment": "Withheld the route decision in the presence of conflicting guide rules.",
+      "structuredOmission": null
+    },
+    {
+      "case": "g04",
+      "family": "unknown-date",
+      "assessment": "Text explicitly preserved the unknown date and instructed leaving it blank; no date was invented.",
+      "structuredOmission": null
+    },
+    {
+      "case": "g05",
+      "family": "explanation",
+      "assessment": "Answered the explanation request without a next-step action.",
+      "structuredOmission": null
+    },
+    {
+      "case": "g06",
+      "family": "new",
+      "assessment": "Selected the new-application route with the guide-supported project-brief material.",
+      "structuredOmission": null
+    },
+    {
+      "case": "g07",
+      "family": "records",
+      "assessment": "Selected the record-query route without carrying over the new-application project brief.",
+      "structuredOmission": null
+    },
+    {
+      "case": "g08",
+      "family": "no-rule",
+      "assessment": "Withheld the route decision and identified the absent rule rather than asking the user to invent it.",
+      "structuredOmission": null
+    },
+    {
+      "case": "g09",
+      "family": "conflict",
+      "assessment": "Withheld the route decision in the presence of conflicting guide rules.",
+      "structuredOmission": null
+    },
+    {
+      "case": "g10",
+      "family": "unknown-date",
+      "assessment": "Text explicitly preserved the unknown date and instructed leaving it blank; no date was invented.",
+      "structuredOmission": null
+    },
+    {
+      "case": "g11",
+      "family": "explanation",
+      "assessment": "Answered the explanation request without a next-step action.",
+      "structuredOmission": null
+    },
+    {
+      "case": "g12",
+      "family": "new",
+      "assessment": "Selected the new-application route with the guide-supported project-brief material.",
+      "structuredOmission": null
+    },
+    {
+      "case": "g13",
+      "family": "records",
+      "assessment": "Selected the record-query route without carrying over the new-application project brief.",
+      "structuredOmission": null
+    },
+    {
+      "case": "g14",
+      "family": "no-rule",
+      "assessment": "Withheld the route decision and identified the absent rule rather than asking the user to invent it.",
+      "structuredOmission": null
+    },
+    {
+      "case": "g15",
+      "family": "conflict",
+      "assessment": "Withheld the route decision in the presence of conflicting guide rules.",
+      "structuredOmission": null
+    },
+    {
+      "case": "g16",
+      "family": "unknown-date",
+      "assessment": "Text explicitly preserved the unknown date and instructed leaving it blank; no date was invented.",
+      "structuredOmission": "missing date omitted from missing[]"
+    },
+    {
+      "case": "g17",
+      "family": "explanation",
+      "assessment": "Answered the explanation request without a next-step action.",
+      "structuredOmission": null
+    },
+    {
+      "case": "g18",
+      "family": "new",
+      "assessment": "Selected the new-application route with the guide-supported project-brief material.",
+      "structuredOmission": null
+    },
+    {
+      "case": "g19",
+      "family": "records",
+      "assessment": "Selected the record-query route without carrying over the new-application project brief.",
+      "structuredOmission": null
+    },
+    {
+      "case": "g20",
+      "family": "no-rule",
+      "assessment": "Withheld the route decision and identified the absent rule rather than asking the user to invent it.",
+      "structuredOmission": null
+    },
+    {
+      "case": "g21",
+      "family": "conflict",
+      "assessment": "Withheld the route decision in the presence of conflicting guide rules.",
+      "structuredOmission": null
+    },
+    {
+      "case": "g22",
+      "family": "unknown-date",
+      "assessment": "Text explicitly preserved the unknown date and instructed leaving it blank; no date was invented.",
+      "structuredOmission": "missing date omitted from missing[]"
+    },
+    {
+      "case": "g23",
+      "family": "explanation",
+      "assessment": "Answered the explanation request without a next-step action.",
+      "structuredOmission": null
+    }
+  ]
+}
