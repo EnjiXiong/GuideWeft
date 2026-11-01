@@ -14,6 +14,14 @@ The published 0.11.0 desktop increment adds a bounded task-change interpreter an
 
 The 0.12.0 release adds local intent routes, one-fact corrections/deletion, fresh-evidence guidance reuse, call counters and bounded cancellation. See [verification](../prototypes/aoi-companion/verification/EFFICIENCY.md). The [computational report](../experiments/task-efficiency-20261101/REPORT.md) records the frozen routing, target-selection and guidance comparisons, including VLX-Seek. See the [basic-capability scope](decisions/2026-11-01-llm-intention-scope.md) for the LLM/Intention checkpoint and its limits.
 
+## Independent planning and local-only reliability
+
+The [completed controlled task experiment](../experiments/planning-control-20261101/REPORT.md) compares a visual-model-only planner with a DeepSeek image planner using the same locator/executor, plus a single-call local visual agent. Across 72 episodes, DeepSeek + VLX succeeded in 24/24 and each pure VLX arm in 0/24; the latter made zero DeepSeek calls and mostly finished prematurely. The earlier target-selection ceiling is not planning evidence. LLM/Intention issues remain open for reliable local planning and recovery.
+
+- Evaluate a general instruction-following VLM using separate development tasks before freezing a new independent test set; do not infer all small-model capability from one grounding-specialized checkpoint.
+- Address premature completion, missing fact questions and correction recovery with explicit terminal checks; declare any wrapper or retry changes as a separate system condition.
+- Preserve zero-DeepSeek local controls, common observations/actions, complete failure records and separate stage/completion latency. Keep these failed cases as development/regression cases rather than presenting tuned performance on them as a new held-out result.
+
 ## Further task research beyond the basic-capability checkpoint
 
 - Expand independent review of guide-to-field/material mappings and missing/conflicting rules. The 24-case computational track and implementing-agent review do not establish general semantic support.
@@ -43,6 +51,6 @@ The 0.12.0 release adds local intent routes, one-fact corrections/deletion, fres
 
 - Preserve WebEyeTrack and pointer/manual input. Measure actual camera preprocessing, frame rate, calibration and held-out AOI accuracy when hardware is available.
 - Explore gaze/facial-motion signals only with consent and task/self-report comparison. They are not emotion or intention ground truth.
-- Keep DeepSeek API and conservative local routing as the baseline. The pinned VLX-Seek NF4 deployment is an evaluated optional visual selector, with measured latency, accuracy and hardware requirements in the report. Further model work should use harder independent cases because this controlled target set has an accuracy ceiling.
+- Keep DeepSeek API and conservative local routing as the baseline. The pinned VLX-Seek NF4 deployment is an evaluated optional visual selector, with measured latency, accuracy and hardware requirements in the report. Independent planning has now been tested separately and remains a reliability gap; further studies should use independently reviewed tasks and an appropriate general VLM.
 
 Live forms remain preview-only: no saving/submission, unknown/default values preserved. Financial actions remain human-operated. Keep private guides, raw participant records, runtime endpoints and credentials outside Git.

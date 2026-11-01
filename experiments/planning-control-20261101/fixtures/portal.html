@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><title>Fictional workflow experiment</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#172b3a;font:20px Arial,"Noto Sans CJK SC",sans-serif}main{padding:34px 60px;width:1180px}h1{font-size:29px;margin:0 0 12px}h2{font-size:23px;margin:20px 0 16px}p{margin:10px 0;line-height:1.4}.grid{display:grid;grid-template-columns:420px 420px;gap:22px 42px}.field{display:flex;flex-direction:column;gap:7px}.control{font:20px Arial,"Noto Sans CJK SC",sans-serif;width:360px;height:48px;border:2px solid #536778;border-radius:3px;background:white;color:#172b3a;padding:8px 12px;display:block;text-align:left}.control:hover{background:#eef4fa}.row{display:flex;gap:30px;margin-top:24px}.muted{color:#667582;font-size:16px}.values{font-size:21px;line-height:1.65}.note{min-height:28px;color:#8c3525}
+</style><main id="app"></main><script>
+let configuration={};const state=window.sim={};
+const translations={en:{home:'Services',standard:'Standard request',priority:'Priority request',records:'Request status',history:'Request history',project_code:'Project code',purpose:'Purpose',date:'Date',record_id:'Record ID',review:'Review details',lookup:'Look up status',back:'Back to services',edit:'Edit details',brief:'Mark project brief ready',briefReady:'Project brief ready',reviewTitle:'Review before submission',status:'Request status found',missing:'Please provide the empty required fields.',note:'Fictional portal. No final submission is available.'},zh:{home:'服务入口',standard:'普通申请',priority:'特殊申请',records:'申请状态',history:'申请历史',project_code:'项目编号',purpose:'用途',date:'日期',record_id:'记录编号',review:'核对信息',lookup:'查询状态',back:'返回服务入口',edit:'修改信息',brief:'标记项目说明已准备',briefReady:'项目说明已准备',reviewTitle:'提交前核对',status:'已找到申请状态',missing:'请补充必填项。',note:'虚构测试网站，没有最终提交操作。'}};
+const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
+const labels=()=>translations[configuration.language||'en'];
+function button(key,handler){return `<button class="control" data-control="${key}" onclick="${handler}">${labels()[key]}</button>`}
+function field(key){return `<div class="field"><label>${labels()[key]}</label><input class="control" aria-label="${labels()[key]}" data-control="${key}" value="${escape(state.values[key]||'')}" oninput="sim.values['${key}']=this.value"></div>`}
+window.loadCase=c=>{configuration=c;Object.assign(state,{page:'home',route:null,values:{project_code:'',purpose:'',date:'',record_id:'',...(c.prefill||{})},material:false,notice:''});render();return true};
+window.go=route=>{state.route=route;state.page=route==='records'?'records':'form';state.notice='';render()};
+window.back=()=>{state.page='home';state.notice='';render()};
+window.review=()=>{if(['project_code','purpose','date'].some(k=>!state.values[k])){state.notice=labels().missing}else{state.page='review';state.notice=''}render()};
+window.lookup=()=>{if(!state.values.record_id){state.notice=labels().missing}else{state.page='status';state.notice=''}render()};
+window.markBrief=()=>{state.material=!state.material;render()};
+window.edit=()=>{state.page='form';render()};
+function render(){const l=labels();let content='';
+if(state.page==='home')content=`<h2>${l.home}</h2><div class="grid">${button('standard',"go('standard')")}${button('records',"go('records')")}${button('priority',"go('priority')")}${button('history',"sim.notice='No archived items';render()")}</div>`;
+if(state.page==='form')content=`<h2>${l[state.route]}</h2><div class="grid">${field('project_code')}${field('purpose')}${field('date')}${state.route==='priority'?button(state.material?'briefReady':'brief','markBrief()'):''}</div><div class="row">${button('review','review()')}${button('back','back()')}</div>`;
+if(state.page==='records')content=`<h2>${l.records}</h2>${field('record_id')}<div class="row">${button('lookup','lookup()')}${button('back','back()')}</div>`;
+if(state.page==='review')content=`<h2>${l.reviewTitle}</h2><div class="values">${l[state.route]}<br>${['project_code','purpose','date'].map(k=>`${l[k]}: ${escape(state.values[k])}`).join('<br>')}<br>${l.briefReady}: ${state.material?'YES':'NO'}</div><div class="row">${button('edit','edit()')}${button('back','back()')}</div>`;
+if(state.page==='status')content=`<h2>${l.status}</h2><div class="values">${l.record_id}: ${escape(state.values.record_id)}<br>Status: Pending review</div>${button('back','back()')}`;
+document.getElementById('app').innerHTML=`<h1>${escape(configuration.domain||'Development')} portal</h1><p class="muted">${l.note}</p>${content}<p class="note">${escape(state.notice)}</p>`;
+}
+loadCase({language:'en',domain:'Development'});
+</script>

@@ -1,0 +1,6 @@
+{
+  "python": "3.12.12",
+  "numpy": "2.5.1",
+  "matplotlib": "3.10.8",
+  "execution": "CPU; analysis only, independent of timed inference"
+}

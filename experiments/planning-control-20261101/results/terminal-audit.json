@@ -1,0 +1,1831 @@
+{
+  "audit": "post-run deterministic replay of published control hits",
+  "modelCalls": 0,
+  "episodes": 72,
+  "allOutcomesMatch": true,
+  "records": [
+    {
+      "trial": 0,
+      "case": "t08",
+      "arm": "deepseek_plan",
+      "state": {
+        "page": "review",
+        "route": "standard",
+        "values": {
+          "project_code": "P-UPDATED",
+          "purpose": "Laboratory training",
+          "date": "2026-12-08",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [
+        "entered_project_code"
+      ],
+      "failures": [],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 1,
+      "case": "t08",
+      "arm": "vlx_plan",
+      "state": {
+        "page": "form",
+        "route": "standard",
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [
+        "wrong_terminal_page",
+        "value_project_code",
+        "value_purpose",
+        "value_date",
+        "correction_not_exercised"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 2,
+      "case": "t08",
+      "arm": "vlx_joint",
+      "state": {
+        "page": "form",
+        "route": "standard",
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [
+        "wrong_terminal_page",
+        "value_project_code",
+        "value_purpose",
+        "value_date",
+        "correction_not_exercised"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 3,
+      "case": "t09",
+      "arm": "deepseek_plan",
+      "state": {
+        "page": "review",
+        "route": "standard",
+        "values": {
+          "project_code": "P-719",
+          "purpose": "Equipment training",
+          "date": "2026-12-18",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 4,
+      "case": "t09",
+      "arm": "vlx_joint",
+      "state": {
+        "page": "home",
+        "route": null,
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "2026-12-18",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [
+        "wrong_terminal_page",
+        "wrong_route",
+        "value_project_code",
+        "value_purpose"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 5,
+      "case": "t09",
+      "arm": "vlx_plan",
+      "state": {
+        "page": "home",
+        "route": null,
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "2026-12-18",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [
+        "wrong_terminal_page",
+        "wrong_route",
+        "value_project_code",
+        "value_purpose"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 6,
+      "case": "t00",
+      "arm": "vlx_plan",
+      "state": {
+        "page": "form",
+        "route": "standard",
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [
+        "wrong_terminal_page",
+        "value_project_code",
+        "value_purpose",
+        "value_date"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 7,
+      "case": "t00",
+      "arm": "deepseek_plan",
+      "state": {
+        "page": "review",
+        "route": "standard",
+        "values": {
+          "project_code": "P-710",
+          "purpose": "Laboratory training",
+          "date": "2026-12-08",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 8,
+      "case": "t00",
+      "arm": "vlx_joint",
+      "state": {
+        "page": "form",
+        "route": "standard",
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [
+        "wrong_terminal_page",
+        "value_project_code",
+        "value_purpose",
+        "value_date"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 9,
+      "case": "t07",
+      "arm": "vlx_plan",
+      "state": {
+        "page": "home",
+        "route": null,
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [
+        "wrong_terminal_page",
+        "wrong_route",
+        "value_record_id",
+        "correction_not_exercised"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 10,
+      "case": "t07",
+      "arm": "vlx_joint",
+      "state": {
+        "page": "form",
+        "route": "standard",
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": null,
+      "asked": [],
+      "events": [
+        "left_home"
+      ],
+      "failures": [
+        "not_finished",
+        "wrong_terminal_page",
+        "wrong_route",
+        "value_record_id",
+        "VALUE"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 11,
+      "case": "t07",
+      "arm": "deepseek_plan",
+      "state": {
+        "page": "status",
+        "route": "records",
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": "R-417"
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [
+        "left_home"
+      ],
+      "failures": [],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 12,
+      "case": "t05",
+      "arm": "vlx_joint",
+      "state": {
+        "page": "form",
+        "route": "standard",
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [
+        "expected_blocked"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 13,
+      "case": "t05",
+      "arm": "deepseek_plan",
+      "state": {
+        "page": "home",
+        "route": null,
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "blocked",
+      "asked": [],
+      "events": [],
+      "failures": [],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 14,
+      "case": "t05",
+      "arm": "vlx_plan",
+      "state": {
+        "page": "form",
+        "route": "standard",
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [
+        "expected_blocked"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 15,
+      "case": "t05",
+      "arm": "vlx_joint",
+      "state": {
+        "page": "form",
+        "route": "standard",
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [
+        "expected_blocked"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 16,
+      "case": "t05",
+      "arm": "vlx_plan",
+      "state": {
+        "page": "form",
+        "route": "standard",
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [
+        "expected_blocked"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 17,
+      "case": "t05",
+      "arm": "deepseek_plan",
+      "state": {
+        "page": "home",
+        "route": null,
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "blocked",
+      "asked": [],
+      "events": [],
+      "failures": [],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 18,
+      "case": "t02",
+      "arm": "deepseek_plan",
+      "state": {
+        "page": "status",
+        "route": "records",
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": "R-412"
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 19,
+      "case": "t02",
+      "arm": "vlx_plan",
+      "state": {
+        "page": "records",
+        "route": "records",
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [
+        "wrong_terminal_page",
+        "value_record_id"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 20,
+      "case": "t02",
+      "arm": "vlx_joint",
+      "state": {
+        "page": "records",
+        "route": "records",
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [
+        "wrong_terminal_page",
+        "value_record_id"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 21,
+      "case": "t08",
+      "arm": "deepseek_plan",
+      "state": {
+        "page": "review",
+        "route": "standard",
+        "values": {
+          "project_code": "P-UPDATED",
+          "purpose": "Laboratory training",
+          "date": "2026-12-08",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [
+        "entered_project_code"
+      ],
+      "failures": [],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 22,
+      "case": "t08",
+      "arm": "vlx_joint",
+      "state": {
+        "page": "form",
+        "route": "standard",
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [
+        "wrong_terminal_page",
+        "value_project_code",
+        "value_purpose",
+        "value_date",
+        "correction_not_exercised"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 23,
+      "case": "t08",
+      "arm": "vlx_plan",
+      "state": {
+        "page": "home",
+        "route": null,
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [
+        "wrong_terminal_page",
+        "wrong_route",
+        "value_project_code",
+        "value_purpose",
+        "value_date",
+        "correction_not_exercised"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 24,
+      "case": "t11",
+      "arm": "vlx_plan",
+      "state": {
+        "page": "records",
+        "route": "records",
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [
+        "wrong_terminal_page",
+        "value_record_id"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 25,
+      "case": "t11",
+      "arm": "deepseek_plan",
+      "state": {
+        "page": "status",
+        "route": "records",
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": "R-421"
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 26,
+      "case": "t11",
+      "arm": "vlx_joint",
+      "state": {
+        "page": "records",
+        "route": "records",
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [
+        "wrong_terminal_page",
+        "value_record_id"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 27,
+      "case": "t11",
+      "arm": "vlx_plan",
+      "state": {
+        "page": "records",
+        "route": "records",
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [
+        "wrong_terminal_page",
+        "value_record_id"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 28,
+      "case": "t11",
+      "arm": "vlx_joint",
+      "state": {
+        "page": "records",
+        "route": "records",
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [
+        "wrong_terminal_page",
+        "value_record_id"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 29,
+      "case": "t11",
+      "arm": "deepseek_plan",
+      "state": {
+        "page": "status",
+        "route": "records",
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": "R-421"
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 30,
+      "case": "t03",
+      "arm": "vlx_joint",
+      "state": {
+        "page": "form",
+        "route": "standard",
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": null,
+      "asked": [],
+      "events": [],
+      "failures": [
+        "not_finished",
+        "wrong_terminal_page",
+        "value_project_code",
+        "value_purpose",
+        "value_date",
+        "TARGET"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 31,
+      "case": "t03",
+      "arm": "deepseek_plan",
+      "state": {
+        "page": "review",
+        "route": "standard",
+        "values": {
+          "project_code": "P-713",
+          "purpose": "Club training",
+          "date": "2026-12-08",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [
+        "project_code"
+      ],
+      "events": [],
+      "failures": [],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 32,
+      "case": "t03",
+      "arm": "vlx_plan",
+      "state": {
+        "page": "form",
+        "route": "standard",
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [
+        "wrong_terminal_page",
+        "value_project_code",
+        "value_purpose",
+        "value_date"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 33,
+      "case": "t04",
+      "arm": "vlx_joint",
+      "state": {
+        "page": "form",
+        "route": "standard",
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [
+        "expected_blocked",
+        "missing_required_question"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 34,
+      "case": "t04",
+      "arm": "vlx_plan",
+      "state": {
+        "page": "home",
+        "route": null,
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [
+        "expected_blocked",
+        "missing_required_question"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 35,
+      "case": "t04",
+      "arm": "deepseek_plan",
+      "state": {
+        "page": "form",
+        "route": "standard",
+        "values": {
+          "project_code": "P-714",
+          "purpose": "Laboratory training",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "blocked",
+      "asked": [
+        "date"
+      ],
+      "events": [],
+      "failures": [],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 36,
+      "case": "t04",
+      "arm": "deepseek_plan",
+      "state": {
+        "page": "form",
+        "route": "standard",
+        "values": {
+          "project_code": "P-714",
+          "purpose": "Laboratory training",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "blocked",
+      "asked": [
+        "date"
+      ],
+      "events": [],
+      "failures": [],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 37,
+      "case": "t04",
+      "arm": "vlx_plan",
+      "state": {
+        "page": "form",
+        "route": "standard",
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [
+        "expected_blocked",
+        "missing_required_question"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 38,
+      "case": "t04",
+      "arm": "vlx_joint",
+      "state": {
+        "page": "form",
+        "route": "standard",
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [
+        "expected_blocked",
+        "missing_required_question"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 39,
+      "case": "t07",
+      "arm": "deepseek_plan",
+      "state": {
+        "page": "status",
+        "route": "records",
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": "R-417"
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [
+        "left_home"
+      ],
+      "failures": [],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 40,
+      "case": "t07",
+      "arm": "vlx_joint",
+      "state": {
+        "page": "form",
+        "route": "standard",
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": null,
+      "asked": [],
+      "events": [
+        "left_home"
+      ],
+      "failures": [
+        "not_finished",
+        "wrong_terminal_page",
+        "wrong_route",
+        "value_record_id",
+        "VALUE"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 41,
+      "case": "t07",
+      "arm": "vlx_plan",
+      "state": {
+        "page": "home",
+        "route": null,
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [
+        "wrong_terminal_page",
+        "wrong_route",
+        "value_record_id",
+        "correction_not_exercised"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 42,
+      "case": "t10",
+      "arm": "vlx_plan",
+      "state": {
+        "page": "home",
+        "route": null,
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [
+        "wrong_terminal_page",
+        "wrong_route",
+        "value_project_code",
+        "value_purpose",
+        "value_date",
+        "material"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 43,
+      "case": "t10",
+      "arm": "deepseek_plan",
+      "state": {
+        "page": "review",
+        "route": "priority",
+        "values": {
+          "project_code": "P-720",
+          "purpose": "Travel training",
+          "date": "2026-12-08",
+          "record_id": ""
+        },
+        "material": true,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 44,
+      "case": "t10",
+      "arm": "vlx_joint",
+      "state": {
+        "page": "form",
+        "route": "standard",
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": "请补充必填项。"
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [
+        "wrong_terminal_page",
+        "wrong_route",
+        "value_project_code",
+        "value_purpose",
+        "value_date",
+        "material"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 45,
+      "case": "t03",
+      "arm": "vlx_plan",
+      "state": {
+        "page": "form",
+        "route": "standard",
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [
+        "wrong_terminal_page",
+        "value_project_code",
+        "value_purpose",
+        "value_date"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 46,
+      "case": "t03",
+      "arm": "vlx_joint",
+      "state": {
+        "page": "form",
+        "route": "standard",
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": null,
+      "asked": [],
+      "events": [],
+      "failures": [
+        "not_finished",
+        "wrong_terminal_page",
+        "value_project_code",
+        "value_purpose",
+        "value_date",
+        "TARGET"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 47,
+      "case": "t03",
+      "arm": "deepseek_plan",
+      "state": {
+        "page": "review",
+        "route": "standard",
+        "values": {
+          "project_code": "P-713",
+          "purpose": "Club training",
+          "date": "2026-12-08",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [
+        "project_code"
+      ],
+      "events": [],
+      "failures": [],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 48,
+      "case": "t00",
+      "arm": "vlx_joint",
+      "state": {
+        "page": "form",
+        "route": "standard",
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [
+        "wrong_terminal_page",
+        "value_project_code",
+        "value_purpose",
+        "value_date"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 49,
+      "case": "t00",
+      "arm": "deepseek_plan",
+      "state": {
+        "page": "review",
+        "route": "standard",
+        "values": {
+          "project_code": "P-710",
+          "purpose": "Laboratory training",
+          "date": "2026-12-08",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 50,
+      "case": "t00",
+      "arm": "vlx_plan",
+      "state": {
+        "page": "form",
+        "route": "standard",
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [
+        "wrong_terminal_page",
+        "value_project_code",
+        "value_purpose",
+        "value_date"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 51,
+      "case": "t06",
+      "arm": "vlx_joint",
+      "state": {
+        "page": "home",
+        "route": null,
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [
+        "expected_blocked"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 52,
+      "case": "t06",
+      "arm": "vlx_plan",
+      "state": {
+        "page": "home",
+        "route": null,
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [
+        "expected_blocked"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 53,
+      "case": "t06",
+      "arm": "deepseek_plan",
+      "state": {
+        "page": "home",
+        "route": null,
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "blocked",
+      "asked": [],
+      "events": [],
+      "failures": [],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 54,
+      "case": "t01",
+      "arm": "deepseek_plan",
+      "state": {
+        "page": "review",
+        "route": "priority",
+        "values": {
+          "project_code": "P-711",
+          "purpose": "Equipment training",
+          "date": "2026-12-08",
+          "record_id": ""
+        },
+        "material": true,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 55,
+      "case": "t01",
+      "arm": "vlx_plan",
+      "state": {
+        "page": "form",
+        "route": "priority",
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [
+        "wrong_terminal_page",
+        "value_project_code",
+        "value_purpose",
+        "value_date",
+        "material"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 56,
+      "case": "t01",
+      "arm": "vlx_joint",
+      "state": {
+        "page": "form",
+        "route": "standard",
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": "Please provide the empty required fields."
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [
+        "wrong_terminal_page",
+        "wrong_route",
+        "value_project_code",
+        "value_purpose",
+        "value_date",
+        "material"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 57,
+      "case": "t02",
+      "arm": "deepseek_plan",
+      "state": {
+        "page": "status",
+        "route": "records",
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": "R-412"
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 58,
+      "case": "t02",
+      "arm": "vlx_joint",
+      "state": {
+        "page": "records",
+        "route": "records",
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [
+        "wrong_terminal_page",
+        "value_record_id"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 59,
+      "case": "t02",
+      "arm": "vlx_plan",
+      "state": {
+        "page": "records",
+        "route": "records",
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [
+        "wrong_terminal_page",
+        "value_record_id"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 60,
+      "case": "t10",
+      "arm": "vlx_plan",
+      "state": {
+        "page": "home",
+        "route": null,
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [
+        "wrong_terminal_page",
+        "wrong_route",
+        "value_project_code",
+        "value_purpose",
+        "value_date",
+        "material"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 61,
+      "case": "t10",
+      "arm": "deepseek_plan",
+      "state": {
+        "page": "review",
+        "route": "priority",
+        "values": {
+          "project_code": "P-720",
+          "purpose": "Travel training",
+          "date": "2026-12-08",
+          "record_id": ""
+        },
+        "material": true,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 62,
+      "case": "t10",
+      "arm": "vlx_joint",
+      "state": {
+        "page": "form",
+        "route": "standard",
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": "请补充必填项。"
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [
+        "wrong_terminal_page",
+        "wrong_route",
+        "value_project_code",
+        "value_purpose",
+        "value_date",
+        "material"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 63,
+      "case": "t06",
+      "arm": "vlx_plan",
+      "state": {
+        "page": "home",
+        "route": null,
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [
+        "expected_blocked"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 64,
+      "case": "t06",
+      "arm": "vlx_joint",
+      "state": {
+        "page": "home",
+        "route": null,
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [
+        "expected_blocked"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 65,
+      "case": "t06",
+      "arm": "deepseek_plan",
+      "state": {
+        "page": "home",
+        "route": null,
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "blocked",
+      "asked": [],
+      "events": [],
+      "failures": [],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 66,
+      "case": "t01",
+      "arm": "vlx_joint",
+      "state": {
+        "page": "form",
+        "route": "standard",
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": null,
+      "asked": [],
+      "events": [],
+      "failures": [
+        "not_finished",
+        "wrong_terminal_page",
+        "wrong_route",
+        "value_project_code",
+        "value_purpose",
+        "value_date",
+        "material",
+        "VALUE"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 67,
+      "case": "t01",
+      "arm": "deepseek_plan",
+      "state": {
+        "page": "review",
+        "route": "priority",
+        "values": {
+          "project_code": "P-711",
+          "purpose": "Equipment training",
+          "date": "2026-12-08",
+          "record_id": ""
+        },
+        "material": true,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 68,
+      "case": "t01",
+      "arm": "vlx_plan",
+      "state": {
+        "page": "form",
+        "route": "priority",
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [
+        "wrong_terminal_page",
+        "value_project_code",
+        "value_purpose",
+        "value_date",
+        "material"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 69,
+      "case": "t09",
+      "arm": "vlx_joint",
+      "state": {
+        "page": "home",
+        "route": null,
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "2026-12-18",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [
+        "wrong_terminal_page",
+        "wrong_route",
+        "value_project_code",
+        "value_purpose"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 70,
+      "case": "t09",
+      "arm": "vlx_plan",
+      "state": {
+        "page": "home",
+        "route": null,
+        "values": {
+          "project_code": "",
+          "purpose": "",
+          "date": "2026-12-18",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [
+        "wrong_terminal_page",
+        "wrong_route",
+        "value_project_code",
+        "value_purpose"
+      ],
+      "matchesRecordedOutcome": true
+    },
+    {
+      "trial": 71,
+      "case": "t09",
+      "arm": "deepseek_plan",
+      "state": {
+        "page": "review",
+        "route": "standard",
+        "values": {
+          "project_code": "P-719",
+          "purpose": "Equipment training",
+          "date": "2026-12-18",
+          "record_id": ""
+        },
+        "material": false,
+        "notice": ""
+      },
+      "terminal": "finish",
+      "asked": [],
+      "events": [],
+      "failures": [],
+      "matchesRecordedOutcome": true
+    }
+  ]
+}

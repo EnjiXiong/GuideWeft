@@ -1,5 +1,7 @@
 # SAGE routing efficiency and VLX-Seek comparison
 
+> **Scope correction after user review:** this report measures target selection from prepared queries, not independent task planning. Its VLX timing excludes DeepSeek, but it cannot decide whether a local visual model can replace the planner. LLM/Intention issues were reopened; see the [independent planning control](../planning-control-20261101/REPORT.md) and its separate task-level results. Original measurements below are retained.
+
 Protocol date: 1 November 2026. Production baseline: SAGE 0.12.0,
 `71d70dcf81ac522b1f39ea2ddd79fc7de317f924`. All benchmark clients ran on the
 Ubuntu desktop; VLX inference was local and DeepSeek inference was remote. This is a prospective, resource-bounded computational pilot.

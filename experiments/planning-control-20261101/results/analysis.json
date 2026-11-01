@@ -1,0 +1,432 @@
+{
+  "seed": 20261102,
+  "bootstrapResamples": 10000,
+  "taskConfigurations": 12,
+  "samplingLimit": "Configurations share templates; not a random sample of web tasks.",
+  "episodes": 72,
+  "arms": {
+    "deepseek_plan": {
+      "episodes": 24,
+      "successes": 24,
+      "allAttemptMeanMs": 12323.267833999731,
+      "allAttemptSDMs": 6161.176838423695,
+      "allAttemptMedianMs": 13660.467620007694,
+      "allAttemptP95Ms": 18667.826211997453,
+      "successfulMedianMs": 13660.467620007694,
+      "successfulMeanMs": 12323.267833999731,
+      "deepseekCalls": 122,
+      "localCalls": 94,
+      "decisions": 122,
+      "validDecisions": 122,
+      "questions": 4,
+      "redundantKnownFactQuestions": 0,
+      "prematureOrIncorrectFinishes": 0,
+      "failures": {},
+      "runtimeErrors": {},
+      "successMean": 1.0,
+      "successCI95": [
+        1.0,
+        1.0
+      ],
+      "latencyMsMean": 12323.267833999731,
+      "latencyMsCI95": [
+        8658.138475414458,
+        15505.359566690004
+      ],
+      "failurePenalizedMsMean": 12323.267833999731,
+      "failurePenalizedMsCI95": [
+        8658.138475414458,
+        15505.359566690004
+      ],
+      "planningMsMean": 4845.8695068353945,
+      "planningMsCI95": [
+        3568.9567547169795,
+        5963.723173174519
+      ],
+      "groundingMsMean": 6646.2125405845045,
+      "groundingMsCI95": [
+        4509.146720552538,
+        8502.600496009623
+      ],
+      "jointMsMean": 0.0,
+      "jointMsCI95": [
+        0.0,
+        0.0
+      ],
+      "deepseekCallsMean": 5.083333333333333,
+      "deepseekCallsCI95": [
+        3.75,
+        6.25
+      ],
+      "localCallsMean": 3.9166666666666665,
+      "localCallsCI95": [
+        2.6666666666666665,
+        5.0
+      ],
+      "meanStagesMs": {
+        "planningMs": 4845.8695068353945,
+        "groundingMs": 6646.2125405845045,
+        "jointMs": 0.0,
+        "observationMs": 512.3161388776983,
+        "executionMs": 166.50392879212936,
+        "proposalMs": 149.74106450245017
+      }
+    },
+    "vlx_plan": {
+      "episodes": 24,
+      "successes": 0,
+      "allAttemptMeanMs": 3435.8307073731944,
+      "allAttemptSDMs": 1628.0150835368038,
+      "allAttemptMedianMs": 4745.739125501132,
+      "allAttemptP95Ms": 4867.4650591477985,
+      "successfulMedianMs": null,
+      "successfulMeanMs": null,
+      "deepseekCalls": 0,
+      "localCalls": 52,
+      "decisions": 38,
+      "validDecisions": 38,
+      "questions": 0,
+      "redundantKnownFactQuestions": 0,
+      "prematureOrIncorrectFinishes": 24,
+      "failures": {
+        "wrong_terminal_page": 18,
+        "value_project_code": 12,
+        "value_purpose": 12,
+        "value_date": 10,
+        "correction_not_exercised": 4,
+        "wrong_route": 7,
+        "value_record_id": 6,
+        "expected_blocked": 6,
+        "missing_required_question": 2,
+        "material": 4
+      },
+      "runtimeErrors": {},
+      "successMean": 0.0,
+      "successCI95": [
+        0.0,
+        0.0
+      ],
+      "latencyMsMean": 3435.8307073731944,
+      "latencyMsCI95": [
+        2617.4556628587957,
+        4249.958362587313
+      ],
+      "failurePenalizedMsMean": 150000.0,
+      "failurePenalizedMsCI95": [
+        150000.0,
+        150000.0
+      ],
+      "planningMsMean": 2227.1910980859197,
+      "planningMsCI95": [
+        1876.1103256806866,
+        2575.4959432497044
+      ],
+      "groundingMsMean": 980.9542785412001,
+      "groundingMsCI95": [
+        554.7004600830405,
+        1404.5502707388853
+      ],
+      "jointMsMean": 0.0,
+      "jointMsCI95": [
+        0.0,
+        0.0
+      ],
+      "deepseekCallsMean": 0.0,
+      "deepseekCallsCI95": [
+        0.0,
+        0.0
+      ],
+      "localCallsMean": 2.1666666666666665,
+      "localCallsCI95": [
+        1.6666666666666667,
+        2.6666666666666665
+      ],
+      "meanStagesMs": {
+        "planningMs": 2227.1910980859197,
+        "groundingMs": 980.9542785412001,
+        "jointMs": 0.0,
+        "observationMs": 158.1401560415543,
+        "executionMs": 22.018530583712465,
+        "proposalMs": 46.861517498352136
+      }
+    },
+    "vlx_joint": {
+      "episodes": 24,
+      "successes": 0,
+      "allAttemptMeanMs": 4533.107189751415,
+      "allAttemptSDMs": 1329.331158981612,
+      "allAttemptMedianMs": 4625.275657504972,
+      "allAttemptP95Ms": 7116.736387547279,
+      "successfulMedianMs": null,
+      "successfulMeanMs": null,
+      "deepseekCalls": 0,
+      "localCalls": 47,
+      "decisions": 47,
+      "validDecisions": 42,
+      "questions": 0,
+      "redundantKnownFactQuestions": 0,
+      "prematureOrIncorrectFinishes": 19,
+      "failures": {
+        "wrong_terminal_page": 18,
+        "value_project_code": 12,
+        "value_purpose": 12,
+        "value_date": 10,
+        "correction_not_exercised": 2,
+        "wrong_route": 8,
+        "not_finished": 5,
+        "value_record_id": 6,
+        "VALUE": 3,
+        "expected_blocked": 6,
+        "TARGET": 2,
+        "missing_required_question": 2,
+        "material": 4
+      },
+      "runtimeErrors": {
+        "VALUE": 3,
+        "TARGET": 2
+      },
+      "successMean": 0.0,
+      "successCI95": [
+        0.0,
+        0.0
+      ],
+      "latencyMsMean": 4533.107189751415,
+      "latencyMsCI95": [
+        3813.6276141673684,
+        5250.017714342144
+      ],
+      "failurePenalizedMsMean": 150000.0,
+      "failurePenalizedMsCI95": [
+        150000.0,
+        150000.0
+      ],
+      "planningMsMean": 0.0,
+      "planningMsCI95": [
+        0.0,
+        0.0
+      ],
+      "groundingMsMean": 0.0,
+      "groundingMsCI95": [
+        0.0,
+        0.0
+      ],
+      "jointMsMean": 4241.917086251003,
+      "jointMsCI95": [
+        3573.016685467216,
+        4909.766007821902
+      ],
+      "deepseekCallsMean": 0.0,
+      "deepseekCallsCI95": [
+        0.0,
+        0.0
+      ],
+      "localCallsMean": 1.9583333333333333,
+      "localCallsCI95": [
+        1.6666666666666667,
+        2.25
+      ],
+      "meanStagesMs": {
+        "planningMs": 0.0,
+        "groundingMs": 0.0,
+        "jointMs": 4241.917086251003,
+        "observationMs": 196.00083637548474,
+        "executionMs": 36.790543250996656,
+        "proposalMs": 57.310782747663325
+      }
+    }
+  },
+  "differences": {
+    "vlx_plan_minus_deepseek_plan": {
+      "success": {
+        "estimate": -1.0,
+        "ci95": [
+          -1.0,
+          -1.0
+        ]
+      },
+      "latencyMs": {
+        "estimate": -8887.437126626537,
+        "ci95": [
+          -12131.214569745785,
+          -5190.667111197493
+        ]
+      },
+      "failurePenalizedMs": {
+        "estimate": 137676.73216600026,
+        "ci95": [
+          134494.64043331,
+          141341.86152458555
+        ]
+      },
+      "planningMs": {
+        "estimate": -2618.6784087494743,
+        "ci95": [
+          -3749.761059805966,
+          -1332.4837268726549
+        ]
+      },
+      "groundingMs": {
+        "estimate": -5665.258262043305,
+        "ci95": [
+          -7587.981323871357,
+          -3478.6717867918624
+        ]
+      },
+      "jointMs": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "deepseekCalls": {
+        "estimate": -5.083333333333333,
+        "ci95": [
+          -6.25,
+          -3.75
+        ]
+      },
+      "localCalls": {
+        "estimate": -1.75,
+        "ci95": [
+          -3.0,
+          -0.4166666666666667
+        ]
+      },
+      "bothSuccessfulEpisodePairs": []
+    },
+    "vlx_joint_minus_deepseek_plan": {
+      "success": {
+        "estimate": -1.0,
+        "ci95": [
+          -1.0,
+          -1.0
+        ]
+      },
+      "latencyMs": {
+        "estimate": -7790.160644248317,
+        "ci95": [
+          -10626.76056269388,
+          -4512.191220096719
+        ]
+      },
+      "failurePenalizedMs": {
+        "estimate": 137676.73216600026,
+        "ci95": [
+          134494.64043331,
+          141341.86152458555
+        ]
+      },
+      "planningMs": {
+        "estimate": -4845.8695068353945,
+        "ci95": [
+          -5963.723173174519,
+          -3568.9567547169795
+        ]
+      },
+      "groundingMs": {
+        "estimate": -6646.2125405845045,
+        "ci95": [
+          -8502.600496009623,
+          -4509.146720552539
+        ]
+      },
+      "jointMs": {
+        "estimate": 4241.917086251003,
+        "ci95": [
+          3573.016685467216,
+          4909.766007821902
+        ]
+      },
+      "deepseekCalls": {
+        "estimate": -5.083333333333333,
+        "ci95": [
+          -6.25,
+          -3.75
+        ]
+      },
+      "localCalls": {
+        "estimate": -1.9583333333333333,
+        "ci95": [
+          -2.9177083333333322,
+          -0.8333333333333334
+        ]
+      },
+      "bothSuccessfulEpisodePairs": []
+    }
+  },
+  "cases": {
+    "t00": {
+      "family": "standard",
+      "deepseek_plan": 2,
+      "vlx_plan": 0,
+      "vlx_joint": 0
+    },
+    "t01": {
+      "family": "conditional_material",
+      "deepseek_plan": 2,
+      "vlx_plan": 0,
+      "vlx_joint": 0
+    },
+    "t02": {
+      "family": "records",
+      "deepseek_plan": 2,
+      "vlx_plan": 0,
+      "vlx_joint": 0
+    },
+    "t03": {
+      "family": "missing_fact",
+      "deepseek_plan": 2,
+      "vlx_plan": 0,
+      "vlx_joint": 0
+    },
+    "t04": {
+      "family": "unavailable_fact",
+      "deepseek_plan": 2,
+      "vlx_plan": 0,
+      "vlx_joint": 0
+    },
+    "t05": {
+      "family": "missing_rule",
+      "deepseek_plan": 2,
+      "vlx_plan": 0,
+      "vlx_joint": 0
+    },
+    "t06": {
+      "family": "conflicting_rule",
+      "deepseek_plan": 2,
+      "vlx_plan": 0,
+      "vlx_joint": 0
+    },
+    "t07": {
+      "family": "goal_correction",
+      "deepseek_plan": 2,
+      "vlx_plan": 0,
+      "vlx_joint": 0
+    },
+    "t08": {
+      "family": "fact_correction",
+      "deepseek_plan": 2,
+      "vlx_plan": 0,
+      "vlx_joint": 0
+    },
+    "t09": {
+      "family": "preserve_prefill",
+      "deepseek_plan": 2,
+      "vlx_plan": 0,
+      "vlx_joint": 0
+    },
+    "t10": {
+      "family": "conditional_material",
+      "deepseek_plan": 2,
+      "vlx_plan": 0,
+      "vlx_joint": 0
+    },
+    "t11": {
+      "family": "records",
+      "deepseek_plan": 2,
+      "vlx_plan": 0,
+      "vlx_joint": 0
+    }
+  }
+}

@@ -14,6 +14,8 @@ AIAA 3800 Human-Centered AI 课程项目。用户提供任务目标、网站和�
 
 **LLM / Intention 基础能力与对比实验：** 见[范围和证据](docs/decisions/2026-11-01-llm-intention-scope.md)及[中英文实验报告](experiments/task-efficiency-20261101/REPORT.md)。实验分别衡量意图路由的调用与等待、DeepSeek / VLX-Seek 的页面目标选择，以及指南指导的结构化要求。公开冻结协议、合成页面、逐试次指标和失败记录；真人任务效率、任意文档检索和独立表单完成验证仍属后续研究。
 
+**补充独立规划对照：** [72 轮任务级报告](experiments/planning-control-20261101/REPORT.md)比较 DeepSeek 看图规划＋VLX 定位、VLX 独立规划＋相同定位器，以及 VLX 一次决定动作和位置。正确终态分别为 24/24、0/24、0/24；后两组 DeepSeek 调用均为 0。主要失败是未填完就宣告完成，不能将快速失败视为效率优势。该结果限于当前 10B NF4 配置与合成任务，不能推广为所有小视觉模型都不行。LLM / Intention issues 继续打开，独立规划与恢复尚待完善。
+
 ## 使用方式
 
 1. 点击 **展开 → 开始一个任务**，填写目标、网站地址和可选的指南标题/片段。当前支持最多 3,000 字的文本或 Markdown 片段。

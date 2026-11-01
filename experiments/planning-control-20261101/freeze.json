@@ -1,0 +1,21 @@
+{
+  "createdUtc": "2026-11-01T14:50:21.033498+00:00",
+  "baseline": "51d7aa1164b919b316ef062e3988e5e195a83621",
+  "files": {
+    "PROTOCOL.md": "8df6b83b4cf193f770341bdccc1a3fce59035ce107ba1d32b57bd020ac594161",
+    "freeze.py": "a6a1389bf1680165cd1745ebfdee8cc1af7e1a47ed0b8fbe15fafc2c1d0b7731",
+    "run.py": "fbf278412d36dd4eb6866627e69e6d7df0859f74c72b4bc0218bc5c1f2421b47",
+    "browser.mjs": "da8967f09ddcfacb206451f7984d2410ece934ee79d3e6f039f7ea8d12bbef20",
+    "contracts.py": "7d9cd7d82ed105714a6035a803a6b8e7bcc50800f5ed105ecf8df15080d93da8",
+    "provider.py": "8655c9785b6347157d89c3eb7a1a14f90cdda7cf28db2fee6d6107eb00b3a8d0",
+    "local_worker.py": "6daee0e750ad4e45964f324c0f7ba4502a4a38a547d3e867a90bb237b15c071b",
+    "pixel_regions.py": "b00c1f3f96c92e56ee422c8eb6371205d1d77eecb1ed5f85a5bd2cd301a977ee",
+    "prompts.py": "4349d85c44be0e24369d6a335b9a9ae493a69812c68849084257f1bf12896a13",
+    "environment.json": "f38a30631ac65b605b00866b5afbc1012eedc6f673c3d3f7b37b9f8644cd07b5",
+    "fixtures/cases.json": "e5899692bba73eaecf01f8b4d569b4de14ea08925c655b1bb98b9861ad763f3c",
+    "fixtures/development.json": "a1d4bf2c6fc258b1a6c3a15ba5d750c8457821f381985d4d8371406734a2c163",
+    "fixtures/schedule.json": "34a0127a3571d5d968eb0110c1128747a5d747123ecab3c6f04e7d4b480cb0ea",
+    "fixtures/portal.html": "ff9cba15c4d0f9b36a52befe1081002922c0ccf2f3bb76144d4269f691a04f65",
+    "../task-efficiency-20261101/adapters/vlx_nf4.py": "6b5a7103d62ccd6550077bb01fa242bddd38f5e75708b26bf6a00484a395486b"
+  }
+}

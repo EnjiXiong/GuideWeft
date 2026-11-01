@@ -1,11 +1,17 @@
 # LLM and Intention course-project scope
 
-The current delivery target is the useful basic capability and measured component
-comparison requested on 1 November: publish 0.11.0, remove avoidable model calls
-and waits, publish that implementation, compare VLX-Seek against the baseline, and
-record the evidence before closing the LLM/Intention workstreams. The broader
-proposal remains a research direction; this checkpoint cannot establish human
-efficiency without a participant study.
+> **Scope correction:** the prior component-comparison checkpoint did not answer whether a visual model can independently plan and complete tasks. The LLM and Intention issues have been reopened for this gap. See the [independent planning results](../../experiments/planning-control-20261101/REPORT.md). Historical capability evidence below remains valid within its stated scope.
+
+The published 0.11.0/0.12.0 increments provide the bounded capabilities below.
+The initial component comparison did not justify closing independent planning
+work. The [subsequent task-level control](../../experiments/planning-control-20261101/REPORT.md)
+compares matched screenshot planners and a single-call local agent over 72
+synthetic episodes. DeepSeek planning + VLX grounding achieved 24/24 correct
+outcomes; both local-only VLX architectures achieved 0/24, with no DeepSeek calls.
+Premature completion dominates the failures. This completes the missing experiment,
+not the delivery of reliable independent local planning. Issues #3/#4 remain open
+for that capability and recovery, without generalizing one checkpoint's failures
+to all small visual-language models. Human efficiency remains unmeasured.
 
 ## Delivered capability and acceptance evidence
 

@@ -1,0 +1,88 @@
+{
+  "checks": "passed",
+  "modelCalls": 0,
+  "coverage": [
+    {
+      "page": "home",
+      "controls": 4,
+      "proposals": 4
+    },
+    {
+      "page": "home",
+      "controls": 4,
+      "proposals": 4
+    },
+    {
+      "page": "form",
+      "controls": 5,
+      "proposals": 5
+    },
+    {
+      "page": "form",
+      "controls": 5,
+      "proposals": 5
+    },
+    {
+      "page": "form",
+      "controls": 5,
+      "proposals": 5
+    },
+    {
+      "page": "form",
+      "controls": 5,
+      "proposals": 5
+    },
+    {
+      "page": "review",
+      "controls": 2,
+      "proposals": 2
+    },
+    {
+      "page": "review",
+      "controls": 2,
+      "proposals": 2
+    },
+    {
+      "page": "home",
+      "controls": 4,
+      "proposals": 4
+    },
+    {
+      "page": "form",
+      "controls": 6,
+      "proposals": 6
+    },
+    {
+      "page": "form",
+      "controls": 6,
+      "proposals": 6
+    },
+    {
+      "page": "form",
+      "controls": 6,
+      "proposals": 6
+    },
+    {
+      "page": "home",
+      "controls": 4,
+      "proposals": 4
+    },
+    {
+      "page": "records",
+      "controls": 3,
+      "proposals": 3
+    },
+    {
+      "page": "records",
+      "controls": 3,
+      "proposals": 3
+    },
+    {
+      "page": "status",
+      "controls": 1,
+      "proposals": 1
+    }
+  ],
+  "correctFinalStateVerified": true,
+  "incorrectValueAndPrematureFinishRejected": true
+}

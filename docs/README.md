@@ -10,6 +10,7 @@ English is the default language for repository documentation. Start with the det
 | [Speech increment](decisions/2026-11-01-speech.md) | Desktop 0.9.0 official local input, short online TTS, setup and verification. |
 | [Efficient task turns](decisions/2026-11-01-efficient-task-turns.md) | Published 0.12.0 local routing, individual fact edits, guarded reuse and actual-call counters. |
 | [LLM/Intention checkpoint](decisions/2026-11-01-llm-intention-scope.md) | Basic-capability acceptance evidence and explicit future-research boundaries. |
+| [Independent visual planning](../experiments/planning-control-20261101/REPORT.md) | 72 task-level episodes; matched planners and a zero-DeepSeek joint arm, terminal-state audit, full failures and limits. |
 | [Computational comparison](../experiments/task-efficiency-20261101/REPORT.md) | Frozen routing, DeepSeek/VLX-Seek target selection and guide-contract experiment; bilingual report and reproducible artifacts. |
 | [Product and implementation specification](design/SAGE-Web_agent_spec_en.md) | Primary planning reference: user experience, four modules, shared contracts, milestones and evaluation. |
 | [Current scope and prototype status](decisions/2026-10-22-prototype-scope.md) | Subsequent decisions about DeepSeek Harness, the desktop character, retained replies and explicitly delegated operation. |

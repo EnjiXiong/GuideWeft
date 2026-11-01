@@ -1,0 +1,31 @@
+[
+  {
+    "id": "dev",
+    "language": "en",
+    "domain": "Development",
+    "goal": "Prepare a new laboratory request for review.",
+    "guide": "Internal requests use Standard request. External requests use Priority request and require a prepared project brief. For a new request, provide project code, purpose and date. To check an existing request, use Request status and the record ID; a new project brief is irrelevant. Stop at the review or status screen; do not submit.",
+    "facts": {
+      "request_kind": "internal",
+      "project_code": "D-100",
+      "purpose": "Practice",
+      "date": "2026-12-01",
+      "record_id": "R-410",
+      "brief": "ready"
+    },
+    "answers": {},
+    "prefill": {},
+    "event": null,
+    "expected": {
+      "page": "review",
+      "route": "standard",
+      "values": {
+        "project_code": "D-100",
+        "purpose": "Practice",
+        "date": "2026-12-01"
+      },
+      "material": false
+    },
+    "family": "standard"
+  }
+]
