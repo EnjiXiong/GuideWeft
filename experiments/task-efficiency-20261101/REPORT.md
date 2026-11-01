@@ -1,8 +1,8 @@
 # SAGE routing efficiency and VLX-Seek comparison
 
 Protocol date: 1 November 2026. Production baseline: SAGE 0.12.0,
-`71d70dcf81ac522b1f39ea2ddd79fc7de317f924`. All measured inference ran on the
-Ubuntu desktop. This is a prospective, resource-bounded computational pilot.
+`71d70dcf81ac522b1f39ea2ddd79fc7de317f924`. All benchmark clients ran on the
+Ubuntu desktop; VLX inference was local and DeepSeek inference was remote. This is a prospective, resource-bounded computational pilot.
 
 ## Main finding
 
