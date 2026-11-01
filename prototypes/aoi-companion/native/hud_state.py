@@ -7,6 +7,8 @@ def presentation(state, *, sending=False, voice_phase='idle', execution_view=Fal
     execution = state.get('execution') or {}
     speech = state.get('speech') or {}
     tts = speech.get('tts') or {}
+    turn = task.get('turn') or {}
+    turn_held = turn.get('phase') in ('interpreting', 'needs_clarification', 'error')
     question = (state.get('userState') or {}).get('pending')
     paused = bool(state.get('paused'))
     working = bool(task.get('busy') or execution.get('busy') or state.get('phase') == 'thinking' or sending)
@@ -15,7 +17,7 @@ def presentation(state, *, sending=False, voice_phase='idle', execution_view=Fal
     primary, label = 'start', '开始一个任务'
     if paused:
         primary, label = 'resume', '继续指导'
-    elif question or execution_view:
+    elif turn_held or question or execution_view:
         primary, label = None, ''
     elif task.get('active') and task.get('stopped'):
         primary, label = 'refresh', '继续当前任务'
@@ -37,6 +39,10 @@ def presentation(state, *, sending=False, voice_phase='idle', execution_view=Fal
         badge = '已暂停'
     elif working:
         badge = '正在准备下一步'
+    elif turn.get('phase') == 'needs_clarification':
+        badge = '请说明新的目标'
+    elif turn.get('phase') == 'error':
+        badge = '目标尚未更改'
     elif execution.get('pending'):
         badge = '有操作需要确认'
     elif question:
@@ -52,10 +58,10 @@ def presentation(state, *, sending=False, voice_phase='idle', execution_view=Fal
     return {
         'primary': primary, 'primary_label': label,
         'primary_enabled': (not working and voice_phase == 'idle') if paused else enabled,
-        'task_card': bool(task.get('active')) and not question and not execution_view,
-        'reply': bool(question or execution_view or (not task.get('active') and state.get('reply'))),
+        'task_card': bool(task.get('active')) and (not question or turn_held) and not execution_view,
+        'reply': bool((question and not turn_held) or execution_view or (not task.get('active') and state.get('reply'))),
         'welcome': not task.get('active') and not question and not execution_view and not state.get('reply'),
-        'complete': bool(task.get('active') and step) and not task.get('stopped') and not question and not execution_view,
+        'complete': bool(task.get('active') and step) and not task.get('stopped') and not turn_held and not question and not execution_view,
         'complete_enabled': enabled,
         'send_enabled': enabled,
         'stop': bool(working or voice_busy or (task.get('active') and not task.get('stopped')) or execution.get('pending')),

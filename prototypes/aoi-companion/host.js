@@ -18,6 +18,7 @@ import { createLinuxExecutor } from "./lib/linux-executor.mjs";
 import {STRUCTURED_GUIDANCE_PROMPT, validateGuidance} from "./lib/guidance.mjs";
 import {requestValidatedGuidance} from './lib/guidance-repair.mjs';
 import {createTaskFlow} from './lib/task-flow.mjs';
+import {taskIntentModel} from './lib/task-intent-model.mjs';
 import {createVision} from './lib/vision.mjs';
 import {createSpeech} from './lib/speech.mjs';
 
@@ -68,7 +69,7 @@ export async function apply(ctx) {
             throw new InputError("DeepSeek 未完成请求，请检查模型设置。","MODEL_ERROR",502);
           return result;
         },
-        validate:text=>validateGuidance(text,{selection:attention,decision:context.decision,extraEvidence:taskContext.evidence}),
+        validate:text=>validateGuidance(text,{selection:attention,decision:context.decision,extraEvidence:taskContext.evidence,taskTurn:taskContext.taskProgress?.userTurn}),
         async repair(error){
           const repair={task:"Repair only the JSON schema of the previous response using the same supplied evidence. Return the complete corrected JSON, not prose. Do not add actions or invent sources.",
             validationCode:error.code,allowedEvidenceIds:["region",...(attention.page.evidence||[]).map(e=>e.id),...taskContext.evidence.map(e=>e.id)],
@@ -86,10 +87,10 @@ export async function apply(ctx) {
     browser = createChromeCarrier(ctx, root, controller, { NativeToolExecutor, McpClient, createScope });
     executor = createLinuxExecutor(ctx, root, browser, controller, { NativeToolExecutor });
   }
-  if(browser)taskFlow=createTaskFlow({controller,browser,executor});
+  if(browser)taskFlow=createTaskFlow({controller,browser,executor,interpret:taskIntentModel(ctx,root)});
   speech=createSpeech({root,getStep:()=>{
     const task=taskFlow?.state(), state=controller.state();
-    return task?.active&&!task.busy&&!state.paused&&state.phase!=='thinking'&&!executor?.state().busy?task.current:null;
+    return task?.active&&!task.stopped&&!task.busy&&!state.paused&&state.phase!=='thinking'&&!executor?.state().busy?task.current:null;
   }});
   // Optional official capabilities: text guidance remains usable with voice disabled.
   ctx.inject(['speechController'], child=>{child.effect(()=>speech.attach(child.speechController));});

@@ -76,9 +76,10 @@ export async function startServer({ controller, executor, browser, vision, taskF
         finally{res.off('close',disconnected);}
       }
       if(['/api/task/start','/api/task/stop','/api/task/reset','/api/task/progress','/api/task/open',
-        '/api/task/refresh','/api/goal','/api/execution/start','/api/execution/stop','/api/desktop/close'].includes(path)
+        '/api/task/refresh','/api/task/message','/api/goal','/api/execution/start','/api/execution/stop','/api/desktop/close'].includes(path)
         ||(path==='/api/pause'&&body.paused===true))speech?.stop();
       if(path==='/api/task/start'&&taskFlow)return send(200,await taskFlow.start(body));
+      if(path==='/api/task/message'&&taskFlow)return send(200,await taskFlow.message(body));
       if(path==='/api/task/refresh'&&taskFlow)return send(200,await taskFlow.refresh(body.question));
       if(path==='/api/task/locate'&&taskFlow)return send(200,await taskFlow.locate(body));
       if(path==='/api/task/open'&&taskFlow)return send(200,await taskFlow.open(body));

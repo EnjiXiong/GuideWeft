@@ -1,3 +1,5 @@
+> **Desktop 0.11.0:** Free-text task turns distinguish continuation, answer-only questions, goal replacement, ambiguity and Stop. A new goal must quote the user message; old task information/progress is cleared before reading the current page again. See [decision](../../docs/decisions/2026-11-01-task-intention.md) and [verification](verification/INTENTION.md). Source and verification documents for 0.11.0 are published together.
+
 > **1 November 2026 / desktop 0.10.0:** The native UI is now a draggable strip with an expandable current-step card. The microphone stays accessible, the primary action follows the current page target, and More holds secondary controls. Read the [HUD decision](../../docs/decisions/2026-11-01-task-hud.md) and [verification](verification/HUD.md). Source and documentation for 0.10.0 are published together.
 
 # SAGE · AOI Companion

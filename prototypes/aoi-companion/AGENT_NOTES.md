@@ -1,4 +1,6 @@
-# SAGE implementation contract — Ubuntu 0.10.0
+# SAGE implementation contract — Ubuntu 0.11.0
+
+The [task-intention decision](../../docs/decisions/2026-11-01-task-intention.md) governs explicit free-text turns in an active task. `task/message` requires task ID, revision and current question ID. Its separate tool-free classifier receives no page/guide text; a replacement goal must quote the latest user message exactly. Rotate the task identity and clear old user facts/history/derived progress before reacquiring the current page. Ambiguity/errors hold old actions; Stop aborts interpretation and invalidates late results. Guidance-only answers must remain visible when nextStep is null. Keep automatic page transitions and explicit buttons off the extra classification path.
 
 The [HUD decision](../../docs/decisions/2026-11-01-task-hud.md) governs the 0.10.0 native surface. `native/hud_state.py` derives presentation only; it must not dispatch browser actions. Keep contextual navigation separate from explicit user completion, draft/voice identities intact, and Stop available when collapsed. Dragging never changes the bound browser. `scripts/check-hud-native.py` uses synthetic state and mocked commands, and renders the actual GTK tree without reading display pixels. It never uses a microphone.
 

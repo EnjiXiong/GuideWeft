@@ -1,0 +1,151 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {buildTaskIntentInput,validateTaskIntent,isExplicitStop} from '../lib/task-intent.mjs';
+import {createTaskFlow} from '../lib/task-flow.mjs';
+import {createController} from '../lib/controller.mjs';
+import {validateGuidance} from '../lib/guidance.mjs';
+import {startServer} from '../lib/server.mjs';
+const plan=(action,goalQuote=null,question=null)=>({raw:JSON.stringify({action,goalQuote,question}),model:'synthetic'});
+const event=()=>({version:1,source:'manual',timestamp:Date.now(),confidence:1,dwellMs:0,
+ page:{id:'page',title:'Invented portal',evidence:[{id:'p0',label:'Application records',text:'Open your records',kind:'link'}]},region:{id:'overview',label:'Portal',excerpt:'New application and records'}});
+function fixture({interpret=async()=>plan('follow_up'),firstQuestion=false,intentTimeoutMs=1000}={}) {
+ let calls=[],intentInputs=[],openings=0,clears=0,key='p1';
+ const c=createController({cooldownMs:0,automatic:false,guide:async(a,q,signal,context)=>{
+  calls.push(structuredClone({question:q,...context}));
+  const clarification=firstQuestion&&calls.length===1?{slot:'route',kind:'goal',question:'申请还是查询？',neededFor:'选择入口',options:[{label:'申请',outcome:'新申请',sourceIds:['p0']},{label:'查询',outcome:'申请记录',sourceIds:['p0']}]}:null;
+  return {text:'Use the observed entry',guidance:{status:clarification?'clarification_needed':'ready',summary:'Use the observed entry',clarification,
+   nextStep:clarification?null:{instruction:'Open records',targetId:'p0',materials:[],preconditions:[],expectedObservation:'Records visible',sourceIds:['p0']},missing:[],references:[{id:'p0',kind:'link',label:'Records'}],pageId:'page',userStateRevision:context.decision.revision}};
+ }});
+ const browser={state:()=>({connected:true}),open:async()=>{openings++;},overview:async()=>c.attention(event()),
+  taskPage:async()=>({key}),taskCue:async()=>({shown:true}),clearTaskCue:async()=>{clears++;},openTaskTarget:async()=>{throw Error('No automatic navigation is allowed in an intention turn');}};
+ const flow=createTaskFlow({controller:c,browser,intervalMs:0,intentTimeoutMs,interpret:async(input,signal)=>{intentInputs.push(input);return interpret(input,signal);}});
+ return {c,flow,calls,intentInputs,get openings(){return openings;},get clears(){return clears;},setKey(v){key=v;},
+  async start(){return flow.start({goal:'申请新的计算资源',url:'https://example.org',guide:{title:'Invented rules v1',text:'# Materials\n\nUse a project summary for a new application.'}});},
+  send(text,overrides={}){const s=flow.state();return flow.message({taskId:s.id,revision:s.revision,questionId:c.state().userState.pending?.id??null,text,...overrides});},
+  close(){flow.close();c.close();}};
+}
+
+test('intent input excludes page/guide/model-history text; schema rejects invented goals and extra permissions',()=>{
+ const input=JSON.parse(buildTaskIntentInput({text:'改成查询进度',goal:'申请',page:'UNTRUSTED',guide:'UNTRUSTED',history:['UNTRUSTED']}));
+ assert.deepEqual(Object.keys(input),['latestUserMessage','currentGoal','pendingQuestion','pendingChange']);
+ assert.ok(!JSON.stringify(input).includes('UNTRUSTED'));
+ assert.deepEqual(validateTaskIntent(plan('replace_goal','查询进度').raw,'改成查询进度'),{action:'replace_goal',goal:'查询进度',question:null});
+ for(const raw of [plan('replace_goal','查询并提交').raw,JSON.stringify({action:'stop',goalQuote:null,question:null,authorized:true}),plan('follow_up','申请').raw,'not json'])
+  assert.throws(()=>validateTaskIntent(raw,'改成查询进度'),/未通过/);
+});
+test('exact Stop bypass does not match negation or quoted instructions',()=>{
+ for(const text of ['停止','请先暂停指导','stop','Please pause.'])assert.equal(isExplicitStop(text),true);
+ for(const text of ['不要停止','网页写着停止','请解释停止的含义','"stop"'])assert.equal(isExplicitStop(text),false);
+});
+test('goal replacement clears old facts/history/progress and rotates task ID before fresh guidance',async()=>{
+ const f=fixture({interpret:async()=>plan('replace_goal','查询已有申请的进度')});try{
+  await f.start();const old=f.flow.state();
+  f.c.progress({action:'update',revision:f.c.state().userState.revision,facts:['只申请新的 GPU 资源'],topics:[]});
+  await f.flow.progress({stepId:old.current.id,status:'completed'});
+  await f.send('不申请新的了，改成查询已有申请的进度');const s=f.flow.state(),context=f.calls.at(-1);
+  assert.equal(s.goal,'查询已有申请的进度');assert.notEqual(s.id,old.id);
+  assert.deepEqual(s.completed,[]);assert.deepEqual(context.history,[]);assert.deepEqual(context.userState.facts,[]);
+  assert.equal(s.guideTitle,'Invented rules v1');assert.equal(f.openings,1);
+  assert.equal(s.turn.action,'replace_goal');assert.equal(s.stopped,false);
+  await assert.rejects(f.flow.open({stepId:old.current.id}),/变化/);
+ }finally{f.close();}
+});
+test('ordinary follow-up and a completion utterance do not replace the goal or mark completion',async()=>{
+ const f=fixture();try{
+  await f.start();const old=f.flow.state();
+  f.c.progress({action:'update',revision:f.c.state().userState.revision,facts:['用途是教学'],topics:[]});
+  await f.send('如果改成查询进度，需要准备什么？');assert.equal(f.flow.state().id,old.id);
+  assert.equal(f.calls.at(-1).userState.facts[0].text,'用途是教学');
+  await f.send('完成了');assert.equal(f.flow.state().goal,old.goal);assert.deepEqual(f.flow.state().completed,[]);
+ }finally{f.close();}
+});
+test('an ambiguous replacement holds automatic guidance until a literal new outcome is supplied',async()=>{
+ let n=0;const f=fixture({interpret:async()=>++n===1?plan('clarify',null,'新的目标是什么？'):plan('replace_goal','查询进度')});try{
+  await f.start();await f.send('换一个');assert.equal(f.flow.state().turn.phase,'needs_clarification');
+  assert.equal(f.flow.state().current,null);f.setKey('p2');await f.flow.tick();assert.equal(f.calls.length,1);
+  await assert.rejects(f.flow.refresh(),/先说明/);
+  await f.send('查询进度');assert.equal(f.intentInputs[1].pendingChange.text,'换一个');
+  assert.equal(f.flow.state().goal,'查询进度');assert.equal(f.flow.state().turn.phase,'resolved');
+ }finally{f.close();}
+});
+test('pending ordinary answers continue clarification; an explicit new goal supersedes the old question',async()=>{
+ for(const replacement of [false,true]){
+  const f=fixture({firstQuestion:true,interpret:async()=>replacement?plan('replace_goal','查询进度'):plan('follow_up')});try{
+   await f.start();assert.ok(f.c.state().userState.pending);
+   await f.send(replacement?'不是这个，改为查询进度':'查询');
+   assert.equal(f.c.state().userState.pending,null);
+   assert.equal(f.flow.state().goal,replacement?'查询进度':'申请新的计算资源');
+   assert.equal(f.c.state().userState.facts.length,replacement?0:1);
+  }finally{f.close();}
+ }
+});
+test('Stop aborts interpretation and ignores a late replacement without further guidance',async()=>{
+ let resolve,signal;const f=fixture({interpret:async(_v,s)=>{signal=s;return new Promise(r=>resolve=r);}});try{
+  await f.start();const old=f.flow.state(),work=f.send('改成查询进度');
+  while(!resolve)await new Promise(r=>setImmediate(r));
+  f.flow.stop();assert.equal(signal.aborted,true);await work;
+  resolve(plan('replace_goal','查询进度'));await new Promise(r=>setImmediate(r));
+  assert.equal(f.flow.state().goal,old.goal);assert.equal(f.flow.state().id,old.id);assert.equal(f.flow.state().stopped,true);assert.equal(f.calls.length,1);
+ }finally{f.close();}
+});
+test('stale task/question submissions never invoke the interpreter',async()=>{
+ const f=fixture({firstQuestion:true});try{
+  await f.start();await assert.rejects(f.send('查询',{taskId:'old'}),/任务已变化/);
+  await assert.rejects(f.send('查询',{revision:-1}),/任务已变化/);
+  await assert.rejects(f.send('查询',{questionId:'old'}),/问题已变化/);
+  assert.equal(f.intentInputs.length,0);
+ }finally{f.close();}
+});
+test('schema/provider failures keep the goal and block implicit fallback; Stop permits explicit recovery',async()=>{
+ for(const interpret of [async()=>plan('replace_goal','invented'),async()=>{throw Error('provider raw sensitive detail');}]){
+  const f=fixture({interpret});try{
+   await f.start();await assert.rejects(f.send('改成查询进度'),e=>!e.message.includes('sensitive'));
+   assert.equal(f.flow.state().goal,'申请新的计算资源');assert.equal(f.flow.state().turn.phase,'error');
+   assert.equal(f.flow.state().current,null);f.setKey('p2');await f.flow.tick();assert.equal(f.calls.length,1);
+   f.flow.stop();await f.flow.refresh();assert.equal(f.calls.length,2);
+  }finally{f.close();}
+ }
+});
+test('timeout releases busy state even when an interpreter does not honor its abort signal',async()=>{
+ const f=fixture({interpret:async()=>new Promise(()=>{}),intentTimeoutMs:15});try{
+  await f.start();await assert.rejects(f.send('改成查询进度'),/超时/);
+  assert.equal(f.flow.state().busy,false);assert.equal(f.flow.state().turn.phase,'error');assert.equal(f.flow.state().goal,'申请新的计算资源');
+ }finally{f.close();}
+});
+test('stop utterance preserves the task and calls no model; semantic Stop also avoids guidance',async()=>{
+ const f=fixture({interpret:async()=>plan('stop')});try{
+  await f.start();await f.send('停止');assert.equal(f.intentInputs.length,0);assert.equal(f.flow.state().stopped,true);
+  await f.flow.refresh();await f.send('先别再提醒我了');assert.equal(f.calls.length,2);assert.equal(f.flow.state().stopped,true);
+ }finally{f.close();}
+});
+
+test('task message bridge authenticates and stops speech before interpreting',async()=>{
+ const f=fixture({interpret:async()=>plan('replace_goal','查询进度')});let speechStops=0;
+ const bridge=await startServer({controller:f.c,taskFlow:f.flow,speech:{stop(){speechStops++;},close(){}},root:'.'});
+ const post=(body,token=bridge.token)=>fetch(bridge.origin+'/api/task/message',{method:'POST',headers:{'X-Sage-Token':token,'Content-Type':'application/json'},body:JSON.stringify(body)});
+ try{
+  await f.start();const s=f.flow.state(),body={taskId:s.id,revision:s.revision,text:'改成查询进度'};
+  assert.equal((await post(body,'wrong')).status,401);assert.equal(f.intentInputs.length,0);assert.equal(speechStops,0);
+  const response=await post(body);assert.equal(response.status,200);assert.equal((await response.json()).goal,'查询进度');assert.equal(speechStops,1);
+ }finally{await bridge.close();f.close();}
+});
+
+test('answer-only policy removes task targets and preserves an unanswered clarification',async()=>{
+ const selected=event(),raw={status:'ready',summary:'This is an explanation',mode:'steps',sourceIds:['p0'],nextStep:{instruction:'Open records',preconditions:[],expectedObservation:'Records visible',sourceIds:['p0'],targetId:'p0',materials:[]},clarification:null,missing:[]};
+ const validated=validateGuidance(raw,{selection:selected,decision:{mode:'steps',revision:0},taskTurn:'answer_only'});
+ assert.equal(validated.nextStep,null);assert.equal(validated.summary,'This is an explanation');
+ const f=fixture({firstQuestion:true,interpret:async()=>plan('answer_only')});try{
+  await f.start();const q=f.c.state().userState.pending;
+  await f.send('申请这个选项是什么意思？');
+  assert.equal(f.c.state().userState.pending.id,q.id);assert.deepEqual(f.c.state().userState.facts,[]);assert.equal(f.flow.state().current,null);
+  assert.equal(f.flow.state().goal,'申请新的计算资源');assert.equal(f.calls.length,2);
+ }finally{f.close();}
+});
+test('a held change rejects the old question choice until the new request is resolved',async()=>{
+ const f=fixture({firstQuestion:true,interpret:async()=>plan('clarify',null,'新的目标是什么？')});try{
+  await f.start();const q=f.c.state().userState.pending;
+  await f.send('换一个');
+  await assert.rejects(f.flow.clarify({id:q.id,option:0}),e=>e.code==='TASK_INTENT_PENDING');
+  assert.equal(f.calls.length,1);assert.deepEqual(f.c.state().userState.facts,[]);
+ }finally{f.close();}
+});

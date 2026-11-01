@@ -78,6 +78,17 @@ class TaskControls(unittest.TestCase):
         self.assertFalse(view['task_card'])
         self.assertTrue(view['reply'])
 
+    def test_pending_intent_holds_old_task_actions_and_old_question(self):
+        state = task_state()
+        state['userState'] = {'pending': {'id': 'old-question'}}
+        for phase in ('interpreting', 'needs_clarification', 'error'):
+            state['taskFlow']['turn'] = {'phase': phase}
+            view = presentation(state)
+            self.assertIsNone(view['primary'])
+            self.assertFalse(view['complete'])
+            self.assertFalse(view['reply'])
+            self.assertTrue(view['task_card'])
+
     def test_presentation_does_not_modify_task(self):
         state = task_state()
         before = copy.deepcopy(state)

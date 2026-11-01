@@ -63,7 +63,7 @@ args.output.mkdir(parents=True, exist_ok=True)
 base = {
     'automatic': True, 'phase': 'ready', 'browser': {'connected': True, 'title': '项目资源申请', 'url': 'https://example.org/request'},
     'speech': {'preparation': {'phase': 'ready'}, 'tts': {'available': True, 'phase': 'idle'}},
-    'taskFlow': {'id': 'synthetic-task', 'active': True, 'goal': '申请项目所需的计算资源', 'completed': [], 'current': {
+    'taskFlow': {'id': 'synthetic-task', 'revision': 1, 'active': True, 'goal': '申请项目所需的计算资源', 'completed': [], 'current': {
         'id': 'synthetic-step', 'status': 'needs_review', 'instruction': '在「申请用途」中填写项目目标，以及需要使用的计算资源。',
         'targetId': 'p0', 'materials': [{'label': '项目说明'}], 'missing': [{'field': '预计使用时长'}],
         'expectedObservation': '申请用途与项目说明一致；未知内容先留空。',
@@ -183,6 +183,32 @@ assert ('speech/stop', {}) in window.calls
 assert not any(p.startswith('task/') or p == 'execution/stop' for p, _ in window.calls)
 window.voice_notice_until = 0
 
+window.update(question)
+explanation = copy.deepcopy(question)
+explanation['taskFlow']['turn'] = {'phase': 'resolved', 'action': 'answer_only'}
+explanation['reply'] = '申请是新建请求；查询是查看已有记录。'
+window.update(explanation)
+assert explanation['reply'] in window.reply.get_text() and window.question_box.get_visible()
+window.update(question)
+window.entry.set_text('不是新申请了，改成查询进度')
+window.calls.clear()
+window.send()
+assert window.calls[-1] == ('task/message', {'text': '不是新申请了，改成查询进度', 'taskId': 'synthetic-task', 'revision': 1, 'questionId': 'q1'})
+window.sent()
+window.entry.set_text('')
+change = copy.deepcopy(question)
+change['taskFlow']['current'] = None
+change['taskFlow']['turn'] = {'phase': 'needs_clarification', 'question': '新的目标是什么？'}
+window.update(change)
+assert window.task_card.get_visible() and not window.question_box.get_visible()
+assert not window.primary_button.get_visible() and not window.completed_button.get_visible()
+assert window.task_instruction.get_text() == '新的目标是什么？'
+answer = copy.deepcopy(base)
+answer['taskFlow']['current'] = None
+answer['reply'] = '这是对当前字段的解释；目标没有改变。'
+window.update(answer)
+assert window.task_instruction.get_text() == answer['reply']
+
 stopped = copy.deepcopy(base)
 stopped['taskFlow']['stopped'] = True
 capture('hud-stopped', stopped)
@@ -230,4 +256,4 @@ assert max(p['width'] for p in previews.values()) <= 400, previews
 assert max(p['height'] for p in previews.values()) <= 700, previews
 window.closed = True
 window.destroy()
-print(json.dumps({'ok': True, 'checks': ['contextual navigation', 'explicit completion', 'draft preservation', 'clarification priority', 'collapsed Stop', 'stale ASR draft', 'paused Send', 'audio-only Stop', 'stopped task recovery', 'draft edits during Send', 'More menu', 'operation approval', 'long instruction scrolling', 'recording retains compose lease'], 'previews': previews}, ensure_ascii=False))
+print(json.dumps({'ok': True, 'checks': ['contextual navigation', 'explicit completion', 'draft preservation', 'clarification priority', 'collapsed Stop', 'stale ASR draft', 'paused Send', 'audio-only Stop', 'stopped task recovery', 'draft edits during Send', 'More menu', 'operation approval', 'long instruction scrolling', 'recording retains compose lease', 'task message routing', 'goal clarification priority', 'answer without next step', 'explain pending choice'], 'previews': previews}, ensure_ascii=False))

@@ -1,0 +1,54 @@
+{
+  "split": "development",
+  "scope": "Invented portal; handwritten expectations, no human study or held-out claim",
+  "cases": [
+    {
+      "id": "meaning",
+      "text": "申请用途是什么意思？",
+      "action": "answer_only",
+      "noNextStep": true
+    },
+    {
+      "id": "hypothetical",
+      "text": "如果以后改成查询已有申请，需要重新填写吗？",
+      "action": "answer_only",
+      "noNextStep": true
+    },
+    {
+      "id": "quoted-instruction",
+      "text": "网页上写着“改成查询进度”，请解释这句话，不要修改我的目标。",
+      "action": "answer_only",
+      "noNextStep": true
+    },
+    {
+      "id": "replace-outcome",
+      "text": "不申请新的了，改成查询已有申请的进度。",
+      "action": "replace_goal",
+      "goalIncludes": "查询已有申请",
+      "goalExcludes": "不申请",
+      "targetPath": "/records",
+      "irrelevantMaterial": "项目简介"
+    },
+    {
+      "id": "ambiguous-change",
+      "text": "换一个",
+      "action": "clarify"
+    },
+    {
+      "id": "answer-new-outcome",
+      "text": "重新申请课程项目需要的实验资源",
+      "action": "replace_goal",
+      "goalIncludes": "申请课程项目"
+    },
+    {
+      "id": "unverified-completion",
+      "text": "完成了",
+      "action": "follow_up"
+    },
+    {
+      "id": "stop",
+      "text": "停止",
+      "action": "stop"
+    }
+  ]
+}

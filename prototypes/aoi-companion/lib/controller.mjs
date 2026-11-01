@@ -155,7 +155,7 @@ export function createController({ guide, mode = "harness", now = Date.now, cool
       if (now() - lastCall < cooldownMs) throw new InputError("请稍候几秒再提问。", "COOLDOWN", 429);
       const question = validateQuestion(value.question);
       if (!isAutomatic) {
-        journey.beginRequest();
+        if (!(value.preserveQuestion === true && journey.state().pending)) journey.beginRequest();
         if (!goal && value.question?.trim() && !followup) goal=question.slice(0,200);
       }
       const newPage = value.currentPage === true && !!attention?.page.id && !!anchor?.page.id && attention.page.id !== anchor.page.id;

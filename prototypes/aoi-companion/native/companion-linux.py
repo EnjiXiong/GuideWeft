@@ -512,7 +512,7 @@ class Companion(Gtk.Window):
         return False
 
     def command(self, path, body, done=None, quiet=False):
-        if path in ('task/start', 'task/refresh', 'task/progress', 'task/open', 'goal',
+        if path in ('task/start', 'task/refresh', 'task/message', 'task/progress', 'task/open', 'goal',
                     'guide', 'clarification', 'execution/start', 'pause', 'desktop/close'):
             self.stop_voice(quiet=True)
         def work():
@@ -567,6 +567,8 @@ class Companion(Gtk.Window):
         self.mode_label.set_text(intention.get('modeLabel', '待明确'))
         task = state.get('taskFlow') or {}
         step = task.get('current') or {}
+        turn = task.get('turn') or {}
+        turn_held = turn.get('phase') in ('interpreting', 'needs_clarification', 'error')
         guidance = state.get('guidance') or {}
         question = (state.get('userState') or {}).get('pending')
         self.question_id = question.get('id') if question else None
@@ -576,7 +578,7 @@ class Companion(Gtk.Window):
             self.show_execution = True
         pending = execution.get('pending')
         self.pending_id = pending.get('id') if pending else None
-        notice_key = (self.question_id, self.pending_id)
+        notice_key = (self.question_id, self.pending_id, turn.get('question') if turn.get('phase') == 'needs_clarification' else None)
         if any(notice_key) and notice_key != self.notice_key:
             self.set_expanded(True)
         self.notice_key = notice_key
@@ -584,14 +586,14 @@ class Companion(Gtk.Window):
             self.last_step_id = step.get('id')
             self.unseen_step = bool(step) and not self.expanded
             self.details.set_expanded(False)
-        self.question_box.set_visible(bool(question) and not self.show_execution and not state.get('paused'))
+        self.question_box.set_visible(bool(question) and not turn_held and not self.show_execution and not state.get('paused'))
         for index, button in enumerate(self.choice_buttons):
             option = question['options'][index] if question and index < len(question.get('options', [])) else None
             button.set_visible(bool(option))
             if option:
                 button.set_label(option['label'])
                 button.set_tooltip_text(option.get('outcome', ''))
-            button.set_sensitive(not self.sending and not state.get('paused'))
+            button.set_sensitive(not self.sending and not task.get('busy') and not state.get('paused'))
         self.skip_question.set_sensitive(not self.sending and not state.get('paused'))
         detail_lines = []
         current = step if task.get('active') else (guidance.get('nextStep') or {})
@@ -604,7 +606,7 @@ class Companion(Gtk.Window):
             if ref.get('excerpt'):
                 detail_lines.append(ref['excerpt'])
         self.details_text.set_text('\n\n'.join(detail_lines))
-        self.details.set_visible(bool(detail_lines) and not self.show_execution)
+        self.details.set_visible(bool(detail_lines) and not turn_held and not self.show_execution)
         self.approval.set_visible(bool(pending))
         if pending:
             text = '确认：' + pending.get('label', '')
@@ -614,8 +616,8 @@ class Companion(Gtk.Window):
         if self.show_execution:
             self.reply.set_text(execution.get('summary') or execution.get('note') or '正在准备操作…')
             self.source.set_text('操作：' + execution.get('task', '')[:110])
-        elif question:
-            self.reply.set_text(question.get('question') or state.get('reply') or '请补充下面的信息。')
+        elif question and not turn_held:
+            self.reply.set_text(((state.get('reply') or '') + '\n\n' if turn.get('action') == 'answer_only' and turn.get('phase') == 'resolved' else '') + (question.get('question') or '请补充下面的信息。'))
             self.source.set_text('确认一件事，再继续')
         elif task.get('active'):
             self.source.set_text(task.get('goal', '')[:110])
@@ -631,12 +633,12 @@ class Companion(Gtk.Window):
         self.page_label.set_text('关联页面 · ' + page if page else '')
         self.page_label.set_tooltip_text(domain)
         self.page_label.set_visible(bool(page))
-        self.entry.set_placeholder_text('回答问题，或点麦克风说…' if question or (self.show_execution and execution.get('phase') == 'needs_user') else '输入，或点麦克风说…')
+        self.entry.set_placeholder_text('说明新的目标，或继续原任务…' if turn_held else '回答问题，或点麦克风说…' if question or (self.show_execution and execution.get('phase') == 'needs_user') else '输入，或点麦克风说…')
         busy = bool(execution.get('busy') or task.get('busy') or state.get('phase') == 'thinking')
         self.return_button.set_visible(self.show_execution and not execution.get('busy'))
         for button in (self.help_button, self.goal_button, self.progress_button, self.vision_button, self.browser_button, self.execute_button):
             button.set_sensitive(not busy and not self.sending and self.voice_phase == 'idle')
-        self.help_button.set_sensitive(not busy and not self.sending and not state.get('paused'))
+        self.help_button.set_sensitive(not busy and not turn_held and not self.sending and not state.get('paused'))
         self.locate_button.set_sensitive(bool(step.get('targetId')) and not task.get('stopped') and not busy and not state.get('paused'))
         self.blocked_button.set_sensitive(bool(step) and not task.get('stopped') and not busy and not state.get('paused'))
         self.dismiss_button.set_sensitive(bool(task.get('active')))
@@ -648,19 +650,19 @@ class Companion(Gtk.Window):
             self.auto_button.set_active(state.get('automatic', True))
         note = ('已暂停' if state.get('paused') else '正在准备下一步…' if busy else
                 '语音转写后可修改，再发送' if not task.get('active') else '按当前步骤操作，有问题可以直接问')
-        self.status.set_text(note)
-        self.task_title.set_text('指导已停止' if task.get('stopped') else '这步需要处理' if step.get('status') == 'blocked' else '现在这一步')
-        self.task_instruction.set_text('任务内容已保留。继续后会重新查看当前页面。' if task.get('stopped') else step.get('instruction') or task.get('note') or '正在读取页面…')
+        self.status.set_text(turn.get('notice') or note)
+        self.task_title.set_text('确认这次目标' if turn_held else '指导已停止' if task.get('stopped') else '这步需要处理' if step.get('status') == 'blocked' else '现在这一步')
+        self.task_instruction.set_text(turn.get('question') or turn.get('notice') if turn_held else '任务内容已保留。继续后会重新查看当前页面。' if task.get('stopped') else step.get('instruction') or (state.get('reply') if not busy else '') or task.get('note') or '正在读取页面…')
         materials = [m['label'] for m in step.get('materials', [])]
         missing = [m['field'] for m in step.get('missing', [])]
         extra = ('需要准备  ' + '、'.join(materials)) if materials else ''
         if missing:
             extra += ('\n' if extra else '') + '尚需补充  ' + '、'.join(missing)
         self.task_materials.set_text(extra)
-        self.task_materials.set_visible(bool(extra) and not task.get('stopped'))
+        self.task_materials.set_visible(bool(extra) and not turn_held and not task.get('stopped'))
         completed = len(task.get('completed', []))
         self.task_progress_label.set_text('你已确认完成 %s 步' % completed)
-        self.task_progress_label.set_visible(completed > 0)
+        self.task_progress_label.set_visible(completed > 0 and not turn_held)
         error = self.local_error if time.monotonic() < self.error_until else task.get('error') or state.get('error') or ''
         self.alert.set_text(error)
         self.alert.set_visible(bool(error))
@@ -976,15 +978,19 @@ class Companion(Gtk.Window):
             self.sending = True
             self.command('execution/resume', {'id': execution['id'], 'answer': text}, clear_submitted)
             return
+        task = self.state.get('taskFlow') or {}
+        if task.get('active'):
+            self.show_execution = False
+            self.sending = True
+            self.command('task/message', {'text': text, 'taskId': task.get('id'),
+                'revision': task.get('revision'), 'questionId': self.question_id}, clear_submitted)
+            return
         if self.question_id and not self.show_execution:
             self.sending = True
             self.command('clarification', {'id': self.question_id, 'answer': text}, clear_submitted)
             return
         self.show_execution = False
         self.sending = True
-        if (self.state.get('taskFlow') or {}).get('active'):
-            self.command('task/refresh', {'question': text}, clear_submitted)
-            return
         def submit(_result=None):
             self.command('guide', {'question': text, 'followup': bool(self.state.get('canFollowUp')), 'currentPage': True}, clear_submitted)
             return False
@@ -997,6 +1003,8 @@ class Companion(Gtk.Window):
         if self.sending:
             return
         if (self.state.get('taskFlow') or {}).get('active'):
+            if self.entry.get_text().strip():
+                return self.send()
             self.sending = True
             self.command('task/refresh', {'question': self.entry.get_text().strip()})
             return
