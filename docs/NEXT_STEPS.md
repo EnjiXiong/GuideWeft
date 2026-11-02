@@ -1,8 +1,12 @@
 # Next development tasks
 
-Updated 1 November 2026. Follow the [task-completion decision](decisions/2026-11-01-task-completion.md) and the revised four GitHub issues. Correct task completion time and effort are the main outcome.
+Updated 2 November 2026. Follow the [task-completion decision](decisions/2026-11-01-task-completion.md) and the revised four GitHub issues. Correct task completion time and effort are the main outcome.
 
 ## Current increment
+
+The 0.14.0 native increment removes standing UI explanations and adds window-local Space hold-to-talk without automatic Send. See [verification](../prototypes/aoi-companion/verification/HOLD_SPEECH.md) and [ordered speech priorities](decisions/minimal-ui-hold-speech.md#next-speech-work).
+
+The 0.13.0 desktop increment checks the camera microphone, headphone output and camera access, and adds explicit-recording ASR wake-up, input diagnostics, capture timeout and mixed-term review cues. Three scripted utterances are engineering evidence, not an accuracy or efficiency study. See [verification](../prototypes/aoi-companion/verification/SPEECH_HARDWARE.md).
 
 SAGE 0.8.0 introduces unified task intake, bounded titled guide excerpts, separate document/page evidence, a compact current-step card, attributed user confirmations, fresh top-level target rectangles and ordinary-link opening followed by guidance. The avatar can be shown/hidden independently. See [verification](../prototypes/aoi-companion/verification/TASK_FLOW.md) for the tested scope.
 
@@ -33,7 +37,7 @@ The [completed controlled task experiment](../experiments/planning-control-20261
 
 ## P0 — Speech quality and recovery
 
-- After the microphone is connected, run physical microphone/speaker checks and representative Chinese, English and mixed field-name dictation with the user. Do not start real voice tests before that.
+- Initial device access, three scripted utterances and headphone audibility are checked. Real HUD use confirmed interruption, editable text and the term reminder, and exposed a now-fixed hidden-response issue. Broaden repeated mixed-term dictation and correction-cost measurement; retain actual spoken references and all scored failures.
 - Measure recognition errors, correction effort, first playback latency and interruption latency across repeated runs, including network failures and long sessions.
 - Keep the shipped official recognizer and current-step TTS adapters replaceable. The editable draft, explicit Send, stale-result guards and text fallback are implemented in 0.9.0.
 - Voice cloning, automatic always-listening barge-in, streaming partial transcripts and gaze/utterance alignment remain later options.
@@ -49,7 +53,7 @@ The [completed controlled task experiment](../experiments/planning-control-20261
 
 ## Optional camera and model work
 
-- Preserve WebEyeTrack and pointer/manual input. Measure actual camera preprocessing, frame rate, calibration and held-out AOI accuracy when hardware is available.
+- Preserve WebEyeTrack and pointer/manual input. Measure actual camera preprocessing, frame rate, calibration and held-out AOI accuracy now that camera access is verified.
 - Explore gaze/facial-motion signals only with consent and task/self-report comparison. They are not emotion or intention ground truth.
 - Keep DeepSeek API and conservative local routing as the baseline. The pinned VLX-Seek NF4 deployment is an evaluated optional visual selector, with measured latency, accuracy and hardware requirements in the report. Independent planning has now been tested separately and remains a reliability gap; further studies should use independently reviewed tasks and an appropriate general VLM.
 

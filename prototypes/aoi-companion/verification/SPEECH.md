@@ -1,5 +1,7 @@
 # SAGE 0.9.0 desktop speech verification
 
+Historical record as of 1 November. See [0.13.0 hardware verification](SPEECH_HARDWARE.md) for the subsequent physical microphone, headphone and camera checks.
+
 Date: 1 November 2026. This record accompanies the 0.9.0 source/documentation
 release, following the [0.8.0 checkpoint](https://github.com/EnjiXiong/sage/commit/840e9127eebafad4efe10c96e140075198ffb8d7).
 The release includes code and verification documentation; private runtime data

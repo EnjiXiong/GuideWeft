@@ -72,6 +72,33 @@ test('speech setup calls the official preparation API, with no automatic recordi
   const result=await f.speech.prepare();assert.equal(enabled,1);assert.equal(result.needsRestart,true);f.speech.close();
 });
 
+test('explicit recording prewarms verified standby assets without a transcription or model request',()=>{
+  const f=fixture();let calls=0;
+  f.service.catalog=()=>({providers:[{id:'sensevoice-local',name:'SenseVoice',location:'host-local',preparation:{phase:'standby'}}]});
+  f.service.transcribe=()=>{calls++;throw Error('recording start must not infer');};
+  const result=f.speech.begin({id:'warm-recording'});
+  assert.equal(result.prewarming,true);assert.equal(f.prepared(),1);assert.equal(calls,0);
+  assert.equal(f.speech.state().recording,true);
+  f.speech.stop();assert.equal(f.speech.state().recording,false);
+});
+
+test('prewarming is optional and never enables or downloads an unprepared provider',()=>{
+  const f=fixture();assert.equal(f.speech.begin({id:'already-ready'}).prewarming,false);assert.equal(f.prepared(),0);
+  f.service.catalog=()=>({providers:[{id:'sensevoice-local',location:'host-local',preparation:{phase:'unprepared'}}]});
+  assert.throws(()=>f.speech.begin({id:'not-prepared'}),e=>e.code==='SPEECH_NOT_READY');assert.equal(f.prepared(),0);
+  f.service.catalog=()=>({providers:[{id:'sensevoice-local',location:'host-local',preparation:{phase:'standby'}}]});
+  f.service.prepare=()=>{throw Error('prewarm unavailable');};
+  assert.equal(f.speech.begin({id:'warm-fallback'}).prewarming,false);
+  assert.equal(f.speech.state().recording,true);f.speech.close();
+});
+
+test('header-only WAV is rejected without contacting the recognizer',async()=>{
+  let calls=0;const f=fixture(async()=>{calls++;return {text:''};});
+  f.speech.begin({id:'empty-recording'});
+  await assert.rejects(f.speech.transcribe({id:'empty-recording',audioBase64:wave(0)}),e=>e.code==='SPEECH_AUDIO');
+  assert.equal(calls,0);f.speech.close();
+});
+
 test('short TTS uses a complete current instruction and refuses stale or overlong instructions',()=>{
   assert.equal(shortInstruction('点击入口。然后检查字段。'),'点击入口。');
   assert.equal(shortInstruction('Open the form. Then read the instructions.'),'Open the form.');

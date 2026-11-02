@@ -7,6 +7,8 @@ English is the default language for repository documentation. Start with the det
 | Document | Purpose |
 |---|---|
 | [Task-completion direction](decisions/2026-11-01-task-completion.md) | Efficiency-first scope and the published 0.8.0 task-flow checkpoint. |
+| [Minimal UI and Space recording](decisions/minimal-ui-hold-speech.md) | Desktop 0.14.0: remove standing tutorials, hold-to-talk lifecycle, focused-window scope and speech priorities. |
+| [Speech hardware checkpoint](decisions/2026-11-02-speech-hardware.md) | Desktop 0.13.0: physical device access, scripted dictation, standby wake-up, review cues and output timing limits. |
 | [Speech increment](decisions/2026-11-01-speech.md) | Desktop 0.9.0 official local input, short online TTS, setup and verification. |
 | [Efficient task turns](decisions/2026-11-01-efficient-task-turns.md) | Published 0.12.0 local routing, individual fact edits, guarded reuse and actual-call counters. |
 | [LLM/Intention checkpoint](decisions/2026-11-01-llm-intention-scope.md) | Basic-capability acceptance evidence and explicit future-research boundaries. |

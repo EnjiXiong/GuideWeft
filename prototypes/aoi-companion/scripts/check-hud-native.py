@@ -98,6 +98,7 @@ def capture(name, state, expanded=True):
 capture('hud-expanded', base)
 assert window.primary_button.get_label() == '定位填写位置'
 assert not window.reply_scroll.get_visible(), 'do not repeat the task as a reply'
+assert window.read_button.get_label() == '朗读步骤'
 window.calls.clear()
 window.primary_button.clicked()
 assert window.calls == [('task/locate', {'stepId': 'synthetic-step'})]
@@ -129,6 +130,7 @@ window.set_expanded(False)
 window.update(question)
 assert window.expanded and window.question_box.get_visible()
 assert not window.task_card.get_visible() and not window.primary_button.get_visible()
+assert not window.read_button.get_visible(), 'do not expose a hidden old step beside a clarification'
 assert window.reply.get_text() == question['userState']['pending']['question']
 capture('hud-question', question)
 window.calls.clear()
@@ -209,6 +211,20 @@ answer['reply'] = '这是对当前字段的解释；目标没有改变。'
 window.update(answer)
 assert window.task_instruction.get_text() == answer['reply']
 
+response = copy.deepcopy(base)
+response['taskFlow']['turn'] = {'phase': 'resolved', 'action': 'follow_up'}
+response['reply'] = '本页没有 API key 或 project ID，无法检查；可以继续核对申请用途。'
+capture('hud-response', response)
+assert window.reply_scroll.get_visible() and window.task_card.get_visible()
+assert window.reply.get_text() == response['reply']
+assert window.task_instruction.get_text() == base['taskFlow']['current']['instruction']
+assert window.content.get_children().index(window.reply_scroll) < window.content.get_children().index(window.task_card)
+missing_evidence = copy.deepcopy(response)
+missing_evidence['taskFlow'].pop('turn')
+missing_evidence['guidance'] = {'status': 'insufficient_evidence'}
+window.update(missing_evidence)
+assert window.reply_scroll.get_visible() and window.reply.get_text() == response['reply']
+
 stopped = copy.deepcopy(base)
 stopped['taskFlow']['stopped'] = True
 capture('hud-stopped', stopped)
@@ -241,6 +257,7 @@ window.set_expanded(False)
 window.update(approval)
 assert window.expanded and window.approval.get_visible() and window.stop_button.get_visible()
 assert not window.primary_button.get_visible()
+assert not window.read_button.get_visible(), 'operation view must not offer an unrelated task utterance'
 capture('hud-approval', approval)
 long_step = copy.deepcopy(base)
 long_step['taskFlow']['current']['instruction'] *= 8
@@ -250,10 +267,13 @@ assert previews['hud-long-step']['height'] <= 700
 
 idle = {'speech': base['speech']}
 capture('hud-welcome', idle)
+assert not window.badge.get_visible() and not window.status.get_visible()
+assert not window.voice_label.get_visible() and not window.context_row.get_visible()
+assert previews['hud-welcome']['height'] < 240, 'idle view should contain actions and composer only'
 capture('hud-idle', idle, False)
 assert not window.stop_button.get_visible()
 assert max(p['width'] for p in previews.values()) <= 400, previews
 assert max(p['height'] for p in previews.values()) <= 700, previews
 window.closed = True
 window.destroy()
-print(json.dumps({'ok': True, 'checks': ['contextual navigation', 'explicit completion', 'draft preservation', 'clarification priority', 'collapsed Stop', 'stale ASR draft', 'paused Send', 'audio-only Stop', 'stopped task recovery', 'draft edits during Send', 'More menu', 'operation approval', 'long instruction scrolling', 'recording retains compose lease', 'task message routing', 'goal clarification priority', 'answer without next step', 'explain pending choice'], 'previews': previews}, ensure_ascii=False))
+print(json.dumps({'ok': True, 'checks': ['contextual navigation', 'explicit completion', 'draft preservation', 'clarification priority', 'collapsed Stop', 'stale ASR draft', 'paused Send', 'audio-only Stop', 'stopped task recovery', 'draft edits during Send', 'More menu', 'operation approval', 'long instruction scrolling', 'recording retains compose lease', 'task message routing', 'goal clarification priority', 'answer without next step', 'explain pending choice', 'request answer alongside next step', 'missing page evidence remains visible'], 'previews': previews}, ensure_ascii=False))

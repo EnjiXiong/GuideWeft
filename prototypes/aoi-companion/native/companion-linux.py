@@ -3,8 +3,9 @@
 import base64
 import fcntl
 import uuid
-from speech_audio import Recorder, merge_transcript
+from speech_audio import Recorder, merge_transcript, transcript_notice
 from hud_state import presentation, clamp_position
+from hold_to_talk import HoldToTalk
 from urllib.parse import urlsplit
 import json
 import os
@@ -62,6 +63,7 @@ class Companion(Gtk.Window):
         self.connect('draw', self.background)
         self.connect('delete-event', self.end)
         self.connect('key-press-event', self.keypress)
+        self.connect('key-release-event', self.keyrelease)
         self.state = {}
         self.polling = False
         self.poll_count = 0
@@ -83,6 +85,13 @@ class Companion(Gtk.Window):
         self.tts_id = None
         self.voice_notice = ''
         self.voice_notice_until = 0
+        self.voice_finish_pending = False
+        self.hold_voice_id = None
+        self.hold_to_talk = HoldToTalk(GLib.timeout_add, GLib.source_remove,
+            self.start_hold_recording, self.finish_hold_recording,
+            lambda: self.stop_voice(quiet=True))
+        self.connect('focus-out-event', self.hold_focus_lost)
+        self.connect('set-focus', self.hold_focus_changed)
 
         self.preferences = preferences
         self.expanded = False
@@ -101,17 +110,17 @@ class Companion(Gtk.Window):
         css = Gtk.CssProvider()
         css.load_from_data(b'''
         window { background-color: transparent; }
-        .panel { background: #fcfcfa; border: 1px solid #d9dfd9; border-radius: 18px; padding: 12px; }
-        label { color: #21352e; font-family: "Noto Sans CJK SC", sans-serif; font-size: 13px; }
+        .panel { background: #ffffff; border: 1px solid #d9dfdc; border-radius: 14px; padding: 12px; }
+        label { color: #202522; font-family: "Noto Sans CJK SC", sans-serif; font-size: 13px; }
         .brand { font-family: sans-serif; font-size: 14px; font-weight: 700; letter-spacing: 2px; }
-        .badge, .muted { color: #64776d; font-size: 11px; }
+        .badge, .muted { color: #4c5650; font-size: 12px; }
         .eyebrow { color: #64776d; font-size: 11px; font-weight: 600; }
-        .instruction { font-size: 18px; font-weight: 600; }
+        .instruction { font-size: 17px; font-weight: 600; }
         .reply { font-size: 14px; }
-        .materials { background-color: #f0f4ee; border-radius: 10px; padding: 10px; font-size: 12px; }
-        .context { color: #738077; font-size: 11px; }
-        .status { color: #52675a; font-size: 11px; }
-        button { background-image: none; background-color: #f1f3ee; color: #30463a; border: 1px solid transparent; border-radius: 9px; padding: 6px 10px; min-height: 22px; box-shadow: none; text-shadow: none; }
+        .materials { font-size: 13px; }
+        .context { color: #454e48; font-size: 12px; }
+        .status { color: #303a34; font-size: 12px; }
+        button { background-image: none; background-color: #f5f6f5; color: #30463a; border: 1px solid transparent; border-radius: 9px; padding: 6px 10px; min-height: 22px; box-shadow: none; text-shadow: none; }
         button:hover { background-color: #e5ebe2; }
         button:focus { border-color: #5d8267; }
         button:disabled { color: #8c968c; background-color: #f0f2ee; }
@@ -121,13 +130,13 @@ class Companion(Gtk.Window):
         .primary:disabled label { color: #8c968c; }
         .stop label { color: #9e3e39; }
         .quiet { background-color: transparent; color: #607365; }
-        .mic { background-color: #e6eddf; min-width: 24px; }
+        .mic { background-color: #edf2ef; min-width: 24px; }
         .stop { color: #9e3e39; background-color: #f9ede9; }
         .alert { color: #9e3e39; font-size: 12px; }
-        entry { background-color: #ffffff; color: #21352e; border: 1px solid #dce3d7; border-radius: 10px; min-height: 36px; padding: 2px 10px; box-shadow: none; }
+        entry { background-color: #ffffff; color: #202522; border: 1px solid #dce3d7; border-radius: 10px; min-height: 36px; padding: 2px 10px; box-shadow: none; }
         entry:focus { border-color: #66876a; }
-        .task-dialog, .task-dialog box, .task-dialog viewport, .task-dialog scrolledwindow, popover, popover box { background-color: #fcfcfa; background-image: none; }
-        .task-dialog textview, .task-dialog textview text { background-color: #ffffff; color: #21352e; caret-color: #21352e; }
+        .task-dialog, .task-dialog box, .task-dialog viewport, .task-dialog scrolledwindow, popover, popover box { background-color: #ffffff; background-image: none; }
+        .task-dialog textview, .task-dialog textview text { background-color: #ffffff; color: #202522; caret-color: #202522; }
         expander { color: #64776d; font-size: 11px; }
         progressbar trough { min-height: 3px; background: #e5eadd; border: none; }
         progressbar progress { min-height: 3px; background: #517b54; border: none; }
@@ -147,13 +156,13 @@ class Companion(Gtk.Window):
         drag = Gtk.EventBox()
         drag.set_visible_window(False)
         drag.set_tooltip_text('拖动 SAGE 到方便的位置')
-        brand_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=1)
-        brand = self.label(brand_box, '⠿  SAGE', 'brand')
+        brand_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        brand = self.label(brand_box, 'SAGE', 'brand')
         brand.set_line_wrap(False)
-        self.badge = self.label(brand_box, '随时帮你继续', 'badge')
+        self.badge = self.label(brand_box, '', 'badge')
         self.badge.set_line_wrap(False)
         self.badge.set_ellipsize(Pango.EllipsizeMode.END)
-        self.badge.set_max_width_chars(12)
+        self.badge.set_max_width_chars(6)
         drag.add(brand_box)
         drag.connect('button-press-event', self.drag)
         header.pack_start(drag, True, True, 0)
@@ -178,7 +187,6 @@ class Companion(Gtk.Window):
         self.alert = self.label(self.panel, '', 'alert')
         self.body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         self.panel.pack_start(self.body, False, False, 0)
-        self.body.pack_start(Gtk.Separator(), False, False, 0)
         self.content_scroll = Gtk.ScrolledWindow()
         self.content_scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
         self.content_scroll.set_propagate_natural_height(True)
@@ -188,26 +196,24 @@ class Companion(Gtk.Window):
         self.content = content
         self.content_scroll.add(content)
         self.body.pack_start(self.content_scroll, False, False, 0)
-        self.source = self.label(content, '把要做的事交给 SAGE', 'eyebrow')
-        self.source.set_max_width_chars(28)
+        self.context_row = self.row(content)
+        self.source = self.label(self.context_row, '', 'context')
+        self.source.set_max_width_chars(20)
+        self.source.set_line_wrap(False)
+        self.source.set_ellipsize(Pango.EllipsizeMode.END)
+        self.context_row.set_child_packing(self.source, True, True, 0, Gtk.PackType.START)
+        self.read_button = self.button(self.context_row, '朗读步骤', self.toggle_read)
+        self.read_button.get_style_context().add_class('quiet')
         self.page_label = self.label(content, '', 'context')
         self.page_label.set_line_wrap(False)
         self.page_label.set_ellipsize(Pango.EllipsizeMode.END)
         self.page_label.set_max_width_chars(30)
-        self.welcome = self.label(content, '你想完成什么？', 'instruction')
-        self.welcome_hint = self.label(content, '提供目标和网站，SAGE 会带你找到入口、准备所需内容。', 'muted')
         self.task_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        task_heading = self.row(self.task_card)
-        self.task_title = self.label(task_heading, '现在这一步', 'eyebrow')
-        task_heading.set_child_packing(self.task_title, True, True, 0, Gtk.PackType.START)
-        self.read_button = self.button(task_heading, '朗读', self.toggle_read)
-        self.read_button.get_style_context().add_class('quiet')
         self.task_instruction = self.label(self.task_card, '', 'instruction')
         self.task_instruction.set_max_width_chars(22)
         self.task_instruction.set_selectable(True)
         self.task_materials = self.label(self.task_card, '', 'materials')
         self.task_materials.set_max_width_chars(28)
-        self.task_progress_label = self.label(self.task_card, '', 'muted')
         content.pack_start(self.task_card, False, False, 0)
         self.reply_scroll = Gtk.ScrolledWindow()
         self.reply_scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
@@ -224,6 +230,7 @@ class Companion(Gtk.Window):
         self.reply.get_style_context().add_class('reply')
         self.reply_scroll.add(self.reply)
         content.pack_start(self.reply_scroll, False, False, 0)
+        content.reorder_child(self.reply_scroll, content.get_children().index(self.task_card))
         self.question_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=5)
         self.choice_buttons = []
         for index in range(3):
@@ -235,13 +242,13 @@ class Companion(Gtk.Window):
         self.skip_question.get_style_context().add_class('quiet')
         content.pack_start(self.question_box, False, False, 0)
         action_row = self.row(content)
-        self.primary_button = self.button(action_row, '开始一个任务', self.primary)
+        self.primary_button = self.button(action_row, '开始任务', self.primary)
         self.primary_button.get_style_context().add_class('primary')
         action_row.set_child_packing(self.primary_button, True, True, 0, Gtk.PackType.START)
         self.completed_button = self.button(action_row, '我已完成', lambda *_: self.task_action('progress', 'completed'))
         self.completed_button.get_style_context().add_class('quiet')
         self.completed_button.set_tooltip_text('记录为你确认完成，再查看下一步；SAGE 尚未独立核验结果。')
-        self.details = Gtk.Expander(label='所需依据与预期结果')
+        self.details = Gtk.Expander(label='依据')
         self.details_text = Gtk.Label()
         self.details_text.set_line_wrap(True)
         self.details_text.set_line_wrap_mode(Pango.WrapMode.WORD_CHAR)
@@ -260,7 +267,7 @@ class Companion(Gtk.Window):
         self.return_button = self.button(content, '返回任务指导', self.return_to_guidance)
         composer = self.row(self.body)
         self.entry = Gtk.Entry()
-        self.entry.set_placeholder_text('输入，或点麦克风说…')
+        self.entry.set_placeholder_text('发消息…')
         self.entry.set_max_length(600)
         self.entry.set_width_chars(16)
         self.entry.connect('activate', self.send)
@@ -281,7 +288,7 @@ class Companion(Gtk.Window):
         self.button(transcript_row, '插入转写', self.insert_transcript)
         self.button(transcript_row, '丢弃', self.discard_transcript)
         self.body.pack_start(self.transcript_box, False, False, 0)
-        self.status = self.label(self.body, '正在连接…', 'status')
+        self.status = self.label(self.body, '', 'status')
 
         self.more = Gtk.Popover.new(self.more_button)
         self.more_button.set_popover(self.more)
@@ -499,10 +506,14 @@ class Companion(Gtk.Window):
 
     def drag(self, _widget, event):
         if event.button == 1:
+            self.toggle_button.grab_focus()
             self.begin_move_drag(event.button, int(event.x_root), int(event.y_root), event.time)
         return True
 
     def keypress(self, _widget, event):
+        if event.keyval == Gdk.KEY_space and self.space_recording_allowed(event):
+            self.hold_to_talk.press()
+            return True
         if event.keyval in (Gdk.KEY_m, Gdk.KEY_M) and event.state & Gdk.ModifierType.CONTROL_MASK:
             self.toggle_expanded()
             return True
@@ -510,6 +521,56 @@ class Companion(Gtk.Window):
             self.stop_all()
             return True
         return False
+
+    def keyrelease(self, _widget, event):
+        if event.keyval == Gdk.KEY_space:
+            return self.hold_to_talk.release()
+        return False
+
+    def editing_text(self, widget=None):
+        focus = self.get_focus() if widget is None else widget
+        return isinstance(focus, (Gtk.Editable, Gtk.TextView))
+
+    def space_recording_allowed(self, event=None):
+        modifiers = (Gdk.ModifierType.SHIFT_MASK | Gdk.ModifierType.CONTROL_MASK
+            | Gdk.ModifierType.MOD1_MASK | Gdk.ModifierType.SUPER_MASK
+            | Gdk.ModifierType.META_MASK | Gdk.ModifierType.HYPER_MASK)
+        return not (self.closed or self.editing_text() or self.more.get_visible()
+            or (event is not None and event.state & modifiers))
+
+    def hold_focus_lost(self, *_):
+        self.hold_to_talk.cancel(reset_key=True)
+        return False
+
+    def hold_focus_changed(self, _window, widget):
+        if self.editing_text(widget):
+            self.hold_to_talk.cancel()
+
+    def start_hold_recording(self):
+        if not self.space_recording_allowed() or self.voice_phase != 'idle':
+            return False
+        self.microphone()
+        if not self.space_recording_allowed():
+            self.stop_voice(quiet=True)
+            return False
+        self.hold_voice_id = self.voice_id if self.voice_phase == 'starting' else None
+        return bool(self.hold_voice_id)
+
+    def finish_hold_recording(self):
+        request_id, self.hold_voice_id = self.hold_voice_id, None
+        if request_id and request_id == self.voice_id:
+            self.finish_recording()
+
+    def finish_recording(self):
+        if self.voice_phase == 'starting':
+            # A released key cannot open a microphone when begin returns late.
+            self.voice_finish_pending = True
+        elif self.voice_phase == 'recording':
+            self.voice_phase = 'transcribing'
+            self.mic_status('正在转写…')
+            self.mic_button.set_sensitive(False)
+            self.recorder.finish()
+            self.render_controls()
 
     def command(self, path, body, done=None, quiet=False):
         if path in ('task/start', 'task/refresh', 'task/message', 'task/progress', 'task/open', 'goal',
@@ -618,22 +679,24 @@ class Companion(Gtk.Window):
             self.source.set_text('操作：' + execution.get('task', '')[:110])
         elif question and not turn_held:
             self.reply.set_text(((state.get('reply') or '') + '\n\n' if turn.get('action') == 'answer_only' and turn.get('phase') == 'resolved' else '') + (question.get('question') or '请补充下面的信息。'))
-            self.source.set_text('确认一件事，再继续')
+            self.source.set_text(task.get('goal', '')[:110])
         elif task.get('active'):
+            self.reply.set_text(state.get('reply') or '')
             self.source.set_text(task.get('goal', '')[:110])
         else:
             self.reply.set_text(state.get('reply') or '')
-            self.source.set_text('刚才的回复' if state.get('replyHistorical') else '把要做的事交给 SAGE')
+            self.source.set_text('')
+        self.source.set_tooltip_text(task.get('goal') or execution.get('task') or '')
         browser = state.get('browser') or {}
         try:
             domain = urlsplit(browser.get('url', '')).hostname or ''
         except ValueError:
             domain = ''
-        page = browser.get('title') or domain
-        self.page_label.set_text('关联页面 · ' + page if page else '')
+        page = browser.get('pageTitle') or browser.get('title') or domain
+        self.page_label.set_text(page)
         self.page_label.set_tooltip_text(domain)
-        self.page_label.set_visible(bool(page))
-        self.entry.set_placeholder_text('说明新的目标，或继续原任务…' if turn_held else '回答问题，或点麦克风说…' if question or (self.show_execution and execution.get('phase') == 'needs_user') else '输入，或点麦克风说…')
+        self.page_label.set_visible(bool(page) and bool(task.get('active') or state.get('reply') or self.show_execution))
+        self.entry.set_placeholder_text('新目标…' if turn_held else '回答…' if question or (self.show_execution and execution.get('phase') == 'needs_user') else '发消息…')
         busy = bool(execution.get('busy') or task.get('busy') or state.get('phase') == 'thinking')
         self.return_button.set_visible(self.show_execution and not execution.get('busy'))
         for button in (self.help_button, self.goal_button, self.progress_button, self.vision_button, self.browser_button, self.execute_button):
@@ -648,10 +711,9 @@ class Companion(Gtk.Window):
         self.pause_button.set_label('继续指导' if state.get('paused') else '暂停指导')
         if self.auto_button.get_active() != state.get('automatic', True):
             self.auto_button.set_active(state.get('automatic', True))
-        note = ('已暂停' if state.get('paused') else '正在准备下一步…' if busy else
-                '语音转写后可修改，再发送' if not task.get('active') else '按当前步骤操作，有问题可以直接问')
-        self.status.set_text(turn.get('notice') or note)
-        self.task_title.set_text('确认这次目标' if turn_held else '指导已停止' if task.get('stopped') else '这步需要处理' if step.get('status') == 'blocked' else '现在这一步')
+        note = turn.get('notice') if not busy and not turn_held else ''
+        self.status.set_text(note or '')
+        self.status.set_visible(bool(note))
         self.task_instruction.set_text(turn.get('question') or turn.get('notice') if turn_held else '任务内容已保留。继续后会重新查看当前页面。' if task.get('stopped') else step.get('instruction') or (state.get('reply') if not busy else '') or task.get('note') or '正在读取页面…')
         materials = [m['label'] for m in step.get('materials', [])]
         missing = [m['field'] for m in step.get('missing', [])]
@@ -660,9 +722,6 @@ class Companion(Gtk.Window):
             extra += ('\n' if extra else '') + '尚需补充  ' + '、'.join(missing)
         self.task_materials.set_text(extra)
         self.task_materials.set_visible(bool(extra) and not turn_held and not task.get('stopped'))
-        completed = len(task.get('completed', []))
-        self.task_progress_label.set_text('你已确认完成 %s 步' % completed)
-        self.task_progress_label.set_visible(completed > 0 and not turn_held)
         error = self.local_error if time.monotonic() < self.error_until else task.get('error') or state.get('error') or ''
         self.alert.set_text(error)
         self.alert.set_visible(bool(error))
@@ -679,20 +738,19 @@ class Companion(Gtk.Window):
         self.completed_button.set_sensitive(view['complete_enabled'])
         self.task_card.set_visible(view['task_card'])
         self.reply_scroll.set_visible(view['reply'])
-        self.welcome.set_visible(view['welcome'])
-        self.welcome_hint.set_visible(view['welcome'])
         self.send_button.set_sensitive(view['send_enabled'] and bool(self.entry.get_text().strip()))
         self.stop_button.set_visible(view['stop'])
         self.stop_button.set_sensitive(True)
-        badge = '新步骤 · 点击展开' if self.unseen_step and view['badge'] == '当前步骤已就绪' else view['badge']
+        badge = '有新步骤' if self.unseen_step and not self.expanded and not view['badge'] else view['badge']
         self.badge.set_tooltip_text(badge)
         if not self.expanded:
-            badge = {'新步骤 · 点击展开': '有新步骤', '当前步骤已就绪': '待继续', '正在准备下一步': '准备中',
-                     '有操作需要确认': '待确认', '有一个问题': '待回答', '随时帮你继续': '随时可用',
+            badge = {'正在准备下一步': '准备中',
+                     '有操作需要确认': '待确认', '有一个问题': '待回答',
                      '语音处理中': '转写中'}.get(badge, badge)
             if self.pending_transcript or (self.entry.get_text() and time.monotonic() < self.voice_notice_until):
                 badge = '有语音草稿'
         self.badge.set_text(badge)
+        self.badge.set_visible(bool(badge))
         self.body.set_visible(self.expanded)
         if self.expanded:
             height = self.content.get_preferred_height_for_width(340)[1]
@@ -727,9 +785,9 @@ class Companion(Gtk.Window):
 
     def voice_message(self, text):
         self.voice_notice = text
-        self.voice_notice_until = time.monotonic() + 8
+        self.voice_notice_until = time.monotonic() + 8 if text else 0
         self.voice_label.set_text(text)
-        self.voice_label.show()
+        self.voice_label.set_visible(bool(text))
         self.render_controls()
         return False
 
@@ -744,11 +802,7 @@ class Companion(Gtk.Window):
 
     def microphone(self, *_):
         if self.voice_phase == 'recording':
-            self.voice_phase = 'transcribing'
-            self.mic_status('正在转写…')
-            self.mic_button.set_sensitive(False)
-            self.recorder.finish()
-            self.render_controls()
+            self.finish_recording()
             return
         if self.voice_phase != 'idle':
             return
@@ -761,9 +815,11 @@ class Companion(Gtk.Window):
             return
         self.stop_voice(quiet=True)
         self.voice_notice_until = 0
+        self.voice_label.set_text('')
         request_id = str(uuid.uuid4())
         self.voice_id = request_id
         self.voice_phase = 'starting'
+        self.voice_finish_pending = False
         self.mic_status('打开麦克风…')
         self.render_controls()
         self.voice_draft = (self.entry_revision, self.voice_context(), self.entry.get_text())
@@ -780,6 +836,9 @@ class Companion(Gtk.Window):
             if self.closed or self.voice_id != request_id:
                 self.command('speech/stop', {'id': request_id}, quiet=True)
                 return False
+            if self.voice_finish_pending:
+                self.stop_voice(quiet=True)
+                return False
             self.voice_phase = 'recording'
             self.recorder = Recorder(
                 lambda data, error, cancelled: GLib.idle_add(self.recorded, request_id, data, error, cancelled),
@@ -795,7 +854,10 @@ class Companion(Gtk.Window):
     def recording_level(self, request_id, seconds, level):
         if self.voice_id == request_id and self.voice_phase == 'recording':
             self.voice_level.set_fraction(level)
-            self.voice_label.set_text('录音 %.1f / 30 秒 · 完成后转写，发送前可修改' % seconds)
+            device = self.recorder.device_name if self.recorder else ''
+            self.voice_label.set_text('%.1f / 30 s' % seconds)
+            self.voice_label.set_tooltip_text(device or '麦克风')
+            self.voice_label.show()
         return False
 
     def recorded(self, request_id, data, error, cancelled):
@@ -809,7 +871,8 @@ class Companion(Gtk.Window):
         self.voice_phase = 'transcribing'
         self.mic_status('正在转写…')
         self.render_controls()
-        self.voice_label.set_text('正在本地转写…')
+        self.voice_label.set_text('')
+        self.voice_label.hide()
         def work():
             try:
                 result = api('speech/transcribe', {'id': request_id, 'audioBase64': base64.b64encode(data).decode('ascii')})
@@ -844,7 +907,7 @@ class Companion(Gtk.Window):
                 self.entry.set_text(merge_transcript(draft[2], text))
                 self.entry.set_position(-1)
                 self.pending_transcript = ''
-                self.voice_message('已转写到输入框；检查后点击发送。')
+                self.voice_message(transcript_notice(text))
             except ValueError:
                 pass
         if self.pending_transcript:
@@ -867,6 +930,9 @@ class Companion(Gtk.Window):
         self.transcript_box.hide()
 
     def stop_voice(self, *_, quiet=False):
+        self.hold_to_talk.cancel(notify=False)
+        self.hold_voice_id = None
+        self.voice_finish_pending = False
         ids = [self.voice_id, self.tts_id]
         self.voice_id = self.tts_id = None
         if self.recorder:
@@ -910,7 +976,7 @@ class Companion(Gtk.Window):
     def mic_status(self, label):
         icon = 'emblem-ok-symbolic' if self.voice_phase == 'recording' else 'audio-input-microphone-symbolic'
         self.mic_button.set_image(Gtk.Image.new_from_icon_name(icon, Gtk.IconSize.BUTTON))
-        self.mic_button.set_tooltip_text(label + (' · 点击后录音，最多 30 秒' if label == '录音' else ''))
+        self.mic_button.set_tooltip_text(label + (' · 按住 Space 说话' if label == '录音' else ''))
         self.mic_button.get_accessible().set_name(label)
         context = self.mic_button.get_style_context()
         if self.voice_phase == 'recording':
@@ -935,27 +1001,28 @@ class Companion(Gtk.Window):
             '录音' if phase in ('ready', 'standby') else '准备语音'))
         self.voice_level.set_visible(self.voice_phase == 'recording')
         step = (state.get('taskFlow') or {}).get('current') or {}
-        can_read = bool(step) and not (state.get('taskFlow') or {}).get('stopped') and not (state.get('taskFlow') or {}).get('busy') and bool(tts.get('available')) and not state.get('paused') and state.get('phase') != 'thinking' and self.voice_phase == 'idle'
+        can_read = bool(step) and not self.show_execution and not (state.get('userState') or {}).get('pending') and (state.get('taskFlow') or {}).get('turn', {}).get('phase') not in ('interpreting', 'needs_clarification', 'error') and not (state.get('taskFlow') or {}).get('stopped') and not (state.get('taskFlow') or {}).get('busy') and bool(tts.get('available')) and not state.get('paused') and state.get('phase') != 'thinking' and self.voice_phase == 'idle'
         speaking = bool(self.tts_id) or tts.get('phase') in ('synthesizing', 'playing')
         self.read_button.set_sensitive(can_read or speaking)
-        self.read_button.set_label('停止播报' if speaking else '朗读')
-        self.read_button.set_tooltip_text('停止播报，继续当前任务' if speaking else '在线朗读当前步骤；文字同时保留。')
+        self.read_button.set_visible(can_read or speaking)
+        self.source.set_visible(bool(self.source.get_text()))
+        self.context_row.set_visible(bool(self.source.get_text()) or can_read or speaking)
+        self.read_button.set_label('停止播报' if speaking else '朗读步骤')
+        self.read_button.set_tooltip_text('停止播报，继续当前任务' if speaking else '在线朗读任务卡中的当前步骤；输入框是待发送的草稿。')
         self.voice_stop_button.set_sensitive(self.voice_phase != 'idle' or bool(self.tts_id) or tts.get('phase') in ('synthesizing', 'playing'))
         if self.voice_phase != 'idle':
             self.send_button.set_sensitive(False)
         if self.voice_phase == 'idle':
-            note = {'disabled':'点击“准备语音”启用本地识别。', 'unprepared':'点击“准备语音”下载本地识别模型。',
+            note = {'disabled':'', 'unprepared':'',
                 'checking':'正在检查语音模型…', 'downloading':'正在下载本地语音模型…', 'loading':'正在加载本地语音…',
                 'waking':'正在唤醒本地语音…', 'failed':'本地语音准备失败，点击“准备语音”重试。',
-                'ready':'本地转写 · 点录音后开始，最多 30 秒', 'standby':'本地转写 · 点录音后开始，最多 30 秒'}.get(phase, '本地语音准备中…')
-            if preparation.get('totalBytes'):
+                'ready':'', 'standby':''}.get(phase, '本地语音准备中…')
+            if note and preparation.get('totalBytes'):
                 note += ' %.0f / %.0f MB' % (preparation.get('completedBytes', 0) / 1e6, preparation['totalBytes'] / 1e6)
-            if tts.get('phase') in ('synthesizing', 'playing'):
-                note = '正在生成短播报…' if tts['phase'] == 'synthesizing' else '正在朗读 · 点击停止播报可打断'
             if tts.get('error'):
                 note = tts['error']
             self.voice_label.set_text(self.voice_notice if time.monotonic() < self.voice_notice_until else note)
-        self.voice_label.set_visible(self.voice_phase != 'idle' or speaking or bool(tts.get('error')) or time.monotonic() < self.voice_notice_until or phase not in ('ready', 'standby'))
+        self.voice_label.set_visible(bool(self.voice_label.get_text()) and (self.voice_phase != 'idle' or bool(tts.get('error')) or time.monotonic() < self.voice_notice_until or phase not in ('disabled', 'unprepared', 'ready', 'standby')))
         if can_read and self.tts_auto.get_active() and not self.entry.has_focus() and not state.get('composing') and step['id'] != self.last_spoken_step:
             self.read_step()
 
@@ -1164,20 +1231,21 @@ class Companion(Gtk.Window):
         dialog = Gtk.Dialog(title='开始任务', transient_for=self, modal=True)
         dialog.get_style_context().add_class('task-dialog')
         dialog.add_button('取消', Gtk.ResponseType.CANCEL)
-        dialog.add_button('打开网站并指导', Gtk.ResponseType.OK)
+        open_task_button = dialog.add_button('开始', Gtk.ResponseType.OK)
+        open_task_button.set_tooltip_text('目标、指南和当前页面将交给已配置的模型。')
         box = dialog.get_content_area()
         entries = []
         for label, initial in [
-            ('需要完成什么（最多 200 字）', self.entry.get_text().strip() or self.state.get('goal', '')),
+            ('任务目标', self.entry.get_text().strip() or self.state.get('goal', '')),
             ('网站地址', (self.state.get('browser') or {}).get('url', '')),
-            ('指南标题 / 版本（选填）', task.get('guideTitle', ''))]:
+            ('指南标题（可选）', task.get('guideTitle', ''))]:
             self.label(box, label, 'muted')
             entry = Gtk.Entry()
             entry.set_size_request(480, -1)
             entry.set_text(initial)
             box.pack_start(entry, False, False, 5)
             entries.append(entry)
-        self.label(box, '指南片段（选填，最多 3000 字；保留章节标题）', 'muted')
+        self.label(box, '指南（可选）', 'context')
         scroll = Gtk.ScrolledWindow()
         scroll.set_size_request(480, 160)
         notes = Gtk.TextView()
@@ -1185,7 +1253,7 @@ class Companion(Gtk.Window):
         notes.get_buffer().set_text(task.get('guideText', ''))
         scroll.add(notes)
         box.pack_start(scroll, True, True, 5)
-        self.label(box, '目标、指南片段和页面文字将交给已配置的模型。新任务在新标签页打开；填写和上传仍由你完成。', 'muted')
+        notes.set_tooltip_text('最多 3000 字，保留章节标题。')
         dialog.show_all()
         response = dialog.run()
         values = [e.get_text().strip() for e in entries]

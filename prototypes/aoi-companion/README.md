@@ -1,4 +1,8 @@
-> **0.12.0:** Explicit task turns use bounded local routes; unchanged fresh evidence can reuse recent guidance. Single-fact correction/deletion preserves unrelated facts. Complex language retains model fallback. See [design](../../docs/decisions/2026-11-01-efficient-task-turns.md) and [verification](verification/EFFICIENCY.md). Real microphone testing remains deferred.
+> **Desktop 0.14.0:** A quieter task surface removes standing tutorials and empty-state slogans. Hold Space inside SAGE, outside text editing, to record; release to transcribe, then review/send explicitly. See [design](../../docs/decisions/minimal-ui-hold-speech.md) and [checks](verification/HOLD_SPEECH.md).
+
+> **Desktop 0.13.0:** Real camera-microphone dictation and headphone output checked. Explicit recording overlaps official ASR wake-up, shows the actual input, bounds stalled capture and adds an editable mixed-term review cue. See [design](../../docs/decisions/2026-11-02-speech-hardware.md) and [verification](verification/SPEECH_HARDWARE.md). Broader human evaluation remains open.
+
+> **0.12.0:** Explicit task turns use bounded local routes; unchanged fresh evidence can reuse recent guidance. Single-fact correction/deletion preserves unrelated facts. Complex language retains model fallback. See [design](../../docs/decisions/2026-11-01-efficient-task-turns.md) and [verification](verification/EFFICIENCY.md).
 
 > **Desktop 0.11.0:** Free-text task turns distinguish continuation, answer-only questions, goal replacement, ambiguity and Stop. A new goal must quote the user message; old task information/progress is cleared before reading the current page again. See [decision](../../docs/decisions/2026-11-01-task-intention.md) and [verification](verification/INTENTION.md). Source and verification documents for 0.11.0 are published together.
 
@@ -11,7 +15,7 @@
 
 > **1 November 2026 / 0.8.0:** The desktop now opens a compact task window. Use 开始任务 for goal + URL + optional titled guide excerpt, 方框定位 for a current target, 打开此入口 for an observed ordinary link, and 我已完成，继续 for attributed user confirmation. Show/hide the whale under settings. Speech and independent form verification remain open. Read the current task-completion decision and verification/TASK_FLOW.md; older instructions below describe the retained 0.7.0 capability.
 
-**Ubuntu prototype 0.7.0** connects a native whale character to DeepSeek Harness and its official Chrome DevTools browser provider. It helps newcomers progress through unfamiliar or closed websites using visible evidence, a stated goal and short dialogue. Mouse dwell remains the default attention signal. WebEyeTrack's model, lifecycle, calibration workflow and guarded AOI adapter are integrated; live gaze accuracy awaits camera hardware. Speech is not implemented.
+The **0.7.0 foundation** connected a native whale character to DeepSeek Harness and its official Chrome DevTools browser provider. It helps newcomers progress through unfamiliar or closed websites using visible evidence, a stated goal and short dialogue. Mouse dwell remains the default attention signal. WebEyeTrack's model, lifecycle, calibration workflow and guarded AOI adapter are integrated; live gaze accuracy remains unmeasured. Speech was added in 0.9.0; physical input/output checks and robustness changes are recorded in 0.13.0.
 
 The [selective-guidance update](../../docs/decisions/2026-10-27-selective-guidance.md) adds answer choices, deferred questions and editable session progress.
 
@@ -69,7 +73,7 @@ Open the SAGE desktop surface from the Harness controls. The Ubuntu UI starts as
 an always-on-top strip. Drag the **SAGE title**, click **展开**, or use Ctrl+M while
 SAGE has focus. Moving it does not change the bound work page shown on the card.
 
-1. Choose **开始一个任务** and provide the goal, URL and optional titled guide excerpt.
+1. Choose **开始任务** and provide the goal, URL and optional titled guide excerpt.
    A dictated draft can be used as the goal. New tasks open a separate task tab.
 2. Follow the current instruction and material requirements. The emphasized button
    becomes **打开所需页面** for an observed link, **定位填写位置** for a form field, or
@@ -78,9 +82,11 @@ SAGE has focus. Moving it does not change the bound work page shown on the card.
    does not independently verify values or submission. Ask a question in the
    composer when the current step is unclear.
 4. The header microphone starts explicit recording; click its check icon when
-   finished. Check/edit the transcript, then **发送**. **朗读** reads the current
+   finished. Alternatively, hold bare Space while SAGE has focus outside text editing;
+   release to transcribe. Check/edit the transcript, then **发送**. **朗读步骤** reads the current
    step and changes to **停止播报** while speaking. Automatic online short playback
-   is available in **···**, off by default. Real microphone testing remains deferred.
+   is available in **···**, off by default. Recording shows the input device; mixed
+   terms/numbers prompt review without changing the transcript. See [hardware checks](verification/SPEECH_HARDWARE.md).
 5. **停止** stays visible during task/voice activity, including while collapsed.
    A stopped task offers **继续当前任务** to read fresh page evidence. Esc / Ctrl+Alt+S
    also stop when SAGE has focus; these are not global shortcuts. Collapse only
@@ -114,7 +120,7 @@ The working backend is the official Chrome DevTools MCP provider already mounted
 
 Supported task actions are opening observed HTTP(S) links, clicking observed controls, filling ordinary text fields and submitting recognized GET search fields. Generic buttons and ordinary form edits require confirmation. Credentials, file uploads, downloads, arbitrary JavaScript and arbitrary URLs are not model tools. Link classification is a heuristic, not proof of business safety: a read-looking GET link can still have side effects. Do not use this prototype to infer hidden rules or experiment on irreversible internal workflows.
 
-The current Linux version supports the explicitly authorized Chrome attachment described above. Webcam software integration is present, but live targeting accuracy, background capture performance and cross-condition robustness remain unmeasured. Other desktop applications and screenshot-based page understanding remain unimplemented; real microphone quality and human speech evaluation remain open. Canvas, custom widgets, some PDFs and cross-origin frames may not be readable or operable. General Chrome/Edge parity and production business-system evaluation remain future work. The older [Windows baseline](README.windows.md) is retained as historical reference, not a claim of current Windows compatibility.
+The current Linux version supports the explicitly authorized Chrome attachment described above. Webcam software integration is present, but live targeting accuracy, background capture performance and cross-condition robustness remain unmeasured. Other desktop applications and screenshot-based page understanding remain unimplemented; initial camera-microphone dictation and headphone listening checks passed with the mixed-term errors documented in [0.13.0 verification](verification/SPEECH_HARDWARE.md); broader human speech evaluation remains open. Canvas, custom widgets, some PDFs and cross-origin frames may not be readable or operable. General Chrome/Edge parity and production business-system evaluation remain future work. The older [Windows baseline](README.windows.md) is retained as historical reference, not a claim of current Windows compatibility.
 
 ## Data, development and verification
 

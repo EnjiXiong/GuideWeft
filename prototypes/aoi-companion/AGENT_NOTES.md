@@ -1,4 +1,10 @@
-# SAGE implementation contract — Ubuntu 0.12.0
+# SAGE implementation contract — Ubuntu 0.14.0
+
+The [minimal UI / hold-to-talk decision](../../docs/decisions/minimal-ui-hold-speech.md) governs 0.14.0. Keep idle UI quiet; show actual content and meaningful states. Space is window-local, excludes text editing/modifiers/popovers, and uses the same recorder and explicit Send boundary. Preserve key-repeat, release-before-begin, focus-loss and Stop ownership guards. `scripts/check-hold-native.py` uses real GTK callbacks with fake audio; it is not evidence of physical keyboard or ASR quality.
+
+The [hardware speech decision](../../docs/decisions/2026-11-02-speech-hardware.md) and [verification](verification/SPEECH_HARDWARE.md) govern 0.13.0. Explicit recording may prewarm the official standby provider; never issue dummy inference or cancel host-owned shared preparation. Reject missing/muted/zero-gain inputs and bound stalled capture. Mixed-term review cues must not rewrite transcripts or imply model confidence. Capture timestamps are not utterance boundaries. TTS `playing` means decoded PCM was handed to playback, not acoustic arrival at the ear. Keep live human, synthetic loopback, software timing and mocked GTK evidence distinct.
+
+A reply to an explicit task turn or an insufficient-evidence explanation must remain visible when a next step also exists. Suppress exact instruction duplicates and stale answers during held goal interpretation. The HUD regression covers this coexistence. Label playback as reading the current step, and clear invented fixture tasks after acceptance so they cannot become the user's next task context.
 
 The [efficiency decision](../../docs/decisions/2026-11-01-efficient-task-turns.md) governs local routing and guidance reuse. Reuse requires fresh evidence and unchanged task context; never replay stale coordinates. Fact deletion clears dialogue and does not resend the deleted content to guidance. Keep actual model-call counters distinct from user request counts.
 

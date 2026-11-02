@@ -24,6 +24,10 @@ class TaskControls(unittest.TestCase):
         state['taskFlow']['current'].pop('targetId')
         self.assertEqual(presentation(state)['primary'], 'refresh')
 
+    def test_idle_and_ready_step_have_no_redundant_badge(self):
+        self.assertEqual(presentation({})['badge'], '')
+        self.assertEqual(presentation(task_state())['badge'], '')
+
     def test_completion_stays_explicit(self):
         view = presentation(task_state())
         self.assertTrue(view['complete'])
@@ -94,6 +98,26 @@ class TaskControls(unittest.TestCase):
         before = copy.deepcopy(state)
         presentation(state)
         self.assertEqual(state, before)
+
+    def test_request_answer_survives_a_coexisting_next_step(self):
+        state = task_state('form-field')
+        state['taskFlow']['current']['instruction'] = '核对申请用途。'
+        state['reply'] = '本页没有 API key 或 project ID，无法检查。'
+        state['taskFlow']['turn'] = {'phase': 'resolved', 'action': 'follow_up'}
+        view = presentation(state)
+        self.assertTrue(view['reply'])
+        self.assertTrue(view['task_card'])
+        self.assertEqual(view['primary'], 'locate')
+        state['taskFlow']['turn'] = {'phase': 'interpreting'}
+        self.assertFalse(presentation(state)['reply'], 'do not present the old answer as the new response')
+
+    def test_missing_evidence_is_visible_without_duplicating_an_instruction(self):
+        state = task_state()
+        state['guidance'] = {'status': 'insufficient_evidence'}
+        state['reply'] = '当前页面没有要求检查的字段。'
+        self.assertTrue(presentation(state)['reply'])
+        state['taskFlow']['current']['instruction'] = state['reply']
+        self.assertFalse(presentation(state)['reply'])
 
     def test_expansion_at_screen_edge_stays_reachable(self):
         self.assertEqual(clamp_position(1800, 950, 376, 550, (0, 24, 1920, 1056)), (1544, 530))

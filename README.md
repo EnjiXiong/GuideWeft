@@ -1,4 +1,8 @@
-> **0.12.0:** Explicit task turns use bounded local routes; unchanged fresh evidence can reuse recent guidance. Single-fact correction/deletion preserves unrelated facts. Complex language retains model fallback. See [design](docs/decisions/2026-11-01-efficient-task-turns.md) and [verification](prototypes/aoi-companion/verification/EFFICIENCY.md). Real microphone testing remains deferred.
+> **Desktop 0.14.0:** A quieter task surface removes standing tutorials and empty-state slogans. Hold Space inside SAGE, outside text editing, to record; release to transcribe, then review/send explicitly. See [design](docs/decisions/minimal-ui-hold-speech.md) and [checks](prototypes/aoi-companion/verification/HOLD_SPEECH.md).
+
+> **Desktop 0.13.0:** Real camera-microphone dictation and headphone output checked. Explicit recording overlaps official ASR wake-up, shows the actual input, bounds stalled capture and adds an editable mixed-term review cue. See [design](docs/decisions/2026-11-02-speech-hardware.md) and [verification](prototypes/aoi-companion/verification/SPEECH_HARDWARE.md). Broader human evaluation remains open.
+
+> **0.12.0:** Explicit task turns use bounded local routes; unchanged fresh evidence can reuse recent guidance. Single-fact correction/deletion preserves unrelated facts. Complex language retains model fallback. See [design](docs/decisions/2026-11-01-efficient-task-turns.md) and [verification](prototypes/aoi-companion/verification/EFFICIENCY.md).
 
 # SAGE
 
@@ -8,7 +12,7 @@ English | [简体中文](README.zh-CN.md)
 
 An AIAA 3800 Human-Centered AI course project for efficient, evidence-grounded completion of unfamiliar web tasks. Start from a goal, a website and optional instructions; receive the current action, material requirements and a correctly located next step.
 
-The current release is **0.12.0 on Ubuntu**, combining the task HUD with official local voice input and interruptible short TTS. A compact native task card, bounded guide excerpts and fresh page-target rectangles extend the existing DeepSeek Harness / Chrome foundation. The whale appearance and user camera are optional. Read the [current design decision](docs/decisions/2026-11-01-task-completion.md) and [verification](prototypes/aoi-companion/verification/TASK_FLOW.md).
+The current desktop increment is **0.14.0 on Ubuntu**, combining the task HUD with official local voice input and interruptible short TTS. A compact native task card, bounded guide excerpts and fresh page-target rectangles extend the existing DeepSeek Harness / Chrome foundation. The whale appearance and user camera are optional. Read the [current design decision](docs/decisions/2026-11-01-task-completion.md) and [verification](prototypes/aoi-companion/verification/TASK_FLOW.md).
 
 The **0.10.0** release adds a draggable task HUD: collapse to a small strip, expand one current step, and keep the microphone and active Stop close at hand. The primary action follows the current target; settings and secondary actions move into More. See the [HUD decision](docs/decisions/2026-11-01-task-hud.md) and [verification](prototypes/aoi-companion/verification/HUD.md).
 
@@ -16,7 +20,7 @@ The **0.11.0** release adds natural-language task-goal correction, minimal chang
 
 ## Current capabilities
 
-- **Voice:** official local SenseVoice transcription enters an editable draft. **录音 → 完成录音 → 发送** keeps submission explicit. **朗读** on the expanded card uses online Edge TTS; **停止播报** / **仅停止语音** or new recording interrupts it. Automatic short playback is optional. See [setup and scope](docs/decisions/2026-11-01-speech.md) and [verification](prototypes/aoi-companion/verification/SPEECH.md).
+- **Voice:** official local SenseVoice transcription enters an editable draft. **录音 → 完成录音 → 发送** keeps submission explicit. **朗读步骤** on the expanded card uses online Edge TTS; **停止播报** / **仅停止语音** or new recording interrupts it. Automatic short playback is optional. See [setup and scope](docs/decisions/2026-11-01-speech.md) and [verification](prototypes/aoi-companion/verification/SPEECH.md).
 
 - **Start task** accepts a goal, website and optional titled guide excerpt (plain text/Markdown, up to 3,000 characters). Document and page evidence remain separate.
 - The task card shows one current instruction, required materials, missing information and sources. **Locate** shows a non-blocking rectangle; **Open this entry** follows a freshly observed ordinary link in a new task tab and continues guidance.
@@ -24,7 +28,7 @@ The **0.11.0** release adds natural-language task-goal correction, minimal chang
 - Page navigation can refresh guidance once typing/clarification is idle. Full document ingestion and semantic form verification remain open.
 
 
-- Harness and the whale expose vision settings, Stop and pointer fallback. WebEyeTrack loads local pretrained assets without requiring a camera. Work-page calibration and guarded gaze-to-AOI routing are implemented and checked with synthetic inputs; a camera is still needed to measure actual accuracy. See the [vision integration decision](docs/decisions/2026-10-28-vision-provider.md) and [provider setup](prototypes/vision-lab/README.md).
+- Harness and the whale expose vision settings, Stop and pointer fallback. WebEyeTrack loads local pretrained assets without requiring a camera. Work-page calibration and guarded gaze-to-AOI routing are implemented and checked with synthetic inputs; camera access has been checked, while calibration and held-out accuracy remain unmeasured. See the [vision integration decision](docs/decisions/2026-10-28-vision-provider.md) and [provider setup](prototypes/vision-lab/README.md).
 
 - A compact GTK task window retains optional Overview, Concept, Compare, Steps, Troubleshoot and Reference modes under settings, with retained replies.
 - Guidance combines the stated goal and bounded page evidence. Next steps include expected observations; references resolve to observed headings, code or links.
@@ -45,7 +49,7 @@ The [0.7.0 vision verification record](prototypes/aoi-companion/verification/VIS
 2. Build the official [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) source. The tested runtime is **0.2.1-rc.3**, with Node 24 and Chrome on Ubuntu.
 3. Follow the [Ubuntu installation guide](prototypes/aoi-companion/README.md#install-on-ubuntu) for GTK dependencies, the private Harness home, official plugin installation and isolated or attached Chrome setup.
 4. Configure DeepSeek in Harness. Keep the API key in its credential store, outside Git.
-5. Open SAGE, click **展开**, then **开始一个任务** (Start Task): provide the goal, website and optional titled guide excerpt. Use the current-step card to locate an entry, open it and report progress. Voice setup is optional; the [speech guide](docs/decisions/2026-11-01-speech.md) covers its controls and private runtime dependencies. **停止** cancels the task and speech.
+5. Open SAGE, click **展开**, then **开始任务** (Start Task): provide the goal, website and optional titled guide excerpt. Use the current-step card to locate an entry, open it and report progress. Voice setup is optional; the [speech guide](docs/decisions/2026-11-01-speech.md) covers its controls and private runtime dependencies. **停止** cancels the task and speech.
 
 No Windows Desktop application or Playwright extension is required on Ubuntu. The [older Windows guide](prototypes/aoi-companion/README.windows.md) is retained for reference; Windows 0.6.0 compatibility has not been established.
 

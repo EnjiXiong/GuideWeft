@@ -94,7 +94,13 @@ export function createSpeech({root, getStep, player = createTtsPlayer(root)}) {
         throw new InputError('本地语音尚未就绪，请先准备语音。', 'SPEECH_NOT_READY', 409);
       stop();
       session = {id, service};
-      return {id, maxSeconds: MAX_AUDIO_SECONDS};
+      // Verified cached assets can wake while the person speaks. Preparation and
+      // transcription share the official provider's queue; no dummy inference.
+      let prewarming = false;
+      if (s.preparation.phase === 'standby') {
+        try { service.prepare(LOCAL_PROVIDER); prewarming = true; } catch {}
+      }
+      return {id, maxSeconds: MAX_AUDIO_SECONDS, prewarming};
     },
     async transcribe({id, audioBase64}, signal) {
       if (!session || session.id !== id || retired.has(id)) throw cancelled();
@@ -104,7 +110,7 @@ export function createSpeech({root, getStep, player = createTtsPlayer(root)}) {
       // The official controller validates canonical base64 and PCM WAV. Native recordings
       // use 16 kHz mono; constrain that exact format here to enforce our shorter duration cap.
       const audio = Buffer.from(audioBase64, 'base64');
-      if (audio.length < 44 || audio.toString('base64') !== audioBase64 || audio.toString('ascii', 0, 4) !== 'RIFF'
+      if (audio.length <= 44 || audio.toString('base64') !== audioBase64 || audio.toString('ascii', 0, 4) !== 'RIFF'
         || audio.toString('ascii', 8, 12) !== 'WAVE' || audio.toString('ascii', 12, 16) !== 'fmt '
         || audio.readUInt32LE(16) !== 16 || audio.readUInt16LE(20) !== 1 || audio.readUInt16LE(22) !== 1
         || audio.readUInt32LE(24) !== 16000 || audio.readUInt32LE(28) !== 32000

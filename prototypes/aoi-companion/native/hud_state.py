@@ -10,11 +10,18 @@ def presentation(state, *, sending=False, voice_phase='idle', execution_view=Fal
     turn = task.get('turn') or {}
     turn_held = turn.get('phase') in ('interpreting', 'needs_clarification', 'error')
     question = (state.get('userState') or {}).get('pending')
+    # An answer to an explicit turn can coexist with a next step. In particular,
+    # missing page evidence must not disappear behind an otherwise valid action.
+    reply = (state.get('reply') or '').strip()
+    task_reply = bool(task.get('active') and step and reply and not turn_held and not question
+        and reply != (step.get('instruction') or '').strip()
+        and ((turn.get('phase') == 'resolved' and turn.get('action') in ('follow_up', 'answer_only'))
+             or (state.get('guidance') or {}).get('status') == 'insufficient_evidence'))
     paused = bool(state.get('paused'))
     working = bool(task.get('busy') or execution.get('busy') or state.get('phase') == 'thinking' or sending)
     voice_busy = voice_phase != 'idle' or tts.get('phase') in ('playing', 'synthesizing')
     enabled = not working and voice_phase == 'idle' and not paused
-    primary, label = 'start', '开始一个任务'
+    primary, label = 'start', '开始任务'
     if paused:
         primary, label = 'resume', '继续指导'
     elif turn_held or question or execution_view:
@@ -34,7 +41,7 @@ def presentation(state, *, sending=False, voice_phase='idle', execution_view=Fal
     elif voice_phase in ('starting', 'transcribing'):
         badge = '语音处理中'
     elif tts.get('phase') in ('playing', 'synthesizing'):
-        badge = '正在播报'
+        badge = '播报中' if tts.get('phase') == 'playing' else '准备播报'
     elif paused:
         badge = '已暂停'
     elif working:
@@ -51,15 +58,15 @@ def presentation(state, *, sending=False, voice_phase='idle', execution_view=Fal
         badge = '已停止指导'
     elif task.get('error') or state.get('error'):
         badge = '需要查看'
-    elif step and task.get('active'):
-        badge = '当前步骤已就绪'
+    elif step.get('status') == 'blocked':
+        badge = '这步受阻'
     else:
-        badge = '随时帮你继续'
+        badge = ''
     return {
         'primary': primary, 'primary_label': label,
         'primary_enabled': (not working and voice_phase == 'idle') if paused else enabled,
         'task_card': bool(task.get('active')) and (not question or turn_held) and not execution_view,
-        'reply': bool((question and not turn_held) or execution_view or (not task.get('active') and state.get('reply'))),
+        'reply': bool((question and not turn_held) or execution_view or task_reply or (not task.get('active') and state.get('reply'))),
         'welcome': not task.get('active') and not question and not execution_view and not state.get('reply'),
         'complete': bool(task.get('active') and step) and not task.get('stopped') and not turn_held and not question and not execution_view,
         'complete_enabled': enabled,
