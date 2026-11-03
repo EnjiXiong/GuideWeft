@@ -1,0 +1,27 @@
+{
+  "title": "Measuring Browser Webcam Gaze Honestly: A Capture-Clock Methodology and Open Reference Implementation.",
+  "authors": [
+    {
+      "name": "Chi-Sheng Chen"
+    },
+    {
+      "name": "Gabriel A. Brat"
+    }
+  ],
+  "year": 2026,
+  "venue": "arXiv",
+  "abstract": "Browser-based webcam gaze trackers are increasingly used for crowd-scale data collection and in clinical settings where lab eye trackers are impractical, but the reported latency numbers may not represent real world functionality. The common practice of timestamping each gaze sample when it is emitted, rather than when its source frame was captured, makes the measured inference latency read about 0\\,ms no matter how slow the engine really is. We show how to measure it honestly, recovering a per-frame capture clock from the browser's \\texttt{re\\-quest\\-Video\\-Frame\\-Call\\-back} (rVFC) API (\\texttt{captureTime} where the browser exposes it for local camera streams, else \\texttt{presentationTime}, in which case every recovered latency is a verifiable lower bound): exact source-frame pairing through a per-frame queue for engines that expose their inference pipeline, and a further lower bound for engines that do not, such as WebGazer. We release an open TypeScript implementation and benchmark harness, demonstrated on two interchangeable engines: WebGazer and a new FaceMesh+KRR pipeline.",
+  "externalIds": {
+    "ArXiv": "2608.11566"
+  },
+  "citationStyles": {
+    "bibtex": "@misc{Chen2026Measuring,\n  title={Measuring Browser Webcam Gaze Honestly: A Capture-Clock Methodology and Open Reference Implementation.},\n  author={Chen, Chi-Sheng and Brat, Gabriel A.},\n  year={2026},\n  eprint={2608.11566},\n  archivePrefix={arXiv},\n  primaryClass={cs.HC},\n  url={https://arxiv.org/abs/2608.11566v2},\n  abstract={Browser-based webcam gaze trackers are increasingly used for crowd-scale data collection and in clinical settings where lab eye trackers are impractical, but the reported latency numbers may not represent real world functionality. The common practice of timestamping each gaze sample when it is emitted, rather than when its source frame was captured, makes the measured inference latency read about 0\\,ms no matter how slow the engine really is. We show how to measure it honestly, recovering a per-frame capture clock from the browser's \\texttt{re\\-quest\\-Video\\-Frame\\-Call\\-back} (rVFC) API (\\texttt{captureTime} where the browser exposes it for local camera streams, else \\texttt{presentationTime}, in which case every recovered latency is a verifiable lower bound): exact source-frame pairing through a per-frame queue for engines that expose their inference pipeline, and a further lower bound for engines that do not, such as WebGazer. We release an open TypeScript implementation and benchmark harness, demonstrated on two interchangeable engines: WebGazer and a new FaceMesh+KRR pipeline.},\n}"
+  },
+  "openAccessPdf": {
+    "url": "https://arxiv.org/pdf/2608.11566"
+  },
+  "verification": {
+    "source": "arXiv MCP export_bibliography",
+    "date": "2026-11-03"
+  }
+}

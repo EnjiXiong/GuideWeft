@@ -1,3 +1,11 @@
+> **0.17.0:** Common task commands are now window-local keys: Enter confirms the current step and continues; R refreshes guidance, outside text editing. The menu exposes common actions first. This release also publishes the camera-free review and aggregate gaze implementation with full development results. [Release record](docs/releases/0.17.0.md) · [Keyboard checks](prototypes/aoi-companion/verification/KEYBOARD.md).
+
+> **Desktop 0.16.1:** The live region check did not distinguish reviewed left/right sections from the unreviewed middle; the intended all-reviewed control was not completed. A post-test safeguard suppresses unsupported gaze-only advice while retaining measured heat. Page-based omission checking passed. See [evidence and limits](prototypes/aoi-companion/verification/ATTENTION_REGION_LIVE.md).
+
+> **Desktop 0.16.0:** On-demand region attention heatmap (More → 关注热图), joined with actual supported form state. Six-anchor position setup is separate from the old point gate; no extra model calls. Software checks passed at this milestone; the subsequent live result is recorded above. See [verification and limits](prototypes/aoi-companion/verification/ATTENTION_HEATMAP.md).
+
+> **Desktop 0.15.0:** Camera-free checks for supported form omissions and validation errors, with consolidated review in the existing task card. Say/type “帮我检查一下” or use More → 检查遗漏. Optional calibrated gaze only ranks review candidates; no gaze gesture or extra model call is required. See [design](docs/decisions/2026-11-03-task-review.md) and [verification](prototypes/aoi-companion/verification/TASK_REVIEW.md).
+
 > **Desktop 0.14.0:** A quieter task surface removes standing tutorials and empty-state slogans. Hold Space inside SAGE, outside text editing, to record; release to transcribe, then review/send explicitly. See [design](docs/decisions/minimal-ui-hold-speech.md) and [checks](prototypes/aoi-companion/verification/HOLD_SPEECH.md).
 
 > **Desktop 0.13.0:** Real camera-microphone dictation and headphone output checked. Explicit recording overlaps official ASR wake-up, shows the actual input, bounds stalled capture and adds an editable mixed-term review cue. See [design](docs/decisions/2026-11-02-speech-hardware.md) and [verification](prototypes/aoi-companion/verification/SPEECH_HARDWARE.md). Broader human evaluation remains open.
@@ -12,7 +20,7 @@ English | [简体中文](README.zh-CN.md)
 
 An AIAA 3800 Human-Centered AI course project for efficient, evidence-grounded completion of unfamiliar web tasks. Start from a goal, a website and optional instructions; receive the current action, material requirements and a correctly located next step.
 
-The current desktop increment is **0.14.0 on Ubuntu**, combining the task HUD with official local voice input and interruptible short TTS. A compact native task card, bounded guide excerpts and fresh page-target rectangles extend the existing DeepSeek Harness / Chrome foundation. The whale appearance and user camera are optional. Read the [current design decision](docs/decisions/2026-11-01-task-completion.md) and [verification](prototypes/aoi-companion/verification/TASK_FLOW.md).
+The current **Ubuntu implementation** combines the task HUD with official local voice input and interruptible short TTS. A compact native task card, bounded guide excerpts and fresh page-target rectangles extend the existing DeepSeek Harness / Chrome foundation. The whale appearance and user camera are optional. Read the [current design decision](docs/decisions/2026-11-01-task-completion.md) and [verification](prototypes/aoi-companion/verification/TASK_FLOW.md).
 
 The **0.10.0** release adds a draggable task HUD: collapse to a small strip, expand one current step, and keep the microphone and active Stop close at hand. The primary action follows the current target; settings and secondary actions move into More. See the [HUD decision](docs/decisions/2026-11-01-task-hud.md) and [verification](prototypes/aoi-companion/verification/HUD.md).
 
@@ -28,7 +36,7 @@ The **0.11.0** release adds natural-language task-goal correction, minimal chang
 - Page navigation can refresh guidance once typing/clarification is idle. Full document ingestion and semantic form verification remain open.
 
 
-- Harness and the whale expose vision settings, Stop and pointer fallback. WebEyeTrack loads local pretrained assets without requiring a camera. Work-page calibration and guarded gaze-to-AOI routing are implemented and checked with synthetic inputs; camera access has been checked, while calibration and held-out accuracy remain unmeasured. See the [vision integration decision](docs/decisions/2026-10-28-vision-provider.md) and [provider setup](prototypes/vision-lab/README.md).
+- Harness and the whale expose vision settings, Stop and pointer fallback. WebEyeTrack loads local pretrained assets without requiring a camera. Work-page setup, guarded gaze-to-AOI routing and aggregate region heatmaps are implemented. Live point-localization checks failed their diagnostic gate; the subsequent region check did not distinguish reviewed from deliberately skipped sections. Camera-free form checking remains independent. See the [live region record](prototypes/aoi-companion/verification/ATTENTION_REGION_LIVE.md). See the [vision integration decision](docs/decisions/2026-10-28-vision-provider.md) and [provider setup](prototypes/vision-lab/README.md).
 
 - A compact GTK task window retains optional Overview, Concept, Compare, Steps, Troubleshoot and Reference modes under settings, with retained replies.
 - Guidance combines the stated goal and bounded page evidence. Next steps include expected observations; references resolve to observed headings, code or links.
@@ -41,7 +49,7 @@ Read the [P0 contract and test paths](prototypes/aoi-companion/LLM_INTENTION_P0.
 
 The [0.6.0 verification record](prototypes/aoi-companion/verification/UX.md) documents 51 passing automated tests, five bounded synthetic model decisions and native interaction checks. These establish an interaction path, not human UX improvement.
 
-The [0.7.0 vision verification record](prototypes/aoi-companion/verification/VISION.md) adds 62 companion and 13 vision-component checks, installed browser/model lifecycle verification and a synthetic DeepSeek regression. Live gaze accuracy remains unmeasured.
+The [0.7.0 vision verification record](prototypes/aoi-companion/verification/VISION.md) adds 62 companion and 13 vision-component checks, installed browser/model lifecycle verification and a synthetic DeepSeek regression. That milestone preceded the live point and region checks linked above.
 
 ## Installation and use
 
@@ -59,12 +67,12 @@ The detailed [English agent specification](docs/design/SAGE-Web_agent_spec_en.md
 
 | Workstream | Goal checklist and coarse path |
 |---|---|
-| Vision | [#1 Webcam attention, page AOIs and consistent grounding](https://github.com/EnjiXiong/sage/issues/1) |
+| Vision | [#1 Task omission checks and timely reminders](https://github.com/EnjiXiong/sage/issues/1) |
 | Speech | [#2 Editable speech input, brief playback and interruption](https://github.com/EnjiXiong/sage/issues/2) |
 | LLM | [#3 Goal-to-page guidance and document-grounded support](https://github.com/EnjiXiong/sage/issues/3) |
 | Intention | [#4 Task goals, minimal clarification and progress recovery](https://github.com/EnjiXiong/sage/issues/4) |
 
-The LLM and Intention basic-capability checkpoint is documented in the [scope and evidence matrix](docs/decisions/2026-11-01-llm-intention-scope.md). The [component comparison](experiments/task-efficiency-20261101/REPORT.md) evaluates routing, target selection and guide contracts. The [independent planning control](experiments/planning-control-20261101/REPORT.md) adds 72 closed-loop synthetic episodes: DeepSeek image planning + VLX grounding succeeded in 24/24; VLX planning and VLX joint action/grounding each succeeded in 0/24 with zero DeepSeek calls. Local failures were mostly premature completion; this is evidence about the pinned 10B NF4 configuration, not all small VLMs. LLM/Intention issues remain open for independent local planning and recovery. Broader portals, real-camera accuracy and human speech/efficiency evaluation remain research extensions. Hovered text is evidence, not an instruction or proof that the user is confused.
+The LLM and Intention basic-capability checkpoint is documented in the [scope and evidence matrix](docs/decisions/2026-11-01-llm-intention-scope.md). The [component comparison](experiments/task-efficiency-20261101/REPORT.md) evaluates routing, target selection and guide contracts. The [independent planning control](experiments/planning-control-20261101/REPORT.md) adds 72 closed-loop synthetic episodes: DeepSeek image planning + VLX grounding succeeded in 24/24; VLX planning and VLX joint action/grounding each succeeded in 0/24 with zero DeepSeek calls. Local failures were mostly premature completion; this is evidence about the pinned 10B NF4 configuration, not all small VLMs. LLM/Intention issues remain open for independent local planning and recovery. Broader portals, reliable cross-condition gaze coverage and broader human speech/efficiency evaluation remain research extensions. Hovered text is evidence, not an instruction or proof that the user is confused.
 
 See [recommended next tasks](docs/NEXT_STEPS.md) for the next implementation slice and priorities.
 

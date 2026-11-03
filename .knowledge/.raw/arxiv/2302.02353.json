@@ -1,0 +1,36 @@
+{
+  "title": "Towards Precision in Appearance-based Gaze Estimation in the Wild.",
+  "authors": [
+    {
+      "name": "Murthy L. R. D."
+    },
+    {
+      "name": "Abhishek Mukhopadhyay"
+    },
+    {
+      "name": "Shambhavi Aggarwal"
+    },
+    {
+      "name": "Ketan Anand"
+    },
+    {
+      "name": "Pradipta Biswas"
+    }
+  ],
+  "year": 2023,
+  "venue": "arXiv",
+  "abstract": "Appearance-based gaze estimation systems have shown great progress recently, yet the performance of these techniques depend on the datasets used for training. Most of the existing gaze estimation datasets setup in interactive settings were recorded in laboratory conditions and those recorded in the wild conditions display limited head pose and illumination variations. Further, we observed little attention so far towards precision evaluations of existing gaze estimation approaches. In this work, we present a large gaze estimation dataset, PARKS-Gaze, with wider head pose and illumination variation and with multiple samples for a single Point of Gaze (PoG). The dataset contains 974 minutes of data from 28 participants with a head pose range of 60 degrees in both yaw and pitch directions. Our within-dataset and cross-dataset evaluations and precision evaluations indicate that the proposed dataset is more challenging and enable models to generalize on unseen participants better than the existing in-the-wild datasets. The project page can be accessed here: https://github.com/lrdmurthy/PARKS-Gaze",
+  "externalIds": {
+    "ArXiv": "2302.02353"
+  },
+  "citationStyles": {
+    "bibtex": "@misc{D2023Towards,\n  title={Towards Precision in Appearance-based Gaze Estimation in the Wild.},\n  author={D., Murthy L. R. and Mukhopadhyay, Abhishek and Aggarwal, Shambhavi and Anand, Ketan and Biswas, Pradipta},\n  year={2023},\n  eprint={2302.02353},\n  archivePrefix={arXiv},\n  primaryClass={cs.CV},\n  url={https://arxiv.org/abs/2302.02353v2},\n  abstract={Appearance-based gaze estimation systems have shown great progress recently, yet the performance of these techniques depend on the datasets used for training. Most of the existing gaze estimation datasets setup in interactive settings were recorded in laboratory conditions and those recorded in the wild conditions display limited head pose and illumination variations. Further, we observed little attention so far towards precision evaluations of existing gaze estimation approaches. In this work, we present a large gaze estimation dataset, PARKS-Gaze, with wider head pose and illumination variation and with multiple samples for a single Point of Gaze (PoG). The dataset contains 974 minutes of data from 28 participants with a head pose range of 60 degrees in both yaw and pitch directions. Our within-dataset and cross-dataset evaluations and precision evaluations indicate that the proposed dataset is more challenging and enable models to generalize on unseen participants better than the existing in-the-wild datasets. The project page can be accessed here: https://github.com/lrdmurthy/PARKS-Gaze},\n}"
+  },
+  "openAccessPdf": {
+    "url": "https://arxiv.org/pdf/2302.02353"
+  },
+  "verification": {
+    "source": "arXiv MCP export_bibliography",
+    "date": "2026-11-03"
+  }
+}

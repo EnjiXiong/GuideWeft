@@ -1,0 +1,33 @@
+{
+  "title": "L2CS-Net: Fine-Grained Gaze Estimation in Unconstrained Environments.",
+  "authors": [
+    {
+      "name": "Ahmed A. Abdelrahman"
+    },
+    {
+      "name": "Thorsten Hempel"
+    },
+    {
+      "name": "Aly Khalifa"
+    },
+    {
+      "name": "Ayoub Al-Hamadi"
+    }
+  ],
+  "year": 2022,
+  "venue": "arXiv",
+  "abstract": "Human gaze is a crucial cue used in various applications such as human-robot interaction and virtual reality. Recently, convolution neural network (CNN) approaches have made notable progress in predicting gaze direction. However, estimating gaze in-the-wild is still a challenging problem due to the uniqueness of eye appearance, lightning conditions, and the diversity of head pose and gaze directions. In this paper, we propose a robust CNN-based model for predicting gaze in unconstrained settings. We propose to regress each gaze angle separately to improve the per-angel prediction accuracy, which will enhance the overall gaze performance. In addition, we use two identical losses, one for each angle, to improve network learning and increase its generalization. We evaluate our model with two popular datasets collected with unconstrained settings. Our proposed model achieves state-of-the-art accuracy of 3.92° and 10.41° on MPIIGaze and Gaze360 datasets, respectively. We make our code open source at https://github.com/Ahmednull/L2CS-Net.",
+  "externalIds": {
+    "ArXiv": "2203.03339"
+  },
+  "citationStyles": {
+    "bibtex": "@misc{Abdelrahman2022Net,\n  title={L2CS-Net: Fine-Grained Gaze Estimation in Unconstrained Environments.},\n  author={Abdelrahman, Ahmed A. and Hempel, Thorsten and Khalifa, Aly and Al-Hamadi, Ayoub},\n  year={2022},\n  eprint={2203.03339},\n  archivePrefix={arXiv},\n  primaryClass={cs.CV},\n  url={https://arxiv.org/abs/2203.03339v1},\n  abstract={Human gaze is a crucial cue used in various applications such as human-robot interaction and virtual reality. Recently, convolution neural network (CNN) approaches have made notable progress in predicting gaze direction. However, estimating gaze in-the-wild is still a challenging problem due to the uniqueness of eye appearance, lightning conditions, and the diversity of head pose and gaze directions. In this paper, we propose a robust CNN-based model for predicting gaze in unconstrained settings. We propose to regress each gaze angle separately to improve the per-angel prediction accuracy, which will enhance the overall gaze performance. In addition, we use two identical losses, one for each angle, to improve network learning and increase its generalization. We evaluate our model with two popular datasets collected with unconstrained settings. Our proposed model achieves state-of-the-art accuracy of 3.92° and 10.41° on MPIIGaze and Gaze360 datasets, respectively. We make our code open source at https://github.com/Ahmednull/L2CS-Net.},\n}"
+  },
+  "openAccessPdf": {
+    "url": "https://arxiv.org/pdf/2203.03339"
+  },
+  "verification": {
+    "source": "arXiv MCP export_bibliography",
+    "date": "2026-11-03"
+  }
+}

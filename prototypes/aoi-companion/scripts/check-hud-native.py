@@ -248,7 +248,7 @@ window.more_button.set_active(True)
 settle()
 window.calls.clear()
 window.help_button.clicked()
-assert window.calls[-1][0] == 'task/refresh'
+assert window.calls[-1][0] == 'task/shortcut' and window.calls[-1][1]['action'] == 'refresh'
 window.sent()
 
 approval = copy.deepcopy(base)
@@ -265,8 +265,59 @@ long_step['taskFlow']['current']['materials'] *= 5
 capture('hud-long-step', long_step)
 assert previews['hud-long-step']['height'] <= 700
 
+review = copy.deepcopy(base)
+review['taskFlow']['review'] = {'notice': {'id': 'review-synthetic', 'targetId': 'r1',
+    'message': '「联系人」为必填，尚未填写；请核对「在读证明」的上传结果。',
+    'instruction': '「联系人」为必填，尚未填写。',
+    'items': [{'id': 'r1', 'text': '联系人：页面标记必填。'}]}}
+capture('hud-review', review)
+assert window.task_instruction.get_text() == review['taskFlow']['review']['notice']['message']
+assert window.primary_button.get_label() == '定位待核对项'
+assert window.completed_button.get_label() == '暂不提醒'
+assert window.read_button.get_label() == '朗读提醒'
+assert not window.task_materials.get_visible() and not window.reply_scroll.get_visible()
+review_error = copy.deepcopy(review)
+review_error['error'] = review_error['taskFlow']['error'] = '模型指导暂不可用。'
+window.update(review_error)
+assert not window.alert.get_visible(), 'a successful local review must not display an unrelated guidance error'
+review_error['taskFlow']['review']['notice'] = None
+window.update(review_error)
+assert window.alert.get_visible(), 'returning to guidance preserves its unresolved error'
+window.update(review)
+window.calls.clear()
+window.primary_button.clicked()
+assert window.calls[-1] == ('task/review/locate', {'id': 'review-synthetic'})
+window.sent()
+window.completed_button.clicked()
+assert window.calls[-1] == ('task/review/dismiss', {'id': 'review-synthetic'})
+assert not any(c[0] == 'task/progress' for c in window.calls)
+window.sent()
+window.calls.clear()
+window.read_step()
+assert window.calls[-1][0] == 'speech/speak' and window.calls[-1][1]['stepId'] == 'review-synthetic'
+window.tts_id = None
+clear_review = copy.deepcopy(review)
+clear_review['taskFlow']['review']['notice'].update(targetId=None, items=[], message='未发现可检测的必填空项或格式错误。')
+capture('hud-review-clear', clear_review)
+assert window.primary_button.get_label() == '返回步骤' and not window.completed_button.get_visible()
+window.calls.clear()
+window.primary_button.clicked()
+assert window.calls[-1][0] == 'task/review/dismiss'
+window.sent()
+window.update(base)
+assert window.completed_button.get_label() == '下一步' and window.read_button.get_label() == '朗读步骤'
+window.calls.clear()
+window.review_button.clicked()
+assert window.calls[-1] == ('task/review', {})
+window.sent()
+assert window.heatmap_button.get_sensitive()
+window.heatmap_button.clicked()
+assert window.calls[-1] == ('task/heatmap', {})
+window.sent()
+
 idle = {'speech': base['speech']}
 capture('hud-welcome', idle)
+assert not window.heatmap_button.get_sensitive()
 assert not window.badge.get_visible() and not window.status.get_visible()
 assert not window.voice_label.get_visible() and not window.context_row.get_visible()
 assert previews['hud-welcome']['height'] < 240, 'idle view should contain actions and composer only'
@@ -276,4 +327,4 @@ assert max(p['width'] for p in previews.values()) <= 400, previews
 assert max(p['height'] for p in previews.values()) <= 700, previews
 window.closed = True
 window.destroy()
-print(json.dumps({'ok': True, 'checks': ['contextual navigation', 'explicit completion', 'draft preservation', 'clarification priority', 'collapsed Stop', 'stale ASR draft', 'paused Send', 'audio-only Stop', 'stopped task recovery', 'draft edits during Send', 'More menu', 'operation approval', 'long instruction scrolling', 'recording retains compose lease', 'task message routing', 'goal clarification priority', 'answer without next step', 'explain pending choice', 'request answer alongside next step', 'missing page evidence remains visible'], 'previews': previews}, ensure_ascii=False))
+print(json.dumps({'ok': True, 'checks': ['contextual navigation', 'explicit completion', 'draft preservation', 'clarification priority', 'collapsed Stop', 'stale ASR draft', 'paused Send', 'audio-only Stop', 'stopped task recovery', 'draft edits during Send', 'More menu', 'operation approval', 'long instruction scrolling', 'recording retains compose lease', 'task message routing', 'goal clarification priority', 'answer without next step', 'explain pending choice', 'request answer alongside next step', 'missing page evidence remains visible', 'review reuses task card', 'review locate and dismiss never complete', 'review speech identity', 'clear review returns to step', 'on-demand review menu', 'on-demand heatmap menu'], 'previews': previews}, ensure_ascii=False))

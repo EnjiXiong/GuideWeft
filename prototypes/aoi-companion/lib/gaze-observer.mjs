@@ -9,7 +9,7 @@ export const GAZE_FRAME=`() => {
   addEventListener('scroll',change,{passive:true,capture:true});addEventListener('resize',change,{passive:true});
   new MutationObserver(records=>{if(records.some(r=>{
    const nodes=[...r.addedNodes,...r.removedNodes];
-   return !r.target.closest?.('[data-sage-gaze-overlay]')&&!(r.type==='childList'&&nodes.length&&nodes.every(n=>n.nodeType===1&&n.hasAttribute('data-sage-gaze-overlay')));
+   return !r.target.closest?.('[data-sage-gaze-overlay],[data-sage-task-cue],[data-sage-heatmap]')&&!(r.type==='childList'&&nodes.length&&nodes.every(n=>n.nodeType===1&&(n.hasAttribute('data-sage-gaze-overlay')||n.hasAttribute('data-sage-task-cue')||n.hasAttribute('data-sage-heatmap'))));
   }))change();}).observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['style','class','hidden','open']});
  }
  return {url:location.href,epoch:performance.timeOrigin,title:document.title.slice(0,200),
@@ -20,7 +20,7 @@ export const GAZE_FRAME=`() => {
 export function frameIdentity(meta,pageId){
  const hash=v=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
  const frameKey=hash([pageId,meta.url,meta.epoch,meta.width,meta.height,meta.dpr,meta.screenX,meta.screenY,meta.visual]);
- return {pageId,frameKey,layoutKey:hash([frameKey,meta.layout]),width:meta.width,height:meta.height};
+ return {pageId,frameKey,mappingKey:hash([meta.width,meta.height,meta.dpr,meta.screenX,meta.screenY,meta.visual]),layoutKey:hash([frameKey,meta.layout]),width:meta.width,height:meta.height};
 }
 export function calibrationTargetScript(point,owner='sage-test'){
  if(point!==null&&(!Array.isArray(point)||point.length!==2||!point.every(v=>Number.isFinite(v)&&v>=.05&&v<=.95)))throw new Error('Invalid calibration target.');
@@ -32,9 +32,21 @@ export function calibrationTargetScript(point,owner='sage-test'){
   if(!point)return {shown:false};
   const e=document.createElement('div');e.setAttribute('data-sage-gaze-overlay','');e.setAttribute('aria-hidden','true');
   e.style.cssText='position:fixed;pointer-events:none;z-index:2147483647;width:20px;height:20px;border:7px solid white;border-radius:50%;background:#0b7058;box-shadow:0 0 0 3px #0b7058;transform:translate(-50%,-50%);';
-  e.style.left=(point[0]*100)+'%';e.style.top=(point[1]*100)+'%';document.documentElement.append(e);
+  e.style.left=(point[0]*innerWidth)+'px';e.style.top=(point[1]*innerHeight)+'px';document.documentElement.append(e);
   const owned={element:e,owner,timer:setTimeout(()=>{e.remove();if(window[key]===owned)delete window[key];},12000)};window[key]=owned;
-  return {shown:true};
+  return new Promise(resolve=>{
+   let finished=false,first=0,second=0;
+   const done=paint=>{
+    if(finished)return;finished=true;clearTimeout(timeout);cancelAnimationFrame(first);cancelAnimationFrame(second);
+    const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
+    const shown=paint&&window[key]===owned&&e.isConnected&&!document.hidden&&document.hasFocus()
+      &&Math.abs(x-point[0]*innerWidth)<1&&Math.abs(y-point[1]*innerHeight)<1;
+    if(!shown){clearTimeout(owned.timer);e.remove();if(window[key]===owned)delete window[key];}
+    resolve({shown,paintAcknowledged:shown,clock:'two-animation-frame-opportunities'});
+   };
+   const timeout=setTimeout(()=>done(false),1000);
+   first=requestAnimationFrame(()=>{second=requestAnimationFrame(()=>done(true));});
+  });
  }`;
 }
 export function gazePointScript(point,radius){

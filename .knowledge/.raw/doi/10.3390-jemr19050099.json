@@ -1,0 +1,85 @@
+{
+  "title": "Systematic Performance Evaluation of WebGazer Webcam-Based Eye Tracking with Spatial and Angular Error Analysis",
+  "authors": [
+    {
+      "name": "Evgenia Psarra"
+    },
+    {
+      "name": "Vassilios Krassanakis"
+    },
+    {
+      "name": "Anastasios L. Kesidis"
+    }
+  ],
+  "year": 2026,
+  "venue": "Journal of Eye Movement Research",
+  "abstract": "Eye tracking technologies have become increasingly accessible through webcam-based solutions such as WebGazer, enabling large-scale and low-cost experimentation. However, their performance remains sensitive to several experimental and device-related parameters. This study presents a controlled experimental framework developed to systematically evaluate WebGazer under configurable experimental conditions. Within this framework, we design and implement a controlled experimental protocol to investigate the effect of key parameters, including (i) joint calibration/evaluation point-density configuration, (ii) evaluation-point distribution, (iii) target presentation duration, (iv) stimulus color, and (v) stimulus (target) size. WebGazer’s performance is assessed using both device-pixel spatial error metrics and angular error (delta), providing complementary measures of gaze accuracy. Results from 20 participants show that denser point configurations were associated with lower mean spatial error, from 1383 to 1009 device pixels, and lower mean angular error, from 13.556 to 10.322 degrees, within the tested conditions. Across the aggregated condition summaries, the joint point-density configuration showed the widest spatial-error range, whereas target presentation duration showed the widest angular-error range. Taken together, these two factors displayed the clearest descriptive differences, followed by evaluation-point distribution. Pseudo-random layouts were associated with moderately higher errors than fixed layouts. In contrast, visual properties such as color and size showed comparatively smaller and less consistent differences, with stimulus size displaying a non-monotonic pattern. Overall, temporal and calibration-related settings showed the clearest descriptive associations with WebGazer performance, while visual design choices showed smaller differences. This study provides a practical quantitative framework for systematically assessing webcam-based eye tracking systems under realistic usage conditions.",
+  "externalIds": {
+    "DOI": "10.3390/jemr19050099"
+  },
+  "citationStyles": {
+    "bibtex": "@article{verified,\n  title={Systematic Performance Evaluation of WebGazer Webcam-Based Eye Tracking with Spatial and Angular Error Analysis},\n  author={Evgenia Psarra and Vassilios Krassanakis and Anastasios L. Kesidis},\n  year={2026},\n  doi={10.3390/jemr19050099},\n  url={https://doi.org/10.3390/jemr19050099},\n  journal={Journal of Eye Movement Research},\n  volume={19},\n  number={5},\n  pages={99},\n}"
+  },
+  "openAccessPdf": null,
+  "verification": {
+    "source": "paper-search Crossref title lookup; exact DOI match",
+    "endpoint": "https://api.crossref.org/works/10.3390%2Fjemr19050099",
+    "date": "2026-11-03",
+    "crossref": {
+      "title": [
+        "Systematic Performance Evaluation of WebGazer Webcam-Based Eye Tracking with Spatial and Angular Error Analysis"
+      ],
+      "author": [
+        {
+          "given": "Evgenia Psarra",
+          "family": ""
+        },
+        {
+          "given": "Vassilios Krassanakis",
+          "family": ""
+        },
+        {
+          "given": "Anastasios L. Kesidis",
+          "family": ""
+        }
+      ],
+      "published": {
+        "date-parts": [
+          [
+            2026
+          ]
+        ]
+      },
+      "container-title": [
+        "Journal of Eye Movement Research"
+      ],
+      "type": "journal-article",
+      "abstract": "Eye tracking technologies have become increasingly accessible through webcam-based solutions such as WebGazer, enabling large-scale and low-cost experimentation. However, their performance remains sensitive to several experimental and device-related parameters. This study presents a controlled experimental framework developed to systematically evaluate WebGazer under configurable experimental conditions. Within this framework, we design and implement a controlled experimental protocol to investigate the effect of key parameters, including (i) joint calibration/evaluation point-density configuration, (ii) evaluation-point distribution, (iii) target presentation duration, (iv) stimulus color, and (v) stimulus (target) size. WebGazer’s performance is assessed using both device-pixel spatial error metrics and angular error (delta), providing complementary measures of gaze accuracy. Results from 20 participants show that denser point configurations were associated with lower mean spatial error, from 1383 to 1009 device pixels, and lower mean angular error, from 13.556 to 10.322 degrees, within the tested conditions. Across the aggregated condition summaries, the joint point-density configuration showed the widest spatial-error range, whereas target presentation duration showed the widest angular-error range. Taken together, these two factors displayed the clearest descriptive differences, followed by evaluation-point distribution. Pseudo-random layouts were associated with moderately higher errors than fixed layouts. In contrast, visual properties such as color and size showed comparatively smaller and less consistent differences, with stimulus size displaying a non-monotonic pattern. Overall, temporal and calibration-related settings showed the clearest descriptive associations with WebGazer performance, while visual design choices showed smaller differences. This study provides a practical quantitative framework for systematically assessing webcam-based eye tracking systems under realistic usage conditions.",
+      "volume": "19",
+      "issue": "5",
+      "page": "99",
+      "providerRecord": {
+        "paper_id": "10.3390/jemr19050099",
+        "title": "Systematic Performance Evaluation of WebGazer Webcam-Based Eye Tracking with Spatial and Angular Error Analysis",
+        "authors": "Evgenia Psarra; Vassilios Krassanakis; Anastasios L. Kesidis",
+        "abstract": "Eye tracking technologies have become increasingly accessible through webcam-based solutions such as WebGazer, enabling large-scale and low-cost experimentation. However, their performance remains sensitive to several experimental and device-related parameters. This study presents a controlled experimental framework developed to systematically evaluate WebGazer under configurable experimental conditions. Within this framework, we design and implement a controlled experimental protocol to investigate the effect of key parameters, including (i) joint calibration/evaluation point-density configuration, (ii) evaluation-point distribution, (iii) target presentation duration, (iv) stimulus color, and (v) stimulus (target) size. WebGazer’s performance is assessed using both device-pixel spatial error metrics and angular error (delta), providing complementary measures of gaze accuracy. Results from 20 participants show that denser point configurations were associated with lower mean spatial error, from 1383 to 1009 device pixels, and lower mean angular error, from 13.556 to 10.322 degrees, within the tested conditions. Across the aggregated condition summaries, the joint point-density configuration showed the widest spatial-error range, whereas target presentation duration showed the widest angular-error range. Taken together, these two factors displayed the clearest descriptive differences, followed by evaluation-point distribution. Pseudo-random layouts were associated with moderately higher errors than fixed layouts. In contrast, visual properties such as color and size showed comparatively smaller and less consistent differences, with stimulus size displaying a non-monotonic pattern. Overall, temporal and calibration-related settings showed the clearest descriptive associations with WebGazer performance, while visual design choices showed smaller differences. This study provides a practical quantitative framework for systematically assessing webcam-based eye tracking systems under realistic usage conditions.",
+        "doi": "10.3390/jemr19050099",
+        "published_date": "2026-09-07T16:00:00.000Z",
+        "pdf_url": "",
+        "url": "https://doi.org/10.3390/jemr19050099",
+        "source": "crossref",
+        "updated_date": "",
+        "categories": "",
+        "keywords": "",
+        "citation_count": 0,
+        "references": "",
+        "journal": "Journal of Eye Movement Research",
+        "volume": "19",
+        "issue": "5",
+        "pages": "99",
+        "year": 2026,
+        "extra": "{\"publisher\":\"MDPI AG\",\"type\":\"journal-article\",\"issn\":[\"1995-8692\"],\"isbn\":[],\"subjects\":[]}"
+      }
+    }
+  }
+}

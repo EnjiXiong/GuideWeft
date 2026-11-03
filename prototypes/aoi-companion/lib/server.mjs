@@ -76,10 +76,15 @@ export async function startServer({ controller, executor, browser, vision, taskF
         finally{res.off('close',disconnected);}
       }
       if(['/api/task/start','/api/task/stop','/api/task/reset','/api/task/progress','/api/task/open',
-        '/api/task/refresh','/api/task/message','/api/goal','/api/execution/start','/api/execution/stop','/api/desktop/close'].includes(path)
+        '/api/task/refresh','/api/task/message','/api/task/review','/api/task/review/dismiss','/api/goal','/api/execution/start','/api/execution/stop','/api/desktop/close'].includes(path)
         ||(path==='/api/pause'&&body.paused===true))speech?.stop();
       if(path==='/api/task/start'&&taskFlow)return send(200,await taskFlow.start(body));
       if(path==='/api/task/message'&&taskFlow)return send(200,await taskFlow.message(body));
+      if(path==='/api/task/heatmap'&&taskFlow)return send(200,await taskFlow.heatmap());
+      if(path==='/api/task/review'&&taskFlow)return send(200,await taskFlow.review(body));
+      if(path==='/api/task/review/locate'&&taskFlow)return send(200,await taskFlow.reviewLocate(body));
+      if(path==='/api/task/review/dismiss'&&taskFlow)return send(200,await taskFlow.reviewDismiss(body));
+      if(path==='/api/task/shortcut'&&taskFlow)return send(200,await taskFlow.shortcut(body,()=>speech?.stop()));
       if(path==='/api/task/refresh'&&taskFlow)return send(200,await taskFlow.refresh(body.question));
       if(path==='/api/task/locate'&&taskFlow)return send(200,await taskFlow.locate(body));
       if(path==='/api/task/open'&&taskFlow)return send(200,await taskFlow.open(body));
@@ -96,6 +101,8 @@ export async function startServer({ controller, executor, browser, vision, taskF
       if(path==='/api/vision/context' && vision)return send(200,await vision.context(body));
       if(path==='/api/vision/calibration' && vision)return send(200,await vision.calibrate(body));
       if(path==='/api/vision/target' && vision)return send(200,await vision.target(body));
+      if(path==='/api/vision/coverage/calibration' && vision)return send(200,await vision.calibrateCoverage(body));
+      if(path==='/api/vision/coverage/sample' && vision)return send(200,await vision.coverageSample(body));
       if(path==='/api/vision/sample' && vision)return send(200,await vision.sample(body));
       if (path === "/api/browser/open" && browser) return send(200, await browser.open(body));
       if (path === "/api/browser/overview" && browser) return send(200, await browser.overview());

@@ -1,8 +1,20 @@
 # Next development tasks
 
-Updated 2 November 2026. Follow the [task-completion decision](decisions/2026-11-01-task-completion.md) and the revised four GitHub issues. Correct task completion time and effort are the main outcome.
+Updated 4 November 2026. Follow the [task-completion decision](decisions/2026-11-01-task-completion.md) and the revised four GitHub issues. Correct task completion time and effort are the main outcome.
 
 ## Current increment
+
+The 0.17.0 [publication](releases/0.17.0.md) includes all 0.15–0.16.1 source and aggregate experiment records. [Window-local Enter/R commands](decisions/2026-11-04-keyboard-flow.md) and the reduced menu provide direct completion/re-guidance access; their software checks are recorded separately from human efficiency. Existing open research questions below are a status inventory, not an instruction to start another development phase.
+
+The user's latest [attention-coverage decision](decisions/2026-11-03-attention-heatmap.md) sets the next Vision objective: a retrospective heatmap over meaningful content regions, combined with actual supported filling/completion evidence. Useful region coverage and reduced omission/reminder burden are the acceptance criteria; precise per-frame pointing is not required.
+
+The 0.15.0 increment already provides camera-free supported-form checks, local review requests and concise task-card reminders. See [design](decisions/2026-11-03-task-review.md) and [verification](../prototypes/aoi-companion/verification/TASK_REVIEW.md). These checks remain independent of gaze.
+
+The [software input audit](../prototypes/aoi-companion/verification/VISION_INPUT_AUDIT.md) corrected verified preprocessing/timing/coordinate discrepancies. The [corrected-input human retest](../prototypes/aoi-companion/verification/VISION_INPUT_LIVE.md) completed, with all three diagnostic branches failing the old provisional point-localization gate. Preserve those measurements. They do not evaluate whether an accumulated heatmap combined with form evidence is useful. Do not request another unchanged green-dot run or make personal neural adaptation a prerequisite for this new use case.
+
+Desktop 0.16.0 now implements the aggregate coverage path, content/scroll binding, on-demand heatmap and joint review policy. Synthetic attended/skipped/unknown cases, browser DOM, GTK and installed media-lifecycle checks passed; see [verification and the prepared content-level task check](../prototypes/aoi-companion/verification/ATTENTION_HEATMAP.md). The [first live region check](../prototypes/aoi-companion/verification/ATTENTION_REGION_LIVE.md) did not distinguish reviewed left/right sections from the unreviewed middle. The intended all-reviewed control was not completed. Desktop 0.16.1 now suppresses unsupported gaze-only suggestions while retaining measured heat. Next audit vertical mapping and serial browser-read latency before requesting more user time; future runs should end on participant-confirmed completion, not an assumed 30-second completion. Keep the current point-attribution gate separate. Required unfilled items still prompt from page evidence; filled but weakly covered content can at most invite an optional review. Missing gaze remains unknown and never blocks the task.
+
+Remaining Vision work includes independent requirement applicability review; unsupported widgets/frames when needed; region coverage and false-coverage checks; setup/reuse/geometry changes; and a balanced A/B/C task study (existing SAGE / page checks / same checks plus optional gaze coverage and heatmap). Count setup, waiting, false reminders and rework. Weight/output verification or adaptation becomes a conditional diagnostic if region-level utility is insufficient.
 
 The 0.14.0 native increment removes standing UI explanations and adds window-local Space hold-to-talk without automatic Send. See [verification](../prototypes/aoi-companion/verification/HOLD_SPEECH.md) and [ordered speech priorities](decisions/minimal-ui-hold-speech.md#next-speech-work).
 
@@ -53,8 +65,8 @@ The [completed controlled task experiment](../experiments/planning-control-20261
 
 ## Optional camera and model work
 
-- Preserve WebEyeTrack and pointer/manual input. Measure actual camera preprocessing, frame rate, calibration and held-out AOI accuracy now that camera access is verified.
-- Explore gaze/facial-motion signals only with consent and task/self-report comparison. They are not emotion or intention ground truth.
+- Preserve WebEyeTrack and pointer/manual input. Evaluate aggregate content-region coverage, false coverage, throughput and setup burden for the declared heatmap use case; retain point-error diagnostics without treating their provisional gate as product acceptance.
+- Keep camera data optional and local. Attention coverage does not establish understanding, emotion or intention; facial-motion classification is outside this increment.
 - Keep DeepSeek API and conservative local routing as the baseline. The pinned VLX-Seek NF4 deployment is an evaluated optional visual selector, with measured latency, accuracy and hardware requirements in the report. Independent planning has now been tested separately and remains a reliability gap; further studies should use independently reviewed tasks and an appropriate general VLM.
 
 Live forms remain preview-only: no saving/submission, unknown/default values preserved. Financial actions remain human-operated. Keep private guides, raw participant records, runtime endpoints and credentials outside Git.

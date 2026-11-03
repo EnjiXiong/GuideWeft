@@ -10,6 +10,7 @@ def presentation(state, *, sending=False, voice_phase='idle', execution_view=Fal
     turn = task.get('turn') or {}
     turn_held = turn.get('phase') in ('interpreting', 'needs_clarification', 'error')
     question = (state.get('userState') or {}).get('pending')
+    review = (task.get('review') or {}).get('notice') if not turn_held and not question and not execution_view and not task.get('stopped') else None
     # An answer to an explicit turn can coexist with a next step. In particular,
     # missing page evidence must not disappear behind an otherwise valid action.
     reply = (state.get('reply') or '').strip()
@@ -28,6 +29,8 @@ def presentation(state, *, sending=False, voice_phase='idle', execution_view=Fal
         primary, label = None, ''
     elif task.get('active') and task.get('stopped'):
         primary, label = 'refresh', '继续当前任务'
+    elif review:
+        primary, label = ('review-locate', '定位待核对项') if review.get('targetId') else ('review-dismiss', '返回步骤')
     elif task.get('active'):
         target = next((r for r in step.get('references', []) if r.get('id') == step.get('targetId')), {})
         if target.get('kind') == 'link':
@@ -58,6 +61,8 @@ def presentation(state, *, sending=False, voice_phase='idle', execution_view=Fal
         badge = '已停止指导'
     elif task.get('error') or state.get('error'):
         badge = '需要查看'
+    elif review:
+        badge = '待核对' if review.get('items') else '检查结果'
     elif step.get('status') == 'blocked':
         badge = '这步受阻'
     else:
@@ -66,9 +71,10 @@ def presentation(state, *, sending=False, voice_phase='idle', execution_view=Fal
         'primary': primary, 'primary_label': label,
         'primary_enabled': (not working and voice_phase == 'idle') if paused else enabled,
         'task_card': bool(task.get('active')) and (not question or turn_held) and not execution_view,
-        'reply': bool((question and not turn_held) or execution_view or task_reply or (not task.get('active') and state.get('reply'))),
+        'reply': bool((question and not turn_held) or execution_view or (task_reply and not review) or (not task.get('active') and state.get('reply'))),
         'welcome': not task.get('active') and not question and not execution_view and not state.get('reply'),
-        'complete': bool(task.get('active') and step) and not task.get('stopped') and not turn_held and not question and not execution_view,
+        'complete': bool(review.get('targetId')) if review else bool(task.get('active') and step) and not task.get('stopped') and not turn_held and not question and not execution_view,
+        'review': bool(review),
         'complete_enabled': enabled,
         'send_enabled': enabled,
         'stop': bool(working or voice_busy or (task.get('active') and not task.get('stopped')) or execution.get('pending')),

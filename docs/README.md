@@ -1,3 +1,9 @@
+> **0.17.0 publication:** [Release record](releases/0.17.0.md) publishes the full 0.15–0.16.1 implementation and experiment record, together with [window-local task keys](decisions/2026-11-04-keyboard-flow.md) and [verification](../prototypes/aoi-companion/verification/KEYBOARD.md). Historical records retain their observation date and tested build.
+
+> **4 November live check:** [Region results and 0.16.1 anti-nuisance safeguard](../prototypes/aoi-companion/verification/ATTENTION_REGION_LIVE.md). Mapping utility remains unresolved; all-reviewed control not completed.
+
+> **4 November:** [Region heatmap implementation and verification](../prototypes/aoi-companion/verification/ATTENTION_HEATMAP.md) follows the [revised acceptance decision](decisions/2026-11-03-attention-heatmap.md). Human region utility remains open.
+
 # SAGE documentation
 
 English is the default language for repository documentation. Start with the detailed English specification, then read the scope update to distinguish the proposed course product from the current prototype.
@@ -6,6 +12,9 @@ English is the default language for repository documentation. Start with the det
 
 | Document | Purpose |
 |---|---|
+| [Paired human gaze diagnostic](../prototypes/aoi-companion/verification/VISION_PAIRED_LIVE.md) | One frozen paired acquisition; all three variants failed, with full aggregate results and limits. |
+| [Calibration diagnosis](../prototypes/aoi-companion/verification/VISION_DIAGNOSTICS.md) | Camera-free sampling/filter/mapping checks, installed fixes and the frozen next human diagnostic. |
+| [Task review and optional gaze](decisions/2026-11-03-task-review.md) | Desktop 0.15.0: supported form-state checks, quiet review policy and optional passive gaze. |
 | [Task-completion direction](decisions/2026-11-01-task-completion.md) | Efficiency-first scope and the published 0.8.0 task-flow checkpoint. |
 | [Minimal UI and Space recording](decisions/minimal-ui-hold-speech.md) | Desktop 0.14.0: remove standing tutorials, hold-to-talk lifecycle, focused-window scope and speech priorities. |
 | [Speech hardware checkpoint](decisions/2026-11-02-speech-hardware.md) | Desktop 0.13.0: physical device access, scripted dictation, standby wake-up, review cues and output timing limits. |
@@ -36,7 +45,7 @@ The [next-stage priorities](NEXT_STEPS.md) describe the recommended sequence and
 
 ## Workstream checklists
 
-- [Vision: webcam attention and page AOIs](https://github.com/EnjiXiong/sage/issues/1)
+- [Vision/AOI: task omission checks and timely reminders](https://github.com/EnjiXiong/sage/issues/1)
 - [Speech: input, playback and interruption](https://github.com/EnjiXiong/sage/issues/2)
 - [LLM: grounded guidance and delegated browser control](https://github.com/EnjiXiong/sage/issues/3)
 - [Intention: help policy and progress](https://github.com/EnjiXiong/sage/issues/4)

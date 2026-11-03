@@ -1,0 +1,20 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>SAGE 表单复查测试</title>
+<style>body{font:18px sans-serif;margin:48px;max-width:760px}fieldset{padding:20px;margin:24px 0}label{display:block;margin:16px 0}input,select{font:inherit}button{padding:8px}.later{margin-top:1000px}</style>
+<nav><form><input aria-label="站内搜索" required></form></nav>
+<main><h1>虚构项目申请</h1><p>仅用于功能测试，不会提交。</p>
+<form id="application" onsubmit="event.preventDefault()">
+<fieldset><legend>联系信息</legend>
+<label for="name">联系人</label><input id="name" required>
+<label for="email">邮箱</label><input id="email" type="email" value="PRIVATE_SYNTHETIC_VALUE">
+<label for="optional">备注</label><input id="optional">
+<label for="secret">API key</label><input id="secret" required value="PRIVATE_CREDENTIAL_PLACEHOLDER">
+<label for="readonly">只读编号</label><input id="readonly" required readonly>
+<fieldset disabled><label for="disabled">停用字段</label><input id="disabled" required></fieldset>
+</fieldset>
+<fieldset><legend>材料</legend><label for="attachment">在读证明</label><input id="attachment" type="file" required></fieldset>
+<fieldset><legend>用途</legend><label><input type="radio" name="purpose" id="course" required>课程</label><label><input type="radio" name="purpose" id="research">研究</label></fieldset>
+<label><input id="agreement" type="checkbox" required>确认信息</label>
+<label for="custom">自定义项目</label><div id="custom" role="combobox" aria-label="自定义项目" tabindex="0"></div>
+<button type="button" id="leave">查看说明</button>
+<div class="later"><label for="later">其他必填项</label><input id="later" required></div>
+</form></main></html>

@@ -1,3 +1,11 @@
+> **2026-11-04 / 0.17.0：** 点击 SAGE 标题或用 Tab 将焦点移到标题后，Enter 确认完成并继续，R 重新指引。文字输入、按钮、菜单和对话框保留原有键盘行为；网页中不拦截按键。「更多」优先显示三项常用操作，其余收进「设置与工具」。[设计](../../docs/decisions/2026-11-04-keyboard-flow.md) · [验证](verification/KEYBOARD.md) · [发布记录](../../docs/releases/0.17.0.md)。
+
+> **台式机 0.16.1：** 真人区域检查未区分核对过的左右内容与未核对的中间内容；完整核对对照未完成。已增加防打扰保护：没有持续的内容区记录时，不生成注视复查建议；保留原始热图。页面漏填检查通过。详见[记录与限制](verification/ATTENTION_REGION_LIVE.md)。
+
+> **台式机 0.16.0：** 按需区域关注热图（更多 → 关注热图），结合实际填写状态进行可选复查。六点位置设置与旧的点位验收分开；不新增模型调用。该里程碑的软件检查通过；后续真人区域结果见上方记录。详见[验证与范围](verification/ATTENTION_HEATMAP.md)。
+
+> **台式机 0.15.0：** 支持标准表单的必填空项、校验错误和附件选择检查，复用现有任务卡显示复查结果。输入／说“帮我检查一下”，或在“···”选择“检查遗漏”。注视仅可选地辅助待复查项排序，不要求眼动指令，也不新增检查模型调用。详见[设计](../../docs/decisions/2026-11-03-task-review.md)与[验证](verification/TASK_REVIEW.md)。
+
 > **台式机 0.14.0：** 移除空闲标语、欢迎段落和常驻操作说明。SAGE 窗口内、非文字编辑时，按住 Space 录音，松开转写；文字仍需确认发送。详见[设计](../../docs/decisions/minimal-ui-hold-speech.md)与[验证](verification/HOLD_SPEECH.md)。
 
 > **台式机 0.13.0：** 已检查摄像头麦克风、耳机输出和摄像头访问，完成三句真人转写。主动录音时预唤醒官方识别模型，显示实际输入设备，处理静音与超时，并提示核对混合术语；不新增按钮，也不自动改写转写。详见[设计](../../docs/decisions/2026-11-02-speech-hardware.md)与[验证](verification/SPEECH_HARDWARE.md)。
@@ -8,7 +16,7 @@
 
 > **2026-11-01 / 台式机 0.10.0：** 默认显示可拖动悬浮条，展开后显示当前步骤和随场景变化的主要操作；录音常驻，次要操作放在“···”。详见[界面决策](../../docs/decisions/2026-11-01-task-hud.md)及[验证](verification/HUD.md)。0.10.0 代码和文档同步发布。以下段落保留历史状态。
 
-> 历史里程碑：Ubuntu 0.7.0，已接入 WebEyeTrack 的模型、状态控制与页面坐标校验；默认仍使用鼠标模拟关注，当时真人眼动精度尚未验证。摄像头现已可访问，校准和精度测试仍待完成。安装以英文 README 为准；下文保留早期 Windows 版本说明。
+> 历史里程碑：Ubuntu 0.7.0，已接入 WebEyeTrack 的模型、状态控制与页面坐标校验；默认仍使用鼠标模拟关注，当时真人眼动精度尚未验证。摄像头现已可访问；真人点位诊断与区域核对结果见[最新记录](verification/ATTENTION_REGION_LIVE.md)。安装以英文 README 为准；下文保留早期 Windows 版本说明。
 
 > **2026-11-01 / 台式机 0.9.0：** 已接入官方本地语音识别与可打断的简短在线 TTS。点击“录音”，说完点“完成录音”，检查文字后“发送”；“朗读当前步骤”播报当前建议，“停止语音”或开始新录音可打断。详见[语音说明](../../docs/decisions/2026-11-01-speech.md)与[验证记录](verification/SPEECH.md)。下文的 0.8.0 等记录保留历史状态。
 
@@ -89,3 +97,6 @@ node scripts/manage-plugin.mjs remove
 桥接只监听回环地址，每次启动生成新口令。Harness 内按钮使用宿主已有认证 RPC，不把桥接口令或 API key 交给前端组件。
 
 形象来自 [YunYueSama](https://github.com/YunYueSama/codex-deepseek-pet)，固定版本 `7661c8b304c5400701f91da01b1a643a207331de`。原图字节未修改，只做运行时选帧、缩放和翻转。完整许可及第三方参考说明保留在 `assets/UPSTREAM-LICENSE.txt` 和 `assets/UPSTREAM-ASSET-LICENSE.md`。
+
+
+视觉输入预处理与时序、坐标修复见[软件检查记录](verification/VISION_INPUT_AUDIT.md)。离线对照通过；修正后的[真人复测](verification/VISION_INPUT_LIVE.md)未通过旧的点位定位门槛。独立的区域热图路径已接入，但[真人区域记录](verification/ATTENTION_REGION_LIVE.md)未区分已核对和跳过的内容；它不意味着点位定位 已通过验证。

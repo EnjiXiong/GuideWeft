@@ -1,0 +1,85 @@
+{
+  "title": "Learning-by-Synthesis for Appearance-Based 3D Gaze Estimation",
+  "authors": [
+    {
+      "name": "Yusuke Sugano"
+    },
+    {
+      "name": "Yasuyuki Matsushita"
+    },
+    {
+      "name": "Yoichi Sato"
+    }
+  ],
+  "year": 2014,
+  "venue": "2014 IEEE Conference on Computer Vision and Pattern Recognition",
+  "abstract": "",
+  "externalIds": {
+    "DOI": "10.1109/CVPR.2014.235"
+  },
+  "citationStyles": {
+    "bibtex": "@inproceedings{verified,\n  title={Learning-by-Synthesis for Appearance-Based 3D Gaze Estimation},\n  author={Yusuke Sugano and Yasuyuki Matsushita and Yoichi Sato},\n  year={2014},\n  doi={10.1109/CVPR.2014.235},\n  url={https://doi.org/10.1109/CVPR.2014.235},\n  booktitle={2014 IEEE Conference on Computer Vision and Pattern Recognition},\n  pages={1821-1828},\n}"
+  },
+  "openAccessPdf": null,
+  "verification": {
+    "source": "paper-search Crossref title lookup; exact DOI match",
+    "endpoint": "https://api.crossref.org/works/10.1109%2FCVPR.2014.235",
+    "date": "2026-11-03",
+    "crossref": {
+      "title": [
+        "Learning-by-Synthesis for Appearance-Based 3D Gaze Estimation"
+      ],
+      "author": [
+        {
+          "given": "Yusuke Sugano",
+          "family": ""
+        },
+        {
+          "given": "Yasuyuki Matsushita",
+          "family": ""
+        },
+        {
+          "given": "Yoichi Sato",
+          "family": ""
+        }
+      ],
+      "published": {
+        "date-parts": [
+          [
+            2014
+          ]
+        ]
+      },
+      "container-title": [
+        "2014 IEEE Conference on Computer Vision and Pattern Recognition"
+      ],
+      "type": "proceedings-article",
+      "abstract": "",
+      "volume": "",
+      "issue": "",
+      "page": "1821-1828",
+      "providerRecord": {
+        "paper_id": "10.1109/cvpr.2014.235",
+        "title": "Learning-by-Synthesis for Appearance-Based 3D Gaze Estimation",
+        "authors": "Yusuke Sugano; Yasuyuki Matsushita; Yoichi Sato",
+        "abstract": "",
+        "doi": "10.1109/cvpr.2014.235",
+        "published_date": "2014-05-31T16:00:00.000Z",
+        "pdf_url": "",
+        "url": "https://doi.org/10.1109/cvpr.2014.235",
+        "source": "crossref",
+        "updated_date": "",
+        "categories": "",
+        "keywords": "",
+        "citation_count": 325,
+        "references": "",
+        "journal": "2014 IEEE Conference on Computer Vision and Pattern Recognition",
+        "volume": "",
+        "issue": "",
+        "pages": "1821-1828",
+        "year": 2014,
+        "extra": "{\"publisher\":\"IEEE\",\"type\":\"proceedings-article\",\"issn\":[],\"isbn\":[],\"subjects\":[]}"
+      }
+    }
+  }
+}

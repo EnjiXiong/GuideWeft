@@ -2,6 +2,7 @@ import {randomUUID,createHash} from 'node:crypto';
 import {InputError,validateQuestion} from './attention.mjs';
 import {validateTaskIntent,isExplicitStop} from './task-intent.mjs';
 import {localTaskIntent} from './task-router.mjs';
+import {createTaskReview,isReviewRequest} from './task-review.mjs';
 
 export function parseGuide(value={}) {
   if (!value || typeof value!=='object' || Array.isArray(value)) throw new InputError('指南格式无效。');
@@ -27,15 +28,17 @@ export function parseGuide(value={}) {
 
 // Task guidance has no form-writing capability. Step completion is always attributed.
 export function createTaskFlow({controller,browser,executor,interpret,intervalMs=1500,intentTimeoutMs=25000,
-  localRouting=true,refreshReuseMs=30000,now=Date.now,modelStats=()=>null}) {
+  localRouting=true,refreshReuseMs=30000,now=Date.now,modelStats=()=>null,speechState=()=>({})}) {
   let active=false, id='', revision=0, guide=parseGuide(), current=null, completed=[], materials=[], busy=false, note='', error='';
   let operationAbort=null,ticking=false;
   let turn={phase:'idle',action:null,question:'',notice:''}, pendingChange=null, guidanceTurn=null;
   let reusable=null;
   const turnHeld=()=>['interpreting','needs_clarification','error'].includes(turn.phase);
+  const review=createTaskReview({now});let reviewWork=null;
   let generation=0, seen=null, pageKey='', pendingPage='', timer, cancelled=false, dismissed=false;
   const state=()=>{sync();return structuredClone({active,id,revision,busy,stopped:cancelled,turn,current,completed,materials,note,error,
-    guideTitle:guide.title,guideText:guide.text,goal:active?controller.state().goal:'',dismissed,modelCalls:modelStats()});};
+    guideTitle:guide.title,guideText:guide.text,goal:active?controller.state().goal:'',dismissed,modelCalls:modelStats(),
+    review:active&&!cancelled&&!turnHeld()&&!controller.state().paused&&!controller.state().userState.pending?review.state():null});};
   function fingerprint() {
     const c=controller.state(),a=c.attention;
     return createHash('sha256').update(JSON.stringify({page:a?.page,region:a?.region,goal:c.goal,
@@ -73,12 +76,40 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
     if(!active||!current||value.stepId!==current.id)throw new InputError('步骤已经变化，请使用当前任务卡。','STALE_STEP',409);
   }
   async function clearCue(){await browser.clearTaskCue?.().catch(()=>{});}
+  async function checkReview(explicit=false){
+    if(!browser.reviewPage)return state();
+    if(reviewWork){await reviewWork;if(!explicit)return state();}
+    if(!active||cancelled||turnHeld()||controller.state().paused)return state();
+    const before=controller.state();
+    if(explicit){available();if(before.userState.pending)throw new InputError('请先处理当前问题，再检查表单。');}
+    const ticket=generation,old=review.state().notice?.id;
+    reviewWork=(async()=>{
+      try{
+        const snapshot=await browser.reviewPage({targetId:current?.targetId,pageId:current?.pageId});
+        if(ticket!==generation||!active||cancelled)return;
+        review.update(snapshot);
+        const c=controller.state(),s=speechState();
+        const quiet=busy||executor?.state().busy||(c.composing&&!explicit)||c.userState.pending||c.phase==='thinking'
+          ||s.busy||s.recording||['playing','synthesizing'].includes(s.tts?.phase);
+        const notice=review.select({explicit,quiet,requirements:materials});
+        if(old&&old!==review.state().notice?.id)await clearCue();
+        if(notice){
+          if(explicit){turn={phase:'resolved',action:'review',question:'',notice:'',route:'local_review'};revision++;}
+          await clearCue();
+          const target=review.target(notice.id);
+          if(target&&!quiet)await browser.reviewCue(target,false).catch(()=>{});
+        }
+      }catch(e){if(ticket!==generation)return;review.invalidate();await clearCue();if(explicit)throw new InputError('当前页面无法检查，请稍后重试。','REVIEW_UNAVAILABLE',409);}
+    })();
+    try{await reviewWork;}finally{reviewWork=null;}
+    return state();
+  }
   async function refresh(question='',automatic=false,userTurn=null) {
     available();
     if(turnHeld())throw new InputError('请先说明这次要如何调整目标，或停止后继续原任务。','TASK_INTENT_PENDING',409);
     if(!active)throw new InputError('请先开始一个任务。');
     if(controller.state().userState.pending&&userTurn!=='answer_only')throw new InputError('请先回答或暂缓当前问题。');
-    const previous=current,wasStopped=cancelled;
+    review.invalidate();const previous=current,wasStopped=cancelled;
     current=null;seen=controller.state().guidance;busy=true; error='';cancelled=false;operationAbort=new AbortController();const ticket=++generation;
     try{
       await clearCue();await browser.overview();
@@ -113,12 +144,13 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
     ticking=true;
     try{
       const page=await browser.taskPage();if(!active||busy||cancelled)return;
-      if(page.key!==pageKey){pendingPage=page.key;current=null;await clearCue();note='页面已变化，等待合适时机更新当前步骤。';}
+      if(page.key!==pageKey){review.reset({keepCoverage:true});void browser.clearHeatmap?.();pendingPage=page.key;current=null;await clearCue();note='页面已变化，等待合适时机更新当前步骤。';}
       const c=controller.state();
       if(pendingPage&&!c.composing&&!c.userState.pending&&!c.userState.automaticHeld&&c.phase!=='thinking'){
         // One attempt per page transition; failures require a deliberate refresh.
         pageKey=pendingPage;pendingPage='';await refresh('',true);
       }
+      if(!pendingPage&&!busy&&!turnHeld())await checkReview();
     }catch{}finally{ticking=false;}
   }
   if(intervalMs){timer=setInterval(()=>void tick(),intervalMs);timer.unref?.();}
@@ -132,7 +164,7 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
       let url;try{url=new URL(value.url);}catch{throw new InputError('请填写网站地址。');}
       if(!['http:','https:'].includes(url.protocol)||url.username||url.password)throw new InputError('只支持普通 HTTP/HTTPS 网页地址。');
       const nextGuide=parseGuide(value.guide);
-      this.stop();
+      this.stop();review.reset();
       id=randomUUID();active=true;guide=nextGuide;completed=[];materials=[];current=null;seen=null;note='正在打开任务页面。';error='';
       controller.goal(goal);controller.helpMode('steps');controller.automatic(false);controller.compose(false);controller.taskMode?.(true);
       busy=true;const ticket=++generation;cancelled=false;operationAbort=new AbortController();
@@ -142,6 +174,20 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
       return refresh();
     },
     refresh,
+    async shortcut(value={},beforeDispatch=()=>{}) {
+      sync();available();
+      if(!['next','refresh'].includes(value.action))throw new InputError('快捷操作无效。');
+      if(!active||value.taskId!==id||value.revision!==revision||value.stepId!==(current?.id??null)
+          ||value.stopped!==cancelled)throw new InputError('任务已变化，请查看当前步骤后重试。','STALE_TASK',409);
+      const c=controller.state(),s=speechState();
+      if(turnHeld()||c.userState.pending||c.phase==='thinking'||executor?.state().pending||s.busy||s.recording)
+        throw new InputError('请先处理当前问题或操作。','TASK_HELD',409);
+      if(value.action==='next'&&(!current||cancelled||review.state().notice))
+        throw new InputError('请先查看当前步骤或核对提醒。','TASK_HELD',409);
+      // Identity and interruption guards run before stopping TTS or changing progress.
+      beforeDispatch();
+      return value.action==='next'?this.progress({stepId:current.id,status:'completed'}):refresh();
+    },
     async message(value={}) {
       sync();
       if(!active||value.taskId!==id||value.revision!==revision)
@@ -152,6 +198,8 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
       available();
       const pending=controller.state().userState.pending;
       if((value.questionId??null)!==(pending?.id??null))throw new InputError('当前问题已变化，请重新查看。','STALE_CLARIFICATION',409);
+      if(!pendingChange&&isReviewRequest(text))return checkReview(true);
+      review.invalidate();
       const userBefore=controller.state().userState,facts=userBefore.facts;
       const input={text,goal:controller.state().goal,pendingQuestion:pending,pendingChange,facts};
       const local=localRouting?localTaskIntent(input):null;
@@ -194,6 +242,7 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
       pendingChange=null;
       if(plan.action==='stop') {this.stop();turn.action='stop';turn.notice='已停止指导，任务仍保留。';return state();}
       if(plan.action==='replace_goal') {
+        review.reset();
         // The interpreter may select only literal user text. Invalidate all old
         // task identities, answers and derived progress before fresh guidance.
         id=randomUUID();completed=[];materials=[];current=null;seen=null;pendingPage='';revision++;
@@ -202,6 +251,7 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
         return refresh(text,false,'replace_goal');
       }
       if(['edit_fact','delete_fact'].includes(plan.action)) {
+        review.reset();
         const user=controller.state().userState;
         if(user.revision!==userBefore.revision||!user.facts.some(f=>f.id===plan.factId))
           throw new InputError('任务信息已经变化，请重新发送。','STALE_PROGRESS',409);
@@ -251,9 +301,34 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
       current={...current,status:value.status,origin:'user'};revision++;await clearCue();return state();
     },
     async dismiss(){dismissed=true;await clearCue();return state();},
-    stop(){reusable=null;guidanceTurn=null;operationAbort?.abort();generation++;busy=false;cancelled=true;pendingChange=null;turn={phase:'cancelled',action:null,question:'',notice:''};note='已停止提示；任务和指南仍保留，可主动刷新继续。';controller.cancelGuidance?.();void clearCue();return state();},
+    review:()=>checkReview(true),
+    async reviewLocate(value){available();const target=review.target(value.id);if(!target||cancelled)throw new InputError('检查结果已变化，请重新检查。','STALE_REVIEW',409);return browser.reviewCue(target,true);},
+    async reviewDismiss(value){review.dismiss(value.id);await clearCue();return state();},
+    async heatmap(){
+      available();if(!active||cancelled||turnHeld())throw new InputError('先开始或继续一个任务。');
+      const ticket=generation;
+      const snapshot=await browser.reviewPage({targetId:current?.targetId,pageId:current?.pageId});
+      if(ticket!==generation||cancelled)throw new InputError('任务已改变。');
+      review.update(snapshot);const regions=review.state().attention.regions;
+      if(!regions.length)throw new InputError('当前页面尚无可绘制的表单区域。');
+      return browser.reviewHeatmap(regions,()=>ticket===generation&&!cancelled&&!controller.state().paused);
+    },
+    async observeCoverage(target,point,capturedAt,stillCurrent=()=>true){
+      const ticket=generation;
+      const snapshot=await browser.reviewPage({targetId:current?.targetId,pageId:current?.pageId});
+      if(ticket!==generation||cancelled||!active||turnHeld())return false;
+      review.update(snapshot);
+      const frame=await browser.reviewGaze?.(target);
+      if(ticket!==generation||cancelled||!frame||!stillCurrent())return false;
+      return review.coverage({...frame,point,capturedAt});
+    },
+    clearCoverage:()=>review.clearCoverage(),
+    reviewActive:()=>active&&!cancelled&&!turnHeld(),
+    async observeGaze(target,point,radius,capturedAt){const ticket=generation;const frame=await browser.reviewGaze?.(target);if(ticket!==generation||!frame||cancelled)return false;return review.gaze({...frame,point,radius,capturedAt});},
+    reviewSignalLost:()=>review.signalLost(),
+    stop(){void browser.clearHeatmap?.();review.invalidate();review.signalLost();reusable=null;guidanceTurn=null;operationAbort?.abort();generation++;busy=false;cancelled=true;pendingChange=null;turn={phase:'cancelled',action:null,question:'',notice:''};note='已停止提示；任务和指南仍保留，可主动刷新继续。';controller.cancelGuidance?.();void clearCue();return state();},
     invalidate(){this.stop();current=null;completed=[];materials=[];seen=controller.state().guidance;revision++;return state();},
-    reset(){this.stop();active=false;guide=parseGuide();current=null;completed=[];materials=[];seen=null;pageKey='';pendingPage='';controller.taskMode?.(false);revision++;return state();},
+    reset(){this.stop();review.reset();active=false;guide=parseGuide();current=null;completed=[];materials=[];seen=null;pageKey='';pendingPage='';error='';note='';controller.taskMode?.(false);revision++;return state();},
     close(){clearInterval(timer);this.reset();},
     tick,
   };

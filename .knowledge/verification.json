@@ -1,0 +1,114 @@
+{
+  "date": "2026-11-03",
+  "semanticScholar": "Requested batch; provider returned rate limit. Verified via arXiv MCP export and Crossref instead.",
+  "references": [
+    {
+      "key": "davalos_2025_webeyetrack",
+      "id": "2508.19544",
+      "type": "arxiv",
+      "title": "WEBEYETRACK: Scalable Eye-Tracking for the Browser via On-Device Few-Shot Personalization."
+    },
+    {
+      "key": "park_2019_few",
+      "id": "1905.01941",
+      "type": "arxiv",
+      "title": "Few-Shot Adaptive Gaze Estimation."
+    },
+    {
+      "key": "zhang_2015_appearance",
+      "id": "1504.02863",
+      "type": "arxiv",
+      "title": "Appearance-Based Gaze Estimation in the Wild."
+    },
+    {
+      "key": "zhang_2020_eth",
+      "id": "2007.15837",
+      "type": "arxiv",
+      "title": "ETH-XGaze: A Large Scale Dataset for Gaze Estimation under Extreme Head Pose and Gaze Variation."
+    },
+    {
+      "key": "krafka_2016_eye",
+      "id": "1606.05814",
+      "type": "arxiv",
+      "title": "Eye Tracking for Everyone."
+    },
+    {
+      "key": "zhang_2016_it",
+      "id": "1611.08860",
+      "type": "arxiv",
+      "title": "It's Written All Over Your Face: Full-Face Appearance-Based Gaze Estimation."
+    },
+    {
+      "key": "abdelrahman_2022_l",
+      "id": "2203.03339",
+      "type": "arxiv",
+      "title": "L2CS-Net: Fine-Grained Gaze Estimation in Unconstrained Environments."
+    },
+    {
+      "key": "d_2023_towards",
+      "id": "2302.02353",
+      "type": "arxiv",
+      "title": "Towards Precision in Appearance-based Gaze Estimation in the Wild."
+    },
+    {
+      "key": "brandl_2024_evaluating",
+      "id": "2402.19133",
+      "type": "arxiv",
+      "title": "Evaluating Webcam-based Gaze Data as an Alternative for Human Rationale Annotations."
+    },
+    {
+      "key": "chen_2026_measuring",
+      "id": "2608.11566",
+      "type": "arxiv",
+      "title": "Measuring Browser Webcam Gaze Honestly: A Capture-Clock Methodology and Open Reference Implementation."
+    },
+    {
+      "key": "zhang_2018_revisiting",
+      "id": "10.1145/3204493.3204548",
+      "type": "doi",
+      "title": "Revisiting data normalization for appearance-based gaze estimation"
+    },
+    {
+      "key": "sugano_2014_learning",
+      "id": "10.1109/CVPR.2014.235",
+      "type": "doi",
+      "title": "Learning-by-Synthesis for Appearance-Based 3D Gaze Estimation"
+    },
+    {
+      "key": "he_2019_device",
+      "id": "10.1109/ICCVW.2019.00146",
+      "type": "doi",
+      "title": "On-Device Few-Shot Personalization for Real-Time Gaze Estimation"
+    },
+    {
+      "key": "saxena_2023_deep",
+      "id": "10.3758/s13428-023-02190-6",
+      "type": "doi",
+      "title": "Deep learning models for webcam eye tracking in online experiments"
+    },
+    {
+      "key": "saxena_2022_towards",
+      "id": "10.1145/3517031.3529645",
+      "type": "doi",
+      "title": "Towards efficient calibration for webcam eye-tracking in online experiments"
+    },
+    {
+      "key": "slim_2024_webcams",
+      "id": "10.1162/opmi_a_00171",
+      "type": "doi",
+      "title": "Webcams as Windows to the Mind? A Direct Comparison Between In-Lab and Web-Based Eye-Tracking Methods"
+    },
+    {
+      "key": "cruyssen_2023_validation",
+      "id": "10.3758/s13428-023-02221-2",
+      "type": "doi",
+      "title": "The validation of online webcam-based eye-tracking: The replication of the cascade effect, the novelty preference, and the visual world paradigm"
+    },
+    {
+      "key": "psarra_2026_systematic",
+      "id": "10.3390/jemr19050099",
+      "type": "doi",
+      "title": "Systematic Performance Evaluation of WebGazer Webcam-Based Eye Tracking with Spatial and Angular Error Analysis"
+    }
+  ]
+}

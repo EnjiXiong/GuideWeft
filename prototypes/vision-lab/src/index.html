@@ -1,10 +1,13 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SAGE · Vision preparation lab</title><link rel="stylesheet" href="/style.css"></head>
-<body><main><p class="eyebrow">SAGE / VISION RESEARCH</p><h1>From gaze to a page region</h1>
-<p class="intro">A local test of a pretrained webcam model. No camera is required to load the model. Live accuracy has not been measured.</p>
-<div class="toolbar"><button id="load">Load models only</button><button id="start">Start camera</button><button id="stop" disabled>Stop vision</button><button id="calibrate" disabled>Calibrate this page</button><button id="pointer">Use pointer input</button><button id="export" disabled>Export session summary</button></div>
-<p id="status" role="status">Ready. Camera is off.</p><p id="sage-state">Pointer input remains available. Model loading does not switch the attention source.</p>
-<div class="toolbar"><button id="work-calibrate" disabled>Calibrate SAGE work page</button><button id="work-gaze" disabled>Use gaze for work page</button></div>
-<section class="cards"><article data-aoi="navigation"><span>01 / NAVIGATION</span><h2>Find an entry</h2><p>Use broad page regions before attempting individual fields.</p></article><article data-aoi="form"><span>02 / FORM</span><h2>Stay with the task</h2><p>A gaze estimate identifies a possible referent. It does not authorize a click or submission.</p></article><article data-aoi="help"><span>03 / REFERENCE</span><h2>Keep the evidence</h2><p>If the estimate is uncertain, keep pointer and manual selection available.</p></article></section>
-<p id="metrics">Calibration and held-out validation are pending.</p><video id="video" muted playsinline></video>
-<details><summary>What this test does</summary><p>Calibrate this page uses nine targets and Space to fit a session-only affine mapping, then checks five different targets. Model weights remain frozen. Ordinary clicks never provide training labels.</p><p>For the connected SAGE work tab, choose Calibrate SAGE work page, then switch to that tab and look at each green dot. Dots advance automatically when enough valid samples arrive. The camera stays active in the background during work-page calibration and gaze use. Stop vision, close this page or end the character to release it.</p><p>After a successful held-out check, Use gaze for work page enables coarse candidates. Work-page changes, bad frames or uncertainty restore pointer fallback. Page calibration is tied to the actual work viewport, not this panel. This workflow has been tested with synthetic samples; live gaze accuracy awaits a camera.</p><p>Camera images and eye patches stay in this browser. In work-gaze mode, only calibrated coordinates and quality/session metadata go to the local SAGE bridge; bounded page text may be sent to DeepSeek when you explicitly ask for guidance. Summary export is manual and contains numerical errors only.</p></details>
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SAGE · 关注辅助</title><link rel="stylesheet" href="/style.css"></head>
+<body><main><h1>关注辅助</h1>
+<div class="toolbar"><button id="start">开启摄像头</button><button id="work-calibrate" disabled>设置位置</button><button id="work-gaze" disabled>开始记录</button><button id="stop" disabled>停止</button></div>
+<p id="status" role="status">摄像头未开启。</p><video id="video" muted playsinline></video>
+<details><summary>设置与诊断</summary>
+<div class="toolbar"><button id="load">仅加载模型</button><button id="pointer">暂停记录</button><button id="calibrate" disabled>点位诊断</button><button id="export" disabled>导出诊断摘要</button></div>
+<p id="sage-state"></p><p id="metrics">尚无诊断记录。</p>
+<p>「设置位置」使用工作页上的六个参考点建立本次会话的坐标映射，不进行旧的点位通过/失败判定。摄像头移动后需重新设置。开始记录后正常填写，结束时在 SAGE「更多 → 关注热图」按需查看。</p>
+<p>热图反映累计的区域关注估计，实际效果仍需任务验证。较少的关注记录不会被当作漏填；页面检查继续依据实际填写状态。停止后摄像头释放，当前任务的区域汇总暂留，重置任务或重新开启摄像头会清除。</p>
+<p>图像留在浏览器内存中。只有坐标和会话信息传到本机 SAGE，并累计为区域时长；不保存原始视频或逐帧轨迹。以下点位诊断独立于区域热图。</p>
+<section class="cards"><article data-aoi="navigation"><h2>导航区域</h2><p>此处仅用于独立点位诊断。</p></article><article data-aoi="form"><h2>填写区域</h2><p>注视不授权点击或提交。</p></article><article data-aoi="help"><h2>参考区域</h2><p>页面检查不依赖摄像头。</p></article></section>
+</details>
 <div id="target" hidden><span></span><p id="target-label"></p></div><div id="dot" hidden></div></main><script type="module" src="/app.js"></script></body></html>

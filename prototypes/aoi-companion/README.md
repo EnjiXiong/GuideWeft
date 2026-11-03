@@ -1,3 +1,11 @@
+> **4 November 2026 / 0.17.0:** Enter confirms the current step and continues; R refreshes guidance inside SAGE outside editing. Click the SAGE title or reach it with Tab. Focused controls keep their normal keys; nothing is captured on the work webpage. More now exposes three common actions and collapses occasional tools. [Design](../../docs/decisions/2026-11-04-keyboard-flow.md) · [Verification](verification/KEYBOARD.md) · [Publication record](../../docs/releases/0.17.0.md).
+
+> **Desktop 0.16.1:** The live region check did not distinguish reviewed left/right sections from the unreviewed middle; the intended all-reviewed control was not completed. A post-test safeguard suppresses unsupported gaze-only advice while retaining measured heat. Page-based omission checking passed. See [evidence and limits](verification/ATTENTION_REGION_LIVE.md).
+
+> **Desktop 0.16.0:** On-demand region attention heatmap (More → 关注热图), joined with actual supported form state. Six-anchor position setup is separate from the old point gate; no extra model calls. Software checks passed at this milestone; the subsequent live result is recorded above. See [verification and limits](verification/ATTENTION_HEATMAP.md).
+
+> **Desktop 0.15.0:** Camera-free checks for supported form omissions and validation errors, with consolidated review in the existing task card. Say/type “帮我检查一下” or use More → 检查遗漏. Optional calibrated gaze only ranks review candidates; no gaze gesture or extra model call is required. See [design](../../docs/decisions/2026-11-03-task-review.md) and [verification](verification/TASK_REVIEW.md).
+
 > **Desktop 0.14.0:** A quieter task surface removes standing tutorials and empty-state slogans. Hold Space inside SAGE, outside text editing, to record; release to transcribe, then review/send explicitly. See [design](../../docs/decisions/minimal-ui-hold-speech.md) and [checks](verification/HOLD_SPEECH.md).
 
 > **Desktop 0.13.0:** Real camera-microphone dictation and headphone output checked. Explicit recording overlaps official ASR wake-up, shows the actual input, bounds stalled capture and adds an editable mixed-term review cue. See [design](../../docs/decisions/2026-11-02-speech-hardware.md) and [verification](verification/SPEECH_HARDWARE.md). Broader human evaluation remains open.
@@ -15,7 +23,7 @@
 
 > **1 November 2026 / 0.8.0:** The desktop now opens a compact task window. Use 开始任务 for goal + URL + optional titled guide excerpt, 方框定位 for a current target, 打开此入口 for an observed ordinary link, and 我已完成，继续 for attributed user confirmation. Show/hide the whale under settings. Speech and independent form verification remain open. Read the current task-completion decision and verification/TASK_FLOW.md; older instructions below describe the retained 0.7.0 capability.
 
-The **0.7.0 foundation** connected a native whale character to DeepSeek Harness and its official Chrome DevTools browser provider. It helps newcomers progress through unfamiliar or closed websites using visible evidence, a stated goal and short dialogue. Mouse dwell remains the default attention signal. WebEyeTrack's model, lifecycle, calibration workflow and guarded AOI adapter are integrated; live gaze accuracy remains unmeasured. Speech was added in 0.9.0; physical input/output checks and robustness changes are recorded in 0.13.0.
+The **0.7.0 foundation** connected a native whale character to DeepSeek Harness and its official Chrome DevTools browser provider. It helps newcomers progress through unfamiliar or closed websites using visible evidence, a stated goal and short dialogue. Mouse dwell remains the default attention signal. WebEyeTrack's model, lifecycle, calibration workflow and guarded AOI adapter are integrated; live point and aggregate region checks are now recorded in [the vision results](verification/ATTENTION_REGION_LIVE.md). Speech was added in 0.9.0; physical input/output checks and robustness changes are recorded in 0.13.0.
 
 The [selective-guidance update](../../docs/decisions/2026-10-27-selective-guidance.md) adds answer choices, deferred questions and editable session progress.
 
@@ -92,9 +100,9 @@ SAGE has focus. Moving it does not change the bound work page shown on the card.
    also stop when SAGE has focus; these are not global shortcuts. Collapse only
    hides the card and preserves the draft and task.
 
-**···** contains refresh, cue dismissal, reporting a blocked step, starting a new
-task, **任务信息与历史**, audio-only Stop and optional TTS. **其他设置** holds help
-modes, visual input/pointer fallback, the optional whale and browser experiments.
+**···** exposes **重新指引 · R**, **检查遗漏** and **新任务…**. **设置与工具** holds
+task information, cue controls, blocked-step reporting, the optional heatmap,
+audio and visual settings, help modes and browser experiments.
 Pause and End remain in the menu. End closes the owned session.
 
 The retained **网页填写测试** is an explicit, separate delegation experiment. It
@@ -120,7 +128,7 @@ The working backend is the official Chrome DevTools MCP provider already mounted
 
 Supported task actions are opening observed HTTP(S) links, clicking observed controls, filling ordinary text fields and submitting recognized GET search fields. Generic buttons and ordinary form edits require confirmation. Credentials, file uploads, downloads, arbitrary JavaScript and arbitrary URLs are not model tools. Link classification is a heuristic, not proof of business safety: a read-looking GET link can still have side effects. Do not use this prototype to infer hidden rules or experiment on irreversible internal workflows.
 
-The current Linux version supports the explicitly authorized Chrome attachment described above. Webcam software integration is present, but live targeting accuracy, background capture performance and cross-condition robustness remain unmeasured. Other desktop applications and screenshot-based page understanding remain unimplemented; initial camera-microphone dictation and headphone listening checks passed with the mixed-term errors documented in [0.13.0 verification](verification/SPEECH_HARDWARE.md); broader human speech evaluation remains open. Canvas, custom widgets, some PDFs and cross-origin frames may not be readable or operable. General Chrome/Edge parity and production business-system evaluation remain future work. The older [Windows baseline](README.windows.md) is retained as historical reference, not a claim of current Windows compatibility.
+The current Linux version supports the explicitly authorized Chrome attachment described above. Webcam software integration and live point/region development checks are present. The current mapping did not distinguish reviewed and deliberately skipped regions in the recorded setup; cross-condition robustness and task benefit remain unestablished. Other desktop applications and screenshot-based page understanding remain unimplemented; initial camera-microphone dictation and headphone listening checks passed with the mixed-term errors documented in [0.13.0 verification](verification/SPEECH_HARDWARE.md); broader human speech evaluation remains open. Canvas, custom widgets, some PDFs and cross-origin frames may not be readable or operable. General Chrome/Edge parity and production business-system evaluation remain future work. The older [Windows baseline](README.windows.md) is retained as historical reference, not a claim of current Windows compatibility.
 
 ## Data, development and verification
 
@@ -138,3 +146,6 @@ node scripts/practice-server.mjs
 The practice server is local and disposable. It has no real accounts, approvals or charges. Guidance and execution prompts are editable in `prompts/`; update their source constants before rebuilding. Package-root Loader registration is required by current Harness to discover the Client face; the root export resolves to the immutable generated Host file.
 
 Read [the agent contract](AGENT_NOTES.md), [browser architecture](BROWSER_CONTROL.md) and [measured verification](verification/LINUX.md). Artwork remains the original two-frame asset by [YunYueSama](https://github.com/YunYueSama/codex-deepseek-pet), revision `7661c8b304c5400701f91da01b1a643a207331de`. GTK selects one frame at a time; image bytes and the [original attribution](assets/README.md) are preserved.
+
+
+Vision input corrections and camera-free validation: [input audit](verification/VISION_INPUT_AUDIT.md). The [fresh human check](verification/VISION_INPUT_LIVE.md) still failed the legacy point-localization gate. The separate aggregate path is available for development, with its own [live region outcome and safeguard](verification/ATTENTION_REGION_LIVE.md); this does not enable validated point targeting.

@@ -1,0 +1,51 @@
+{
+  "title": "WEBEYETRACK: Scalable Eye-Tracking for the Browser via On-Device Few-Shot Personalization.",
+  "authors": [
+    {
+      "name": "Eduardo Davalos"
+    },
+    {
+      "name": "Yike Zhang"
+    },
+    {
+      "name": "Namrata Srivastava"
+    },
+    {
+      "name": "Yashvitha Thatigotla"
+    },
+    {
+      "name": "Jorge A. Salas"
+    },
+    {
+      "name": "Sara McFadden"
+    },
+    {
+      "name": "Sun-Joo Cho"
+    },
+    {
+      "name": "Amanda Goodwin"
+    },
+    {
+      "name": "Ashwin TS"
+    },
+    {
+      "name": "Gautam Biswas"
+    }
+  ],
+  "year": 2025,
+  "venue": "arXiv",
+  "abstract": "With advancements in AI, new gaze estimation methods are exceeding state-of-the-art (SOTA) benchmarks, but their real-world application reveals a gap with commercial eye-tracking solutions. Factors like model size, inference time, and privacy often go unaddressed. Meanwhile, webcam-based eye-tracking methods lack sufficient accuracy, in particular due to head movement. To tackle these issues, we introduce We bEyeTrack, a framework that integrates lightweight SOTA gaze estimation models directly in the browser. It incorporates model-based head pose estimation and on-device few-shot learning with as few as nine calibration samples (k < 9). WebEyeTrack adapts to new users, achieving SOTA performance with an error margin of 2.32 cm on GazeCapture and real-time inference speeds of 2.4 milliseconds on an iPhone 14. Our open-source code is available at https://github.com/RedForestAi/WebEyeTrack.",
+  "externalIds": {
+    "ArXiv": "2508.19544"
+  },
+  "citationStyles": {
+    "bibtex": "@misc{Davalos2025WEBEYETRACK,\n  title={WEBEYETRACK: Scalable Eye-Tracking for the Browser via On-Device Few-Shot Personalization.},\n  author={Davalos, Eduardo and Zhang, Yike and Srivastava, Namrata and Thatigotla, Yashvitha and Salas, Jorge A. and McFadden, Sara and Cho, Sun-Joo and Goodwin, Amanda and TS, Ashwin and Biswas, Gautam},\n  year={2025},\n  eprint={2508.19544},\n  archivePrefix={arXiv},\n  primaryClass={cs.CV},\n  url={https://arxiv.org/abs/2508.19544v1},\n  abstract={With advancements in AI, new gaze estimation methods are exceeding state-of-the-art (SOTA) benchmarks, but their real-world application reveals a gap with commercial eye-tracking solutions. Factors like model size, inference time, and privacy often go unaddressed. Meanwhile, webcam-based eye-tracking methods lack sufficient accuracy, in particular due to head movement. To tackle these issues, we introduce We bEyeTrack, a framework that integrates lightweight SOTA gaze estimation models directly in the browser. It incorporates model-based head pose estimation and on-device few-shot learning with as few as nine calibration samples (k < 9). WebEyeTrack adapts to new users, achieving SOTA performance with an error margin of 2.32 cm on GazeCapture and real-time inference speeds of 2.4 milliseconds on an iPhone 14. Our open-source code is available at https://github.com/RedForestAi/WebEyeTrack.},\n}"
+  },
+  "openAccessPdf": {
+    "url": "https://arxiv.org/pdf/2508.19544"
+  },
+  "verification": {
+    "source": "arXiv MCP export_bibliography",
+    "date": "2026-11-03"
+  }
+}

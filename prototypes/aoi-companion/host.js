@@ -90,10 +90,10 @@ export async function apply(ctx) {
     browser = createChromeCarrier(ctx, root, controller, { NativeToolExecutor, McpClient, createScope });
     executor = createLinuxExecutor(ctx, root, browser, controller, { NativeToolExecutor });
   }
-  if(browser)taskFlow=createTaskFlow({controller,browser,executor,interpret:taskIntentModel(ctx,root,modelMetrics),modelStats:()=>modelMetrics.state()});
+  if(browser)taskFlow=createTaskFlow({controller,browser,executor,interpret:taskIntentModel(ctx,root,modelMetrics),modelStats:()=>modelMetrics.state(),speechState:()=>speech?.state()||{}});
   speech=createSpeech({root,getStep:()=>{
     const task=taskFlow?.state(), state=controller.state();
-    return task?.active&&!task.stopped&&!task.busy&&!state.paused&&state.phase!=='thinking'&&!executor?.state().busy?task.current:null;
+    return task?.active&&!task.stopped&&!task.busy&&!state.paused&&state.phase!=='thinking'&&!state.userState.pending&&!executor?.state().busy?(task.review?.notice||task.current):null;
   }});
   // Optional official capabilities: text guidance remains usable with voice disabled.
   ctx.inject(['speechController'], child=>{child.effect(()=>speech.attach(child.speechController));});
@@ -101,7 +101,10 @@ export async function apply(ctx) {
     child.pluginManager.setBundleEnabled('@deepseek-ai/dsh-experimental-voice-input-bundle',true)));});
   const speechTimer=setInterval(()=>speech.reconcile(),250);speechTimer.unref?.();
   const assetsAvailable=await access(join(root,'vision-assets','asset-manifest.json')).then(()=>true,()=>false);
-  vision=createVision({controller,browser,assetsAvailable});
+  vision=createVision({controller,browser,assetsAvailable,reviewObserver:taskFlow?{
+    coverage:(...args)=>taskFlow.observeCoverage(...args),resetCoverage:()=>taskFlow.clearCoverage(),
+    active:()=>taskFlow.reviewActive(),sample:(...args)=>taskFlow.observeGaze(...args),lost:()=>taskFlow.reviewSignalLost(),
+  }:null});
   browser?.setAttentionSource(()=>vision.state().activeSource);
   async function openVision(){
     if(!assetsAvailable)throw new InputError('请先构建并安装视觉资源。','VISION_ASSETS',409);

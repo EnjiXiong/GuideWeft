@@ -1,0 +1,85 @@
+{
+  "title": "Revisiting data normalization for appearance-based gaze estimation",
+  "authors": [
+    {
+      "name": "Xucong Zhang"
+    },
+    {
+      "name": "Yusuke Sugano"
+    },
+    {
+      "name": "Andreas Bulling"
+    }
+  ],
+  "year": 2018,
+  "venue": "Proceedings of the 2018 ACM Symposium on Eye Tracking Research &amp; Applications",
+  "abstract": "",
+  "externalIds": {
+    "DOI": "10.1145/3204493.3204548"
+  },
+  "citationStyles": {
+    "bibtex": "@inproceedings{verified,\n  title={Revisiting data normalization for appearance-based gaze estimation},\n  author={Xucong Zhang and Yusuke Sugano and Andreas Bulling},\n  year={2018},\n  doi={10.1145/3204493.3204548},\n  url={https://doi.org/10.1145/3204493.3204548},\n  booktitle={Proceedings of the 2018 ACM Symposium on Eye Tracking Research \\&amp; Applications},\n  pages={1-9},\n}"
+  },
+  "openAccessPdf": null,
+  "verification": {
+    "source": "paper-search Crossref title lookup; exact DOI match",
+    "endpoint": "https://api.crossref.org/works/10.1145%2F3204493.3204548",
+    "date": "2026-11-03",
+    "crossref": {
+      "title": [
+        "Revisiting data normalization for appearance-based gaze estimation"
+      ],
+      "author": [
+        {
+          "given": "Xucong Zhang",
+          "family": ""
+        },
+        {
+          "given": "Yusuke Sugano",
+          "family": ""
+        },
+        {
+          "given": "Andreas Bulling",
+          "family": ""
+        }
+      ],
+      "published": {
+        "date-parts": [
+          [
+            2018
+          ]
+        ]
+      },
+      "container-title": [
+        "Proceedings of the 2018 ACM Symposium on Eye Tracking Research &amp; Applications"
+      ],
+      "type": "proceedings-article",
+      "abstract": "",
+      "volume": "",
+      "issue": "",
+      "page": "1-9",
+      "providerRecord": {
+        "paper_id": "10.1145/3204493.3204548",
+        "title": "Revisiting data normalization for appearance-based gaze estimation",
+        "authors": "Xucong Zhang; Yusuke Sugano; Andreas Bulling",
+        "abstract": "",
+        "doi": "10.1145/3204493.3204548",
+        "published_date": "2018-06-13T16:00:00.000Z",
+        "pdf_url": "",
+        "url": "https://doi.org/10.1145/3204493.3204548",
+        "source": "crossref",
+        "updated_date": "",
+        "categories": "",
+        "keywords": "",
+        "citation_count": 106,
+        "references": "",
+        "journal": "Proceedings of the 2018 ACM Symposium on Eye Tracking Research &amp; Applications",
+        "volume": "",
+        "issue": "",
+        "pages": "1-9",
+        "year": 2018,
+        "extra": "{\"publisher\":\"ACM\",\"type\":\"proceedings-article\",\"issn\":[],\"isbn\":[],\"subjects\":[]}"
+      }
+    }
+  }
+}

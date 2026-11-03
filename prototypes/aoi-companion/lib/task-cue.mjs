@@ -9,10 +9,11 @@ export function taskTargetScript({url,epoch,target,scroll=false,inspect=false,cl
     const scope=document.querySelector('main,article,[role="main"]')||document.body;
     const candidates=[...scope.querySelectorAll('h1,h2,h3,h4,pre,a,label,button,[role="button"],input:not([type="hidden"]),textarea,select')].filter(e=>{
       if(!e.checkVisibility()||e.closest('[data-sage-task-cue]'))return false;
+      if(target.reviewNode&&window.__sageReviewV1?.nodes.get(target.reviewNode)!==e)return false;
       const field=e.matches('input,textarea,select');
       const label=((field?(e.labels?.[0]?.innerText||e.name||e.getAttribute('aria-label')):(e.innerText||e.getAttribute('aria-label')||e.closest('[title]')?.title))||'').trim().slice(0,160);
       const kind=field?'form-field':/^H[1-4]$/.test(e.tagName)?'heading':e.tagName==='A'?'link':e.tagName==='PRE'?'code':'control';
-      return label===target.label&&kind===target.kind&&(e.id||e.closest('[id]')?.id||'')===(target.anchor||'');
+      return (target.reviewNode?label.slice(0,100):label)===target.label&&kind===target.kind&&(e.id||e.closest('[id]')?.id||'')===(target.anchor||'');
     });
     if(candidates.length!==1)return {error:'ambiguous_or_missing'};
     const e=candidates[0];

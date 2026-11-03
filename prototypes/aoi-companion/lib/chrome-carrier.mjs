@@ -5,6 +5,7 @@ import {taskTargetScript} from './task-cue.mjs';
 import {actionPolicy} from './browser-rules.mjs';
 import { InputError } from './attention.mjs';
 import {GAZE_FRAME,frameIdentity,gazePointScript,calibrationTargetScript} from './gaze-observer.mjs';
+import {reviewSnapshotScript,reviewCueScript,heatmapScript} from './review-observer.mjs';
 
 const PREFIX='mcp__chrome-devtools-mcp__';
 const ALLOWED=new Set(['new_page','list_pages','select_page','navigate_page','take_snapshot','evaluate_script','click','fill','press_key']);
@@ -26,7 +27,7 @@ export function createChromeCarrier(ctx,root,controller,{NativeToolExecutor,McpC
  const permits=new Set(),ownedPages=new Set();
  const attached=process.env.SAGE_BROWSER_ATTACHED==='1';
  const initialUrl=process.env.SAGE_BROWSER_START_URL||'https://www.bing.com/';
- let beforeActionPages=new Set(),taskSnapshot=null;
+ let beforeActionPages=new Set(),taskSnapshot=null,reviewSnapshot=null;
  async function ensure() {
   if(closing)throw new Error('工作浏览器正在关闭。');
   if(handle)return;
@@ -127,7 +128,8 @@ export function createChromeCarrier(ctx,root,controller,{NativeToolExecutor,McpC
    const id=await selected();if(id!==target.pageId)return false;
    const meta=evaluation(await call('evaluate_script',{pageId:id,function:GAZE_FRAME,waitForStableDom:false}));
    if(point!==null&&(!meta.focused||!meta.visible||frameIdentity(meta,id).frameKey!==target.frameKey))return false;
-   await call('evaluate_script',{pageId:id,function:calibrationTargetScript(point,owner),waitForStableDom:false});return true;
+   const ack=evaluation(await call('evaluate_script',{pageId:id,function:calibrationTargetScript(point,owner),waitForStableDom:false}));
+   return point===null||!!(ack?.shown&&ack?.paintAcknowledged);
   },
   async open(value={},signal){
    signal?.throwIfAborted();
@@ -172,9 +174,51 @@ export function createChromeCarrier(ctx,root,controller,{NativeToolExecutor,McpC
    const meta=evaluation(await call('evaluate_script',{pageId:id,function:PAGE_STATE,waitForStableDom:false}));
    return {key:JSON.stringify([id,meta.url,meta.epoch]),pageTitle:meta.title};
   },
+  async reviewPage(value={}){
+   if(!handle||busy||paused||controller.state().paused)throw new InputError('任务页面当前无法检查。');
+   const id=await selected();
+   const index=/^p(\d+)$/.exec(value.targetId||'');
+   const scopeTarget=taskSnapshot?.id===id&&taskSnapshot.attention.page.id===value.pageId&&index
+    ?taskSnapshot.meta.evidence[Number(index[1])]:null;
+   const meta=evaluation(await call('evaluate_script',{pageId:id,function:reviewSnapshotScript(scopeTarget),waitForStableDom:false}));
+   const frame=frameIdentity(meta,id);
+   reviewSnapshot={id,meta,scopeTarget};
+   return {...meta,...frame,key:JSON.stringify([id,meta.url,meta.epoch]),geometry:frame.layoutKey,observedAt:Date.now()};
+  },
+  async reviewCue(item,scroll=false,signal){
+   if(!handle||busy||paused||controller.state().paused)throw new InputError('任务页面当前无法定位。');
+   const snap=reviewSnapshot,id=await selected(signal);
+   if(!snap||snap.id!==id)throw new InputError('检查结果已过期。','STALE_REVIEW',409);
+   if(scroll)await call('select_page',{pageId:id,bringToFront:true},signal);
+   const result=evaluation(await call('evaluate_script',{pageId:id,function:reviewCueScript({url:snap.meta.url,epoch:snap.meta.epoch,scopeTarget:snap.scopeTarget,item,scroll}),waitForStableDom:false},signal));
+   if(result.error)throw new InputError('该项已变化，请重新检查。','STALE_REVIEW',409);
+   return result;
+  },
+  async reviewHeatmap(regions,current=()=>true){
+   if(!handle||busy||paused||controller.state().paused)throw new InputError('任务页面当前无法显示热图。');
+   const snap=reviewSnapshot,id=await selected();
+   if(!snap||id!==snap.id)throw new InputError('页面已改变，请重新查看热图。');
+   if(!current())throw new InputError('任务已改变。');
+   await call('select_page',{pageId:id,bringToFront:true});
+   if(!current())throw new InputError('任务已改变。');
+   const result=evaluation(await call('evaluate_script',{pageId:id,function:heatmapScript({url:snap.meta.url,epoch:snap.meta.epoch,
+     scopeTarget:snap.scopeTarget,scopeId:snap.meta.scopeId,regions}),waitForStableDom:false}));
+   if(!current()){await call('evaluate_script',{pageId:id,function:heatmapScript({clear:true}),waitForStableDom:false}).catch(()=>{});throw new InputError('任务已改变。');}
+   return result;
+  },
+  async clearHeatmap(){
+   if(handle&&reviewSnapshot)await call('evaluate_script',{pageId:reviewSnapshot.id,function:heatmapScript({clear:true}),waitForStableDom:false}).catch(()=>{});
+  },
+  async reviewGaze(target){
+   if(!handle||busy||paused||controller.state().paused)return null;
+   const id=await selected();if(id!==target.pageId)return null;
+   const meta=evaluation(await call('evaluate_script',{pageId:id,function:GAZE_FRAME,waitForStableDom:false}));
+   const frame=frameIdentity(meta,id);
+   return meta.focused&&meta.visible&&frame.frameKey===target.frameKey&&frame.layoutKey===target.layoutKey?frame:null;
+  },
   async clearTaskCue(){
-   if(!handle||!taskSnapshot)return;
-   await call('evaluate_script',{pageId:taskSnapshot.id,function:taskTargetScript({clear:true}),waitForStableDom:false});
+   if(!handle||(!taskSnapshot&&!reviewSnapshot))return;
+   await call('evaluate_script',{pageId:reviewSnapshot?.id||taskSnapshot.id,function:taskTargetScript({clear:true}),waitForStableDom:false});
   },
   async taskTarget(value,options={},signal){
    if(busy||paused||controller.state().paused)throw new InputError('页面当前不可定位。');

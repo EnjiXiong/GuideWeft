@@ -6,13 +6,13 @@ import {startServer} from '../lib/server.mjs';
 import {frameIdentity,gazePointScript} from '../lib/gaze-observer.mjs';
 import {fileURLToPath} from 'node:url';
 
-function fixture({guide}={}){
+function fixture({guide,reviewObserver}={}){
  let clock=Date.now(),calls=0;
  const controller=createController({now:()=>clock,automatic:false,guide:async(...args)=>{calls++;return guide?guide(...args):{text:'Read the application requirements before choosing a field.'};}});
  const target={pageId:1,frameKey:'page-one-geometry',layoutKey:'page-one-layout',width:1000,height:800};
  const event={version:1,source:'gaze',timestamp:clock,confidence:null,dwellMs:0,page:{id:'synthetic-page',title:'Synthetic portal'},region:{id:'requirements',label:'Requirements',excerpt:'Read these requirements before filling in a form.',rect:{x:.1,y:.1,width:.8,height:.8}}};
  const browser={gazeContext:async()=>({...target}),gazePoint:async t=>t.frameKey===target.frameKey&&t.layoutKey===target.layoutKey?structuredClone(event):null};
- const vision=createVision({controller,browser,now:()=>clock});
+ const vision=createVision({controller,browser,now:()=>clock,reviewObserver});
  return {controller,vision,browser,target,event,advance:ms=>{clock+=ms;},now:()=>clock,calls:()=>calls,
   async calibrated(){const {sessionId}=vision.start();vision.report({sessionId,sequence:0,stage:'camera-active'});const c=await vision.context({sessionId});
    await vision.calibrate({sessionId,contextId:c.contextId,frameKey:c.frameKey,quality:{validationTargets:5,p90CssPx:10}});vision.select('gaze');return sessionId;},
@@ -102,6 +102,19 @@ test('frame identity distinguishes page, zoom and layout; point script accepts o
  assert.notEqual(a.layoutKey,frameIdentity({...meta,layout:2},1).layoutKey);
  assert.throws(()=>gazePointScript(['alert(1)',0],1));assert.throws(()=>gazePointScript([1,2],-1));
 });
+
+test('passive review consumes only guarded samples without replacing attention or calling a model',async()=>{
+ let samples=0,lost=0;
+ const f=fixture({reviewObserver:{active:()=>true,sample:async()=>{samples++;return true;},lost:()=>lost++}});
+ try{
+  const id=await f.calibrated();f.controller.attention({...f.event,source:'manual',confidence:1});
+  assert.equal((await f.sample(id)).reason,'review-coverage');assert.equal(samples,1);
+  assert.equal(f.vision.state().reviewAssist,true);assert.equal(f.controller.state().attention.source,'manual');assert.equal(f.calls(),0);
+  await f.sample(id,{valid:false});assert.equal(samples,1);assert.equal(f.vision.state().reviewAssist,false);
+  await f.sample(id,{capturedAt:f.now()-2000});assert.equal(samples,1);
+  f.vision.stop();assert.ok(lost>0);assert.equal(f.calls(),0);
+ }finally{f.close();}
+});
 test('installed bridge protects vision routes and exposes no credential in public assets',async()=>{
  const f=fixture(),root=fileURLToPath(new URL('..',import.meta.url));
  const bridge=await startServer({controller:f.controller,vision:f.vision,root});
@@ -117,4 +130,30 @@ test('installed bridge protects vision routes and exposes no credential in publi
   assert.match(response.headers.get('content-security-policy'),/wasm-unsafe-eval/);
   assert.equal((await fetch(bridge.origin+'/vision/host.js')).status,404);
  }finally{await bridge.close();f.close();}
+});
+
+test('aggregate transport is independent of point accuracy and cannot reach guidance; Stop rejects late coverage',async()=>{
+ let count=0,reset=0,release;
+ const f=fixture({reviewObserver:{active:()=>true,lost(){},resetCoverage(){reset++;},coverage:async(t,p,at,current)=>{
+   if(release===null)await new Promise(r=>{release=r;});
+   if(current()){count++;return true;}return false;
+ }}});
+ try{
+  f.target.mappingKey='geometry-only';
+  const {sessionId}=f.vision.start();f.vision.report({sessionId,sequence:0,stage:'camera-active'});
+  let c=await f.vision.context({sessionId});
+  await f.vision.calibrateCoverage({sessionId,contextId:c.contextId,mappingKey:c.mappingKey,anchorCount:6});
+  assert.equal(f.vision.state().calibratedForWorkPage,false);assert.equal(f.vision.state().coverageReady,true);
+  f.vision.select('coverage');
+  const send=async(extra={})=>{c=await f.vision.context({sessionId});return f.vision.coverageSample({sessionId,contextId:c.contextId,valid:true,pointCss:[500,400],capturedAt:f.now(),...extra});};
+  assert.equal((await send()).accepted,true);assert.equal(count,1);assert.equal(f.controller.state().attention,null);assert.equal(f.calls(),0);
+  assert.equal(f.vision.state().activeSource,'pointer');assert.equal(f.vision.state().reviewAssist,true);
+  assert.equal((await f.sample(sessionId)).accepted,false,'coverage never enables old point path');
+  f.target.frameKey='different-page';assert.equal((await send()).accepted,true);
+  f.target.mappingKey='resized';assert.equal((await send()).reason,'geometry-changed');f.target.mappingKey='geometry-only';
+  assert.equal((await send({valid:false})).reason,'unusable-frame');
+  release=null;const pending=send();while(release===null)await new Promise(r=>setImmediate(r));
+  const n=count;f.vision.stop();release();assert.equal((await pending).accepted,false);assert.equal(count,n);
+  assert.equal(f.vision.state().coverageReady,false);assert.ok(reset>=2);
+ }finally{f.close();}
 });

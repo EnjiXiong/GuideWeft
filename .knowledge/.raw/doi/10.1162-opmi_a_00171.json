@@ -1,0 +1,92 @@
+{
+  "title": "Webcams as Windows to the Mind? A Direct Comparison Between In-Lab and Web-Based Eye-Tracking Methods",
+  "authors": [
+    {
+      "name": "Mieke Sarah Slim"
+    },
+    {
+      "name": "Margaret Kandel"
+    },
+    {
+      "name": "Anthony Yacovone"
+    },
+    {
+      "name": "Jesse Snedeker"
+    }
+  ],
+  "year": 2024,
+  "venue": "Open Mind",
+  "abstract": "Abstract\n                  There is a growing interest in the use of webcams to conduct eye-tracking experiments over the internet. We assessed the performance of two webcam-based eye-tracking techniques for behavioral research: manual annotation of webcam videos (manual eye-tracking) and the automated WebGazer eye-tracking algorithm. We compared these methods to a traditional infrared eye-tracker and assessed their performance in both lab and web-based settings. In both lab and web experiments, participants completed the same battery of five tasks, selected to trigger effects of various sizes: two visual fixation tasks and three visual world tasks testing real-time (psycholinguistic) processing effects. In the lab experiment, we simultaneously collected infrared eye-tracking, manual eye-tracking, and WebGazer data; in the web experiment, we simultaneously collected manual eye-tracking and WebGazer data. We found that the two webcam-based methods are suited to capture different types of eye-movement patterns. Manual eye-tracking, similar to infrared eye-tracking, detected both large and small effects. WebGazer, however, showed less accuracy in detecting short, subtle effects. There was no notable effect of setting for either method. We discuss the trade-offs researchers face when choosing eye-tracking methods and offer advice for conducting eye-tracking experiments over the internet.",
+  "externalIds": {
+    "DOI": "10.1162/opmi_a_00171"
+  },
+  "citationStyles": {
+    "bibtex": "@article{verified,\n  title={Webcams as Windows to the Mind? A Direct Comparison Between In-Lab and Web-Based Eye-Tracking Methods},\n  author={Mieke Sarah Slim and Margaret Kandel and Anthony Yacovone and Jesse Snedeker},\n  year={2024},\n  doi={10.1162/opmi_a_00171},\n  url={https://doi.org/10.1162/opmi_a_00171},\n  journal={Open Mind},\n  volume={8},\n  pages={1369-1424},\n}"
+  },
+  "openAccessPdf": null,
+  "verification": {
+    "source": "paper-search Crossref title lookup; exact DOI match",
+    "endpoint": "https://api.crossref.org/works/10.1162%2Fopmi_a_00171",
+    "date": "2026-11-03",
+    "crossref": {
+      "title": [
+        "Webcams as Windows to the Mind? A Direct Comparison Between In-Lab and Web-Based Eye-Tracking Methods"
+      ],
+      "author": [
+        {
+          "given": "Mieke Sarah Slim",
+          "family": ""
+        },
+        {
+          "given": "Margaret Kandel",
+          "family": ""
+        },
+        {
+          "given": "Anthony Yacovone",
+          "family": ""
+        },
+        {
+          "given": "Jesse Snedeker",
+          "family": ""
+        }
+      ],
+      "published": {
+        "date-parts": [
+          [
+            2024
+          ]
+        ]
+      },
+      "container-title": [
+        "Open Mind"
+      ],
+      "type": "journal-article",
+      "abstract": "Abstract\n                  There is a growing interest in the use of webcams to conduct eye-tracking experiments over the internet. We assessed the performance of two webcam-based eye-tracking techniques for behavioral research: manual annotation of webcam videos (manual eye-tracking) and the automated WebGazer eye-tracking algorithm. We compared these methods to a traditional infrared eye-tracker and assessed their performance in both lab and web-based settings. In both lab and web experiments, participants completed the same battery of five tasks, selected to trigger effects of various sizes: two visual fixation tasks and three visual world tasks testing real-time (psycholinguistic) processing effects. In the lab experiment, we simultaneously collected infrared eye-tracking, manual eye-tracking, and WebGazer data; in the web experiment, we simultaneously collected manual eye-tracking and WebGazer data. We found that the two webcam-based methods are suited to capture different types of eye-movement patterns. Manual eye-tracking, similar to infrared eye-tracking, detected both large and small effects. WebGazer, however, showed less accuracy in detecting short, subtle effects. There was no notable effect of setting for either method. We discuss the trade-offs researchers face when choosing eye-tracking methods and offer advice for conducting eye-tracking experiments over the internet.",
+      "volume": "8",
+      "issue": "",
+      "page": "1369-1424",
+      "providerRecord": {
+        "paper_id": "10.1162/opmi_a_00171",
+        "title": "Webcams as Windows to the Mind? A Direct Comparison Between In-Lab and Web-Based Eye-Tracking Methods",
+        "authors": "Mieke Sarah Slim; Margaret Kandel; Anthony Yacovone; Jesse Snedeker",
+        "abstract": "Abstract\n                  There is a growing interest in the use of webcams to conduct eye-tracking experiments over the internet. We assessed the performance of two webcam-based eye-tracking techniques for behavioral research: manual annotation of webcam videos (manual eye-tracking) and the automated WebGazer eye-tracking algorithm. We compared these methods to a traditional infrared eye-tracker and assessed their performance in both lab and web-based settings. In both lab and web experiments, participants completed the same battery of five tasks, selected to trigger effects of various sizes: two visual fixation tasks and three visual world tasks testing real-time (psycholinguistic) processing effects. In the lab experiment, we simultaneously collected infrared eye-tracking, manual eye-tracking, and WebGazer data; in the web experiment, we simultaneously collected manual eye-tracking and WebGazer data. We found that the two webcam-based methods are suited to capture different types of eye-movement patterns. Manual eye-tracking, similar to infrared eye-tracking, detected both large and small effects. WebGazer, however, showed less accuracy in detecting short, subtle effects. There was no notable effect of setting for either method. We discuss the trade-offs researchers face when choosing eye-tracking methods and offer advice for conducting eye-tracking experiments over the internet.",
+        "doi": "10.1162/opmi_a_00171",
+        "published_date": "2024-11-21T16:00:00.000Z",
+        "pdf_url": "",
+        "url": "https://doi.org/10.1162/opmi_a_00171",
+        "source": "crossref",
+        "updated_date": "",
+        "categories": "",
+        "keywords": "",
+        "citation_count": 14,
+        "references": "",
+        "journal": "Open Mind",
+        "volume": "8",
+        "issue": "",
+        "pages": "1369-1424",
+        "year": 2024,
+        "extra": "{\"publisher\":\"MIT Press\",\"type\":\"journal-article\",\"issn\":[\"2470-2986\"],\"isbn\":[],\"subjects\":[]}"
+      }
+    }
+  }
+}

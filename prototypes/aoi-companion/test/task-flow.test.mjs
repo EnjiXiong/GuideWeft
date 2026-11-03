@@ -111,3 +111,118 @@ test('HUD receives explicit stopped state until a fresh guidance request',async(
   assert.notEqual(f.flow.state().current.id,before.current.id);
  }finally{f.close();}
 });
+
+test('explicit review uses fresh page state with no additional model call or completion claim',async()=>{
+ const f=fixture();let cues=0;
+ f.browser.reviewPage=async()=>({key:'page-one',geometry:'one',scopeId:'form',scope:'form',items:[{id:'name',label:'联系人',problem:'required_empty',signature:'empty',target:{reviewNode:'name'},group:'g'}],unknown:0,focused:false,visible:true});
+ f.browser.reviewCue=async()=>{cues++;return {shown:true};};
+ try{
+  await f.flow.start({goal:'Prepare',url:'https://example.org'});f.c.compose(true);
+  let task=f.flow.state();await f.flow.message({taskId:task.id,revision:task.revision,text:'帮我检查一下',questionId:null});
+  task=f.flow.state();assert.equal(f.calls(),1);assert.equal(task.completed.length,0);assert.equal(task.turn.route,'local_review');
+  assert.equal(task.review.notice.items[0].level,'problem');assert.equal(cues,1);
+  await f.flow.reviewDismiss({id:task.review.notice.id});assert.equal(f.flow.state().review.notice,null);
+  assert.equal(f.flow.state().completed.length,0);
+ }finally{f.close();}
+});
+
+test('Stop and task changes discard an in-flight review result',async()=>{
+ const f=fixture();let resolve;
+ f.browser.reviewPage=()=>new Promise(r=>resolve=r);
+ try{
+  await f.flow.start({goal:'Prepare',url:'https://example.org'});const pending=f.flow.review();
+  await new Promise(r=>setImmediate(r));f.flow.stop();
+  resolve({key:'page-one',scope:'form',items:[],unknown:0});await pending;
+  assert.equal(f.flow.state().review,null);assert.equal(f.calls(),1);
+ }finally{f.close();}
+});
+
+test('local review remains available after guidance failure, and reset clears the old task error',async()=>{
+ const f=fixture({reply:()=>{throw new Error('synthetic provider unavailable');}});
+ f.browser.reviewPage=async()=>({key:'page-one',geometry:'one',scopeId:'form',scope:'form',items:[{id:'name',label:'联系人',problem:'required_empty',signature:'empty',target:{reviewNode:'name'},group:'g'}],unknown:0,focused:true,visible:true});
+ f.browser.reviewCue=async()=>({shown:true});
+ try{
+  await assert.rejects(f.flow.start({goal:'Prepare',url:'https://example.org'}),e=>e.code==='MODEL_ERROR');
+  const failed=f.flow.state();assert.ok(failed.active&&failed.error);assert.equal(failed.current,null);
+  const reviewed=await f.flow.message({taskId:failed.id,revision:failed.revision,questionId:null,text:'帮我检查一下'});
+  assert.equal(reviewed.turn.route,'local_review');assert.equal(reviewed.review.notice.items[0].label,'联系人');
+  assert.equal(f.calls(),1);assert.equal(reviewed.completed.length,0);
+  f.flow.reset();assert.equal(f.flow.state().error,'');assert.equal(f.flow.state().review,null);
+ }finally{f.close();}
+});
+
+test('on-demand heatmap uses form regions without model calls or task completion, and Stop cancels a pending read',async()=>{
+ const f=fixture();let renders=0,release;
+ const snap={key:'page-one',scopeId:'form',scope:'form',items:[{id:'a',label:'Purpose',empty:false,signature:'a',
+   attentionRegion:{id:'a',label:'Purpose',contentKey:'v1',rect:{x:0,y:0,right:500,bottom:200},exposed:true,visibleFraction:1}}],observedAt:Date.now()};
+ f.browser.reviewPage=async()=>snap;
+ f.browser.reviewHeatmap=async(regions,current)=>{assert.ok(current());assert.equal(regions[0].status,'unknown');renders++;return {shown:true};};
+ try{
+  await f.flow.start({goal:'Prepare a request',url:'https://example.org'});const calls=f.calls();
+  assert.equal((await f.flow.heatmap()).shown,true);assert.equal(renders,1);assert.equal(f.calls(),calls);assert.equal(f.flow.state().completed.length,0);
+  f.browser.reviewPage=()=>new Promise(r=>{release=r;});
+  const pending=f.flow.heatmap();while(!release)await new Promise(r=>setImmediate(r));f.flow.stop();release(snap);
+  await assert.rejects(pending,/改变/);assert.equal(renders,1);
+ }finally{f.close();}
+});
+
+function shortcutValue(flow,action='next') {
+ const task=flow.state();return {action,taskId:task.id,revision:task.revision,stepId:task.current?.id??null,stopped:task.stopped};
+}
+test('task shortcuts bind identity, attribute one confirmation and never open or submit a target',async()=>{
+ const f=fixture();let opens=0,stops=0;f.browser.openTaskTarget=async()=>{opens++;};
+ try{
+  await f.flow.start({goal:'Prepare',url:'https://example.org'});
+  const request=shortcutValue(f.flow);
+  await f.flow.shortcut(request,()=>{stops++;});
+  assert.equal(f.flow.state().completed.length,1);assert.equal(f.flow.state().completed[0].origin,'user-confirmed');
+  assert.equal(stops,1);assert.equal(opens,0);
+  await assert.rejects(f.flow.shortcut(request,()=>{stops++;}),e=>e.code==='STALE_TASK');
+  assert.equal(stops,1);assert.equal(f.flow.state().completed.length,1);
+  const before=f.calls();await f.flow.shortcut(shortcutValue(f.flow,'refresh'));
+  assert.equal(f.flow.state().completed.length,1);assert.equal(f.calls(),before+1);
+ }finally{f.close();}
+});
+test('a queued shortcut cannot resume a task after Stop or after its revision changes',async()=>{
+ const f=fixture();let stops=0;
+ try{
+  await f.flow.start({goal:'Prepare',url:'https://example.org'});
+  const request=shortcutValue(f.flow,'refresh');f.flow.stop();
+  await assert.rejects(f.flow.shortcut(request,()=>{stops++;}),e=>e.code==='STALE_TASK');
+  assert.equal(stops,0);assert.equal(f.flow.state().stopped,true);
+  await f.flow.shortcut(shortcutValue(f.flow,'refresh'));
+  assert.equal(f.flow.state().stopped,false);
+  await assert.rejects(f.flow.shortcut({...shortcutValue(f.flow),taskId:'old-task'}),e=>e.code==='STALE_TASK');
+  await assert.rejects(f.flow.shortcut({...shortcutValue(f.flow),action:'submit'}),/无效/);
+ }finally{f.close();}
+});
+test('a review notice blocks completion shortcuts without stopping speech or changing progress',async()=>{
+ const f=fixture();let stopped=0;
+ f.browser.reviewPage=async()=>({key:'page-one',geometry:'one',scopeId:'form',scope:'form',items:[{id:'name',label:'联系人',problem:'required_empty',signature:'empty',target:{reviewNode:'name'},group:'g'}],unknown:0,focused:true,visible:true});
+ f.browser.reviewCue=async()=>({shown:true});
+ try{
+  await f.flow.start({goal:'Prepare',url:'https://example.org'});await f.flow.review();
+  await assert.rejects(f.flow.shortcut(shortcutValue(f.flow),()=>{stopped++;}),e=>e.code==='TASK_HELD');
+  assert.equal(stopped,0);assert.equal(f.flow.state().completed.length,0);
+  assert.ok(f.flow.state().review.notice);
+  f.c.pause(true);
+  await assert.rejects(f.flow.shortcut(shortcutValue(f.flow,'refresh')),e=>e.code==='PAUSED');
+ }finally{f.close();}
+});
+test('shortcut dispatch rejects pending clarification, execution and speech work before side effects',async()=>{
+ let pending=null, speech={}, stopped=0;
+ const f=fixture();
+ const flow=createTaskFlow({controller:f.c,browser:f.browser,intervalMs:0,executor:{state:()=>({pending})},speechState:()=>speech});
+ try{
+  await flow.start({goal:'Prepare',url:'https://example.org'});
+  for(const state of [{busy:true},{recording:{id:'r'}}]){
+   speech=state;await assert.rejects(flow.shortcut(shortcutValue(flow),()=>{stopped++;}),e=>e.code==='TASK_HELD');
+  }
+  speech={};pending={id:'approval'};
+  await assert.rejects(flow.shortcut(shortcutValue(flow),()=>{stopped++;}),e=>e.code==='TASK_HELD');
+  pending=null;
+  const c=f.c.state.bind(f.c);f.c.state=()=>({...c(),userState:{...c().userState,pending:{id:'question'}}});
+  await assert.rejects(flow.shortcut(shortcutValue(flow),()=>{stopped++;}),e=>e.code==='TASK_HELD');
+  assert.equal(stopped,0);assert.equal(flow.state().completed.length,0);
+ }finally{flow.close();f.close();}
+});

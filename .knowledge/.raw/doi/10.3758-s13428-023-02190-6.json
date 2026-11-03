@@ -1,0 +1,85 @@
+{
+  "title": "Deep learning models for webcam eye tracking in online experiments",
+  "authors": [
+    {
+      "name": "Shreshth Saxena"
+    },
+    {
+      "name": "Lauren K. Fink"
+    },
+    {
+      "name": "Elke B. Lange"
+    }
+  ],
+  "year": 2023,
+  "venue": "Behavior Research Methods",
+  "abstract": "Abstract\n                  Eye tracking is prevalent in scientific and commercial applications. Recent computer vision and deep learning methods enable eye tracking with off-the-shelf webcams and reduce dependence on expensive, restrictive hardware. However, such deep learning methods have not yet been applied and evaluated for remote, online psychological experiments. In this study, we tackle critical challenges faced in remote eye tracking setups and systematically evaluate appearance-based deep learning methods of gaze tracking and blink detection. From their own homes and laptops, 65 participants performed a battery of eye tracking tasks including (i) fixation, (ii) zone classification, (iii) free viewing, (iv) smooth pursuit, and (v) blink detection. Webcam recordings of the participants performing these tasks were processed offline through appearance-based models of gaze and blink detection. The task battery required different eye movements that characterized gaze and blink prediction accuracy over a comprehensive list of measures. We find the best gaze accuracy to be 2.4° and precision of 0.47°, which outperforms previous online eye tracking studies and reduces the gap between laboratory-based and online eye tracking performance. We release the experiment template, recorded data, and analysis code with the motivation to escalate affordable, accessible, and scalable eye tracking that has the potential to accelerate research in the fields of psychological science, cognitive neuroscience, user experience design, and human–computer interfaces.",
+  "externalIds": {
+    "DOI": "10.3758/s13428-023-02190-6"
+  },
+  "citationStyles": {
+    "bibtex": "@article{verified,\n  title={Deep learning models for webcam eye tracking in online experiments},\n  author={Shreshth Saxena and Lauren K. Fink and Elke B. Lange},\n  year={2023},\n  doi={10.3758/s13428-023-02190-6},\n  url={https://doi.org/10.3758/s13428-023-02190-6},\n  journal={Behavior Research Methods},\n  volume={56},\n  number={4},\n  pages={3487-3503},\n}"
+  },
+  "openAccessPdf": null,
+  "verification": {
+    "source": "paper-search Crossref title lookup; exact DOI match",
+    "endpoint": "https://api.crossref.org/works/10.3758%2Fs13428-023-02190-6",
+    "date": "2026-11-03",
+    "crossref": {
+      "title": [
+        "Deep learning models for webcam eye tracking in online experiments"
+      ],
+      "author": [
+        {
+          "given": "Shreshth Saxena",
+          "family": ""
+        },
+        {
+          "given": "Lauren K. Fink",
+          "family": ""
+        },
+        {
+          "given": "Elke B. Lange",
+          "family": ""
+        }
+      ],
+      "published": {
+        "date-parts": [
+          [
+            2023
+          ]
+        ]
+      },
+      "container-title": [
+        "Behavior Research Methods"
+      ],
+      "type": "journal-article",
+      "abstract": "Abstract\n                  Eye tracking is prevalent in scientific and commercial applications. Recent computer vision and deep learning methods enable eye tracking with off-the-shelf webcams and reduce dependence on expensive, restrictive hardware. However, such deep learning methods have not yet been applied and evaluated for remote, online psychological experiments. In this study, we tackle critical challenges faced in remote eye tracking setups and systematically evaluate appearance-based deep learning methods of gaze tracking and blink detection. From their own homes and laptops, 65 participants performed a battery of eye tracking tasks including (i) fixation, (ii) zone classification, (iii) free viewing, (iv) smooth pursuit, and (v) blink detection. Webcam recordings of the participants performing these tasks were processed offline through appearance-based models of gaze and blink detection. The task battery required different eye movements that characterized gaze and blink prediction accuracy over a comprehensive list of measures. We find the best gaze accuracy to be 2.4° and precision of 0.47°, which outperforms previous online eye tracking studies and reduces the gap between laboratory-based and online eye tracking performance. We release the experiment template, recorded data, and analysis code with the motivation to escalate affordable, accessible, and scalable eye tracking that has the potential to accelerate research in the fields of psychological science, cognitive neuroscience, user experience design, and human–computer interfaces.",
+      "volume": "56",
+      "issue": "4",
+      "page": "3487-3503",
+      "providerRecord": {
+        "paper_id": "10.3758/s13428-023-02190-6",
+        "title": "Deep learning models for webcam eye tracking in online experiments",
+        "authors": "Shreshth Saxena; Lauren K. Fink; Elke B. Lange",
+        "abstract": "Abstract\n                  Eye tracking is prevalent in scientific and commercial applications. Recent computer vision and deep learning methods enable eye tracking with off-the-shelf webcams and reduce dependence on expensive, restrictive hardware. However, such deep learning methods have not yet been applied and evaluated for remote, online psychological experiments. In this study, we tackle critical challenges faced in remote eye tracking setups and systematically evaluate appearance-based deep learning methods of gaze tracking and blink detection. From their own homes and laptops, 65 participants performed a battery of eye tracking tasks including (i) fixation, (ii) zone classification, (iii) free viewing, (iv) smooth pursuit, and (v) blink detection. Webcam recordings of the participants performing these tasks were processed offline through appearance-based models of gaze and blink detection. The task battery required different eye movements that characterized gaze and blink prediction accuracy over a comprehensive list of measures. We find the best gaze accuracy to be 2.4° and precision of 0.47°, which outperforms previous online eye tracking studies and reduces the gap between laboratory-based and online eye tracking performance. We release the experiment template, recorded data, and analysis code with the motivation to escalate affordable, accessible, and scalable eye tracking that has the potential to accelerate research in the fields of psychological science, cognitive neuroscience, user experience design, and human–computer interfaces.",
+        "doi": "10.3758/s13428-023-02190-6",
+        "published_date": "2023-08-21T16:00:00.000Z",
+        "pdf_url": "",
+        "url": "https://doi.org/10.3758/s13428-023-02190-6",
+        "source": "crossref",
+        "updated_date": "",
+        "categories": "",
+        "keywords": "",
+        "citation_count": 48,
+        "references": "",
+        "journal": "Behavior Research Methods",
+        "volume": "56",
+        "issue": "4",
+        "pages": "3487-3503",
+        "year": 2023,
+        "extra": "{\"publisher\":\"Springer Science and Business Media LLC\",\"type\":\"journal-article\",\"issn\":[\"1554-3528\"],\"isbn\":[],\"subjects\":[]}"
+      }
+    }
+  }
+}

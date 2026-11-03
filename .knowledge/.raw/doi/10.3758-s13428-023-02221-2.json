@@ -1,0 +1,113 @@
+{
+  "title": "The validation of online webcam-based eye-tracking: The replication of the cascade effect, the novelty preference, and the visual world paradigm",
+  "authors": [
+    {
+      "name": "Ine Van der Cruyssen"
+    },
+    {
+      "name": "Gershon Ben-Shakhar"
+    },
+    {
+      "name": "Yoni Pertzov"
+    },
+    {
+      "name": "Nitzan Guy"
+    },
+    {
+      "name": "Quinn Cabooter"
+    },
+    {
+      "name": "Lukas J. Gunschera"
+    },
+    {
+      "name": "Bruno Verschuere"
+    }
+  ],
+  "year": 2023,
+  "venue": "Behavior Research Methods",
+  "abstract": "AbstractThe many benefits of online research and the recent emergence of open-source eye-tracking libraries have sparked an interest in transferring time-consuming and expensive eye-tracking studies from the lab to the web. In the current study, we validate online webcam-based eye-tracking by conceptually replicating three robust eye-tracking studies (the cascade effect, n = 134, the novelty preference, n = 45, and the visual world paradigm, n = 32) online using the participant’s webcam as eye-tracker with the WebGazer.js library. We successfully replicated all three effects, although the effect sizes of all three studies shrank by 20–27%. The visual world paradigm was conducted both online and in the lab, using the same participants and a standard laboratory eye-tracker. The results showed that replication per se could not fully account for the effect size shrinkage, but that the shrinkage was also due to the use of online webcam-based eye-tracking, which is noisier. In conclusion, we argue that eye-tracking studies with relatively large effects that do not require extremely high precision (e.g., studies with four or fewer large regions of interest) can be done online using the participant’s webcam. We also make recommendations for how the quality of online webcam-based eye-tracking could be improved.",
+  "externalIds": {
+    "DOI": "10.3758/s13428-023-02221-2"
+  },
+  "citationStyles": {
+    "bibtex": "@article{verified,\n  title={The validation of online webcam-based eye-tracking: The replication of the cascade effect, the novelty preference, and the visual world paradigm},\n  author={Ine Van der Cruyssen and Gershon Ben-Shakhar and Yoni Pertzov and Nitzan Guy and Quinn Cabooter and Lukas J. Gunschera and Bruno Verschuere},\n  year={2023},\n  doi={10.3758/s13428-023-02221-2},\n  url={https://doi.org/10.3758/s13428-023-02221-2},\n  journal={Behavior Research Methods},\n  volume={56},\n  number={5},\n  pages={4836-4849},\n}"
+  },
+  "openAccessPdf": null,
+  "verification": {
+    "source": "paper-search Crossref title lookup; exact DOI match",
+    "endpoint": "https://api.crossref.org/works/10.3758%2Fs13428-023-02221-2",
+    "date": "2026-11-03",
+    "crossref": {
+      "title": [
+        "The validation of online webcam-based eye-tracking: The replication of the cascade effect, the novelty preference, and the visual world paradigm"
+      ],
+      "author": [
+        {
+          "given": "Ine Van der Cruyssen",
+          "family": ""
+        },
+        {
+          "given": "Gershon Ben-Shakhar",
+          "family": ""
+        },
+        {
+          "given": "Yoni Pertzov",
+          "family": ""
+        },
+        {
+          "given": "Nitzan Guy",
+          "family": ""
+        },
+        {
+          "given": "Quinn Cabooter",
+          "family": ""
+        },
+        {
+          "given": "Lukas J. Gunschera",
+          "family": ""
+        },
+        {
+          "given": "Bruno Verschuere",
+          "family": ""
+        }
+      ],
+      "published": {
+        "date-parts": [
+          [
+            2023
+          ]
+        ]
+      },
+      "container-title": [
+        "Behavior Research Methods"
+      ],
+      "type": "journal-article",
+      "abstract": "AbstractThe many benefits of online research and the recent emergence of open-source eye-tracking libraries have sparked an interest in transferring time-consuming and expensive eye-tracking studies from the lab to the web. In the current study, we validate online webcam-based eye-tracking by conceptually replicating three robust eye-tracking studies (the cascade effect, n = 134, the novelty preference, n = 45, and the visual world paradigm, n = 32) online using the participant’s webcam as eye-tracker with the WebGazer.js library. We successfully replicated all three effects, although the effect sizes of all three studies shrank by 20–27%. The visual world paradigm was conducted both online and in the lab, using the same participants and a standard laboratory eye-tracker. The results showed that replication per se could not fully account for the effect size shrinkage, but that the shrinkage was also due to the use of online webcam-based eye-tracking, which is noisier. In conclusion, we argue that eye-tracking studies with relatively large effects that do not require extremely high precision (e.g., studies with four or fewer large regions of interest) can be done online using the participant’s webcam. We also make recommendations for how the quality of online webcam-based eye-tracking could be improved.",
+      "volume": "56",
+      "issue": "5",
+      "page": "4836-4849",
+      "providerRecord": {
+        "paper_id": "10.3758/s13428-023-02221-2",
+        "title": "The validation of online webcam-based eye-tracking: The replication of the cascade effect, the novelty preference, and the visual world paradigm",
+        "authors": "Ine Van der Cruyssen; Gershon Ben-Shakhar; Yoni Pertzov; Nitzan Guy; Quinn Cabooter; Lukas J. Gunschera; Bruno Verschuere",
+        "abstract": "AbstractThe many benefits of online research and the recent emergence of open-source eye-tracking libraries have sparked an interest in transferring time-consuming and expensive eye-tracking studies from the lab to the web. In the current study, we validate online webcam-based eye-tracking by conceptually replicating three robust eye-tracking studies (the cascade effect, n = 134, the novelty preference, n = 45, and the visual world paradigm, n = 32) online using the participant’s webcam as eye-tracker with the WebGazer.js library. We successfully replicated all three effects, although the effect sizes of all three studies shrank by 20–27%. The visual world paradigm was conducted both online and in the lab, using the same participants and a standard laboratory eye-tracker. The results showed that replication per se could not fully account for the effect size shrinkage, but that the shrinkage was also due to the use of online webcam-based eye-tracking, which is noisier. In conclusion, we argue that eye-tracking studies with relatively large effects that do not require extremely high precision (e.g., studies with four or fewer large regions of interest) can be done online using the participant’s webcam. We also make recommendations for how the quality of online webcam-based eye-tracking could be improved.",
+        "doi": "10.3758/s13428-023-02221-2",
+        "published_date": "2023-08-29T16:00:00.000Z",
+        "pdf_url": "",
+        "url": "https://doi.org/10.3758/s13428-023-02221-2",
+        "source": "crossref",
+        "updated_date": "",
+        "categories": "",
+        "keywords": "",
+        "citation_count": 21,
+        "references": "",
+        "journal": "Behavior Research Methods",
+        "volume": "56",
+        "issue": "5",
+        "pages": "4836-4849",
+        "year": 2023,
+        "extra": "{\"publisher\":\"Springer Science and Business Media LLC\",\"type\":\"journal-article\",\"issn\":[\"1554-3528\"],\"isbn\":[],\"subjects\":[]}"
+      }
+    }
+  }
+}

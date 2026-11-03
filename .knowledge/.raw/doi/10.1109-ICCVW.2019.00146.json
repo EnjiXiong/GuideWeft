@@ -1,0 +1,113 @@
+{
+  "title": "On-Device Few-Shot Personalization for Real-Time Gaze Estimation",
+  "authors": [
+    {
+      "name": "Junfeng He"
+    },
+    {
+      "name": "Khoi Pham"
+    },
+    {
+      "name": "Nachiappan Valliappan"
+    },
+    {
+      "name": "Pingmei Xu"
+    },
+    {
+      "name": "Chase Roberts"
+    },
+    {
+      "name": "Dmitry Lagun"
+    },
+    {
+      "name": "Vidhya Navalpakkam"
+    }
+  ],
+  "year": 2019,
+  "venue": "2019 IEEE/CVF International Conference on Computer Vision Workshop (ICCVW)",
+  "abstract": "",
+  "externalIds": {
+    "DOI": "10.1109/ICCVW.2019.00146"
+  },
+  "citationStyles": {
+    "bibtex": "@inproceedings{verified,\n  title={On-Device Few-Shot Personalization for Real-Time Gaze Estimation},\n  author={Junfeng He and Khoi Pham and Nachiappan Valliappan and Pingmei Xu and Chase Roberts and Dmitry Lagun and Vidhya Navalpakkam},\n  year={2019},\n  doi={10.1109/ICCVW.2019.00146},\n  url={https://doi.org/10.1109/ICCVW.2019.00146},\n  booktitle={2019 IEEE/CVF International Conference on Computer Vision Workshop (ICCVW)},\n  pages={1149-1158},\n}"
+  },
+  "openAccessPdf": null,
+  "verification": {
+    "source": "paper-search Crossref title lookup; exact DOI match",
+    "endpoint": "https://api.crossref.org/works/10.1109%2FICCVW.2019.00146",
+    "date": "2026-11-03",
+    "crossref": {
+      "title": [
+        "On-Device Few-Shot Personalization for Real-Time Gaze Estimation"
+      ],
+      "author": [
+        {
+          "given": "Junfeng He",
+          "family": ""
+        },
+        {
+          "given": "Khoi Pham",
+          "family": ""
+        },
+        {
+          "given": "Nachiappan Valliappan",
+          "family": ""
+        },
+        {
+          "given": "Pingmei Xu",
+          "family": ""
+        },
+        {
+          "given": "Chase Roberts",
+          "family": ""
+        },
+        {
+          "given": "Dmitry Lagun",
+          "family": ""
+        },
+        {
+          "given": "Vidhya Navalpakkam",
+          "family": ""
+        }
+      ],
+      "published": {
+        "date-parts": [
+          [
+            2019
+          ]
+        ]
+      },
+      "container-title": [
+        "2019 IEEE/CVF International Conference on Computer Vision Workshop (ICCVW)"
+      ],
+      "type": "proceedings-article",
+      "abstract": "",
+      "volume": "",
+      "issue": "",
+      "page": "1149-1158",
+      "providerRecord": {
+        "paper_id": "10.1109/iccvw.2019.00146",
+        "title": "On-Device Few-Shot Personalization for Real-Time Gaze Estimation",
+        "authors": "Junfeng He; Khoi Pham; Nachiappan Valliappan; Pingmei Xu; Chase Roberts; Dmitry Lagun; Vidhya Navalpakkam",
+        "abstract": "",
+        "doi": "10.1109/iccvw.2019.00146",
+        "published_date": "2019-09-30T16:00:00.000Z",
+        "pdf_url": "",
+        "url": "https://doi.org/10.1109/iccvw.2019.00146",
+        "source": "crossref",
+        "updated_date": "",
+        "categories": "",
+        "keywords": "",
+        "citation_count": 89,
+        "references": "",
+        "journal": "2019 IEEE/CVF International Conference on Computer Vision Workshop (ICCVW)",
+        "volume": "",
+        "issue": "",
+        "pages": "1149-1158",
+        "year": 2019,
+        "extra": "{\"publisher\":\"IEEE\",\"type\":\"proceedings-article\",\"issn\":[],\"isbn\":[],\"subjects\":[]}"
+      }
+    }
+  }
+}

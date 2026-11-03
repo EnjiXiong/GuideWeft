@@ -1,6 +1,8 @@
 import { build } from 'esbuild';
 import { cp, mkdir, readFile,writeFile,readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import {patchMathPreprocessing,patchTrackerPreprocessing} from './tracker-preprocessing.mjs';
+import {patchTrackerDiagnostics} from './tracker-diagnostics.mjs';
 process.chdir(fileURLToPath(new URL('..', import.meta.url)));
 const integrated=process.argv.includes('--integrated'),base=integrated?'/vision':'',target='../aoi-companion/vision-assets';
 await mkdir('public/vendor/mediapipe', { recursive: true });
@@ -14,6 +16,10 @@ await cp('src/style.css', 'public/style.css');
 const localFaceAssets = {
   name: 'local-face-assets',
   setup(b) {
+    b.onLoad({filter:/\/WebEyeTrack\.ts$/},async args=>({
+      contents:patchTrackerDiagnostics(patchTrackerPreprocessing(await readFile(args.path,'utf8'))),loader:'ts'
+    }));
+    b.onLoad({filter:/\/mathUtils\.ts$/},async args=>({contents:patchMathPreprocessing(await readFile(args.path,'utf8')),loader:'ts'}));
     b.onLoad({ filter: /FaceLandmarkerClient\.ts$/ }, async args => {
       let contents = await readFile(args.path, 'utf8');
       const replacements = [

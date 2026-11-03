@@ -1,0 +1,85 @@
+{
+  "title": "Towards efficient calibration for webcam eye-tracking in online experiments",
+  "authors": [
+    {
+      "name": "Shreshth Saxena"
+    },
+    {
+      "name": "Elke Lange"
+    },
+    {
+      "name": "Lauren Fink"
+    }
+  ],
+  "year": 2022,
+  "venue": "2022 Symposium on Eye Tracking Research and Applications",
+  "abstract": "",
+  "externalIds": {
+    "DOI": "10.1145/3517031.3529645"
+  },
+  "citationStyles": {
+    "bibtex": "@inproceedings{verified,\n  title={Towards efficient calibration for webcam eye-tracking in online experiments},\n  author={Shreshth Saxena and Elke Lange and Lauren Fink},\n  year={2022},\n  doi={10.1145/3517031.3529645},\n  url={https://doi.org/10.1145/3517031.3529645},\n  booktitle={2022 Symposium on Eye Tracking Research and Applications},\n  pages={1-7},\n}"
+  },
+  "openAccessPdf": null,
+  "verification": {
+    "source": "paper-search Crossref title lookup; exact DOI match",
+    "endpoint": "https://api.crossref.org/works/10.1145%2F3517031.3529645",
+    "date": "2026-11-03",
+    "crossref": {
+      "title": [
+        "Towards efficient calibration for webcam eye-tracking in online experiments"
+      ],
+      "author": [
+        {
+          "given": "Shreshth Saxena",
+          "family": ""
+        },
+        {
+          "given": "Elke Lange",
+          "family": ""
+        },
+        {
+          "given": "Lauren Fink",
+          "family": ""
+        }
+      ],
+      "published": {
+        "date-parts": [
+          [
+            2022
+          ]
+        ]
+      },
+      "container-title": [
+        "2022 Symposium on Eye Tracking Research and Applications"
+      ],
+      "type": "proceedings-article",
+      "abstract": "",
+      "volume": "",
+      "issue": "",
+      "page": "1-7",
+      "providerRecord": {
+        "paper_id": "10.1145/3517031.3529645",
+        "title": "Towards efficient calibration for webcam eye-tracking in online experiments",
+        "authors": "Shreshth Saxena; Elke Lange; Lauren Fink",
+        "abstract": "",
+        "doi": "10.1145/3517031.3529645",
+        "published_date": "2022-06-07T16:00:00.000Z",
+        "pdf_url": "",
+        "url": "https://doi.org/10.1145/3517031.3529645",
+        "source": "crossref",
+        "updated_date": "",
+        "categories": "",
+        "keywords": "",
+        "citation_count": 14,
+        "references": "",
+        "journal": "2022 Symposium on Eye Tracking Research and Applications",
+        "volume": "",
+        "issue": "",
+        "pages": "1-7",
+        "year": 2022,
+        "extra": "{\"publisher\":\"ACM\",\"type\":\"proceedings-article\",\"issn\":[],\"isbn\":[],\"subjects\":[]}"
+      }
+    }
+  }
+}

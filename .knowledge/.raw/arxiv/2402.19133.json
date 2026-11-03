@@ -1,0 +1,36 @@
+{
+  "title": "Evaluating Webcam-based Gaze Data as an Alternative for Human Rationale Annotations.",
+  "authors": [
+    {
+      "name": "Stephanie Brandl"
+    },
+    {
+      "name": "Oliver Eberle"
+    },
+    {
+      "name": "Tiago Ribeiro"
+    },
+    {
+      "name": "Anders Søgaard"
+    },
+    {
+      "name": "Nora Hollenstein"
+    }
+  ],
+  "year": 2024,
+  "venue": "arXiv",
+  "abstract": "Rationales in the form of manually annotated input spans usually serve as ground truth when evaluating explainability methods in NLP. They are, however, time-consuming and often biased by the annotation process. In this paper, we debate whether human gaze, in the form of webcam-based eye-tracking recordings, poses a valid alternative when evaluating importance scores. We evaluate the additional information provided by gaze data, such as total reading times, gaze entropy, and decoding accuracy with respect to human rationale annotations. We compare WebQAmGaze, a multilingual dataset for information-seeking QA, with attention and explainability-based importance scores for 4 different multilingual Transformer-based language models (mBERT, distil-mBERT, XLMR, and XLMR-L) and 3 languages (English, Spanish, and German). Our pipeline can easily be applied to other tasks and languages. Our findings suggest that gaze data offers valuable linguistic insights that could be leveraged to infer task difficulty and further show a comparable ranking of explainability methods to that of human rationales.",
+  "externalIds": {
+    "ArXiv": "2402.19133"
+  },
+  "citationStyles": {
+    "bibtex": "@misc{Brandl2024Evaluating,\n  title={Evaluating Webcam-based Gaze Data as an Alternative for Human Rationale Annotations.},\n  author={Brandl, Stephanie and Eberle, Oliver and Ribeiro, Tiago and Søgaard, Anders and Hollenstein, Nora},\n  year={2024},\n  eprint={2402.19133},\n  archivePrefix={arXiv},\n  primaryClass={cs.CL},\n  url={https://arxiv.org/abs/2402.19133v1},\n  abstract={Rationales in the form of manually annotated input spans usually serve as ground truth when evaluating explainability methods in NLP. They are, however, time-consuming and often biased by the annotation process. In this paper, we debate whether human gaze, in the form of webcam-based eye-tracking recordings, poses a valid alternative when evaluating importance scores. We evaluate the additional information provided by gaze data, such as total reading times, gaze entropy, and decoding accuracy with respect to human rationale annotations. We compare WebQAmGaze, a multilingual dataset for information-seeking QA, with attention and explainability-based importance scores for 4 different multilingual Transformer-based language models (mBERT, distil-mBERT, XLMR, and XLMR-L) and 3 languages (English, Spanish, and German). Our pipeline can easily be applied to other tasks and languages. Our findings suggest that gaze data offers valuable linguistic insights that could be leveraged to infer task difficulty and further show a comparable ranking of explainability methods to that of human rationales.},\n}"
+  },
+  "openAccessPdf": {
+    "url": "https://arxiv.org/pdf/2402.19133"
+  },
+  "verification": {
+    "source": "arXiv MCP export_bibliography",
+    "date": "2026-11-03"
+  }
+}

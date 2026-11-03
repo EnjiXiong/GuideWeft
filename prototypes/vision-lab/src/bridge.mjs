@@ -35,6 +35,8 @@ export function createBridge({enabled,onDisconnect,onState}){
   async context(){return api('context',{sessionId});},
   async target(contextId,point){return api('target',{sessionId,contextId,point});},
   async calibrate(context,quality){return api('calibration',{sessionId,contextId:context.contextId,frameKey:context.frameKey,quality});},
+  async calibrateCoverage(context){return api('coverage/calibration',{sessionId,contextId:context.contextId,mappingKey:context.mappingKey,anchorCount:6});},
+  async coverageSample(value){return api('coverage/sample',{sessionId,...value});},
   async sample(value){return api('sample',{sessionId,...value});},
   disconnect(){sessionId=null;epoch++;},
   cancelPending(){epoch++;},

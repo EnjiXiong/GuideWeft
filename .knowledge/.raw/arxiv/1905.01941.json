@@ -1,0 +1,39 @@
+{
+  "title": "Few-Shot Adaptive Gaze Estimation.",
+  "authors": [
+    {
+      "name": "Seonwook Park"
+    },
+    {
+      "name": "Shalini De Mello"
+    },
+    {
+      "name": "Pavlo Molchanov"
+    },
+    {
+      "name": "Umar Iqbal"
+    },
+    {
+      "name": "Otmar Hilliges"
+    },
+    {
+      "name": "Jan Kautz"
+    }
+  ],
+  "year": 2019,
+  "venue": "arXiv",
+  "abstract": "Inter-personal anatomical differences limit the accuracy of person-independent gaze estimation networks. Yet there is a need to lower gaze errors further to enable applications requiring higher quality. Further gains can be achieved by personalizing gaze networks, ideally with few calibration samples. However, over-parameterized neural networks are not amenable to learning from few examples as they can quickly over-fit. We embrace these challenges and propose a novel framework for Few-shot Adaptive GaZE Estimation (FAZE) for learning person-specific gaze networks with very few (less than or equal to 9) calibration samples. FAZE learns a rotation-aware latent representation of gaze via a disentangling encoder-decoder architecture along with a highly adaptable gaze estimator trained using meta-learning. It is capable of adapting to any new person to yield significant performance gains with as few as 3 samples, yielding state-of-the-art performance of 3.18 degrees on GazeCapture, a 19% improvement over prior art. We open-source our code at https://github.com/NVlabs/few_shot_gaze",
+  "externalIds": {
+    "ArXiv": "1905.01941"
+  },
+  "citationStyles": {
+    "bibtex": "@misc{Park2019Few,\n  title={Few-Shot Adaptive Gaze Estimation.},\n  author={Park, Seonwook and Mello, Shalini De and Molchanov, Pavlo and Iqbal, Umar and Hilliges, Otmar and Kautz, Jan},\n  year={2019},\n  eprint={1905.01941},\n  archivePrefix={arXiv},\n  primaryClass={cs.CV},\n  url={https://arxiv.org/abs/1905.01941v2},\n  abstract={Inter-personal anatomical differences limit the accuracy of person-independent gaze estimation networks. Yet there is a need to lower gaze errors further to enable applications requiring higher quality. Further gains can be achieved by personalizing gaze networks, ideally with few calibration samples. However, over-parameterized neural networks are not amenable to learning from few examples as they can quickly over-fit. We embrace these challenges and propose a novel framework for Few-shot Adaptive GaZE Estimation (FAZE) for learning person-specific gaze networks with very few (less than or equal to 9) calibration samples. FAZE learns a rotation-aware latent representation of gaze via a disentangling encoder-decoder architecture along with a highly adaptable gaze estimator trained using meta-learning. It is capable of adapting to any new person to yield significant performance gains with as few as 3 samples, yielding state-of-the-art performance of 3.18 degrees on GazeCapture, a 19% improvement over prior art. We open-source our code at https://github.com/NVlabs/few_shot_gaze},\n}"
+  },
+  "openAccessPdf": {
+    "url": "https://arxiv.org/pdf/1905.01941"
+  },
+  "verification": {
+    "source": "arXiv MCP export_bibliography",
+    "date": "2026-11-03"
+  }
+}

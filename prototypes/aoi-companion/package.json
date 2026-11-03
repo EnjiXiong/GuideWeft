@@ -1,20 +1,20 @@
 {
   "name": "@sage-web/aoi-companion",
-  "version": "0.14.0",
+  "version": "0.17.0",
   "private": true,
   "type": "module",
   "description": "A compact task HUD with local voice input and evidence-grounded website guidance.",
   "exports": {
-    ".": "./host-runtime-ef97dc701c9c.mjs",
+    ".": "./host-runtime-52afc774572c.mjs",
     "./client": "./client.js",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg",
     "./host": "./host.js",
     "./host/locale/*.json": "./locale/*.json",
     "./host/icon": "./icon.svg",
-    "./host-runtime-ef97dc701c9c": "./host-runtime-ef97dc701c9c.mjs",
-    "./host-runtime-ef97dc701c9c/locale/*.json": "./locale/*.json",
-    "./host-runtime-ef97dc701c9c/icon": "./icon.svg"
+    "./host-runtime-52afc774572c": "./host-runtime-52afc774572c.mjs",
+    "./host-runtime-52afc774572c/locale/*.json": "./locale/*.json",
+    "./host-runtime-52afc774572c/icon": "./icon.svg"
   },
   "files": [
     "index.js",
@@ -57,10 +57,19 @@
     "scripts/check-speech-installed.py",
     "verification/HUD.md",
     "verification/INTENTION.md",
-    "host-runtime-ef97dc701c9c.mjs",
     "verification/EFFICIENCY.md",
     "verification/SPEECH_HARDWARE.md",
-    "verification/HOLD_SPEECH.md"
+    "verification/HOLD_SPEECH.md",
+    "verification/TASK_REVIEW.md",
+    "verification/VISION_LIVE.md",
+    "verification/VISION_DIAGNOSTICS.md",
+    "verification/VISION_PAIRED_LIVE.md",
+    "verification/VISION_INPUT_AUDIT.md",
+    "verification/VISION_INPUT_LIVE.md",
+    "verification/ATTENTION_HEATMAP.md",
+    "verification/ATTENTION_REGION_LIVE.md",
+    "verification/KEYBOARD.md",
+    "host-runtime-52afc774572c.mjs"
   ],
   "scripts": {
     "test": "node --test test/*.test.mjs",
