@@ -1350,10 +1350,10 @@ class Companion(Gtk.Window):
             self.command('goal', {'goal': goal})
 
     def open_browser(self, *_):
-        url = self.prompt('打开 SAGE 测试网页', (self.state.get('browser') or {}).get('url') or 'https://myportal.hkust-gz.edu.cn/', '网页地址')
+        url = self.prompt('连接任务网页', (self.state.get('browser') or {}).get('url') or 'https://myportal.hkust-gz.edu.cn/', '网页地址（优先使用已打开的页面）')
         if url:
-            self.status.set_text('正在打开测试网页…')
-            self.command('browser/open', {'url': url, 'newTab': True})
+            self.status.set_text('正在连接任务网页…')
+            self.command('browser/open', {'url': url, 'newTab': True, 'reuseExisting': True})
 
     def automatic(self, button):
         if button.get_active() != self.state.get('automatic', True):

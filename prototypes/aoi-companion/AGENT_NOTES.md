@@ -1,4 +1,6 @@
-# SAGE implementation contract — Ubuntu 0.17.0
+# SAGE implementation contract — Ubuntu 0.17.1
+
+The [live portal repair](verification/REAL_PORTALS.md) governs 0.17.1 attachment. Explicit task start may adopt an exact requested-URL tab after fresh identity checks; passive observation never follows unrelated tabs. The official provider resolves the configured live Chrome profile. Failed connections must not claim connected, and explicit recovery never replays writes. Script-backed menu anchors are readable/locatable controls, never executable URLs.
 
 The [window-local keyboard decision](../../docs/decisions/2026-11-04-keyboard-flow.md) governs 0.17.0. Enter confirms the current step; R requests re-guidance. Neither key is global, and editing/buttons/menus/dialogs retain their own semantics. Keep the one-shot latch, task/revision/step/stopped-state validation, pending-operation guards and explicit review separation. A stale shortcut must not cancel newer speech or change progress. R preserves unsent drafts. See [keyboard verification](verification/KEYBOARD.md).
 

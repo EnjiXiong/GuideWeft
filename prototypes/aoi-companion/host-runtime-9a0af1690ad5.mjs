@@ -1347,25 +1347,40 @@ var PAGE_OVERVIEW = `() => {
  return {url:location.href,epoch:performance.timeOrigin,title:document.title.slice(0,200),label:'当前页面概览',text:nodes.map(e=>(e.innerText||e.getAttribute('aria-label')||'').trim()).filter(Boolean).join('\\n').slice(0,2400),outline};
 }`;
 var PAGE_EVIDENCE = `() => {
- const docs=[document];for(const f of document.querySelectorAll('iframe')){try{if(f.contentDocument?.body)docs.push(f.contentDocument);}catch{}}
+ const docs=[document];for(const f of document.querySelectorAll('iframe')){try{if(f.checkVisibility()&&f.contentDocument?.body)docs.push(f.contentDocument);}catch{}}
  const result=[],seen=new Set();
  for(const d of docs){
   const scope=d.querySelector('main,article,[role="main"]')||d.body;
+  if(!scope)continue;
   for(const e of scope.querySelectorAll('h1,h2,h3,h4,pre,a,label,button,[role="button"],input:not([type="hidden"]),textarea,select')){
    if(!e.checkVisibility())continue;
    const field=e.matches('input,textarea,select');
-   const label=(field?(e.labels?.[0]?.innerText||e.name||e.getAttribute('aria-label')):(e.innerText||e.getAttribute('aria-label')||e.closest('[title]')?.title)||'').trim().slice(0,160);
+   const label=((field?(e.labels?.[0]?.innerText||e.name||e.getAttribute('aria-label')):(e.innerText||e.getAttribute('aria-label')||e.closest('[title]')?.title))||'').trim().slice(0,160);
    const identity=(field?'field':e.tagName)+'|'+label;
    if(!label||seen.has(identity))continue;seen.add(identity);
    const heading=/^H[1-4]$/.test(e.tagName),anchor=e.id||e.closest('[id]')?.id||'';
-   let url=e.tagName==='A'?e.href:d.location.href;
+   const link=e.tagName==='A'&&/^https?:$/.test(e.protocol)&&e.hasAttribute('href');
+   // Script-backed menu anchors are readable/locatable controls, never URLs
+   // the agent may open. Their JavaScript is neither returned nor executed.
+   let url=link?e.href:d.location.href;
    try{const u=new URL(url);if(!['http:','https:'].includes(u.protocol))continue;u.search='';u.hash=anchor&&!e.matches('a')?anchor:u.hash;url=u.href;}catch{continue;}
    let section=label;if(heading){let n=e.nextElementSibling;for(let i=0;n&&i<8&&!/^H[1-4]$/.test(n.tagName)&&section.length<700;i++,n=n.nextElementSibling)section+='\\n'+(n.innerText||'');}
-   result.push({label,text:field?('Form field: '+label+(e.tagName==='SELECT'?' Options: '+[...e.options].map(o=>o.text).join(' / '):'')):(heading?section:(e.innerText||label)).slice(0,700),kind:field?'form-field':heading?'heading':e.tagName==='A'?'link':e.tagName==='PRE'?'code':'control',url,anchor});
+   result.push({node:e,label,text:field?('Form field: '+label+(e.tagName==='SELECT'?' Options: '+[...e.options].map(o=>o.text).join(' / '):'')):(heading?section:(e.innerText||label)).slice(0,700),kind:field?'form-field':heading?'heading':link?'link':e.tagName==='PRE'?'code':'control',url,anchor});
   }
  }
  // Prioritize form fields and document headings over site-wide navigation.
- return result.sort((a,b)=>(['form-field','heading','code'].includes(b.kind)?1:0)-(['form-field','heading','code'].includes(a.kind)?1:0)).slice(0,24);
+ const selected=result.sort((a,b)=>(['form-field','heading','code'].includes(b.kind)?1:0)-(['form-field','heading','code'].includes(a.kind)?1:0)).slice(0,24);
+ // Keep DOM identity only in the fixed carrier snapshot, not model evidence or
+ // attributes on the site. Identical labels must not make a fresh target ambiguous.
+ const registry=window.__sagePageEvidenceV1||={ids:new WeakMap(),nodes:new Map(),sequence:0};
+ registry.nodes=new Map();
+ return selected.map(({node,...entry})=>{
+  if(node.ownerDocument===document){
+   if(!registry.ids.has(node))registry.ids.set(node,'n'+(++registry.sequence));
+   entry.nodeId=registry.ids.get(node);registry.nodes.set(entry.nodeId,node);
+  }
+  return entry;
+ });
 }`;
 function previewFill(value) {
   return `(e) => {
@@ -1388,12 +1403,15 @@ function taskTargetScript({ url, epoch, target: target2, scroll = false, inspect
     if(location.href!==${JSON.stringify(url)}||performance.timeOrigin!==${JSON.stringify(epoch)})return {error:'stale_page'};
     const target=${JSON.stringify(target2)};
     const scope=document.querySelector('main,article,[role="main"]')||document.body;
-    const candidates=[...scope.querySelectorAll('h1,h2,h3,h4,pre,a,label,button,[role="button"],input:not([type="hidden"]),textarea,select')].filter(e=>{
-      if(!e.checkVisibility()||e.closest('[data-sage-task-cue]'))return false;
+    const observed=target.nodeId?window.__sagePageEvidenceV1?.nodes.get(target.nodeId):null;
+    const nodes=target.nodeId?(observed?[observed]:[]):[...scope.querySelectorAll('h1,h2,h3,h4,pre,a,label,button,[role="button"],input:not([type="hidden"]),textarea,select')];
+    const candidates=nodes.filter(e=>{
+      if(!e.isConnected||e.ownerDocument!==document||!e.checkVisibility()||e.closest('[data-sage-task-cue]'))return false;
       if(target.reviewNode&&window.__sageReviewV1?.nodes.get(target.reviewNode)!==e)return false;
       const field=e.matches('input,textarea,select');
       const label=((field?(e.labels?.[0]?.innerText||e.name||e.getAttribute('aria-label')):(e.innerText||e.getAttribute('aria-label')||e.closest('[title]')?.title))||'').trim().slice(0,160);
-      const kind=field?'form-field':/^H[1-4]$/.test(e.tagName)?'heading':e.tagName==='A'?'link':e.tagName==='PRE'?'code':'control';
+      const link=e.tagName==='A'&&/^https?:$/.test(e.protocol)&&e.hasAttribute('href');
+      const kind=field?'form-field':/^H[1-4]$/.test(e.tagName)?'heading':link?'link':e.tagName==='PRE'?'code':'control';
       return (target.reviewNode?label.slice(0,100):label)===target.label&&kind===target.kind&&(e.id||e.closest('[id]')?.id||'')===(target.anchor||'');
     });
     if(candidates.length!==1)return {error:'ambiguous_or_missing'};
@@ -1749,6 +1767,41 @@ function heatmapScript({ clear = false, url, epoch, scopeTarget, scopeId, region
   return `() => (${renderHeatmap})({...${JSON.stringify({ clear, url, epoch, scopeTarget, scopeId, regions: bounded2 })},inspect:${inspectForm}})`;
 }
 
+// lib/chrome-attachment.mjs
+import { isAbsolute } from "node:path";
+function chromeAttachArgs(config) {
+  if (typeof config.cli !== "string" || !isAbsolute(config.cli)) throw new InputError("Chrome 连接配置缺少浏览器组件。");
+  const args = [config.cli];
+  if (config.userDataDir !== void 0) {
+    if (typeof config.userDataDir !== "string" || !isAbsolute(config.userDataDir)) throw new InputError("Chrome 连接配置中的用户目录无效。");
+    args.push("--auto-connect", "--user-data-dir", config.userDataDir);
+  } else {
+    let endpoint;
+    try {
+      endpoint = new URL(config.endpoint);
+    } catch {
+    }
+    if (!endpoint || !["ws:", "wss:"].includes(endpoint.protocol) || !["localhost", "127.0.0.1"].includes(endpoint.hostname) || endpoint.username || endpoint.password)
+      throw new InputError("Chrome 连接需要本机浏览器地址。");
+    args.push("--ws-endpoint", endpoint.href);
+  }
+  return [...args, "--no-usage-statistics", "--no-performance-crux"];
+}
+function matchingPage(pages, url) {
+  const matches = pages.filter((p) => {
+    try {
+      return new URL(p.url).href === url;
+    } catch {
+      return false;
+    }
+  });
+  const selected = matches.filter((p) => p.selected);
+  if (selected.length === 1) return selected[0];
+  if (matches.length === 1) return matches[0];
+  if (matches.length > 1) throw new InputError("该地址有多个标签页，无法确定任务页面。请先关闭不需要的重复标签页，再重新指导。", "BROWSER_AMBIGUOUS_PAGE", 409);
+  return null;
+}
+
 // lib/chrome-carrier.mjs
 var PREFIX = "mcp__chrome-devtools-mcp__";
 var ALLOWED = /* @__PURE__ */ new Set(["new_page", "list_pages", "select_page", "navigate_page", "take_snapshot", "evaluate_script", "click", "fill", "press_key"]);
@@ -1758,13 +1811,19 @@ function evaluation(text2) {
   return JSON.parse(body);
 }
 function pagesIn(text2) {
-  return [...text2.matchAll(/^(\d+): (.+)$/gm)].map((m) => ({ id: Number(m[1]), selected: m[2].endsWith("[selected]") }));
+  return [...text2.matchAll(/^(\d+): (.+)$/gm)].map((m) => {
+    const label = m[2].replace(/\s+isolatedContext=\S+$/, "").trim();
+    const selected = label.endsWith(" [selected]"), body = label.replace(/\s+\[selected\]$/, "");
+    const url = body.match(/\(([a-z][a-z\d+.-]*:[^\s]*)\)$/i)?.[1] || body;
+    return { id: Number(m[1]), url, selected };
+  });
 }
 function createChromeCarrier(ctx, root2, controller, { NativeToolExecutor: NativeToolExecutor2, McpClient: McpClient2, createScope: createScope2 }) {
   let mcpScope, handle, opening, closing, abort, queue = Promise.resolve(), pageId, busy = false, paused = false, polling = false, pollDone = Promise.resolve(), timer;
   let status = { connected: false, pageTitle: "", url: "", error: "" };
   let attentionSource = () => "pointer";
   const permits = /* @__PURE__ */ new Set(), ownedPages = /* @__PURE__ */ new Set();
+  let reconnectUrl = "";
   const attached = process.env.SAGE_BROWSER_ATTACHED === "1";
   const initialUrl = process.env.SAGE_BROWSER_START_URL || "https://www.bing.com/";
   let beforeActionPages = /* @__PURE__ */ new Set(), taskSnapshot = null, reviewSnapshot = null;
@@ -1787,13 +1846,10 @@ function createChromeCarrier(ctx, root2, controller, { NativeToolExecutor: Nativ
       try {
         if (attached) {
           const config = JSON.parse(await readFile2(process.env.SAGE_CHROME_CONFIG, "utf8"));
-          const endpoint = new URL(config.endpoint);
-          if (!["ws:", "wss:"].includes(endpoint.protocol) || !["localhost", "127.0.0.1"].includes(endpoint.hostname)) throw new Error("SAGE requires a local Chrome endpoint.");
           mcpScope = createScope2(ctx, h.agent);
-          await mcpScope.ctx.plugin(McpClient2, McpClient2.Config({ transport: "stdio", serverName: "chrome-devtools-mcp", command: process.execPath, args: [config.cli, "--ws-endpoint", config.endpoint, "--no-usage-statistics", "--no-performance-crux"], cwd: root2, toolCallTimeoutMs: 3e4, failOnStartupError: true, reconnect: { enabled: false } }));
+          await mcpScope.ctx.plugin(McpClient2, McpClient2.Config({ transport: "stdio", serverName: "chrome-devtools-mcp", command: process.execPath, args: chromeAttachArgs(config), cwd: root2, toolCallTimeoutMs: 3e4, failOnStartupError: true, reconnect: { enabled: false } }));
         }
         handle = h;
-        status = { ...status, connected: true, error: "" };
       } catch (e) {
         await mcpScope?.dispose();
         mcpScope = void 0;
@@ -1806,7 +1862,13 @@ function createChromeCarrier(ctx, root2, controller, { NativeToolExecutor: Nativ
     return opening;
   }
   async function dispatch(name2, args, signal) {
-    await ensure();
+    try {
+      await ensure();
+    } catch (e) {
+      if (signal?.aborted || abort?.signal.aborted) throw e;
+      status = { ...status, connected: false, error: "无法连接 Chrome。请确认浏览器已打开；若有远程调试提示，请允许后重新指导。" };
+      throw e instanceof InputError ? e : new InputError(status.error, "BROWSER_UNAVAILABLE", 503);
+    }
     const combined = signal ? AbortSignal.any([signal, abort.signal]) : abort.signal;
     combined.throwIfAborted();
     if (!ALLOWED.has(name2)) throw new Error("Unsupported SAGE browser operation.");
@@ -1815,9 +1877,18 @@ function createChromeCarrier(ctx, root2, controller, { NativeToolExecutor: Nativ
     try {
       const batch = await ctx.tools.execute({ agent: handle.agent, signal: combined, calls: [{ type: "tool-call", id, name: PREFIX + name2, arguments: JSON.stringify(args) }] });
       const result = batch.results[0]?.result;
-      if (!result || result.isError) throw new Error("Chrome 操作未完成；请检查工作浏览器后重试。");
+      if (!result || result.isError) {
+        const detail = result?.content?.filter((b) => b.type === "text").map((b) => b.text).join("\n") || "";
+        const connection = !status.connected || /connect|socket|closed|timeout|timed out|ECONN|target.*not found/i.test(detail);
+        throw new InputError(connection ? "无法连接 Chrome。请解锁电脑；若有远程调试提示，请允许后重新指导。" : "网页读取未完成，请重新指导；若页面已关闭，请重新选择任务页面。", connection ? "BROWSER_UNAVAILABLE" : "BROWSER_OPERATION", 503);
+      }
       combined.throwIfAborted();
       return result.content.filter((b) => b.type === "text").map((b) => b.text).join("\n");
+    } catch (e) {
+      if (combined.aborted) throw e;
+      const error = e instanceof InputError ? e : new InputError("网页连接已中断，请确认 Chrome 可用后重新指导。", "BROWSER_UNAVAILABLE", 503);
+      status = { ...status, ...error.code === "BROWSER_UNAVAILABLE" ? { connected: false } : {}, error: error.message };
+      throw error;
     } finally {
       permits.delete(id);
     }
@@ -1831,7 +1902,7 @@ function createChromeCarrier(ctx, root2, controller, { NativeToolExecutor: Nativ
   async function selected(signal, followFocus = false) {
     const all = pagesIn(await call("list_pages", {}, signal));
     const pages = attached ? all.filter((p) => ownedPages.has(p.id)) : all;
-    if (!pages.length) throw new Error("工作浏览器已关闭，请重新打开。");
+    if (!pages.length || attached && pageId !== void 0 && !pages.some((p) => p.id === pageId)) throw new InputError("任务标签页已关闭，请重新选择任务页面。", "BROWSER_PAGE_MISSING", 409);
     let selected2 = pages.find((p) => p.id === pageId) || pages.find((p) => p.selected) || pages[0];
     if (followFocus && !attached) {
       for (const p of pages.slice(0, 8)) {
@@ -1859,7 +1930,7 @@ function createChromeCarrier(ctx, root2, controller, { NativeToolExecutor: Nativ
     };
   }
   async function poll() {
-    if (polling || !handle || busy || paused || controller.state().paused) return;
+    if (polling || !handle || !status.connected || busy || paused || controller.state().paused) return;
     polling = true;
     try {
       const id = await selected(void 0, true);
@@ -1871,7 +1942,7 @@ function createChromeCarrier(ctx, root2, controller, { NativeToolExecutor: Nativ
         controller.attention(attention(meta));
       } else controller.clear({ adapter: "chrome-cdp" });
     } catch (error) {
-      status.error = "网页关注暂不可用；可重新打开工作浏览器。";
+      status.error = error instanceof InputError ? error.message : "网页关注暂不可用；请重新指导。";
       controller.clear({ adapter: "chrome-cdp" });
     } finally {
       polling = false;
@@ -1921,35 +1992,54 @@ function createChromeCarrier(ctx, root2, controller, { NativeToolExecutor: Nativ
       signal?.throwIfAborted();
       if (busy) throw new InputError("正在操作网页，请先停止任务。", "EXECUTION_BUSY", 409);
       if (closing) await closing;
-      let id;
-      if (value.newTab || attached && !pageId) {
-        const url = new URL(value.url || initialUrl);
-        if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) throw new InputError("请输入 HTTP/HTTPS 网页地址。");
+      if (handle && !status.connected) await this.close();
+      const url = new URL(value.url || initialUrl);
+      if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) throw new InputError("请输入 HTTP/HTTPS 网页地址。");
+      reconnectUrl = url.href;
+      let id, adopted = false;
+      if (attached && value.reuseExisting) {
+        const pages = pagesIn(await call("list_pages", {}, signal));
+        const match = matchingPage(pages, url.href);
+        if (match) {
+          id = match.id;
+          adopted = true;
+        } else if (value.existingOnly) throw new InputError("原任务页面已关闭或地址已改变，请在新任务中填写当前页面地址。", "BROWSER_PAGE_MISSING", 409);
+      }
+      if (id === void 0 && (value.newTab || attached && !pageId)) {
         const before = new Set(pagesIn(await call("list_pages", {}, signal)).map((p) => p.id));
         const pages = pagesIn(await call("new_page", { url: url.href }, signal));
         const created = pages.filter((p) => !before.has(p.id));
         if (created.length !== 1) throw new InputError("无法唯一识别新建测试标签页。");
         id = pageId = created[0].id;
         ownedPages.add(id);
-      } else {
+      } else if (id === void 0) {
         const wasOpen = !!handle;
         id = await selected(signal);
         if (!wasOpen || value.url) {
-          const url = new URL(value.url || initialUrl);
-          if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) throw new InputError("请输入 HTTP/HTTPS 网页地址。");
-          await call("navigate_page", { pageId: id, type: "url", url: url.href }, signal);
+          const url2 = new URL(value.url || initialUrl);
+          if (!["http:", "https:"].includes(url2.protocol) || url2.username || url2.password) throw new InputError("请输入 HTTP/HTTPS 网页地址。");
+          await call("navigate_page", { pageId: id, type: "url", url: url2.href }, signal);
         }
       }
-      await call("select_page", { pageId: id, bringToFront: true }, signal);
+      await call("select_page", { pageId: id, bringToFront: !value.background }, signal);
       const meta = evaluation(await call("evaluate_script", { pageId: id, function: PAGE_STATE, waitForStableDom: false }, signal));
+      if (adopted && meta.url !== url.href) throw new InputError("页面地址已变化，请重新选择当前任务页面。", "BROWSER_PAGE_CHANGED", 409);
+      pageId = id;
+      ownedPages.add(id);
+      reconnectUrl = meta.url;
       status = { connected: true, pageTitle: meta.title, url: meta.url, error: "" };
       return this.state();
     },
     async overview() {
       if (busy) throw new InputError("先停止网页任务，再查看页面。");
-      if (!handle) throw new InputError("请先打开工作浏览器。");
+      if (!handle || !status.connected) {
+        if (!reconnectUrl) throw new InputError("请先打开工作浏览器。");
+        await this.open({ url: reconnectUrl, reuseExisting: true, existingOnly: true, background: true });
+      }
       const id = await selected();
       const meta = evaluation(await call("evaluate_script", { pageId: id, function: PAGE_OVERVIEW, waitForStableDom: false }));
+      status = { connected: true, pageTitle: meta.title, url: meta.url, error: "" };
+      reconnectUrl = meta.url;
       meta.evidence = evaluation(await call("evaluate_script", { pageId: id, function: PAGE_EVIDENCE, waitForStableDom: false }));
       taskSnapshot = { id, meta, attention: attention(meta, "manual") };
       if (meta.evidence.length) meta.text += "\n" + meta.evidence.map((e) => e.label).join("\n");
@@ -2059,8 +2149,8 @@ function createChromeCarrier(ctx, root2, controller, { NativeToolExecutor: Nativ
       const raw = await call("list_pages", {}, signal);
       const candidates = pagesIn(raw).filter((p) => !beforeActionPages.has(p.id));
       if (candidates.length === 1) {
-        const p = candidates[0], line = raw.split("\n").find((l) => l.startsWith(p.id + ":")) || "";
-        if (/https:\/\/([a-z0-9-]+\.)*hkust-gz\.edu\.cn[/:]/i.test(line)) {
+        const p = candidates[0];
+        if (/^https:\/\/([a-z0-9-]+\.)*hkust-gz\.edu\.cn[/:]/i.test(p.url)) {
           ownedPages.add(p.id);
           pageId = p.id;
           await call("select_page", { pageId, bringToFront: true }, signal);
@@ -2090,6 +2180,9 @@ function createChromeCarrier(ctx, root2, controller, { NativeToolExecutor: Nativ
         handle = void 0;
         pageId = void 0;
         ownedPages.clear();
+        reconnectUrl = "";
+        taskSnapshot = null;
+        reviewSnapshot = null;
         await mcpScope?.dispose();
         mcpScope = void 0;
         if (owned) await owned.dispose();
@@ -3222,11 +3315,11 @@ function createTaskFlow({
       cancelled2 = false;
       operationAbort = new AbortController();
       try {
-        await browser.open({ url: url.href, newTab: true }, operationAbort.signal);
+        await browser.open({ url: url.href, newTab: true, reuseExisting: true }, operationAbort.signal);
         if (ticket !== generation) return state();
       } catch (e) {
         if (ticket === generation) {
-          error = "任务页面未打开，请重试。";
+          error = e instanceof InputError ? e.message : "任务页面未打开，请重试。";
           busy = false;
         }
         throw e;

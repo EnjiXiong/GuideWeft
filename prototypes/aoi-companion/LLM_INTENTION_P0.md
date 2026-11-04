@@ -19,7 +19,7 @@ SAGE helps a newcomer decide what to do next on an unfamiliar page, using the st
 
 `lib/chrome-carrier.mjs` keeps a model-free browser session alive. In attached mode it uses Harness's official scoped MCP client and the pinned Chrome DevTools MCP executable. Its scope owns the connection so an ordinary Harness chat cannot reserve it first. Only fixed adapter calls pass its permit guard. A separate DeepSeek executor sees five SAGE tools, not raw MCP, shell or arbitrary JavaScript tools.
 
-Attached mode creates a SAGE test tab in the existing logged-in browser. It does not copy cookies or navigate the original user tabs. The current test tab stays fixed rather than following focus into older tabs. A single new institutional tab opened during a SAGE action can be adopted; other popups need explicit target selection. Closing the character disconnects the owned client and leaves the externally owned Chrome and test tabs available for review.
+An explicit task now reuses an existing exact-URL matching tab in the logged-in browser, or opens a new tab when there is no match. It copies no cookies and does not reload a reused page. Passive observation stays bound to that task. A single new institutional tab opened during a SAGE action can be adopted; other popups need explicit target selection. Closing the character disconnects its client and preserves Chrome and all tabs. See the current [browser contract](BROWSER_CONTROL.md).
 
 ## Fill-only execution
 
@@ -70,6 +70,6 @@ Next work should improve semantic field labeling for legacy/custom controls, tar
 
 ## Configuration and editable priors
 
-For an attached installation, `SAGE_BROWSER_ATTACHED=1` and `SAGE_CHROME_CONFIG` point to a private JSON file containing `endpoint` (a loopback Chrome browser WebSocket URL) and `cli` (the installed official Chrome DevTools MCP entry point). `SAGE_BROWSER_START_URL` sets the initial page. Keep these machine-specific values outside Git. Refresh the private endpoint after Chrome restarts. Do not activate a competing global attach provider in the dedicated SAGE profile.
+For an attached installation, `SAGE_BROWSER_ATTACHED=1` and `SAGE_CHROME_CONFIG` point to a private JSON file containing `userDataDir` (the explicitly configured local Chrome profile directory) and `cli` (the installed official Chrome DevTools MCP entry point). The official provider resolves the live endpoint from that profile. Legacy loopback `endpoint` configurations also work but need refreshing after a Chrome restart. `SAGE_BROWSER_START_URL` sets the initial page. Keep these machine-specific values outside Git. Do not activate a competing global attach provider in the dedicated SAGE profile.
 
 The existing isolated-launch setup is still supported when attached mode is disabled. `prompts/guidance.txt` and `prompts/execution.txt` are editable without reconnecting Chrome. Rebuilds preserve existing priors; remove them deliberately to regenerate the built-in defaults. Model keys remain exclusively in Harness's private credentials store, never in the character, fixtures or repository.

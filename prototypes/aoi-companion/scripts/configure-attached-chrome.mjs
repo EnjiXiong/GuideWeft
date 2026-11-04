@@ -8,6 +8,6 @@ const [port,path]=(await readFile(marker,'utf8')).trim().split(/\r?\n/);
 if(!/^\d+$/.test(port)||Number(port)<1||Number(port)>65535||!/^\/devtools\/browser\/[\w-]+$/.test(path))throw new Error('Invalid Chrome debugging marker.');
 const cli=join(resolve(source),'packages/experimental/browser-use-chrome-devtools-mcp/node_modules/chrome-devtools-mcp/build/src/bin/chrome-devtools-mcp.js');await access(cli);
 await mkdir(dirname(resolve(output)),{recursive:true,mode:0o700});
-await writeFile(output,JSON.stringify({endpoint:`ws://127.0.0.1:${port}${path}`,cli})+'\n',{mode:0o600});
+await writeFile(output,JSON.stringify({userDataDir:dirname(resolve(marker)),endpoint:`ws://127.0.0.1:${port}${path}`,cli})+'\n',{mode:0o600});
 await chmod(output,0o600);
 console.log('Private Chrome attachment configuration written. Allow the SAGE connection in Chrome when prompted.');
