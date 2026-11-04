@@ -1,0 +1,13 @@
+{
+  "name": "sage-coordination-study",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=22"},
+  "scripts": {
+    "build:tasks": "node scripts/build-tasks.mjs",
+    "validate": "node cli.mjs validate",
+    "test": "node --test test/*.test.mjs",
+    "smoke": "node cli.mjs run --mode smoke --split development --out .runtime/smoke",
+    "preview": "node preview.mjs"
+  }
+}

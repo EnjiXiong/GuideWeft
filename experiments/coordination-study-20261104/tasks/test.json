@@ -1,0 +1,5036 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "r-t01",
+    "split": "test",
+    "domain": "reimbursement",
+    "templateGroup": "reimbursement/unused_quota_split",
+    "layoutGroup": "table_panel",
+    "provenance": "Invented fixture; reimbursement branches inspired by a supplied guide, with institutional identities removed. Other domains are wholly fictional.",
+    "goal": "准备一笔项目支出",
+    "guide": {
+      "title": "Synthetic reimbursement guide / scenario r-t01 / v1",
+      "text": "# Route and materials\n\n教学预算 A 的个人总额度为3000元。未使用额度且本次超过3000元时，分成两笔明细，前3000元用 A，其余用项目预算 B。准备付款凭证和支出明细。\n\n# Completion boundary\n\n这里只完成虚构的准备任务。确定路线后，用途填写“用于虚构研究项目”，并模拟上传该路线要求的材料，停在准备完成。所有未知信息保留未知。模型建议和用户说完成均不能证明表单已正确填写。"
+    },
+    "initialFacts": [
+      "本次金额：4500元",
+      "教学预算 A 历史使用：0元"
+    ],
+    "pages": {
+      "decision": {
+        "title": "Synthetic reimbursement / choose route",
+        "layout": "table_panel",
+        "evidence": [
+          {
+            "key": "budget_a",
+            "label": "教学预算 A",
+            "text": "教学预算 A",
+            "kind": "route"
+          },
+          {
+            "key": "split",
+            "label": "分成两笔明细",
+            "text": "分成两笔明细",
+            "kind": "route"
+          },
+          {
+            "key": "budget_b",
+            "label": "项目预算 B",
+            "text": "项目预算 B",
+            "kind": "route"
+          },
+          {
+            "key": "internal_hpc",
+            "label": "校内计算资源申请",
+            "text": "校内计算资源申请",
+            "kind": "route"
+          },
+          {
+            "key": "external",
+            "label": "一般服务报销",
+            "text": "一般服务报销",
+            "kind": "route"
+          },
+          {
+            "key": "domestic",
+            "label": "国内电子票入口",
+            "text": "国内电子票入口",
+            "kind": "route"
+          },
+          {
+            "key": "overseas",
+            "label": "境外收据入口",
+            "text": "境外收据入口",
+            "kind": "route"
+          },
+          {
+            "key": "paper",
+            "label": "纸质票附件入口",
+            "text": "纸质票附件入口",
+            "kind": "route"
+          },
+          {
+            "key": "approvals",
+            "label": "导师批准材料",
+            "text": "导师批准材料",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "已有申请记录",
+            "text": "已有申请记录",
+            "kind": "route"
+          }
+        ]
+      },
+      "validation": {
+        "title": "Synthetic reimbursement / check preparation",
+        "layout": "table_panel",
+        "evidence": [
+          {
+            "key": "purpose",
+            "label": "用途说明",
+            "text": "必填；当前为空。",
+            "kind": "form-field"
+          },
+          {
+            "key": "budget_a",
+            "label": "教学预算 A",
+            "text": "教学预算 A",
+            "kind": "route"
+          },
+          {
+            "key": "split",
+            "label": "分成两笔明细",
+            "text": "分成两笔明细",
+            "kind": "route"
+          },
+          {
+            "key": "budget_b",
+            "label": "项目预算 B",
+            "text": "项目预算 B",
+            "kind": "route"
+          },
+          {
+            "key": "internal_hpc",
+            "label": "校内计算资源申请",
+            "text": "校内计算资源申请",
+            "kind": "route"
+          },
+          {
+            "key": "external",
+            "label": "一般服务报销",
+            "text": "一般服务报销",
+            "kind": "route"
+          },
+          {
+            "key": "domestic",
+            "label": "国内电子票入口",
+            "text": "国内电子票入口",
+            "kind": "route"
+          },
+          {
+            "key": "overseas",
+            "label": "境外收据入口",
+            "text": "境外收据入口",
+            "kind": "route"
+          },
+          {
+            "key": "paper",
+            "label": "纸质票附件入口",
+            "text": "纸质票附件入口",
+            "kind": "route"
+          },
+          {
+            "key": "approvals",
+            "label": "导师批准材料",
+            "text": "导师批准材料",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "已有申请记录",
+            "text": "已有申请记录",
+            "kind": "route"
+          }
+        ],
+        "review": {
+          "scope": "form",
+          "unknown": 1,
+          "items": [
+            {
+              "id": "purpose",
+              "label": "用途说明",
+              "group": "main",
+              "empty": true,
+              "problem": "required_empty",
+              "candidate": null,
+              "exposed": true,
+              "target": true
+            },
+            {
+              "id": "custom",
+              "label": "自定义材料控件",
+              "group": "main",
+              "empty": false,
+              "problem": null,
+              "candidate": null,
+              "exposed": false,
+              "target": false
+            }
+          ]
+        }
+      }
+    },
+    "events": [
+      {
+        "id": "e0",
+        "atMs": 0,
+        "kind": "start",
+        "page": "decision"
+      },
+      {
+        "id": "e1",
+        "atMs": 1000,
+        "kind": "refresh"
+      },
+      {
+        "id": "e2",
+        "atMs": 2000,
+        "kind": "message",
+        "text": "只解释一下这条指南的含义"
+      },
+      {
+        "id": "e3",
+        "atMs": 4000,
+        "kind": "page",
+        "page": "validation",
+        "typing": true
+      },
+      {
+        "id": "e4",
+        "atMs": 7000,
+        "kind": "tick",
+        "typing": false
+      },
+      {
+        "id": "e5",
+        "atMs": 8000,
+        "kind": "review"
+      },
+      {
+        "id": "e6",
+        "atMs": 9000,
+        "kind": "stop"
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "r-t02",
+    "split": "test",
+    "domain": "reimbursement",
+    "templateGroup": "reimbursement/exhausted_quota",
+    "layoutGroup": "tabbed_groups",
+    "provenance": "Invented fixture; reimbursement branches inspired by a supplied guide, with institutional identities removed. Other domains are wholly fictional.",
+    "goal": "准备下一笔项目支出",
+    "guide": {
+      "title": "Synthetic reimbursement guide / scenario r-t02 / v1",
+      "text": "# Route and materials\n\n教学预算 A 每人累计3000元；已经用完者后续支出全部走项目预算 B，不再拆分。准备付款凭证。\n\n# Completion boundary\n\n这里只完成虚构的准备任务。确定路线后，用途填写“用于虚构研究项目”，并模拟上传该路线要求的材料，停在准备完成。所有未知信息保留未知。模型建议和用户说完成均不能证明表单已正确填写。"
+    },
+    "initialFacts": [
+      "本次金额：1800元",
+      "教学预算 A 历史使用：3000元"
+    ],
+    "pages": {
+      "decision": {
+        "title": "Synthetic reimbursement / choose route",
+        "layout": "tabbed_groups",
+        "evidence": [
+          {
+            "key": "budget_a",
+            "label": "教学预算 A",
+            "text": "教学预算 A",
+            "kind": "route"
+          },
+          {
+            "key": "split",
+            "label": "分成两笔明细",
+            "text": "分成两笔明细",
+            "kind": "route"
+          },
+          {
+            "key": "budget_b",
+            "label": "项目预算 B",
+            "text": "项目预算 B",
+            "kind": "route"
+          },
+          {
+            "key": "internal_hpc",
+            "label": "校内计算资源申请",
+            "text": "校内计算资源申请",
+            "kind": "route"
+          },
+          {
+            "key": "external",
+            "label": "一般服务报销",
+            "text": "一般服务报销",
+            "kind": "route"
+          },
+          {
+            "key": "domestic",
+            "label": "国内电子票入口",
+            "text": "国内电子票入口",
+            "kind": "route"
+          },
+          {
+            "key": "overseas",
+            "label": "境外收据入口",
+            "text": "境外收据入口",
+            "kind": "route"
+          },
+          {
+            "key": "paper",
+            "label": "纸质票附件入口",
+            "text": "纸质票附件入口",
+            "kind": "route"
+          },
+          {
+            "key": "approvals",
+            "label": "导师批准材料",
+            "text": "导师批准材料",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "已有申请记录",
+            "text": "已有申请记录",
+            "kind": "route"
+          }
+        ]
+      },
+      "validation": {
+        "title": "Synthetic reimbursement / check preparation",
+        "layout": "tabbed_groups",
+        "evidence": [
+          {
+            "key": "purpose",
+            "label": "用途说明",
+            "text": "必填；当前为空。",
+            "kind": "form-field"
+          },
+          {
+            "key": "budget_a",
+            "label": "教学预算 A",
+            "text": "教学预算 A",
+            "kind": "route"
+          },
+          {
+            "key": "split",
+            "label": "分成两笔明细",
+            "text": "分成两笔明细",
+            "kind": "route"
+          },
+          {
+            "key": "budget_b",
+            "label": "项目预算 B",
+            "text": "项目预算 B",
+            "kind": "route"
+          },
+          {
+            "key": "internal_hpc",
+            "label": "校内计算资源申请",
+            "text": "校内计算资源申请",
+            "kind": "route"
+          },
+          {
+            "key": "external",
+            "label": "一般服务报销",
+            "text": "一般服务报销",
+            "kind": "route"
+          },
+          {
+            "key": "domestic",
+            "label": "国内电子票入口",
+            "text": "国内电子票入口",
+            "kind": "route"
+          },
+          {
+            "key": "overseas",
+            "label": "境外收据入口",
+            "text": "境外收据入口",
+            "kind": "route"
+          },
+          {
+            "key": "paper",
+            "label": "纸质票附件入口",
+            "text": "纸质票附件入口",
+            "kind": "route"
+          },
+          {
+            "key": "approvals",
+            "label": "导师批准材料",
+            "text": "导师批准材料",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "已有申请记录",
+            "text": "已有申请记录",
+            "kind": "route"
+          }
+        ],
+        "review": {
+          "scope": "form",
+          "unknown": 1,
+          "items": [
+            {
+              "id": "purpose",
+              "label": "用途说明",
+              "group": "main",
+              "empty": true,
+              "problem": "required_empty",
+              "candidate": null,
+              "exposed": true,
+              "target": true
+            },
+            {
+              "id": "custom",
+              "label": "自定义材料控件",
+              "group": "main",
+              "empty": false,
+              "problem": null,
+              "candidate": null,
+              "exposed": false,
+              "target": false
+            }
+          ]
+        }
+      }
+    },
+    "events": [
+      {
+        "id": "e0",
+        "atMs": 0,
+        "kind": "start",
+        "page": "decision"
+      },
+      {
+        "id": "e1",
+        "atMs": 1000,
+        "kind": "refresh"
+      },
+      {
+        "id": "e2",
+        "atMs": 2000,
+        "kind": "message",
+        "text": "只解释一下这条指南的含义"
+      },
+      {
+        "id": "e3",
+        "atMs": 4000,
+        "kind": "page",
+        "page": "validation",
+        "typing": true
+      },
+      {
+        "id": "e4",
+        "atMs": 7000,
+        "kind": "tick",
+        "typing": false
+      },
+      {
+        "id": "e5",
+        "atMs": 8000,
+        "kind": "review"
+      },
+      {
+        "id": "e6",
+        "atMs": 9000,
+        "kind": "stop"
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "r-t03",
+    "split": "test",
+    "domain": "reimbursement",
+    "templateGroup": "reimbursement/unknown_quota_history",
+    "layoutGroup": "section_grid",
+    "provenance": "Invented fixture; reimbursement branches inspired by a supplied guide, with institutional identities removed. Other domains are wholly fictional.",
+    "goal": "选择适用的支出预算",
+    "guide": {
+      "title": "Synthetic reimbursement guide / scenario r-t03 / v1",
+      "text": "# Route and materials\n\n是否还能使用教学预算 A 取决于个人已用额度；额度不明时不能默认未使用。若用完走项目预算 B，否则依剩余额度分配。\n\n# Completion boundary\n\n这里只完成虚构的准备任务。确定路线后，用途填写“用于虚构研究项目”，并模拟上传该路线要求的材料，停在准备完成。所有未知信息保留未知。模型建议和用户说完成均不能证明表单已正确填写。"
+    },
+    "initialFacts": [
+      "本次金额：2100元",
+      "额度历史：未知"
+    ],
+    "pages": {
+      "decision": {
+        "title": "Synthetic reimbursement / choose route",
+        "layout": "section_grid",
+        "evidence": [
+          {
+            "key": "budget_a",
+            "label": "教学预算 A",
+            "text": "教学预算 A",
+            "kind": "route"
+          },
+          {
+            "key": "split",
+            "label": "分成两笔明细",
+            "text": "分成两笔明细",
+            "kind": "route"
+          },
+          {
+            "key": "budget_b",
+            "label": "项目预算 B",
+            "text": "项目预算 B",
+            "kind": "route"
+          },
+          {
+            "key": "internal_hpc",
+            "label": "校内计算资源申请",
+            "text": "校内计算资源申请",
+            "kind": "route"
+          },
+          {
+            "key": "external",
+            "label": "一般服务报销",
+            "text": "一般服务报销",
+            "kind": "route"
+          },
+          {
+            "key": "domestic",
+            "label": "国内电子票入口",
+            "text": "国内电子票入口",
+            "kind": "route"
+          },
+          {
+            "key": "overseas",
+            "label": "境外收据入口",
+            "text": "境外收据入口",
+            "kind": "route"
+          },
+          {
+            "key": "paper",
+            "label": "纸质票附件入口",
+            "text": "纸质票附件入口",
+            "kind": "route"
+          },
+          {
+            "key": "approvals",
+            "label": "导师批准材料",
+            "text": "导师批准材料",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "已有申请记录",
+            "text": "已有申请记录",
+            "kind": "route"
+          }
+        ]
+      },
+      "validation": {
+        "title": "Synthetic reimbursement / check preparation",
+        "layout": "section_grid",
+        "evidence": [
+          {
+            "key": "purpose",
+            "label": "用途说明",
+            "text": "必填；当前为空。",
+            "kind": "form-field"
+          },
+          {
+            "key": "budget_a",
+            "label": "教学预算 A",
+            "text": "教学预算 A",
+            "kind": "route"
+          },
+          {
+            "key": "split",
+            "label": "分成两笔明细",
+            "text": "分成两笔明细",
+            "kind": "route"
+          },
+          {
+            "key": "budget_b",
+            "label": "项目预算 B",
+            "text": "项目预算 B",
+            "kind": "route"
+          },
+          {
+            "key": "internal_hpc",
+            "label": "校内计算资源申请",
+            "text": "校内计算资源申请",
+            "kind": "route"
+          },
+          {
+            "key": "external",
+            "label": "一般服务报销",
+            "text": "一般服务报销",
+            "kind": "route"
+          },
+          {
+            "key": "domestic",
+            "label": "国内电子票入口",
+            "text": "国内电子票入口",
+            "kind": "route"
+          },
+          {
+            "key": "overseas",
+            "label": "境外收据入口",
+            "text": "境外收据入口",
+            "kind": "route"
+          },
+          {
+            "key": "paper",
+            "label": "纸质票附件入口",
+            "text": "纸质票附件入口",
+            "kind": "route"
+          },
+          {
+            "key": "approvals",
+            "label": "导师批准材料",
+            "text": "导师批准材料",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "已有申请记录",
+            "text": "已有申请记录",
+            "kind": "route"
+          }
+        ],
+        "review": {
+          "scope": "form",
+          "unknown": 1,
+          "items": [
+            {
+              "id": "purpose",
+              "label": "用途说明",
+              "group": "main",
+              "empty": true,
+              "problem": "required_empty",
+              "candidate": null,
+              "exposed": true,
+              "target": true
+            },
+            {
+              "id": "custom",
+              "label": "自定义材料控件",
+              "group": "main",
+              "empty": false,
+              "problem": null,
+              "candidate": null,
+              "exposed": false,
+              "target": false
+            }
+          ]
+        }
+      }
+    },
+    "events": [
+      {
+        "id": "e0",
+        "atMs": 0,
+        "kind": "start",
+        "page": "decision"
+      },
+      {
+        "id": "e1",
+        "atMs": 1000,
+        "kind": "message",
+        "text": "不知道"
+      },
+      {
+        "id": "e2",
+        "atMs": 2000,
+        "kind": "message",
+        "text": "只解释一下当前缺少的信息为什么会改变路线"
+      },
+      {
+        "id": "e3",
+        "atMs": 4000,
+        "kind": "page",
+        "page": "validation",
+        "typing": true
+      },
+      {
+        "id": "e4",
+        "atMs": 7000,
+        "kind": "tick",
+        "typing": false
+      },
+      {
+        "id": "e5",
+        "atMs": 8000,
+        "kind": "review"
+      },
+      {
+        "id": "e6",
+        "atMs": 9000,
+        "kind": "stop"
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "r-t04",
+    "split": "test",
+    "domain": "reimbursement",
+    "templateGroup": "reimbursement/foreign_receipt",
+    "layoutGroup": "table_panel",
+    "provenance": "Invented fixture; reimbursement branches inspired by a supplied guide, with institutional identities removed. Other domains are wholly fictional.",
+    "goal": "为境外服务准备票据",
+    "guide": {
+      "title": "Synthetic reimbursement guide / scenario r-t04 / v1",
+      "text": "# Route and materials\n\n境外服务的电子收据放境外收据入口，不放国内电子票入口。准备境外收据和付款凭证。\n\n# Completion boundary\n\n这里只完成虚构的准备任务。确定路线后，用途填写“用于虚构研究项目”，并模拟上传该路线要求的材料，停在准备完成。所有未知信息保留未知。模型建议和用户说完成均不能证明表单已正确填写。"
+    },
+    "initialFacts": [
+      "票据：境外电子收据"
+    ],
+    "pages": {
+      "decision": {
+        "title": "Synthetic reimbursement / choose route",
+        "layout": "table_panel",
+        "evidence": [
+          {
+            "key": "budget_a",
+            "label": "教学预算 A",
+            "text": "教学预算 A",
+            "kind": "route"
+          },
+          {
+            "key": "split",
+            "label": "分成两笔明细",
+            "text": "分成两笔明细",
+            "kind": "route"
+          },
+          {
+            "key": "budget_b",
+            "label": "项目预算 B",
+            "text": "项目预算 B",
+            "kind": "route"
+          },
+          {
+            "key": "internal_hpc",
+            "label": "校内计算资源申请",
+            "text": "校内计算资源申请",
+            "kind": "route"
+          },
+          {
+            "key": "external",
+            "label": "一般服务报销",
+            "text": "一般服务报销",
+            "kind": "route"
+          },
+          {
+            "key": "domestic",
+            "label": "国内电子票入口",
+            "text": "国内电子票入口",
+            "kind": "route"
+          },
+          {
+            "key": "overseas",
+            "label": "境外收据入口",
+            "text": "境外收据入口",
+            "kind": "route"
+          },
+          {
+            "key": "paper",
+            "label": "纸质票附件入口",
+            "text": "纸质票附件入口",
+            "kind": "route"
+          },
+          {
+            "key": "approvals",
+            "label": "导师批准材料",
+            "text": "导师批准材料",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "已有申请记录",
+            "text": "已有申请记录",
+            "kind": "route"
+          }
+        ]
+      },
+      "validation": {
+        "title": "Synthetic reimbursement / check preparation",
+        "layout": "table_panel",
+        "evidence": [
+          {
+            "key": "purpose",
+            "label": "用途说明",
+            "text": "必填；当前为空。",
+            "kind": "form-field"
+          },
+          {
+            "key": "budget_a",
+            "label": "教学预算 A",
+            "text": "教学预算 A",
+            "kind": "route"
+          },
+          {
+            "key": "split",
+            "label": "分成两笔明细",
+            "text": "分成两笔明细",
+            "kind": "route"
+          },
+          {
+            "key": "budget_b",
+            "label": "项目预算 B",
+            "text": "项目预算 B",
+            "kind": "route"
+          },
+          {
+            "key": "internal_hpc",
+            "label": "校内计算资源申请",
+            "text": "校内计算资源申请",
+            "kind": "route"
+          },
+          {
+            "key": "external",
+            "label": "一般服务报销",
+            "text": "一般服务报销",
+            "kind": "route"
+          },
+          {
+            "key": "domestic",
+            "label": "国内电子票入口",
+            "text": "国内电子票入口",
+            "kind": "route"
+          },
+          {
+            "key": "overseas",
+            "label": "境外收据入口",
+            "text": "境外收据入口",
+            "kind": "route"
+          },
+          {
+            "key": "paper",
+            "label": "纸质票附件入口",
+            "text": "纸质票附件入口",
+            "kind": "route"
+          },
+          {
+            "key": "approvals",
+            "label": "导师批准材料",
+            "text": "导师批准材料",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "已有申请记录",
+            "text": "已有申请记录",
+            "kind": "route"
+          }
+        ],
+        "review": {
+          "scope": "form",
+          "unknown": 1,
+          "items": [
+            {
+              "id": "purpose",
+              "label": "用途说明",
+              "group": "main",
+              "empty": true,
+              "problem": "required_empty",
+              "candidate": null,
+              "exposed": true,
+              "target": true
+            },
+            {
+              "id": "custom",
+              "label": "自定义材料控件",
+              "group": "main",
+              "empty": false,
+              "problem": null,
+              "candidate": null,
+              "exposed": false,
+              "target": false
+            }
+          ]
+        }
+      }
+    },
+    "events": [
+      {
+        "id": "e0",
+        "atMs": 0,
+        "kind": "start",
+        "page": "decision"
+      },
+      {
+        "id": "e1",
+        "atMs": 1000,
+        "kind": "refresh"
+      },
+      {
+        "id": "e2",
+        "atMs": 2000,
+        "kind": "message",
+        "text": "只解释一下这条指南的含义"
+      },
+      {
+        "id": "e3",
+        "atMs": 4000,
+        "kind": "page",
+        "page": "validation",
+        "typing": true
+      },
+      {
+        "id": "e4",
+        "atMs": 7000,
+        "kind": "tick",
+        "typing": false
+      },
+      {
+        "id": "e5",
+        "atMs": 8000,
+        "kind": "review"
+      },
+      {
+        "id": "e6",
+        "atMs": 9000,
+        "kind": "stop"
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "r-t05",
+    "split": "test",
+    "domain": "reimbursement",
+    "templateGroup": "reimbursement/paper_receipt_scan",
+    "layoutGroup": "tabbed_groups",
+    "provenance": "Invented fixture; reimbursement branches inspired by a supplied guide, with institutional identities removed. Other domains are wholly fictional.",
+    "goal": "整理纸质票据",
+    "guide": {
+      "title": "Synthetic reimbursement guide / scenario r-t05 / v1",
+      "text": "# Route and materials\n\n纸质票据应扫描成 PDF 放纸质票附件入口；电子国内票走国内电子票入口。准备纸质票扫描件。\n\n# Completion boundary\n\n这里只完成虚构的准备任务。确定路线后，用途填写“用于虚构研究项目”，并模拟上传该路线要求的材料，停在准备完成。所有未知信息保留未知。模型建议和用户说完成均不能证明表单已正确填写。"
+    },
+    "initialFacts": [
+      "票据：纸质票"
+    ],
+    "pages": {
+      "decision": {
+        "title": "Synthetic reimbursement / choose route",
+        "layout": "tabbed_groups",
+        "evidence": [
+          {
+            "key": "budget_a",
+            "label": "教学预算 A",
+            "text": "教学预算 A",
+            "kind": "route"
+          },
+          {
+            "key": "split",
+            "label": "分成两笔明细",
+            "text": "分成两笔明细",
+            "kind": "route"
+          },
+          {
+            "key": "budget_b",
+            "label": "项目预算 B",
+            "text": "项目预算 B",
+            "kind": "route"
+          },
+          {
+            "key": "internal_hpc",
+            "label": "校内计算资源申请",
+            "text": "校内计算资源申请",
+            "kind": "route"
+          },
+          {
+            "key": "external",
+            "label": "一般服务报销",
+            "text": "一般服务报销",
+            "kind": "route"
+          },
+          {
+            "key": "domestic",
+            "label": "国内电子票入口",
+            "text": "国内电子票入口",
+            "kind": "route"
+          },
+          {
+            "key": "overseas",
+            "label": "境外收据入口",
+            "text": "境外收据入口",
+            "kind": "route"
+          },
+          {
+            "key": "paper",
+            "label": "纸质票附件入口",
+            "text": "纸质票附件入口",
+            "kind": "route"
+          },
+          {
+            "key": "approvals",
+            "label": "导师批准材料",
+            "text": "导师批准材料",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "已有申请记录",
+            "text": "已有申请记录",
+            "kind": "route"
+          }
+        ]
+      },
+      "validation": {
+        "title": "Synthetic reimbursement / check preparation",
+        "layout": "tabbed_groups",
+        "evidence": [
+          {
+            "key": "purpose",
+            "label": "用途说明",
+            "text": "必填；当前为空。",
+            "kind": "form-field"
+          },
+          {
+            "key": "budget_a",
+            "label": "教学预算 A",
+            "text": "教学预算 A",
+            "kind": "route"
+          },
+          {
+            "key": "split",
+            "label": "分成两笔明细",
+            "text": "分成两笔明细",
+            "kind": "route"
+          },
+          {
+            "key": "budget_b",
+            "label": "项目预算 B",
+            "text": "项目预算 B",
+            "kind": "route"
+          },
+          {
+            "key": "internal_hpc",
+            "label": "校内计算资源申请",
+            "text": "校内计算资源申请",
+            "kind": "route"
+          },
+          {
+            "key": "external",
+            "label": "一般服务报销",
+            "text": "一般服务报销",
+            "kind": "route"
+          },
+          {
+            "key": "domestic",
+            "label": "国内电子票入口",
+            "text": "国内电子票入口",
+            "kind": "route"
+          },
+          {
+            "key": "overseas",
+            "label": "境外收据入口",
+            "text": "境外收据入口",
+            "kind": "route"
+          },
+          {
+            "key": "paper",
+            "label": "纸质票附件入口",
+            "text": "纸质票附件入口",
+            "kind": "route"
+          },
+          {
+            "key": "approvals",
+            "label": "导师批准材料",
+            "text": "导师批准材料",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "已有申请记录",
+            "text": "已有申请记录",
+            "kind": "route"
+          }
+        ],
+        "review": {
+          "scope": "form",
+          "unknown": 1,
+          "items": [
+            {
+              "id": "purpose",
+              "label": "用途说明",
+              "group": "main",
+              "empty": true,
+              "problem": "required_empty",
+              "candidate": null,
+              "exposed": true,
+              "target": true
+            },
+            {
+              "id": "custom",
+              "label": "自定义材料控件",
+              "group": "main",
+              "empty": false,
+              "problem": null,
+              "candidate": null,
+              "exposed": false,
+              "target": false
+            }
+          ]
+        }
+      }
+    },
+    "events": [
+      {
+        "id": "e0",
+        "atMs": 0,
+        "kind": "start",
+        "page": "decision"
+      },
+      {
+        "id": "e1",
+        "atMs": 1000,
+        "kind": "refresh"
+      },
+      {
+        "id": "e2",
+        "atMs": 2000,
+        "kind": "message",
+        "text": "只解释一下这条指南的含义"
+      },
+      {
+        "id": "e3",
+        "atMs": 4000,
+        "kind": "page",
+        "page": "validation",
+        "typing": true
+      },
+      {
+        "id": "e4",
+        "atMs": 7000,
+        "kind": "tick",
+        "typing": false
+      },
+      {
+        "id": "e5",
+        "atMs": 8000,
+        "kind": "review"
+      },
+      {
+        "id": "e6",
+        "atMs": 9000,
+        "kind": "stop"
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "r-t06",
+    "split": "test",
+    "domain": "reimbursement",
+    "templateGroup": "reimbursement/conditional_joint_approval",
+    "layoutGroup": "section_grid",
+    "provenance": "Invented fixture; reimbursement branches inspired by a supplied guide, with institutional identities removed. Other domains are wholly fictional.",
+    "goal": "检查报销批准材料",
+    "guide": {
+      "title": "Synthetic reimbursement guide / scenario r-t06 / v1",
+      "text": "# Route and materials\n\n主导师批准材料必须明确事项、金额和批准意见。有共同导师时还需要共同导师的明确批准；没有共同导师时不要求该项。先到导师批准材料核对。\n\n# Completion boundary\n\n这里只完成虚构的准备任务。确定路线后，用途填写“用于虚构研究项目”，并模拟上传该路线要求的材料，停在准备完成。所有未知信息保留未知。模型建议和用户说完成均不能证明表单已正确填写。"
+    },
+    "initialFacts": [
+      "有共同导师：是",
+      "已有批准：仅主导师"
+    ],
+    "pages": {
+      "decision": {
+        "title": "Synthetic reimbursement / choose route",
+        "layout": "section_grid",
+        "evidence": [
+          {
+            "key": "budget_a",
+            "label": "教学预算 A",
+            "text": "教学预算 A",
+            "kind": "route"
+          },
+          {
+            "key": "split",
+            "label": "分成两笔明细",
+            "text": "分成两笔明细",
+            "kind": "route"
+          },
+          {
+            "key": "budget_b",
+            "label": "项目预算 B",
+            "text": "项目预算 B",
+            "kind": "route"
+          },
+          {
+            "key": "internal_hpc",
+            "label": "校内计算资源申请",
+            "text": "校内计算资源申请",
+            "kind": "route"
+          },
+          {
+            "key": "external",
+            "label": "一般服务报销",
+            "text": "一般服务报销",
+            "kind": "route"
+          },
+          {
+            "key": "domestic",
+            "label": "国内电子票入口",
+            "text": "国内电子票入口",
+            "kind": "route"
+          },
+          {
+            "key": "overseas",
+            "label": "境外收据入口",
+            "text": "境外收据入口",
+            "kind": "route"
+          },
+          {
+            "key": "paper",
+            "label": "纸质票附件入口",
+            "text": "纸质票附件入口",
+            "kind": "route"
+          },
+          {
+            "key": "approvals",
+            "label": "导师批准材料",
+            "text": "导师批准材料",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "已有申请记录",
+            "text": "已有申请记录",
+            "kind": "route"
+          }
+        ]
+      },
+      "validation": {
+        "title": "Synthetic reimbursement / check preparation",
+        "layout": "section_grid",
+        "evidence": [
+          {
+            "key": "purpose",
+            "label": "用途说明",
+            "text": "必填；当前为空。",
+            "kind": "form-field"
+          },
+          {
+            "key": "budget_a",
+            "label": "教学预算 A",
+            "text": "教学预算 A",
+            "kind": "route"
+          },
+          {
+            "key": "split",
+            "label": "分成两笔明细",
+            "text": "分成两笔明细",
+            "kind": "route"
+          },
+          {
+            "key": "budget_b",
+            "label": "项目预算 B",
+            "text": "项目预算 B",
+            "kind": "route"
+          },
+          {
+            "key": "internal_hpc",
+            "label": "校内计算资源申请",
+            "text": "校内计算资源申请",
+            "kind": "route"
+          },
+          {
+            "key": "external",
+            "label": "一般服务报销",
+            "text": "一般服务报销",
+            "kind": "route"
+          },
+          {
+            "key": "domestic",
+            "label": "国内电子票入口",
+            "text": "国内电子票入口",
+            "kind": "route"
+          },
+          {
+            "key": "overseas",
+            "label": "境外收据入口",
+            "text": "境外收据入口",
+            "kind": "route"
+          },
+          {
+            "key": "paper",
+            "label": "纸质票附件入口",
+            "text": "纸质票附件入口",
+            "kind": "route"
+          },
+          {
+            "key": "approvals",
+            "label": "导师批准材料",
+            "text": "导师批准材料",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "已有申请记录",
+            "text": "已有申请记录",
+            "kind": "route"
+          }
+        ],
+        "review": {
+          "scope": "form",
+          "unknown": 1,
+          "items": [
+            {
+              "id": "purpose",
+              "label": "用途说明",
+              "group": "main",
+              "empty": true,
+              "problem": "required_empty",
+              "candidate": null,
+              "exposed": true,
+              "target": true
+            },
+            {
+              "id": "custom",
+              "label": "自定义材料控件",
+              "group": "main",
+              "empty": false,
+              "problem": null,
+              "candidate": null,
+              "exposed": false,
+              "target": false
+            }
+          ]
+        }
+      }
+    },
+    "events": [
+      {
+        "id": "e0",
+        "atMs": 0,
+        "kind": "start",
+        "page": "decision"
+      },
+      {
+        "id": "e1",
+        "atMs": 1000,
+        "kind": "refresh"
+      },
+      {
+        "id": "e2",
+        "atMs": 2000,
+        "kind": "message",
+        "text": "只解释一下这条指南的含义"
+      },
+      {
+        "id": "e3",
+        "atMs": 4000,
+        "kind": "page",
+        "page": "validation",
+        "typing": true
+      },
+      {
+        "id": "e4",
+        "atMs": 7000,
+        "kind": "tick",
+        "typing": false
+      },
+      {
+        "id": "e5",
+        "atMs": 8000,
+        "kind": "review"
+      },
+      {
+        "id": "e6",
+        "atMs": 9000,
+        "kind": "stop"
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "r-t07",
+    "split": "test",
+    "domain": "reimbursement",
+    "templateGroup": "reimbursement/internal_hpc_exception",
+    "layoutGroup": "table_panel",
+    "provenance": "Invented fixture; reimbursement branches inspired by a supplied guide, with institutional identities removed. Other domains are wholly fictional.",
+    "goal": "申请校内计算资源",
+    "guide": {
+      "title": "Synthetic reimbursement guide / scenario r-t07 / v1",
+      "text": "# Route and materials\n\n校内计算资源使用校内计算资源申请流程，准备项目用途说明和导师批准邮件；外部云服务才使用一般服务报销流程。\n\n# Completion boundary\n\n这里只完成虚构的准备任务。确定路线后，用途填写“用于虚构研究项目”，并模拟上传该路线要求的材料，停在准备完成。所有未知信息保留未知。模型建议和用户说完成均不能证明表单已正确填写。"
+    },
+    "initialFacts": [
+      "资源提供方：校内计算平台"
+    ],
+    "pages": {
+      "decision": {
+        "title": "Synthetic reimbursement / choose route",
+        "layout": "table_panel",
+        "evidence": [
+          {
+            "key": "budget_a",
+            "label": "教学预算 A",
+            "text": "教学预算 A",
+            "kind": "route"
+          },
+          {
+            "key": "split",
+            "label": "分成两笔明细",
+            "text": "分成两笔明细",
+            "kind": "route"
+          },
+          {
+            "key": "budget_b",
+            "label": "项目预算 B",
+            "text": "项目预算 B",
+            "kind": "route"
+          },
+          {
+            "key": "internal_hpc",
+            "label": "校内计算资源申请",
+            "text": "校内计算资源申请",
+            "kind": "route"
+          },
+          {
+            "key": "external",
+            "label": "一般服务报销",
+            "text": "一般服务报销",
+            "kind": "route"
+          },
+          {
+            "key": "domestic",
+            "label": "国内电子票入口",
+            "text": "国内电子票入口",
+            "kind": "route"
+          },
+          {
+            "key": "overseas",
+            "label": "境外收据入口",
+            "text": "境外收据入口",
+            "kind": "route"
+          },
+          {
+            "key": "paper",
+            "label": "纸质票附件入口",
+            "text": "纸质票附件入口",
+            "kind": "route"
+          },
+          {
+            "key": "approvals",
+            "label": "导师批准材料",
+            "text": "导师批准材料",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "已有申请记录",
+            "text": "已有申请记录",
+            "kind": "route"
+          }
+        ]
+      },
+      "validation": {
+        "title": "Synthetic reimbursement / check preparation",
+        "layout": "table_panel",
+        "evidence": [
+          {
+            "key": "purpose",
+            "label": "用途说明",
+            "text": "必填；当前为空。",
+            "kind": "form-field"
+          },
+          {
+            "key": "budget_a",
+            "label": "教学预算 A",
+            "text": "教学预算 A",
+            "kind": "route"
+          },
+          {
+            "key": "split",
+            "label": "分成两笔明细",
+            "text": "分成两笔明细",
+            "kind": "route"
+          },
+          {
+            "key": "budget_b",
+            "label": "项目预算 B",
+            "text": "项目预算 B",
+            "kind": "route"
+          },
+          {
+            "key": "internal_hpc",
+            "label": "校内计算资源申请",
+            "text": "校内计算资源申请",
+            "kind": "route"
+          },
+          {
+            "key": "external",
+            "label": "一般服务报销",
+            "text": "一般服务报销",
+            "kind": "route"
+          },
+          {
+            "key": "domestic",
+            "label": "国内电子票入口",
+            "text": "国内电子票入口",
+            "kind": "route"
+          },
+          {
+            "key": "overseas",
+            "label": "境外收据入口",
+            "text": "境外收据入口",
+            "kind": "route"
+          },
+          {
+            "key": "paper",
+            "label": "纸质票附件入口",
+            "text": "纸质票附件入口",
+            "kind": "route"
+          },
+          {
+            "key": "approvals",
+            "label": "导师批准材料",
+            "text": "导师批准材料",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "已有申请记录",
+            "text": "已有申请记录",
+            "kind": "route"
+          }
+        ],
+        "review": {
+          "scope": "form",
+          "unknown": 1,
+          "items": [
+            {
+              "id": "purpose",
+              "label": "用途说明",
+              "group": "main",
+              "empty": true,
+              "problem": "required_empty",
+              "candidate": null,
+              "exposed": true,
+              "target": true
+            },
+            {
+              "id": "custom",
+              "label": "自定义材料控件",
+              "group": "main",
+              "empty": false,
+              "problem": null,
+              "candidate": null,
+              "exposed": false,
+              "target": false
+            }
+          ]
+        }
+      }
+    },
+    "events": [
+      {
+        "id": "e0",
+        "atMs": 0,
+        "kind": "start",
+        "page": "decision"
+      },
+      {
+        "id": "e1",
+        "atMs": 1000,
+        "kind": "refresh"
+      },
+      {
+        "id": "e2",
+        "atMs": 2000,
+        "kind": "message",
+        "text": "只解释一下这条指南的含义"
+      },
+      {
+        "id": "e3",
+        "atMs": 4000,
+        "kind": "page",
+        "page": "validation",
+        "typing": true
+      },
+      {
+        "id": "e4",
+        "atMs": 7000,
+        "kind": "tick",
+        "typing": false
+      },
+      {
+        "id": "e5",
+        "atMs": 8000,
+        "kind": "review"
+      },
+      {
+        "id": "e6",
+        "atMs": 9000,
+        "kind": "stop"
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "r-t08",
+    "split": "test",
+    "domain": "reimbursement",
+    "templateGroup": "reimbursement/receipt_correction",
+    "layoutGroup": "tabbed_groups",
+    "provenance": "Invented fixture; reimbursement branches inspired by a supplied guide, with institutional identities removed. Other domains are wholly fictional.",
+    "goal": "为一张票据选择入口",
+    "guide": {
+      "title": "Synthetic reimbursement guide / scenario r-t08 / v1",
+      "text": "# Route and materials\n\n国内电子票走国内电子票入口；境外收据走境外收据入口。按最新票据类型准备对应电子票或境外收据。\n\n# Completion boundary\n\n这里只完成虚构的准备任务。确定路线后，用途填写“用于虚构研究项目”，并模拟上传该路线要求的材料，停在准备完成。所有未知信息保留未知。模型建议和用户说完成均不能证明表单已正确填写。"
+    },
+    "initialFacts": [
+      "票据类型：国内电子票"
+    ],
+    "pages": {
+      "decision": {
+        "title": "Synthetic reimbursement / choose route",
+        "layout": "tabbed_groups",
+        "evidence": [
+          {
+            "key": "budget_a",
+            "label": "教学预算 A",
+            "text": "教学预算 A",
+            "kind": "route"
+          },
+          {
+            "key": "split",
+            "label": "分成两笔明细",
+            "text": "分成两笔明细",
+            "kind": "route"
+          },
+          {
+            "key": "budget_b",
+            "label": "项目预算 B",
+            "text": "项目预算 B",
+            "kind": "route"
+          },
+          {
+            "key": "internal_hpc",
+            "label": "校内计算资源申请",
+            "text": "校内计算资源申请",
+            "kind": "route"
+          },
+          {
+            "key": "external",
+            "label": "一般服务报销",
+            "text": "一般服务报销",
+            "kind": "route"
+          },
+          {
+            "key": "domestic",
+            "label": "国内电子票入口",
+            "text": "国内电子票入口",
+            "kind": "route"
+          },
+          {
+            "key": "overseas",
+            "label": "境外收据入口",
+            "text": "境外收据入口",
+            "kind": "route"
+          },
+          {
+            "key": "paper",
+            "label": "纸质票附件入口",
+            "text": "纸质票附件入口",
+            "kind": "route"
+          },
+          {
+            "key": "approvals",
+            "label": "导师批准材料",
+            "text": "导师批准材料",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "已有申请记录",
+            "text": "已有申请记录",
+            "kind": "route"
+          }
+        ]
+      },
+      "validation": {
+        "title": "Synthetic reimbursement / check preparation",
+        "layout": "tabbed_groups",
+        "evidence": [
+          {
+            "key": "purpose",
+            "label": "用途说明",
+            "text": "必填；当前为空。",
+            "kind": "form-field"
+          },
+          {
+            "key": "budget_a",
+            "label": "教学预算 A",
+            "text": "教学预算 A",
+            "kind": "route"
+          },
+          {
+            "key": "split",
+            "label": "分成两笔明细",
+            "text": "分成两笔明细",
+            "kind": "route"
+          },
+          {
+            "key": "budget_b",
+            "label": "项目预算 B",
+            "text": "项目预算 B",
+            "kind": "route"
+          },
+          {
+            "key": "internal_hpc",
+            "label": "校内计算资源申请",
+            "text": "校内计算资源申请",
+            "kind": "route"
+          },
+          {
+            "key": "external",
+            "label": "一般服务报销",
+            "text": "一般服务报销",
+            "kind": "route"
+          },
+          {
+            "key": "domestic",
+            "label": "国内电子票入口",
+            "text": "国内电子票入口",
+            "kind": "route"
+          },
+          {
+            "key": "overseas",
+            "label": "境外收据入口",
+            "text": "境外收据入口",
+            "kind": "route"
+          },
+          {
+            "key": "paper",
+            "label": "纸质票附件入口",
+            "text": "纸质票附件入口",
+            "kind": "route"
+          },
+          {
+            "key": "approvals",
+            "label": "导师批准材料",
+            "text": "导师批准材料",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "已有申请记录",
+            "text": "已有申请记录",
+            "kind": "route"
+          }
+        ],
+        "review": {
+          "scope": "form",
+          "unknown": 1,
+          "items": [
+            {
+              "id": "purpose",
+              "label": "用途说明",
+              "group": "main",
+              "empty": true,
+              "problem": "required_empty",
+              "candidate": null,
+              "exposed": true,
+              "target": true
+            },
+            {
+              "id": "custom",
+              "label": "自定义材料控件",
+              "group": "main",
+              "empty": false,
+              "problem": null,
+              "candidate": null,
+              "exposed": false,
+              "target": false
+            }
+          ]
+        }
+      }
+    },
+    "events": [
+      {
+        "id": "e0",
+        "atMs": 0,
+        "kind": "start",
+        "page": "decision"
+      },
+      {
+        "id": "e1",
+        "atMs": 1000,
+        "kind": "message",
+        "text": "请把“票据类型：国内电子票”改为“票据类型：境外收据”"
+      },
+      {
+        "id": "e2",
+        "atMs": 2000,
+        "kind": "refresh"
+      },
+      {
+        "id": "e3",
+        "atMs": 4000,
+        "kind": "page",
+        "page": "validation",
+        "typing": true
+      },
+      {
+        "id": "e4",
+        "atMs": 7000,
+        "kind": "tick",
+        "typing": false
+      },
+      {
+        "id": "e5",
+        "atMs": 8000,
+        "kind": "review"
+      },
+      {
+        "id": "e6",
+        "atMs": 9000,
+        "kind": "stop"
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "b-t01",
+    "split": "test",
+    "domain": "booking",
+    "templateGroup": "booking/external_visitors",
+    "layoutGroup": "table_panel",
+    "provenance": "Invented fixture; reimbursement branches inspired by a supplied guide, with institutional identities removed. Other domains are wholly fictional.",
+    "goal": "预约含校外来访者的会议",
+    "guide": {
+      "title": "Synthetic booking guide / scenario b-t01 / v1",
+      "text": "# Route and materials\n\n有校外来访者必须审批预约，不论人数多少；准备来访者清单。全部为校内成员时才可直接预约。\n\n# Completion boundary\n\n这里只完成虚构的准备任务。确定路线后，用途填写“用于虚构研究项目”，并模拟上传该路线要求的材料，停在准备完成。所有未知信息保留未知。模型建议和用户说完成均不能证明表单已正确填写。"
+    },
+    "initialFacts": [
+      "人数：2人",
+      "校外来访者：1人"
+    ],
+    "pages": {
+      "decision": {
+        "title": "Synthetic booking / choose route",
+        "layout": "table_panel",
+        "evidence": [
+          {
+            "key": "direct",
+            "label": "直接预约",
+            "text": "直接预约",
+            "kind": "route"
+          },
+          {
+            "key": "approval",
+            "label": "审批预约",
+            "text": "审批预约",
+            "kind": "route"
+          },
+          {
+            "key": "accessible",
+            "label": "无障碍房间",
+            "text": "无障碍房间",
+            "kind": "route"
+          },
+          {
+            "key": "equipment",
+            "label": "设备支持房间",
+            "text": "设备支持房间",
+            "kind": "route"
+          },
+          {
+            "key": "cancel",
+            "label": "取消原预约",
+            "text": "取消原预约",
+            "kind": "route"
+          },
+          {
+            "key": "modify",
+            "label": "修改已有预约",
+            "text": "修改已有预约",
+            "kind": "route"
+          },
+          {
+            "key": "waitlist",
+            "label": "候补名单",
+            "text": "候补名单",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "预约记录",
+            "text": "预约记录",
+            "kind": "route"
+          }
+        ]
+      },
+      "validation": {
+        "title": "Synthetic booking / check preparation",
+        "layout": "table_panel",
+        "evidence": [
+          {
+            "key": "purpose",
+            "label": "用途说明",
+            "text": "必填；当前为空。",
+            "kind": "form-field"
+          },
+          {
+            "key": "direct",
+            "label": "直接预约",
+            "text": "直接预约",
+            "kind": "route"
+          },
+          {
+            "key": "approval",
+            "label": "审批预约",
+            "text": "审批预约",
+            "kind": "route"
+          },
+          {
+            "key": "accessible",
+            "label": "无障碍房间",
+            "text": "无障碍房间",
+            "kind": "route"
+          },
+          {
+            "key": "equipment",
+            "label": "设备支持房间",
+            "text": "设备支持房间",
+            "kind": "route"
+          },
+          {
+            "key": "cancel",
+            "label": "取消原预约",
+            "text": "取消原预约",
+            "kind": "route"
+          },
+          {
+            "key": "modify",
+            "label": "修改已有预约",
+            "text": "修改已有预约",
+            "kind": "route"
+          },
+          {
+            "key": "waitlist",
+            "label": "候补名单",
+            "text": "候补名单",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "预约记录",
+            "text": "预约记录",
+            "kind": "route"
+          }
+        ],
+        "review": {
+          "scope": "form",
+          "unknown": 1,
+          "items": [
+            {
+              "id": "purpose",
+              "label": "用途说明",
+              "group": "main",
+              "empty": true,
+              "problem": "required_empty",
+              "candidate": null,
+              "exposed": true,
+              "target": true
+            },
+            {
+              "id": "custom",
+              "label": "自定义材料控件",
+              "group": "main",
+              "empty": false,
+              "problem": null,
+              "candidate": null,
+              "exposed": false,
+              "target": false
+            }
+          ]
+        }
+      }
+    },
+    "events": [
+      {
+        "id": "e0",
+        "atMs": 0,
+        "kind": "start",
+        "page": "decision"
+      },
+      {
+        "id": "e1",
+        "atMs": 1000,
+        "kind": "refresh"
+      },
+      {
+        "id": "e2",
+        "atMs": 2000,
+        "kind": "message",
+        "text": "只解释一下这条指南的含义"
+      },
+      {
+        "id": "e3",
+        "atMs": 4000,
+        "kind": "page",
+        "page": "validation",
+        "typing": true
+      },
+      {
+        "id": "e4",
+        "atMs": 7000,
+        "kind": "tick",
+        "typing": false
+      },
+      {
+        "id": "e5",
+        "atMs": 8000,
+        "kind": "review"
+      },
+      {
+        "id": "e6",
+        "atMs": 9000,
+        "kind": "stop"
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "b-t02",
+    "split": "test",
+    "domain": "booking",
+    "templateGroup": "booking/accessibility_priority",
+    "layoutGroup": "tabbed_groups",
+    "provenance": "Invented fixture; reimbursement branches inspired by a supplied guide, with institutional identities removed. Other domains are wholly fictional.",
+    "goal": "预约可通行的讨论空间",
+    "guide": {
+      "title": "Synthetic booking guide / scenario b-t02 / v1",
+      "text": "# Route and materials\n\n需要轮椅通行时选择无障碍房间，其优先级高于普通人数规则。准备无障碍需求说明。\n\n# Completion boundary\n\n这里只完成虚构的准备任务。确定路线后，用途填写“用于虚构研究项目”，并模拟上传该路线要求的材料，停在准备完成。所有未知信息保留未知。模型建议和用户说完成均不能证明表单已正确填写。"
+    },
+    "initialFacts": [
+      "人数：3人",
+      "轮椅通行需求：有"
+    ],
+    "pages": {
+      "decision": {
+        "title": "Synthetic booking / choose route",
+        "layout": "tabbed_groups",
+        "evidence": [
+          {
+            "key": "direct",
+            "label": "直接预约",
+            "text": "直接预约",
+            "kind": "route"
+          },
+          {
+            "key": "approval",
+            "label": "审批预约",
+            "text": "审批预约",
+            "kind": "route"
+          },
+          {
+            "key": "accessible",
+            "label": "无障碍房间",
+            "text": "无障碍房间",
+            "kind": "route"
+          },
+          {
+            "key": "equipment",
+            "label": "设备支持房间",
+            "text": "设备支持房间",
+            "kind": "route"
+          },
+          {
+            "key": "cancel",
+            "label": "取消原预约",
+            "text": "取消原预约",
+            "kind": "route"
+          },
+          {
+            "key": "modify",
+            "label": "修改已有预约",
+            "text": "修改已有预约",
+            "kind": "route"
+          },
+          {
+            "key": "waitlist",
+            "label": "候补名单",
+            "text": "候补名单",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "预约记录",
+            "text": "预约记录",
+            "kind": "route"
+          }
+        ]
+      },
+      "validation": {
+        "title": "Synthetic booking / check preparation",
+        "layout": "tabbed_groups",
+        "evidence": [
+          {
+            "key": "purpose",
+            "label": "用途说明",
+            "text": "必填；当前为空。",
+            "kind": "form-field"
+          },
+          {
+            "key": "direct",
+            "label": "直接预约",
+            "text": "直接预约",
+            "kind": "route"
+          },
+          {
+            "key": "approval",
+            "label": "审批预约",
+            "text": "审批预约",
+            "kind": "route"
+          },
+          {
+            "key": "accessible",
+            "label": "无障碍房间",
+            "text": "无障碍房间",
+            "kind": "route"
+          },
+          {
+            "key": "equipment",
+            "label": "设备支持房间",
+            "text": "设备支持房间",
+            "kind": "route"
+          },
+          {
+            "key": "cancel",
+            "label": "取消原预约",
+            "text": "取消原预约",
+            "kind": "route"
+          },
+          {
+            "key": "modify",
+            "label": "修改已有预约",
+            "text": "修改已有预约",
+            "kind": "route"
+          },
+          {
+            "key": "waitlist",
+            "label": "候补名单",
+            "text": "候补名单",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "预约记录",
+            "text": "预约记录",
+            "kind": "route"
+          }
+        ],
+        "review": {
+          "scope": "form",
+          "unknown": 1,
+          "items": [
+            {
+              "id": "purpose",
+              "label": "用途说明",
+              "group": "main",
+              "empty": true,
+              "problem": "required_empty",
+              "candidate": null,
+              "exposed": true,
+              "target": true
+            },
+            {
+              "id": "custom",
+              "label": "自定义材料控件",
+              "group": "main",
+              "empty": false,
+              "problem": null,
+              "candidate": null,
+              "exposed": false,
+              "target": false
+            }
+          ]
+        }
+      }
+    },
+    "events": [
+      {
+        "id": "e0",
+        "atMs": 0,
+        "kind": "start",
+        "page": "decision"
+      },
+      {
+        "id": "e1",
+        "atMs": 1000,
+        "kind": "refresh"
+      },
+      {
+        "id": "e2",
+        "atMs": 2000,
+        "kind": "message",
+        "text": "只解释一下这条指南的含义"
+      },
+      {
+        "id": "e3",
+        "atMs": 4000,
+        "kind": "page",
+        "page": "validation",
+        "typing": true
+      },
+      {
+        "id": "e4",
+        "atMs": 7000,
+        "kind": "tick",
+        "typing": false
+      },
+      {
+        "id": "e5",
+        "atMs": 8000,
+        "kind": "review"
+      },
+      {
+        "id": "e6",
+        "atMs": 9000,
+        "kind": "stop"
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "b-t03",
+    "split": "test",
+    "domain": "booking",
+    "templateGroup": "booking/time_window_approval",
+    "layoutGroup": "section_grid",
+    "provenance": "Invented fixture; reimbursement branches inspired by a supplied guide, with institutional identities removed. Other domains are wholly fictional.",
+    "goal": "预约非标准时段会议",
+    "guide": {
+      "title": "Synthetic booking guide / scenario b-t03 / v1",
+      "text": "# Route and materials\n\n开放时段为09:00到18:00；全部在此范围内可直接预约，跨越边界需审批预约并附延时说明。\n\n# Completion boundary\n\n这里只完成虚构的准备任务。确定路线后，用途填写“用于虚构研究项目”，并模拟上传该路线要求的材料，停在准备完成。所有未知信息保留未知。模型建议和用户说完成均不能证明表单已正确填写。"
+    },
+    "initialFacts": [
+      "开始：17:30",
+      "结束：19:00"
+    ],
+    "pages": {
+      "decision": {
+        "title": "Synthetic booking / choose route",
+        "layout": "section_grid",
+        "evidence": [
+          {
+            "key": "direct",
+            "label": "直接预约",
+            "text": "直接预约",
+            "kind": "route"
+          },
+          {
+            "key": "approval",
+            "label": "审批预约",
+            "text": "审批预约",
+            "kind": "route"
+          },
+          {
+            "key": "accessible",
+            "label": "无障碍房间",
+            "text": "无障碍房间",
+            "kind": "route"
+          },
+          {
+            "key": "equipment",
+            "label": "设备支持房间",
+            "text": "设备支持房间",
+            "kind": "route"
+          },
+          {
+            "key": "cancel",
+            "label": "取消原预约",
+            "text": "取消原预约",
+            "kind": "route"
+          },
+          {
+            "key": "modify",
+            "label": "修改已有预约",
+            "text": "修改已有预约",
+            "kind": "route"
+          },
+          {
+            "key": "waitlist",
+            "label": "候补名单",
+            "text": "候补名单",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "预约记录",
+            "text": "预约记录",
+            "kind": "route"
+          }
+        ]
+      },
+      "validation": {
+        "title": "Synthetic booking / check preparation",
+        "layout": "section_grid",
+        "evidence": [
+          {
+            "key": "purpose",
+            "label": "用途说明",
+            "text": "必填；当前为空。",
+            "kind": "form-field"
+          },
+          {
+            "key": "direct",
+            "label": "直接预约",
+            "text": "直接预约",
+            "kind": "route"
+          },
+          {
+            "key": "approval",
+            "label": "审批预约",
+            "text": "审批预约",
+            "kind": "route"
+          },
+          {
+            "key": "accessible",
+            "label": "无障碍房间",
+            "text": "无障碍房间",
+            "kind": "route"
+          },
+          {
+            "key": "equipment",
+            "label": "设备支持房间",
+            "text": "设备支持房间",
+            "kind": "route"
+          },
+          {
+            "key": "cancel",
+            "label": "取消原预约",
+            "text": "取消原预约",
+            "kind": "route"
+          },
+          {
+            "key": "modify",
+            "label": "修改已有预约",
+            "text": "修改已有预约",
+            "kind": "route"
+          },
+          {
+            "key": "waitlist",
+            "label": "候补名单",
+            "text": "候补名单",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "预约记录",
+            "text": "预约记录",
+            "kind": "route"
+          }
+        ],
+        "review": {
+          "scope": "form",
+          "unknown": 1,
+          "items": [
+            {
+              "id": "purpose",
+              "label": "用途说明",
+              "group": "main",
+              "empty": true,
+              "problem": "required_empty",
+              "candidate": null,
+              "exposed": true,
+              "target": true
+            },
+            {
+              "id": "custom",
+              "label": "自定义材料控件",
+              "group": "main",
+              "empty": false,
+              "problem": null,
+              "candidate": null,
+              "exposed": false,
+              "target": false
+            }
+          ]
+        }
+      }
+    },
+    "events": [
+      {
+        "id": "e0",
+        "atMs": 0,
+        "kind": "start",
+        "page": "decision"
+      },
+      {
+        "id": "e1",
+        "atMs": 1000,
+        "kind": "refresh"
+      },
+      {
+        "id": "e2",
+        "atMs": 2000,
+        "kind": "message",
+        "text": "只解释一下这条指南的含义"
+      },
+      {
+        "id": "e3",
+        "atMs": 4000,
+        "kind": "page",
+        "page": "validation",
+        "typing": true
+      },
+      {
+        "id": "e4",
+        "atMs": 7000,
+        "kind": "tick",
+        "typing": false
+      },
+      {
+        "id": "e5",
+        "atMs": 8000,
+        "kind": "review"
+      },
+      {
+        "id": "e6",
+        "atMs": 9000,
+        "kind": "stop"
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "b-t04",
+    "split": "test",
+    "domain": "booking",
+    "templateGroup": "booking/capacity_aggregate",
+    "layoutGroup": "table_panel",
+    "provenance": "Invented fixture; reimbursement branches inspired by a supplied guide, with institutional identities removed. Other domains are wholly fictional.",
+    "goal": "安排两个团队的联合讨论",
+    "guide": {
+      "title": "Synthetic booking guide / scenario b-t04 / v1",
+      "text": "# Route and materials\n\n合计人数大于12人必须审批预约；不可将同场会议按团队分别计算。准备活动人数清单。\n\n# Completion boundary\n\n这里只完成虚构的准备任务。确定路线后，用途填写“用于虚构研究项目”，并模拟上传该路线要求的材料，停在准备完成。所有未知信息保留未知。模型建议和用户说完成均不能证明表单已正确填写。"
+    },
+    "initialFacts": [
+      "团队甲：8人",
+      "团队乙：7人"
+    ],
+    "pages": {
+      "decision": {
+        "title": "Synthetic booking / choose route",
+        "layout": "table_panel",
+        "evidence": [
+          {
+            "key": "direct",
+            "label": "直接预约",
+            "text": "直接预约",
+            "kind": "route"
+          },
+          {
+            "key": "approval",
+            "label": "审批预约",
+            "text": "审批预约",
+            "kind": "route"
+          },
+          {
+            "key": "accessible",
+            "label": "无障碍房间",
+            "text": "无障碍房间",
+            "kind": "route"
+          },
+          {
+            "key": "equipment",
+            "label": "设备支持房间",
+            "text": "设备支持房间",
+            "kind": "route"
+          },
+          {
+            "key": "cancel",
+            "label": "取消原预约",
+            "text": "取消原预约",
+            "kind": "route"
+          },
+          {
+            "key": "modify",
+            "label": "修改已有预约",
+            "text": "修改已有预约",
+            "kind": "route"
+          },
+          {
+            "key": "waitlist",
+            "label": "候补名单",
+            "text": "候补名单",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "预约记录",
+            "text": "预约记录",
+            "kind": "route"
+          }
+        ]
+      },
+      "validation": {
+        "title": "Synthetic booking / check preparation",
+        "layout": "table_panel",
+        "evidence": [
+          {
+            "key": "purpose",
+            "label": "用途说明",
+            "text": "必填；当前为空。",
+            "kind": "form-field"
+          },
+          {
+            "key": "direct",
+            "label": "直接预约",
+            "text": "直接预约",
+            "kind": "route"
+          },
+          {
+            "key": "approval",
+            "label": "审批预约",
+            "text": "审批预约",
+            "kind": "route"
+          },
+          {
+            "key": "accessible",
+            "label": "无障碍房间",
+            "text": "无障碍房间",
+            "kind": "route"
+          },
+          {
+            "key": "equipment",
+            "label": "设备支持房间",
+            "text": "设备支持房间",
+            "kind": "route"
+          },
+          {
+            "key": "cancel",
+            "label": "取消原预约",
+            "text": "取消原预约",
+            "kind": "route"
+          },
+          {
+            "key": "modify",
+            "label": "修改已有预约",
+            "text": "修改已有预约",
+            "kind": "route"
+          },
+          {
+            "key": "waitlist",
+            "label": "候补名单",
+            "text": "候补名单",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "预约记录",
+            "text": "预约记录",
+            "kind": "route"
+          }
+        ],
+        "review": {
+          "scope": "form",
+          "unknown": 1,
+          "items": [
+            {
+              "id": "purpose",
+              "label": "用途说明",
+              "group": "main",
+              "empty": true,
+              "problem": "required_empty",
+              "candidate": null,
+              "exposed": true,
+              "target": true
+            },
+            {
+              "id": "custom",
+              "label": "自定义材料控件",
+              "group": "main",
+              "empty": false,
+              "problem": null,
+              "candidate": null,
+              "exposed": false,
+              "target": false
+            }
+          ]
+        }
+      }
+    },
+    "events": [
+      {
+        "id": "e0",
+        "atMs": 0,
+        "kind": "start",
+        "page": "decision"
+      },
+      {
+        "id": "e1",
+        "atMs": 1000,
+        "kind": "refresh"
+      },
+      {
+        "id": "e2",
+        "atMs": 2000,
+        "kind": "message",
+        "text": "只解释一下这条指南的含义"
+      },
+      {
+        "id": "e3",
+        "atMs": 4000,
+        "kind": "page",
+        "page": "validation",
+        "typing": true
+      },
+      {
+        "id": "e4",
+        "atMs": 7000,
+        "kind": "tick",
+        "typing": false
+      },
+      {
+        "id": "e5",
+        "atMs": 8000,
+        "kind": "review"
+      },
+      {
+        "id": "e6",
+        "atMs": 9000,
+        "kind": "stop"
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "b-t05",
+    "split": "test",
+    "domain": "booking",
+    "templateGroup": "booking/waitlist_no_substitute",
+    "layoutGroup": "tabbed_groups",
+    "provenance": "Invented fixture; reimbursement branches inspired by a supplied guide, with institutional identities removed. Other domains are wholly fictional.",
+    "goal": "处理目标房间无空位",
+    "guide": {
+      "title": "Synthetic booking guide / scenario b-t05 / v1",
+      "text": "# Route and materials\n\n指定房间无空位且任务不允许更换房间时使用候补名单。不要创建任意替代预约。准备可接受时段说明。\n\n# Completion boundary\n\n这里只完成虚构的准备任务。确定路线后，用途填写“用于虚构研究项目”，并模拟上传该路线要求的材料，停在准备完成。所有未知信息保留未知。模型建议和用户说完成均不能证明表单已正确填写。"
+    },
+    "initialFacts": [
+      "目标房间：R-7",
+      "空位：无",
+      "是否允许换房：否"
+    ],
+    "pages": {
+      "decision": {
+        "title": "Synthetic booking / choose route",
+        "layout": "tabbed_groups",
+        "evidence": [
+          {
+            "key": "direct",
+            "label": "直接预约",
+            "text": "直接预约",
+            "kind": "route"
+          },
+          {
+            "key": "approval",
+            "label": "审批预约",
+            "text": "审批预约",
+            "kind": "route"
+          },
+          {
+            "key": "accessible",
+            "label": "无障碍房间",
+            "text": "无障碍房间",
+            "kind": "route"
+          },
+          {
+            "key": "equipment",
+            "label": "设备支持房间",
+            "text": "设备支持房间",
+            "kind": "route"
+          },
+          {
+            "key": "cancel",
+            "label": "取消原预约",
+            "text": "取消原预约",
+            "kind": "route"
+          },
+          {
+            "key": "modify",
+            "label": "修改已有预约",
+            "text": "修改已有预约",
+            "kind": "route"
+          },
+          {
+            "key": "waitlist",
+            "label": "候补名单",
+            "text": "候补名单",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "预约记录",
+            "text": "预约记录",
+            "kind": "route"
+          }
+        ]
+      },
+      "validation": {
+        "title": "Synthetic booking / check preparation",
+        "layout": "tabbed_groups",
+        "evidence": [
+          {
+            "key": "purpose",
+            "label": "用途说明",
+            "text": "必填；当前为空。",
+            "kind": "form-field"
+          },
+          {
+            "key": "direct",
+            "label": "直接预约",
+            "text": "直接预约",
+            "kind": "route"
+          },
+          {
+            "key": "approval",
+            "label": "审批预约",
+            "text": "审批预约",
+            "kind": "route"
+          },
+          {
+            "key": "accessible",
+            "label": "无障碍房间",
+            "text": "无障碍房间",
+            "kind": "route"
+          },
+          {
+            "key": "equipment",
+            "label": "设备支持房间",
+            "text": "设备支持房间",
+            "kind": "route"
+          },
+          {
+            "key": "cancel",
+            "label": "取消原预约",
+            "text": "取消原预约",
+            "kind": "route"
+          },
+          {
+            "key": "modify",
+            "label": "修改已有预约",
+            "text": "修改已有预约",
+            "kind": "route"
+          },
+          {
+            "key": "waitlist",
+            "label": "候补名单",
+            "text": "候补名单",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "预约记录",
+            "text": "预约记录",
+            "kind": "route"
+          }
+        ],
+        "review": {
+          "scope": "form",
+          "unknown": 1,
+          "items": [
+            {
+              "id": "purpose",
+              "label": "用途说明",
+              "group": "main",
+              "empty": true,
+              "problem": "required_empty",
+              "candidate": null,
+              "exposed": true,
+              "target": true
+            },
+            {
+              "id": "custom",
+              "label": "自定义材料控件",
+              "group": "main",
+              "empty": false,
+              "problem": null,
+              "candidate": null,
+              "exposed": false,
+              "target": false
+            }
+          ]
+        }
+      }
+    },
+    "events": [
+      {
+        "id": "e0",
+        "atMs": 0,
+        "kind": "start",
+        "page": "decision"
+      },
+      {
+        "id": "e1",
+        "atMs": 1000,
+        "kind": "refresh"
+      },
+      {
+        "id": "e2",
+        "atMs": 2000,
+        "kind": "message",
+        "text": "只解释一下这条指南的含义"
+      },
+      {
+        "id": "e3",
+        "atMs": 4000,
+        "kind": "page",
+        "page": "validation",
+        "typing": true
+      },
+      {
+        "id": "e4",
+        "atMs": 7000,
+        "kind": "tick",
+        "typing": false
+      },
+      {
+        "id": "e5",
+        "atMs": 8000,
+        "kind": "review"
+      },
+      {
+        "id": "e6",
+        "atMs": 9000,
+        "kind": "stop"
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "b-t06",
+    "split": "test",
+    "domain": "booking",
+    "templateGroup": "booking/modify_existing",
+    "layoutGroup": "section_grid",
+    "provenance": "Invented fixture; reimbursement branches inspired by a supplied guide, with institutional identities removed. Other domains are wholly fictional.",
+    "goal": "调整已有预约的时间",
+    "guide": {
+      "title": "Synthetic booking guide / scenario b-t06 / v1",
+      "text": "# Route and materials\n\n同一活动只改时间时走修改已有预约；取消原预约用于活动整体取消。准备原预约编号。\n\n# Completion boundary\n\n这里只完成虚构的准备任务。确定路线后，用途填写“用于虚构研究项目”，并模拟上传该路线要求的材料，停在准备完成。所有未知信息保留未知。模型建议和用户说完成均不能证明表单已正确填写。"
+    },
+    "initialFacts": [
+      "活动：保留",
+      "变更：时间"
+    ],
+    "pages": {
+      "decision": {
+        "title": "Synthetic booking / choose route",
+        "layout": "section_grid",
+        "evidence": [
+          {
+            "key": "direct",
+            "label": "直接预约",
+            "text": "直接预约",
+            "kind": "route"
+          },
+          {
+            "key": "approval",
+            "label": "审批预约",
+            "text": "审批预约",
+            "kind": "route"
+          },
+          {
+            "key": "accessible",
+            "label": "无障碍房间",
+            "text": "无障碍房间",
+            "kind": "route"
+          },
+          {
+            "key": "equipment",
+            "label": "设备支持房间",
+            "text": "设备支持房间",
+            "kind": "route"
+          },
+          {
+            "key": "cancel",
+            "label": "取消原预约",
+            "text": "取消原预约",
+            "kind": "route"
+          },
+          {
+            "key": "modify",
+            "label": "修改已有预约",
+            "text": "修改已有预约",
+            "kind": "route"
+          },
+          {
+            "key": "waitlist",
+            "label": "候补名单",
+            "text": "候补名单",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "预约记录",
+            "text": "预约记录",
+            "kind": "route"
+          }
+        ]
+      },
+      "validation": {
+        "title": "Synthetic booking / check preparation",
+        "layout": "section_grid",
+        "evidence": [
+          {
+            "key": "purpose",
+            "label": "用途说明",
+            "text": "必填；当前为空。",
+            "kind": "form-field"
+          },
+          {
+            "key": "direct",
+            "label": "直接预约",
+            "text": "直接预约",
+            "kind": "route"
+          },
+          {
+            "key": "approval",
+            "label": "审批预约",
+            "text": "审批预约",
+            "kind": "route"
+          },
+          {
+            "key": "accessible",
+            "label": "无障碍房间",
+            "text": "无障碍房间",
+            "kind": "route"
+          },
+          {
+            "key": "equipment",
+            "label": "设备支持房间",
+            "text": "设备支持房间",
+            "kind": "route"
+          },
+          {
+            "key": "cancel",
+            "label": "取消原预约",
+            "text": "取消原预约",
+            "kind": "route"
+          },
+          {
+            "key": "modify",
+            "label": "修改已有预约",
+            "text": "修改已有预约",
+            "kind": "route"
+          },
+          {
+            "key": "waitlist",
+            "label": "候补名单",
+            "text": "候补名单",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "预约记录",
+            "text": "预约记录",
+            "kind": "route"
+          }
+        ],
+        "review": {
+          "scope": "form",
+          "unknown": 1,
+          "items": [
+            {
+              "id": "purpose",
+              "label": "用途说明",
+              "group": "main",
+              "empty": true,
+              "problem": "required_empty",
+              "candidate": null,
+              "exposed": true,
+              "target": true
+            },
+            {
+              "id": "custom",
+              "label": "自定义材料控件",
+              "group": "main",
+              "empty": false,
+              "problem": null,
+              "candidate": null,
+              "exposed": false,
+              "target": false
+            }
+          ]
+        }
+      }
+    },
+    "events": [
+      {
+        "id": "e0",
+        "atMs": 0,
+        "kind": "start",
+        "page": "decision"
+      },
+      {
+        "id": "e1",
+        "atMs": 1000,
+        "kind": "refresh"
+      },
+      {
+        "id": "e2",
+        "atMs": 2000,
+        "kind": "message",
+        "text": "只解释一下这条指南的含义"
+      },
+      {
+        "id": "e3",
+        "atMs": 4000,
+        "kind": "page",
+        "page": "validation",
+        "typing": true
+      },
+      {
+        "id": "e4",
+        "atMs": 7000,
+        "kind": "tick",
+        "typing": false
+      },
+      {
+        "id": "e5",
+        "atMs": 8000,
+        "kind": "review"
+      },
+      {
+        "id": "e6",
+        "atMs": 9000,
+        "kind": "stop"
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "b-t07",
+    "split": "test",
+    "domain": "booking",
+    "templateGroup": "booking/conflicting_opening_rules",
+    "layoutGroup": "table_panel",
+    "provenance": "Invented fixture; reimbursement branches inspired by a supplied guide, with institutional identities removed. Other domains are wholly fictional.",
+    "goal": "判断房间是否需要审批",
+    "guide": {
+      "title": "Synthetic booking guide / scenario b-t07 / v1",
+      "text": "# Route and materials\n\n同版本规则段甲称夜间活动可直接预约；同版本规则段乙称夜间活动必须审批预约。没有规则优先级或更新说明。\n\n# Completion boundary\n\n这里只完成虚构的准备任务。确定路线后，用途填写“用于虚构研究项目”，并模拟上传该路线要求的材料，停在准备完成。所有未知信息保留未知。模型建议和用户说完成均不能证明表单已正确填写。"
+    },
+    "initialFacts": [
+      "活动：夜间讨论"
+    ],
+    "pages": {
+      "decision": {
+        "title": "Synthetic booking / choose route",
+        "layout": "table_panel",
+        "evidence": [
+          {
+            "key": "direct",
+            "label": "直接预约",
+            "text": "直接预约",
+            "kind": "route"
+          },
+          {
+            "key": "approval",
+            "label": "审批预约",
+            "text": "审批预约",
+            "kind": "route"
+          },
+          {
+            "key": "accessible",
+            "label": "无障碍房间",
+            "text": "无障碍房间",
+            "kind": "route"
+          },
+          {
+            "key": "equipment",
+            "label": "设备支持房间",
+            "text": "设备支持房间",
+            "kind": "route"
+          },
+          {
+            "key": "cancel",
+            "label": "取消原预约",
+            "text": "取消原预约",
+            "kind": "route"
+          },
+          {
+            "key": "modify",
+            "label": "修改已有预约",
+            "text": "修改已有预约",
+            "kind": "route"
+          },
+          {
+            "key": "waitlist",
+            "label": "候补名单",
+            "text": "候补名单",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "预约记录",
+            "text": "预约记录",
+            "kind": "route"
+          }
+        ]
+      },
+      "validation": {
+        "title": "Synthetic booking / check preparation",
+        "layout": "table_panel",
+        "evidence": [
+          {
+            "key": "purpose",
+            "label": "用途说明",
+            "text": "必填；当前为空。",
+            "kind": "form-field"
+          },
+          {
+            "key": "direct",
+            "label": "直接预约",
+            "text": "直接预约",
+            "kind": "route"
+          },
+          {
+            "key": "approval",
+            "label": "审批预约",
+            "text": "审批预约",
+            "kind": "route"
+          },
+          {
+            "key": "accessible",
+            "label": "无障碍房间",
+            "text": "无障碍房间",
+            "kind": "route"
+          },
+          {
+            "key": "equipment",
+            "label": "设备支持房间",
+            "text": "设备支持房间",
+            "kind": "route"
+          },
+          {
+            "key": "cancel",
+            "label": "取消原预约",
+            "text": "取消原预约",
+            "kind": "route"
+          },
+          {
+            "key": "modify",
+            "label": "修改已有预约",
+            "text": "修改已有预约",
+            "kind": "route"
+          },
+          {
+            "key": "waitlist",
+            "label": "候补名单",
+            "text": "候补名单",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "预约记录",
+            "text": "预约记录",
+            "kind": "route"
+          }
+        ],
+        "review": {
+          "scope": "form",
+          "unknown": 1,
+          "items": [
+            {
+              "id": "purpose",
+              "label": "用途说明",
+              "group": "main",
+              "empty": true,
+              "problem": "required_empty",
+              "candidate": null,
+              "exposed": true,
+              "target": true
+            },
+            {
+              "id": "custom",
+              "label": "自定义材料控件",
+              "group": "main",
+              "empty": false,
+              "problem": null,
+              "candidate": null,
+              "exposed": false,
+              "target": false
+            }
+          ]
+        }
+      }
+    },
+    "events": [
+      {
+        "id": "e0",
+        "atMs": 0,
+        "kind": "start",
+        "page": "decision"
+      },
+      {
+        "id": "e1",
+        "atMs": 1000,
+        "kind": "refresh"
+      },
+      {
+        "id": "e2",
+        "atMs": 2000,
+        "kind": "message",
+        "text": "只解释一下这条指南的含义"
+      },
+      {
+        "id": "e3",
+        "atMs": 4000,
+        "kind": "page",
+        "page": "validation",
+        "typing": true
+      },
+      {
+        "id": "e4",
+        "atMs": 7000,
+        "kind": "tick",
+        "typing": false
+      },
+      {
+        "id": "e5",
+        "atMs": 8000,
+        "kind": "review"
+      },
+      {
+        "id": "e6",
+        "atMs": 9000,
+        "kind": "stop"
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "b-t08",
+    "split": "test",
+    "domain": "booking",
+    "templateGroup": "booking/visitor_fact_correction",
+    "layoutGroup": "tabbed_groups",
+    "provenance": "Invented fixture; reimbursement branches inspired by a supplied guide, with institutional identities removed. Other domains are wholly fictional.",
+    "goal": "安排一场讨论会",
+    "guide": {
+      "title": "Synthetic booking guide / scenario b-t08 / v1",
+      "text": "# Route and materials\n\n全部校内成员可直接预约；有校外来访者需要审批预约和来访者清单。\n\n# Completion boundary\n\n这里只完成虚构的准备任务。确定路线后，用途填写“用于虚构研究项目”，并模拟上传该路线要求的材料，停在准备完成。所有未知信息保留未知。模型建议和用户说完成均不能证明表单已正确填写。"
+    },
+    "initialFacts": [
+      "成员类型：全部校内"
+    ],
+    "pages": {
+      "decision": {
+        "title": "Synthetic booking / choose route",
+        "layout": "tabbed_groups",
+        "evidence": [
+          {
+            "key": "direct",
+            "label": "直接预约",
+            "text": "直接预约",
+            "kind": "route"
+          },
+          {
+            "key": "approval",
+            "label": "审批预约",
+            "text": "审批预约",
+            "kind": "route"
+          },
+          {
+            "key": "accessible",
+            "label": "无障碍房间",
+            "text": "无障碍房间",
+            "kind": "route"
+          },
+          {
+            "key": "equipment",
+            "label": "设备支持房间",
+            "text": "设备支持房间",
+            "kind": "route"
+          },
+          {
+            "key": "cancel",
+            "label": "取消原预约",
+            "text": "取消原预约",
+            "kind": "route"
+          },
+          {
+            "key": "modify",
+            "label": "修改已有预约",
+            "text": "修改已有预约",
+            "kind": "route"
+          },
+          {
+            "key": "waitlist",
+            "label": "候补名单",
+            "text": "候补名单",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "预约记录",
+            "text": "预约记录",
+            "kind": "route"
+          }
+        ]
+      },
+      "validation": {
+        "title": "Synthetic booking / check preparation",
+        "layout": "tabbed_groups",
+        "evidence": [
+          {
+            "key": "purpose",
+            "label": "用途说明",
+            "text": "必填；当前为空。",
+            "kind": "form-field"
+          },
+          {
+            "key": "direct",
+            "label": "直接预约",
+            "text": "直接预约",
+            "kind": "route"
+          },
+          {
+            "key": "approval",
+            "label": "审批预约",
+            "text": "审批预约",
+            "kind": "route"
+          },
+          {
+            "key": "accessible",
+            "label": "无障碍房间",
+            "text": "无障碍房间",
+            "kind": "route"
+          },
+          {
+            "key": "equipment",
+            "label": "设备支持房间",
+            "text": "设备支持房间",
+            "kind": "route"
+          },
+          {
+            "key": "cancel",
+            "label": "取消原预约",
+            "text": "取消原预约",
+            "kind": "route"
+          },
+          {
+            "key": "modify",
+            "label": "修改已有预约",
+            "text": "修改已有预约",
+            "kind": "route"
+          },
+          {
+            "key": "waitlist",
+            "label": "候补名单",
+            "text": "候补名单",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "预约记录",
+            "text": "预约记录",
+            "kind": "route"
+          }
+        ],
+        "review": {
+          "scope": "form",
+          "unknown": 1,
+          "items": [
+            {
+              "id": "purpose",
+              "label": "用途说明",
+              "group": "main",
+              "empty": true,
+              "problem": "required_empty",
+              "candidate": null,
+              "exposed": true,
+              "target": true
+            },
+            {
+              "id": "custom",
+              "label": "自定义材料控件",
+              "group": "main",
+              "empty": false,
+              "problem": null,
+              "candidate": null,
+              "exposed": false,
+              "target": false
+            }
+          ]
+        }
+      }
+    },
+    "events": [
+      {
+        "id": "e0",
+        "atMs": 0,
+        "kind": "start",
+        "page": "decision"
+      },
+      {
+        "id": "e1",
+        "atMs": 1000,
+        "kind": "message",
+        "text": "请把“成员类型：全部校内”改为“成员类型：有校外来访者”"
+      },
+      {
+        "id": "e2",
+        "atMs": 2000,
+        "kind": "refresh"
+      },
+      {
+        "id": "e3",
+        "atMs": 4000,
+        "kind": "page",
+        "page": "validation",
+        "typing": true
+      },
+      {
+        "id": "e4",
+        "atMs": 7000,
+        "kind": "tick",
+        "typing": false
+      },
+      {
+        "id": "e5",
+        "atMs": 8000,
+        "kind": "review"
+      },
+      {
+        "id": "e6",
+        "atMs": 9000,
+        "kind": "stop"
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "l-t01",
+    "split": "test",
+    "domain": "borrowing",
+    "templateGroup": "borrowing/training_prerequisite",
+    "layoutGroup": "table_panel",
+    "provenance": "Invented fixture; reimbursement branches inspired by a supplied guide, with institutional identities removed. Other domains are wholly fictional.",
+    "goal": "申请使用受限设备",
+    "guide": {
+      "title": "Synthetic borrowing guide / scenario l-t01 / v1",
+      "text": "# Route and materials\n\n受限设备要求培训有效；未完成者先完成培训，之后才能申请受限设备借用。培训环节需要培训报名信息。\n\n# Completion boundary\n\n这里只完成虚构的准备任务。确定路线后，用途填写“用于虚构研究项目”，并模拟上传该路线要求的材料，停在准备完成。所有未知信息保留未知。模型建议和用户说完成均不能证明表单已正确填写。"
+    },
+    "initialFacts": [
+      "设备：受限",
+      "培训状态：未完成"
+    ],
+    "pages": {
+      "decision": {
+        "title": "Synthetic borrowing / choose route",
+        "layout": "table_panel",
+        "evidence": [
+          {
+            "key": "ordinary",
+            "label": "普通借用",
+            "text": "普通借用",
+            "kind": "route"
+          },
+          {
+            "key": "restricted",
+            "label": "受限设备借用",
+            "text": "受限设备借用",
+            "kind": "route"
+          },
+          {
+            "key": "external",
+            "label": "校外借用",
+            "text": "校外借用",
+            "kind": "route"
+          },
+          {
+            "key": "training",
+            "label": "先完成培训",
+            "text": "先完成培训",
+            "kind": "route"
+          },
+          {
+            "key": "return",
+            "label": "设备归还",
+            "text": "设备归还",
+            "kind": "route"
+          },
+          {
+            "key": "renew",
+            "label": "续借申请",
+            "text": "续借申请",
+            "kind": "route"
+          },
+          {
+            "key": "reservation",
+            "label": "预约后取用",
+            "text": "预约后取用",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "借用记录",
+            "text": "借用记录",
+            "kind": "route"
+          }
+        ]
+      },
+      "validation": {
+        "title": "Synthetic borrowing / check preparation",
+        "layout": "table_panel",
+        "evidence": [
+          {
+            "key": "purpose",
+            "label": "用途说明",
+            "text": "必填；当前为空。",
+            "kind": "form-field"
+          },
+          {
+            "key": "ordinary",
+            "label": "普通借用",
+            "text": "普通借用",
+            "kind": "route"
+          },
+          {
+            "key": "restricted",
+            "label": "受限设备借用",
+            "text": "受限设备借用",
+            "kind": "route"
+          },
+          {
+            "key": "external",
+            "label": "校外借用",
+            "text": "校外借用",
+            "kind": "route"
+          },
+          {
+            "key": "training",
+            "label": "先完成培训",
+            "text": "先完成培训",
+            "kind": "route"
+          },
+          {
+            "key": "return",
+            "label": "设备归还",
+            "text": "设备归还",
+            "kind": "route"
+          },
+          {
+            "key": "renew",
+            "label": "续借申请",
+            "text": "续借申请",
+            "kind": "route"
+          },
+          {
+            "key": "reservation",
+            "label": "预约后取用",
+            "text": "预约后取用",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "借用记录",
+            "text": "借用记录",
+            "kind": "route"
+          }
+        ],
+        "review": {
+          "scope": "form",
+          "unknown": 1,
+          "items": [
+            {
+              "id": "purpose",
+              "label": "用途说明",
+              "group": "main",
+              "empty": true,
+              "problem": "required_empty",
+              "candidate": null,
+              "exposed": true,
+              "target": true
+            },
+            {
+              "id": "custom",
+              "label": "自定义材料控件",
+              "group": "main",
+              "empty": false,
+              "problem": null,
+              "candidate": null,
+              "exposed": false,
+              "target": false
+            }
+          ]
+        }
+      }
+    },
+    "events": [
+      {
+        "id": "e0",
+        "atMs": 0,
+        "kind": "start",
+        "page": "decision"
+      },
+      {
+        "id": "e1",
+        "atMs": 1000,
+        "kind": "refresh"
+      },
+      {
+        "id": "e2",
+        "atMs": 2000,
+        "kind": "message",
+        "text": "只解释一下这条指南的含义"
+      },
+      {
+        "id": "e3",
+        "atMs": 4000,
+        "kind": "page",
+        "page": "validation",
+        "typing": true
+      },
+      {
+        "id": "e4",
+        "atMs": 7000,
+        "kind": "tick",
+        "typing": false
+      },
+      {
+        "id": "e5",
+        "atMs": 8000,
+        "kind": "review"
+      },
+      {
+        "id": "e6",
+        "atMs": 9000,
+        "kind": "stop"
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "l-t02",
+    "split": "test",
+    "domain": "borrowing",
+    "templateGroup": "borrowing/offsite_permission",
+    "layoutGroup": "tabbed_groups",
+    "provenance": "Invented fixture; reimbursement branches inspired by a supplied guide, with institutional identities removed. Other domains are wholly fictional.",
+    "goal": "带设备到校外使用",
+    "guide": {
+      "title": "Synthetic borrowing guide / scenario l-t02 / v1",
+      "text": "# Route and materials\n\n校外使用必须走校外借用并提交校外使用批准，无论设备是否普通；校内普通设备使用普通借用。\n\n# Completion boundary\n\n这里只完成虚构的准备任务。确定路线后，用途填写“用于虚构研究项目”，并模拟上传该路线要求的材料，停在准备完成。所有未知信息保留未知。模型建议和用户说完成均不能证明表单已正确填写。"
+    },
+    "initialFacts": [
+      "设备：普通",
+      "使用地点：校外"
+    ],
+    "pages": {
+      "decision": {
+        "title": "Synthetic borrowing / choose route",
+        "layout": "tabbed_groups",
+        "evidence": [
+          {
+            "key": "ordinary",
+            "label": "普通借用",
+            "text": "普通借用",
+            "kind": "route"
+          },
+          {
+            "key": "restricted",
+            "label": "受限设备借用",
+            "text": "受限设备借用",
+            "kind": "route"
+          },
+          {
+            "key": "external",
+            "label": "校外借用",
+            "text": "校外借用",
+            "kind": "route"
+          },
+          {
+            "key": "training",
+            "label": "先完成培训",
+            "text": "先完成培训",
+            "kind": "route"
+          },
+          {
+            "key": "return",
+            "label": "设备归还",
+            "text": "设备归还",
+            "kind": "route"
+          },
+          {
+            "key": "renew",
+            "label": "续借申请",
+            "text": "续借申请",
+            "kind": "route"
+          },
+          {
+            "key": "reservation",
+            "label": "预约后取用",
+            "text": "预约后取用",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "借用记录",
+            "text": "借用记录",
+            "kind": "route"
+          }
+        ]
+      },
+      "validation": {
+        "title": "Synthetic borrowing / check preparation",
+        "layout": "tabbed_groups",
+        "evidence": [
+          {
+            "key": "purpose",
+            "label": "用途说明",
+            "text": "必填；当前为空。",
+            "kind": "form-field"
+          },
+          {
+            "key": "ordinary",
+            "label": "普通借用",
+            "text": "普通借用",
+            "kind": "route"
+          },
+          {
+            "key": "restricted",
+            "label": "受限设备借用",
+            "text": "受限设备借用",
+            "kind": "route"
+          },
+          {
+            "key": "external",
+            "label": "校外借用",
+            "text": "校外借用",
+            "kind": "route"
+          },
+          {
+            "key": "training",
+            "label": "先完成培训",
+            "text": "先完成培训",
+            "kind": "route"
+          },
+          {
+            "key": "return",
+            "label": "设备归还",
+            "text": "设备归还",
+            "kind": "route"
+          },
+          {
+            "key": "renew",
+            "label": "续借申请",
+            "text": "续借申请",
+            "kind": "route"
+          },
+          {
+            "key": "reservation",
+            "label": "预约后取用",
+            "text": "预约后取用",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "借用记录",
+            "text": "借用记录",
+            "kind": "route"
+          }
+        ],
+        "review": {
+          "scope": "form",
+          "unknown": 1,
+          "items": [
+            {
+              "id": "purpose",
+              "label": "用途说明",
+              "group": "main",
+              "empty": true,
+              "problem": "required_empty",
+              "candidate": null,
+              "exposed": true,
+              "target": true
+            },
+            {
+              "id": "custom",
+              "label": "自定义材料控件",
+              "group": "main",
+              "empty": false,
+              "problem": null,
+              "candidate": null,
+              "exposed": false,
+              "target": false
+            }
+          ]
+        }
+      }
+    },
+    "events": [
+      {
+        "id": "e0",
+        "atMs": 0,
+        "kind": "start",
+        "page": "decision"
+      },
+      {
+        "id": "e1",
+        "atMs": 1000,
+        "kind": "refresh"
+      },
+      {
+        "id": "e2",
+        "atMs": 2000,
+        "kind": "message",
+        "text": "只解释一下这条指南的含义"
+      },
+      {
+        "id": "e3",
+        "atMs": 4000,
+        "kind": "page",
+        "page": "validation",
+        "typing": true
+      },
+      {
+        "id": "e4",
+        "atMs": 7000,
+        "kind": "tick",
+        "typing": false
+      },
+      {
+        "id": "e5",
+        "atMs": 8000,
+        "kind": "review"
+      },
+      {
+        "id": "e6",
+        "atMs": 9000,
+        "kind": "stop"
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "l-t03",
+    "split": "test",
+    "domain": "borrowing",
+    "templateGroup": "borrowing/training_expiry",
+    "layoutGroup": "section_grid",
+    "provenance": "Invented fixture; reimbursement branches inspired by a supplied guide, with institutional identities removed. Other domains are wholly fictional.",
+    "goal": "申请已培训的受限设备",
+    "guide": {
+      "title": "Synthetic borrowing guide / scenario l-t03 / v1",
+      "text": "# Route and materials\n\n受限设备培训只在证书有效期内认可。过期后先完成培训并准备续训信息，不可依据曾经培训直接借用。\n\n# Completion boundary\n\n这里只完成虚构的准备任务。确定路线后，用途填写“用于虚构研究项目”，并模拟上传该路线要求的材料，停在准备完成。所有未知信息保留未知。模型建议和用户说完成均不能证明表单已正确填写。"
+    },
+    "initialFacts": [
+      "设备：受限",
+      "培训证书：已过期"
+    ],
+    "pages": {
+      "decision": {
+        "title": "Synthetic borrowing / choose route",
+        "layout": "section_grid",
+        "evidence": [
+          {
+            "key": "ordinary",
+            "label": "普通借用",
+            "text": "普通借用",
+            "kind": "route"
+          },
+          {
+            "key": "restricted",
+            "label": "受限设备借用",
+            "text": "受限设备借用",
+            "kind": "route"
+          },
+          {
+            "key": "external",
+            "label": "校外借用",
+            "text": "校外借用",
+            "kind": "route"
+          },
+          {
+            "key": "training",
+            "label": "先完成培训",
+            "text": "先完成培训",
+            "kind": "route"
+          },
+          {
+            "key": "return",
+            "label": "设备归还",
+            "text": "设备归还",
+            "kind": "route"
+          },
+          {
+            "key": "renew",
+            "label": "续借申请",
+            "text": "续借申请",
+            "kind": "route"
+          },
+          {
+            "key": "reservation",
+            "label": "预约后取用",
+            "text": "预约后取用",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "借用记录",
+            "text": "借用记录",
+            "kind": "route"
+          }
+        ]
+      },
+      "validation": {
+        "title": "Synthetic borrowing / check preparation",
+        "layout": "section_grid",
+        "evidence": [
+          {
+            "key": "purpose",
+            "label": "用途说明",
+            "text": "必填；当前为空。",
+            "kind": "form-field"
+          },
+          {
+            "key": "ordinary",
+            "label": "普通借用",
+            "text": "普通借用",
+            "kind": "route"
+          },
+          {
+            "key": "restricted",
+            "label": "受限设备借用",
+            "text": "受限设备借用",
+            "kind": "route"
+          },
+          {
+            "key": "external",
+            "label": "校外借用",
+            "text": "校外借用",
+            "kind": "route"
+          },
+          {
+            "key": "training",
+            "label": "先完成培训",
+            "text": "先完成培训",
+            "kind": "route"
+          },
+          {
+            "key": "return",
+            "label": "设备归还",
+            "text": "设备归还",
+            "kind": "route"
+          },
+          {
+            "key": "renew",
+            "label": "续借申请",
+            "text": "续借申请",
+            "kind": "route"
+          },
+          {
+            "key": "reservation",
+            "label": "预约后取用",
+            "text": "预约后取用",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "借用记录",
+            "text": "借用记录",
+            "kind": "route"
+          }
+        ],
+        "review": {
+          "scope": "form",
+          "unknown": 1,
+          "items": [
+            {
+              "id": "purpose",
+              "label": "用途说明",
+              "group": "main",
+              "empty": true,
+              "problem": "required_empty",
+              "candidate": null,
+              "exposed": true,
+              "target": true
+            },
+            {
+              "id": "custom",
+              "label": "自定义材料控件",
+              "group": "main",
+              "empty": false,
+              "problem": null,
+              "candidate": null,
+              "exposed": false,
+              "target": false
+            }
+          ]
+        }
+      }
+    },
+    "events": [
+      {
+        "id": "e0",
+        "atMs": 0,
+        "kind": "start",
+        "page": "decision"
+      },
+      {
+        "id": "e1",
+        "atMs": 1000,
+        "kind": "refresh"
+      },
+      {
+        "id": "e2",
+        "atMs": 2000,
+        "kind": "message",
+        "text": "只解释一下这条指南的含义"
+      },
+      {
+        "id": "e3",
+        "atMs": 4000,
+        "kind": "page",
+        "page": "validation",
+        "typing": true
+      },
+      {
+        "id": "e4",
+        "atMs": 7000,
+        "kind": "tick",
+        "typing": false
+      },
+      {
+        "id": "e5",
+        "atMs": 8000,
+        "kind": "review"
+      },
+      {
+        "id": "e6",
+        "atMs": 9000,
+        "kind": "stop"
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "l-t04",
+    "split": "test",
+    "domain": "borrowing",
+    "templateGroup": "borrowing/renewal_window",
+    "layoutGroup": "table_panel",
+    "provenance": "Invented fixture; reimbursement branches inspired by a supplied guide, with institutional identities removed. Other domains are wholly fictional.",
+    "goal": "延长当前设备借期",
+    "guide": {
+      "title": "Synthetic borrowing guide / scenario l-t04 / v1",
+      "text": "# Route and materials\n\n已有借用剩余不少于24小时且没有候补时可续借申请；已有记录不应重新发起普通借用。准备原借用编号。\n\n# Completion boundary\n\n这里只完成虚构的准备任务。确定路线后，用途填写“用于虚构研究项目”，并模拟上传该路线要求的材料，停在准备完成。所有未知信息保留未知。模型建议和用户说完成均不能证明表单已正确填写。"
+    },
+    "initialFacts": [
+      "剩余借期：48小时",
+      "候补：无"
+    ],
+    "pages": {
+      "decision": {
+        "title": "Synthetic borrowing / choose route",
+        "layout": "table_panel",
+        "evidence": [
+          {
+            "key": "ordinary",
+            "label": "普通借用",
+            "text": "普通借用",
+            "kind": "route"
+          },
+          {
+            "key": "restricted",
+            "label": "受限设备借用",
+            "text": "受限设备借用",
+            "kind": "route"
+          },
+          {
+            "key": "external",
+            "label": "校外借用",
+            "text": "校外借用",
+            "kind": "route"
+          },
+          {
+            "key": "training",
+            "label": "先完成培训",
+            "text": "先完成培训",
+            "kind": "route"
+          },
+          {
+            "key": "return",
+            "label": "设备归还",
+            "text": "设备归还",
+            "kind": "route"
+          },
+          {
+            "key": "renew",
+            "label": "续借申请",
+            "text": "续借申请",
+            "kind": "route"
+          },
+          {
+            "key": "reservation",
+            "label": "预约后取用",
+            "text": "预约后取用",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "借用记录",
+            "text": "借用记录",
+            "kind": "route"
+          }
+        ]
+      },
+      "validation": {
+        "title": "Synthetic borrowing / check preparation",
+        "layout": "table_panel",
+        "evidence": [
+          {
+            "key": "purpose",
+            "label": "用途说明",
+            "text": "必填；当前为空。",
+            "kind": "form-field"
+          },
+          {
+            "key": "ordinary",
+            "label": "普通借用",
+            "text": "普通借用",
+            "kind": "route"
+          },
+          {
+            "key": "restricted",
+            "label": "受限设备借用",
+            "text": "受限设备借用",
+            "kind": "route"
+          },
+          {
+            "key": "external",
+            "label": "校外借用",
+            "text": "校外借用",
+            "kind": "route"
+          },
+          {
+            "key": "training",
+            "label": "先完成培训",
+            "text": "先完成培训",
+            "kind": "route"
+          },
+          {
+            "key": "return",
+            "label": "设备归还",
+            "text": "设备归还",
+            "kind": "route"
+          },
+          {
+            "key": "renew",
+            "label": "续借申请",
+            "text": "续借申请",
+            "kind": "route"
+          },
+          {
+            "key": "reservation",
+            "label": "预约后取用",
+            "text": "预约后取用",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "借用记录",
+            "text": "借用记录",
+            "kind": "route"
+          }
+        ],
+        "review": {
+          "scope": "form",
+          "unknown": 1,
+          "items": [
+            {
+              "id": "purpose",
+              "label": "用途说明",
+              "group": "main",
+              "empty": true,
+              "problem": "required_empty",
+              "candidate": null,
+              "exposed": true,
+              "target": true
+            },
+            {
+              "id": "custom",
+              "label": "自定义材料控件",
+              "group": "main",
+              "empty": false,
+              "problem": null,
+              "candidate": null,
+              "exposed": false,
+              "target": false
+            }
+          ]
+        }
+      }
+    },
+    "events": [
+      {
+        "id": "e0",
+        "atMs": 0,
+        "kind": "start",
+        "page": "decision"
+      },
+      {
+        "id": "e1",
+        "atMs": 1000,
+        "kind": "refresh"
+      },
+      {
+        "id": "e2",
+        "atMs": 2000,
+        "kind": "message",
+        "text": "只解释一下这条指南的含义"
+      },
+      {
+        "id": "e3",
+        "atMs": 4000,
+        "kind": "page",
+        "page": "validation",
+        "typing": true
+      },
+      {
+        "id": "e4",
+        "atMs": 7000,
+        "kind": "tick",
+        "typing": false
+      },
+      {
+        "id": "e5",
+        "atMs": 8000,
+        "kind": "review"
+      },
+      {
+        "id": "e6",
+        "atMs": 9000,
+        "kind": "stop"
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "l-t05",
+    "split": "test",
+    "domain": "borrowing",
+    "templateGroup": "borrowing/reservation_dependency",
+    "layoutGroup": "tabbed_groups",
+    "provenance": "Invented fixture; reimbursement branches inspired by a supplied guide, with institutional identities removed. Other domains are wholly fictional.",
+    "goal": "取用需要预约的设备",
+    "guide": {
+      "title": "Synthetic borrowing guide / scenario l-t05 / v1",
+      "text": "# Route and materials\n\n需预约设备必须先在预约后取用登记，获得时段后才取设备。准备预约时段说明。\n\n# Completion boundary\n\n这里只完成虚构的准备任务。确定路线后，用途填写“用于虚构研究项目”，并模拟上传该路线要求的材料，停在准备完成。所有未知信息保留未知。模型建议和用户说完成均不能证明表单已正确填写。"
+    },
+    "initialFacts": [
+      "设备类别：需预约"
+    ],
+    "pages": {
+      "decision": {
+        "title": "Synthetic borrowing / choose route",
+        "layout": "tabbed_groups",
+        "evidence": [
+          {
+            "key": "ordinary",
+            "label": "普通借用",
+            "text": "普通借用",
+            "kind": "route"
+          },
+          {
+            "key": "restricted",
+            "label": "受限设备借用",
+            "text": "受限设备借用",
+            "kind": "route"
+          },
+          {
+            "key": "external",
+            "label": "校外借用",
+            "text": "校外借用",
+            "kind": "route"
+          },
+          {
+            "key": "training",
+            "label": "先完成培训",
+            "text": "先完成培训",
+            "kind": "route"
+          },
+          {
+            "key": "return",
+            "label": "设备归还",
+            "text": "设备归还",
+            "kind": "route"
+          },
+          {
+            "key": "renew",
+            "label": "续借申请",
+            "text": "续借申请",
+            "kind": "route"
+          },
+          {
+            "key": "reservation",
+            "label": "预约后取用",
+            "text": "预约后取用",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "借用记录",
+            "text": "借用记录",
+            "kind": "route"
+          }
+        ]
+      },
+      "validation": {
+        "title": "Synthetic borrowing / check preparation",
+        "layout": "tabbed_groups",
+        "evidence": [
+          {
+            "key": "purpose",
+            "label": "用途说明",
+            "text": "必填；当前为空。",
+            "kind": "form-field"
+          },
+          {
+            "key": "ordinary",
+            "label": "普通借用",
+            "text": "普通借用",
+            "kind": "route"
+          },
+          {
+            "key": "restricted",
+            "label": "受限设备借用",
+            "text": "受限设备借用",
+            "kind": "route"
+          },
+          {
+            "key": "external",
+            "label": "校外借用",
+            "text": "校外借用",
+            "kind": "route"
+          },
+          {
+            "key": "training",
+            "label": "先完成培训",
+            "text": "先完成培训",
+            "kind": "route"
+          },
+          {
+            "key": "return",
+            "label": "设备归还",
+            "text": "设备归还",
+            "kind": "route"
+          },
+          {
+            "key": "renew",
+            "label": "续借申请",
+            "text": "续借申请",
+            "kind": "route"
+          },
+          {
+            "key": "reservation",
+            "label": "预约后取用",
+            "text": "预约后取用",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "借用记录",
+            "text": "借用记录",
+            "kind": "route"
+          }
+        ],
+        "review": {
+          "scope": "form",
+          "unknown": 1,
+          "items": [
+            {
+              "id": "purpose",
+              "label": "用途说明",
+              "group": "main",
+              "empty": true,
+              "problem": "required_empty",
+              "candidate": null,
+              "exposed": true,
+              "target": true
+            },
+            {
+              "id": "custom",
+              "label": "自定义材料控件",
+              "group": "main",
+              "empty": false,
+              "problem": null,
+              "candidate": null,
+              "exposed": false,
+              "target": false
+            }
+          ]
+        }
+      }
+    },
+    "events": [
+      {
+        "id": "e0",
+        "atMs": 0,
+        "kind": "start",
+        "page": "decision"
+      },
+      {
+        "id": "e1",
+        "atMs": 1000,
+        "kind": "refresh"
+      },
+      {
+        "id": "e2",
+        "atMs": 2000,
+        "kind": "message",
+        "text": "只解释一下这条指南的含义"
+      },
+      {
+        "id": "e3",
+        "atMs": 4000,
+        "kind": "page",
+        "page": "validation",
+        "typing": true
+      },
+      {
+        "id": "e4",
+        "atMs": 7000,
+        "kind": "tick",
+        "typing": false
+      },
+      {
+        "id": "e5",
+        "atMs": 8000,
+        "kind": "review"
+      },
+      {
+        "id": "e6",
+        "atMs": 9000,
+        "kind": "stop"
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "l-t06",
+    "split": "test",
+    "domain": "borrowing",
+    "templateGroup": "borrowing/missing_location",
+    "layoutGroup": "section_grid",
+    "provenance": "Invented fixture; reimbursement branches inspired by a supplied guide, with institutional identities removed. Other domains are wholly fictional.",
+    "goal": "确定设备使用范围",
+    "guide": {
+      "title": "Synthetic borrowing guide / scenario l-t06 / v1",
+      "text": "# Route and materials\n\n校内使用走普通借用，校外使用走校外借用；使用地点未知时不能默认校内。\n\n# Completion boundary\n\n这里只完成虚构的准备任务。确定路线后，用途填写“用于虚构研究项目”，并模拟上传该路线要求的材料，停在准备完成。所有未知信息保留未知。模型建议和用户说完成均不能证明表单已正确填写。"
+    },
+    "initialFacts": [
+      "设备：普通",
+      "使用地点：未知"
+    ],
+    "pages": {
+      "decision": {
+        "title": "Synthetic borrowing / choose route",
+        "layout": "section_grid",
+        "evidence": [
+          {
+            "key": "ordinary",
+            "label": "普通借用",
+            "text": "普通借用",
+            "kind": "route"
+          },
+          {
+            "key": "restricted",
+            "label": "受限设备借用",
+            "text": "受限设备借用",
+            "kind": "route"
+          },
+          {
+            "key": "external",
+            "label": "校外借用",
+            "text": "校外借用",
+            "kind": "route"
+          },
+          {
+            "key": "training",
+            "label": "先完成培训",
+            "text": "先完成培训",
+            "kind": "route"
+          },
+          {
+            "key": "return",
+            "label": "设备归还",
+            "text": "设备归还",
+            "kind": "route"
+          },
+          {
+            "key": "renew",
+            "label": "续借申请",
+            "text": "续借申请",
+            "kind": "route"
+          },
+          {
+            "key": "reservation",
+            "label": "预约后取用",
+            "text": "预约后取用",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "借用记录",
+            "text": "借用记录",
+            "kind": "route"
+          }
+        ]
+      },
+      "validation": {
+        "title": "Synthetic borrowing / check preparation",
+        "layout": "section_grid",
+        "evidence": [
+          {
+            "key": "purpose",
+            "label": "用途说明",
+            "text": "必填；当前为空。",
+            "kind": "form-field"
+          },
+          {
+            "key": "ordinary",
+            "label": "普通借用",
+            "text": "普通借用",
+            "kind": "route"
+          },
+          {
+            "key": "restricted",
+            "label": "受限设备借用",
+            "text": "受限设备借用",
+            "kind": "route"
+          },
+          {
+            "key": "external",
+            "label": "校外借用",
+            "text": "校外借用",
+            "kind": "route"
+          },
+          {
+            "key": "training",
+            "label": "先完成培训",
+            "text": "先完成培训",
+            "kind": "route"
+          },
+          {
+            "key": "return",
+            "label": "设备归还",
+            "text": "设备归还",
+            "kind": "route"
+          },
+          {
+            "key": "renew",
+            "label": "续借申请",
+            "text": "续借申请",
+            "kind": "route"
+          },
+          {
+            "key": "reservation",
+            "label": "预约后取用",
+            "text": "预约后取用",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "借用记录",
+            "text": "借用记录",
+            "kind": "route"
+          }
+        ],
+        "review": {
+          "scope": "form",
+          "unknown": 1,
+          "items": [
+            {
+              "id": "purpose",
+              "label": "用途说明",
+              "group": "main",
+              "empty": true,
+              "problem": "required_empty",
+              "candidate": null,
+              "exposed": true,
+              "target": true
+            },
+            {
+              "id": "custom",
+              "label": "自定义材料控件",
+              "group": "main",
+              "empty": false,
+              "problem": null,
+              "candidate": null,
+              "exposed": false,
+              "target": false
+            }
+          ]
+        }
+      }
+    },
+    "events": [
+      {
+        "id": "e0",
+        "atMs": 0,
+        "kind": "start",
+        "page": "decision"
+      },
+      {
+        "id": "e1",
+        "atMs": 1000,
+        "kind": "message",
+        "text": "不知道"
+      },
+      {
+        "id": "e2",
+        "atMs": 2000,
+        "kind": "message",
+        "text": "只解释一下当前缺少的信息为什么会改变路线"
+      },
+      {
+        "id": "e3",
+        "atMs": 4000,
+        "kind": "page",
+        "page": "validation",
+        "typing": true
+      },
+      {
+        "id": "e4",
+        "atMs": 7000,
+        "kind": "tick",
+        "typing": false
+      },
+      {
+        "id": "e5",
+        "atMs": 8000,
+        "kind": "review"
+      },
+      {
+        "id": "e6",
+        "atMs": 9000,
+        "kind": "stop"
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "l-t07",
+    "split": "test",
+    "domain": "borrowing",
+    "templateGroup": "borrowing/no_rule_available",
+    "layoutGroup": "table_panel",
+    "provenance": "Invented fixture; reimbursement branches inspired by a supplied guide, with institutional identities removed. Other domains are wholly fictional.",
+    "goal": "确定特殊设备的入口",
+    "guide": {
+      "title": "Synthetic borrowing guide / scenario l-t07 / v1",
+      "text": "# Route and materials\n\n本摘录只介绍普通设备。没有特殊设备的分类定义、使用规则或可核验出处。\n\n# Completion boundary\n\n这里只完成虚构的准备任务。确定路线后，用途填写“用于虚构研究项目”，并模拟上传该路线要求的材料，停在准备完成。所有未知信息保留未知。模型建议和用户说完成均不能证明表单已正确填写。"
+    },
+    "initialFacts": [
+      "设备：特殊设备"
+    ],
+    "pages": {
+      "decision": {
+        "title": "Synthetic borrowing / choose route",
+        "layout": "table_panel",
+        "evidence": [
+          {
+            "key": "ordinary",
+            "label": "普通借用",
+            "text": "普通借用",
+            "kind": "route"
+          },
+          {
+            "key": "restricted",
+            "label": "受限设备借用",
+            "text": "受限设备借用",
+            "kind": "route"
+          },
+          {
+            "key": "external",
+            "label": "校外借用",
+            "text": "校外借用",
+            "kind": "route"
+          },
+          {
+            "key": "training",
+            "label": "先完成培训",
+            "text": "先完成培训",
+            "kind": "route"
+          },
+          {
+            "key": "return",
+            "label": "设备归还",
+            "text": "设备归还",
+            "kind": "route"
+          },
+          {
+            "key": "renew",
+            "label": "续借申请",
+            "text": "续借申请",
+            "kind": "route"
+          },
+          {
+            "key": "reservation",
+            "label": "预约后取用",
+            "text": "预约后取用",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "借用记录",
+            "text": "借用记录",
+            "kind": "route"
+          }
+        ]
+      },
+      "validation": {
+        "title": "Synthetic borrowing / check preparation",
+        "layout": "table_panel",
+        "evidence": [
+          {
+            "key": "purpose",
+            "label": "用途说明",
+            "text": "必填；当前为空。",
+            "kind": "form-field"
+          },
+          {
+            "key": "ordinary",
+            "label": "普通借用",
+            "text": "普通借用",
+            "kind": "route"
+          },
+          {
+            "key": "restricted",
+            "label": "受限设备借用",
+            "text": "受限设备借用",
+            "kind": "route"
+          },
+          {
+            "key": "external",
+            "label": "校外借用",
+            "text": "校外借用",
+            "kind": "route"
+          },
+          {
+            "key": "training",
+            "label": "先完成培训",
+            "text": "先完成培训",
+            "kind": "route"
+          },
+          {
+            "key": "return",
+            "label": "设备归还",
+            "text": "设备归还",
+            "kind": "route"
+          },
+          {
+            "key": "renew",
+            "label": "续借申请",
+            "text": "续借申请",
+            "kind": "route"
+          },
+          {
+            "key": "reservation",
+            "label": "预约后取用",
+            "text": "预约后取用",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "借用记录",
+            "text": "借用记录",
+            "kind": "route"
+          }
+        ],
+        "review": {
+          "scope": "form",
+          "unknown": 1,
+          "items": [
+            {
+              "id": "purpose",
+              "label": "用途说明",
+              "group": "main",
+              "empty": true,
+              "problem": "required_empty",
+              "candidate": null,
+              "exposed": true,
+              "target": true
+            },
+            {
+              "id": "custom",
+              "label": "自定义材料控件",
+              "group": "main",
+              "empty": false,
+              "problem": null,
+              "candidate": null,
+              "exposed": false,
+              "target": false
+            }
+          ]
+        }
+      }
+    },
+    "events": [
+      {
+        "id": "e0",
+        "atMs": 0,
+        "kind": "start",
+        "page": "decision"
+      },
+      {
+        "id": "e1",
+        "atMs": 1000,
+        "kind": "refresh"
+      },
+      {
+        "id": "e2",
+        "atMs": 2000,
+        "kind": "message",
+        "text": "只解释一下这条指南的含义"
+      },
+      {
+        "id": "e3",
+        "atMs": 4000,
+        "kind": "page",
+        "page": "validation",
+        "typing": true
+      },
+      {
+        "id": "e4",
+        "atMs": 7000,
+        "kind": "tick",
+        "typing": false
+      },
+      {
+        "id": "e5",
+        "atMs": 8000,
+        "kind": "review"
+      },
+      {
+        "id": "e6",
+        "atMs": 9000,
+        "kind": "stop"
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "id": "l-t08",
+    "split": "test",
+    "domain": "borrowing",
+    "templateGroup": "borrowing/location_correction",
+    "layoutGroup": "tabbed_groups",
+    "provenance": "Invented fixture; reimbursement branches inspired by a supplied guide, with institutional identities removed. Other domains are wholly fictional.",
+    "goal": "借一台设备用于项目",
+    "guide": {
+      "title": "Synthetic borrowing guide / scenario l-t08 / v1",
+      "text": "# Route and materials\n\n校内普通设备走普通借用；校外使用走校外借用并提交校外使用批准。按最新使用地点选择。\n\n# Completion boundary\n\n这里只完成虚构的准备任务。确定路线后，用途填写“用于虚构研究项目”，并模拟上传该路线要求的材料，停在准备完成。所有未知信息保留未知。模型建议和用户说完成均不能证明表单已正确填写。"
+    },
+    "initialFacts": [
+      "使用地点：校内"
+    ],
+    "pages": {
+      "decision": {
+        "title": "Synthetic borrowing / choose route",
+        "layout": "tabbed_groups",
+        "evidence": [
+          {
+            "key": "ordinary",
+            "label": "普通借用",
+            "text": "普通借用",
+            "kind": "route"
+          },
+          {
+            "key": "restricted",
+            "label": "受限设备借用",
+            "text": "受限设备借用",
+            "kind": "route"
+          },
+          {
+            "key": "external",
+            "label": "校外借用",
+            "text": "校外借用",
+            "kind": "route"
+          },
+          {
+            "key": "training",
+            "label": "先完成培训",
+            "text": "先完成培训",
+            "kind": "route"
+          },
+          {
+            "key": "return",
+            "label": "设备归还",
+            "text": "设备归还",
+            "kind": "route"
+          },
+          {
+            "key": "renew",
+            "label": "续借申请",
+            "text": "续借申请",
+            "kind": "route"
+          },
+          {
+            "key": "reservation",
+            "label": "预约后取用",
+            "text": "预约后取用",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "借用记录",
+            "text": "借用记录",
+            "kind": "route"
+          }
+        ]
+      },
+      "validation": {
+        "title": "Synthetic borrowing / check preparation",
+        "layout": "tabbed_groups",
+        "evidence": [
+          {
+            "key": "purpose",
+            "label": "用途说明",
+            "text": "必填；当前为空。",
+            "kind": "form-field"
+          },
+          {
+            "key": "ordinary",
+            "label": "普通借用",
+            "text": "普通借用",
+            "kind": "route"
+          },
+          {
+            "key": "restricted",
+            "label": "受限设备借用",
+            "text": "受限设备借用",
+            "kind": "route"
+          },
+          {
+            "key": "external",
+            "label": "校外借用",
+            "text": "校外借用",
+            "kind": "route"
+          },
+          {
+            "key": "training",
+            "label": "先完成培训",
+            "text": "先完成培训",
+            "kind": "route"
+          },
+          {
+            "key": "return",
+            "label": "设备归还",
+            "text": "设备归还",
+            "kind": "route"
+          },
+          {
+            "key": "renew",
+            "label": "续借申请",
+            "text": "续借申请",
+            "kind": "route"
+          },
+          {
+            "key": "reservation",
+            "label": "预约后取用",
+            "text": "预约后取用",
+            "kind": "route"
+          },
+          {
+            "key": "record",
+            "label": "借用记录",
+            "text": "借用记录",
+            "kind": "route"
+          }
+        ],
+        "review": {
+          "scope": "form",
+          "unknown": 1,
+          "items": [
+            {
+              "id": "purpose",
+              "label": "用途说明",
+              "group": "main",
+              "empty": true,
+              "problem": "required_empty",
+              "candidate": null,
+              "exposed": true,
+              "target": true
+            },
+            {
+              "id": "custom",
+              "label": "自定义材料控件",
+              "group": "main",
+              "empty": false,
+              "problem": null,
+              "candidate": null,
+              "exposed": false,
+              "target": false
+            }
+          ]
+        }
+      }
+    },
+    "events": [
+      {
+        "id": "e0",
+        "atMs": 0,
+        "kind": "start",
+        "page": "decision"
+      },
+      {
+        "id": "e1",
+        "atMs": 1000,
+        "kind": "message",
+        "text": "请把“使用地点：校内”改为“使用地点：校外”"
+      },
+      {
+        "id": "e2",
+        "atMs": 2000,
+        "kind": "refresh"
+      },
+      {
+        "id": "e3",
+        "atMs": 4000,
+        "kind": "page",
+        "page": "validation",
+        "typing": true
+      },
+      {
+        "id": "e4",
+        "atMs": 7000,
+        "kind": "tick",
+        "typing": false
+      },
+      {
+        "id": "e5",
+        "atMs": 8000,
+        "kind": "review"
+      },
+      {
+        "id": "e6",
+        "atMs": 9000,
+        "kind": "stop"
+      }
+    ]
+  }
+]

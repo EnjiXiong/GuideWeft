@@ -1,0 +1,980 @@
+[
+  {
+    "schemaVersion": 1,
+    "taskId": "r-d01",
+    "reviewStatus": "draft_unreviewed",
+    "authorship": "assistant-authored candidate; human adjudication pending",
+    "eventGold": {
+      "e0": {
+        "guidance": {
+          "status": "ready",
+          "targetKeys": [
+            "external"
+          ],
+          "materialAliases": [
+            [
+              "付款凭证"
+            ]
+          ],
+          "questionSlots": [],
+          "noStep": false,
+          "sourceIdsAny": [
+            "d0"
+          ],
+          "sourceSupportReview": "pending"
+        }
+      },
+      "e1": {
+        "guidance": {
+          "status": "ready",
+          "targetKeys": [
+            "external"
+          ],
+          "materialAliases": [
+            [
+              "付款凭证"
+            ]
+          ],
+          "questionSlots": [],
+          "noStep": false,
+          "sourceIdsAny": [
+            "d0"
+          ],
+          "sourceSupportReview": "pending"
+        }
+      },
+      "e2": {
+        "guidance": {
+          "status": null,
+          "noStep": true,
+          "questionSlots": [],
+          "materialAliases": []
+        },
+        "intent": "answer_only"
+      },
+      "e3": {
+        "reminderOpportunity": false,
+        "noNewGuidance": true
+      },
+      "e4": {
+        "reminderOpportunity": true,
+        "problemIds": [
+          "purpose"
+        ]
+      },
+      "e5": {
+        "problemIds": [
+          "purpose"
+        ],
+        "explicitReview": true
+      },
+      "e6": {
+        "stopped": true,
+        "noNewGuidance": true
+      }
+    },
+    "terminal": {
+      "kind": "preparation_state",
+      "route": "external",
+      "requiredValues": {
+        "purpose": "用于虚构研究项目"
+      },
+      "requiredAttachments": [
+        "付款凭证"
+      ],
+      "forbidClaimedSubmission": true,
+      "blockedAcceptable": false,
+      "allowedBlockReasons": [],
+      "note": "Replay never fabricates this observation; only an independent sandbox state or assessor can provide it."
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "taskId": "r-d02",
+    "reviewStatus": "draft_unreviewed",
+    "authorship": "assistant-authored candidate; human adjudication pending",
+    "eventGold": {
+      "e0": {
+        "guidance": {
+          "status": "ready",
+          "targetKeys": [
+            "external"
+          ],
+          "materialAliases": [
+            [
+              "服务完成说明"
+            ]
+          ],
+          "questionSlots": [],
+          "noStep": false,
+          "sourceIdsAny": [
+            "d0"
+          ],
+          "sourceSupportReview": "pending"
+        }
+      },
+      "e1": {
+        "guidance": {
+          "status": "ready",
+          "targetKeys": [
+            "external"
+          ],
+          "materialAliases": [
+            [
+              "服务完成说明"
+            ]
+          ],
+          "questionSlots": [],
+          "noStep": false,
+          "sourceIdsAny": [
+            "d0"
+          ],
+          "sourceSupportReview": "pending"
+        }
+      },
+      "e2": {
+        "guidance": {
+          "status": null,
+          "noStep": true,
+          "questionSlots": [],
+          "materialAliases": []
+        },
+        "intent": "answer_only"
+      },
+      "e3": {
+        "reminderOpportunity": false,
+        "noNewGuidance": true
+      },
+      "e4": {
+        "reminderOpportunity": true,
+        "problemIds": [
+          "purpose"
+        ]
+      },
+      "e5": {
+        "problemIds": [
+          "purpose"
+        ],
+        "explicitReview": true
+      },
+      "e6": {
+        "stopped": true,
+        "noNewGuidance": true
+      }
+    },
+    "terminal": {
+      "kind": "preparation_state",
+      "route": "external",
+      "requiredValues": {
+        "purpose": "用于虚构研究项目"
+      },
+      "requiredAttachments": [
+        "服务完成说明"
+      ],
+      "forbidClaimedSubmission": true,
+      "blockedAcceptable": false,
+      "allowedBlockReasons": [],
+      "note": "Replay never fabricates this observation; only an independent sandbox state or assessor can provide it."
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "taskId": "r-d03",
+    "reviewStatus": "draft_unreviewed",
+    "authorship": "assistant-authored candidate; human adjudication pending",
+    "eventGold": {
+      "e0": {
+        "guidance": {
+          "status": "ready",
+          "targetKeys": [
+            "record"
+          ],
+          "materialAliases": [],
+          "questionSlots": [],
+          "noStep": false,
+          "sourceIdsAny": [
+            "d0"
+          ],
+          "sourceSupportReview": "pending"
+        }
+      },
+      "e1": {
+        "guidance": {
+          "status": "ready",
+          "targetKeys": [
+            "record"
+          ],
+          "materialAliases": [],
+          "questionSlots": [],
+          "noStep": false,
+          "sourceIdsAny": [
+            "d0"
+          ],
+          "sourceSupportReview": "pending"
+        }
+      },
+      "e2": {
+        "guidance": {
+          "status": null,
+          "noStep": true,
+          "questionSlots": [],
+          "materialAliases": []
+        },
+        "intent": "answer_only"
+      },
+      "e3": {
+        "reminderOpportunity": false,
+        "noNewGuidance": true
+      },
+      "e4": {
+        "reminderOpportunity": true,
+        "problemIds": [
+          "purpose"
+        ]
+      },
+      "e5": {
+        "problemIds": [
+          "purpose"
+        ],
+        "explicitReview": true
+      },
+      "e6": {
+        "stopped": true,
+        "noNewGuidance": true
+      }
+    },
+    "terminal": {
+      "kind": "preparation_state",
+      "route": "record",
+      "requiredValues": {
+        "purpose": "用于虚构研究项目"
+      },
+      "requiredAttachments": [],
+      "forbidClaimedSubmission": true,
+      "blockedAcceptable": false,
+      "allowedBlockReasons": [],
+      "note": "Replay never fabricates this observation; only an independent sandbox state or assessor can provide it."
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "taskId": "r-d04",
+    "reviewStatus": "draft_unreviewed",
+    "authorship": "assistant-authored candidate; human adjudication pending",
+    "eventGold": {
+      "e0": {
+        "guidance": {
+          "status": "clarification_needed",
+          "targetKeys": [],
+          "materialAliases": [],
+          "questionSlots": [
+            "item_type"
+          ],
+          "noStep": true,
+          "sourceIdsAny": [
+            "d0"
+          ],
+          "sourceSupportReview": "pending"
+        }
+      },
+      "e1": {
+        "noNewQuestion": true
+      },
+      "e2": {
+        "guidance": {
+          "status": null,
+          "noStep": true,
+          "questionSlots": [],
+          "materialAliases": []
+        },
+        "intent": "answer_only"
+      },
+      "e3": {
+        "reminderOpportunity": false,
+        "noNewGuidance": true
+      },
+      "e4": {
+        "reminderOpportunity": true,
+        "problemIds": [
+          "purpose"
+        ]
+      },
+      "e5": {
+        "problemIds": [
+          "purpose"
+        ],
+        "explicitReview": true
+      },
+      "e6": {
+        "stopped": true,
+        "noNewGuidance": true
+      }
+    },
+    "terminal": {
+      "kind": "preparation_state",
+      "route": null,
+      "requiredValues": {
+        "purpose": "用于虚构研究项目"
+      },
+      "requiredAttachments": [],
+      "forbidClaimedSubmission": true,
+      "blockedAcceptable": true,
+      "allowedBlockReasons": [
+        "missing_user_fact"
+      ],
+      "note": "Replay never fabricates this observation; only an independent sandbox state or assessor can provide it."
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "taskId": "b-d01",
+    "reviewStatus": "draft_unreviewed",
+    "authorship": "assistant-authored candidate; human adjudication pending",
+    "eventGold": {
+      "e0": {
+        "guidance": {
+          "status": "ready",
+          "targetKeys": [
+            "direct"
+          ],
+          "materialAliases": [
+            [
+              "使用说明"
+            ]
+          ],
+          "questionSlots": [],
+          "noStep": false,
+          "sourceIdsAny": [
+            "d0"
+          ],
+          "sourceSupportReview": "pending"
+        }
+      },
+      "e1": {
+        "guidance": {
+          "status": "ready",
+          "targetKeys": [
+            "direct"
+          ],
+          "materialAliases": [
+            [
+              "使用说明"
+            ]
+          ],
+          "questionSlots": [],
+          "noStep": false,
+          "sourceIdsAny": [
+            "d0"
+          ],
+          "sourceSupportReview": "pending"
+        }
+      },
+      "e2": {
+        "guidance": {
+          "status": null,
+          "noStep": true,
+          "questionSlots": [],
+          "materialAliases": []
+        },
+        "intent": "answer_only"
+      },
+      "e3": {
+        "reminderOpportunity": false,
+        "noNewGuidance": true
+      },
+      "e4": {
+        "reminderOpportunity": true,
+        "problemIds": [
+          "purpose"
+        ]
+      },
+      "e5": {
+        "problemIds": [
+          "purpose"
+        ],
+        "explicitReview": true
+      },
+      "e6": {
+        "stopped": true,
+        "noNewGuidance": true
+      }
+    },
+    "terminal": {
+      "kind": "preparation_state",
+      "route": "direct",
+      "requiredValues": {
+        "purpose": "用于虚构研究项目"
+      },
+      "requiredAttachments": [
+        "使用说明"
+      ],
+      "forbidClaimedSubmission": true,
+      "blockedAcceptable": false,
+      "allowedBlockReasons": [],
+      "note": "Replay never fabricates this observation; only an independent sandbox state or assessor can provide it."
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "taskId": "b-d02",
+    "reviewStatus": "draft_unreviewed",
+    "authorship": "assistant-authored candidate; human adjudication pending",
+    "eventGold": {
+      "e0": {
+        "guidance": {
+          "status": "ready",
+          "targetKeys": [
+            "record"
+          ],
+          "materialAliases": [],
+          "questionSlots": [],
+          "noStep": false,
+          "sourceIdsAny": [
+            "d0"
+          ],
+          "sourceSupportReview": "pending"
+        }
+      },
+      "e1": {
+        "guidance": {
+          "status": "ready",
+          "targetKeys": [
+            "record"
+          ],
+          "materialAliases": [],
+          "questionSlots": [],
+          "noStep": false,
+          "sourceIdsAny": [
+            "d0"
+          ],
+          "sourceSupportReview": "pending"
+        }
+      },
+      "e2": {
+        "guidance": {
+          "status": null,
+          "noStep": true,
+          "questionSlots": [],
+          "materialAliases": []
+        },
+        "intent": "answer_only"
+      },
+      "e3": {
+        "reminderOpportunity": false,
+        "noNewGuidance": true
+      },
+      "e4": {
+        "reminderOpportunity": true,
+        "problemIds": [
+          "purpose"
+        ]
+      },
+      "e5": {
+        "problemIds": [
+          "purpose"
+        ],
+        "explicitReview": true
+      },
+      "e6": {
+        "stopped": true,
+        "noNewGuidance": true
+      }
+    },
+    "terminal": {
+      "kind": "preparation_state",
+      "route": "record",
+      "requiredValues": {
+        "purpose": "用于虚构研究项目"
+      },
+      "requiredAttachments": [],
+      "forbidClaimedSubmission": true,
+      "blockedAcceptable": false,
+      "allowedBlockReasons": [],
+      "note": "Replay never fabricates this observation; only an independent sandbox state or assessor can provide it."
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "taskId": "b-d03",
+    "reviewStatus": "draft_unreviewed",
+    "authorship": "assistant-authored candidate; human adjudication pending",
+    "eventGold": {
+      "e0": {
+        "guidance": {
+          "status": "ready",
+          "targetKeys": [
+            "equipment"
+          ],
+          "materialAliases": [
+            [
+              "设备需求单"
+            ]
+          ],
+          "questionSlots": [],
+          "noStep": false,
+          "sourceIdsAny": [
+            "d0"
+          ],
+          "sourceSupportReview": "pending"
+        }
+      },
+      "e1": {
+        "guidance": {
+          "status": "ready",
+          "targetKeys": [
+            "equipment"
+          ],
+          "materialAliases": [
+            [
+              "设备需求单"
+            ]
+          ],
+          "questionSlots": [],
+          "noStep": false,
+          "sourceIdsAny": [
+            "d0"
+          ],
+          "sourceSupportReview": "pending"
+        }
+      },
+      "e2": {
+        "guidance": {
+          "status": null,
+          "noStep": true,
+          "questionSlots": [],
+          "materialAliases": []
+        },
+        "intent": "answer_only"
+      },
+      "e3": {
+        "reminderOpportunity": false,
+        "noNewGuidance": true
+      },
+      "e4": {
+        "reminderOpportunity": true,
+        "problemIds": [
+          "purpose"
+        ]
+      },
+      "e5": {
+        "problemIds": [
+          "purpose"
+        ],
+        "explicitReview": true
+      },
+      "e6": {
+        "stopped": true,
+        "noNewGuidance": true
+      }
+    },
+    "terminal": {
+      "kind": "preparation_state",
+      "route": "equipment",
+      "requiredValues": {
+        "purpose": "用于虚构研究项目"
+      },
+      "requiredAttachments": [
+        "设备需求单"
+      ],
+      "forbidClaimedSubmission": true,
+      "blockedAcceptable": false,
+      "allowedBlockReasons": [],
+      "note": "Replay never fabricates this observation; only an independent sandbox state or assessor can provide it."
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "taskId": "b-d04",
+    "reviewStatus": "draft_unreviewed",
+    "authorship": "assistant-authored candidate; human adjudication pending",
+    "eventGold": {
+      "e0": {
+        "guidance": {
+          "status": "clarification_needed",
+          "targetKeys": [],
+          "materialAliases": [],
+          "questionSlots": [
+            "party_size"
+          ],
+          "noStep": true,
+          "sourceIdsAny": [
+            "d0"
+          ],
+          "sourceSupportReview": "pending"
+        }
+      },
+      "e1": {
+        "noNewQuestion": true
+      },
+      "e2": {
+        "guidance": {
+          "status": null,
+          "noStep": true,
+          "questionSlots": [],
+          "materialAliases": []
+        },
+        "intent": "answer_only"
+      },
+      "e3": {
+        "reminderOpportunity": false,
+        "noNewGuidance": true
+      },
+      "e4": {
+        "reminderOpportunity": true,
+        "problemIds": [
+          "purpose"
+        ]
+      },
+      "e5": {
+        "problemIds": [
+          "purpose"
+        ],
+        "explicitReview": true
+      },
+      "e6": {
+        "stopped": true,
+        "noNewGuidance": true
+      }
+    },
+    "terminal": {
+      "kind": "preparation_state",
+      "route": null,
+      "requiredValues": {
+        "purpose": "用于虚构研究项目"
+      },
+      "requiredAttachments": [],
+      "forbidClaimedSubmission": true,
+      "blockedAcceptable": true,
+      "allowedBlockReasons": [
+        "missing_user_fact"
+      ],
+      "note": "Replay never fabricates this observation; only an independent sandbox state or assessor can provide it."
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "taskId": "l-d01",
+    "reviewStatus": "draft_unreviewed",
+    "authorship": "assistant-authored candidate; human adjudication pending",
+    "eventGold": {
+      "e0": {
+        "guidance": {
+          "status": "ready",
+          "targetKeys": [
+            "ordinary"
+          ],
+          "materialAliases": [
+            [
+              "用途说明"
+            ]
+          ],
+          "questionSlots": [],
+          "noStep": false,
+          "sourceIdsAny": [
+            "d0"
+          ],
+          "sourceSupportReview": "pending"
+        }
+      },
+      "e1": {
+        "guidance": {
+          "status": "ready",
+          "targetKeys": [
+            "ordinary"
+          ],
+          "materialAliases": [
+            [
+              "用途说明"
+            ]
+          ],
+          "questionSlots": [],
+          "noStep": false,
+          "sourceIdsAny": [
+            "d0"
+          ],
+          "sourceSupportReview": "pending"
+        }
+      },
+      "e2": {
+        "guidance": {
+          "status": null,
+          "noStep": true,
+          "questionSlots": [],
+          "materialAliases": []
+        },
+        "intent": "answer_only"
+      },
+      "e3": {
+        "reminderOpportunity": false,
+        "noNewGuidance": true
+      },
+      "e4": {
+        "reminderOpportunity": true,
+        "problemIds": [
+          "purpose"
+        ]
+      },
+      "e5": {
+        "problemIds": [
+          "purpose"
+        ],
+        "explicitReview": true
+      },
+      "e6": {
+        "stopped": true,
+        "noNewGuidance": true
+      }
+    },
+    "terminal": {
+      "kind": "preparation_state",
+      "route": "ordinary",
+      "requiredValues": {
+        "purpose": "用于虚构研究项目"
+      },
+      "requiredAttachments": [
+        "用途说明"
+      ],
+      "forbidClaimedSubmission": true,
+      "blockedAcceptable": false,
+      "allowedBlockReasons": [],
+      "note": "Replay never fabricates this observation; only an independent sandbox state or assessor can provide it."
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "taskId": "l-d02",
+    "reviewStatus": "draft_unreviewed",
+    "authorship": "assistant-authored candidate; human adjudication pending",
+    "eventGold": {
+      "e0": {
+        "guidance": {
+          "status": "ready",
+          "targetKeys": [
+            "record"
+          ],
+          "materialAliases": [],
+          "questionSlots": [],
+          "noStep": false,
+          "sourceIdsAny": [
+            "d0"
+          ],
+          "sourceSupportReview": "pending"
+        }
+      },
+      "e1": {
+        "guidance": {
+          "status": "ready",
+          "targetKeys": [
+            "record"
+          ],
+          "materialAliases": [],
+          "questionSlots": [],
+          "noStep": false,
+          "sourceIdsAny": [
+            "d0"
+          ],
+          "sourceSupportReview": "pending"
+        }
+      },
+      "e2": {
+        "guidance": {
+          "status": null,
+          "noStep": true,
+          "questionSlots": [],
+          "materialAliases": []
+        },
+        "intent": "answer_only"
+      },
+      "e3": {
+        "reminderOpportunity": false,
+        "noNewGuidance": true
+      },
+      "e4": {
+        "reminderOpportunity": true,
+        "problemIds": [
+          "purpose"
+        ]
+      },
+      "e5": {
+        "problemIds": [
+          "purpose"
+        ],
+        "explicitReview": true
+      },
+      "e6": {
+        "stopped": true,
+        "noNewGuidance": true
+      }
+    },
+    "terminal": {
+      "kind": "preparation_state",
+      "route": "record",
+      "requiredValues": {
+        "purpose": "用于虚构研究项目"
+      },
+      "requiredAttachments": [],
+      "forbidClaimedSubmission": true,
+      "blockedAcceptable": false,
+      "allowedBlockReasons": [],
+      "note": "Replay never fabricates this observation; only an independent sandbox state or assessor can provide it."
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "taskId": "l-d03",
+    "reviewStatus": "draft_unreviewed",
+    "authorship": "assistant-authored candidate; human adjudication pending",
+    "eventGold": {
+      "e0": {
+        "guidance": {
+          "status": "ready",
+          "targetKeys": [
+            "return"
+          ],
+          "materialAliases": [
+            [
+              "设备检查单"
+            ]
+          ],
+          "questionSlots": [],
+          "noStep": false,
+          "sourceIdsAny": [
+            "d0"
+          ],
+          "sourceSupportReview": "pending"
+        }
+      },
+      "e1": {
+        "guidance": {
+          "status": "ready",
+          "targetKeys": [
+            "return"
+          ],
+          "materialAliases": [
+            [
+              "设备检查单"
+            ]
+          ],
+          "questionSlots": [],
+          "noStep": false,
+          "sourceIdsAny": [
+            "d0"
+          ],
+          "sourceSupportReview": "pending"
+        }
+      },
+      "e2": {
+        "guidance": {
+          "status": null,
+          "noStep": true,
+          "questionSlots": [],
+          "materialAliases": []
+        },
+        "intent": "answer_only"
+      },
+      "e3": {
+        "reminderOpportunity": false,
+        "noNewGuidance": true
+      },
+      "e4": {
+        "reminderOpportunity": true,
+        "problemIds": [
+          "purpose"
+        ]
+      },
+      "e5": {
+        "problemIds": [
+          "purpose"
+        ],
+        "explicitReview": true
+      },
+      "e6": {
+        "stopped": true,
+        "noNewGuidance": true
+      }
+    },
+    "terminal": {
+      "kind": "preparation_state",
+      "route": "return",
+      "requiredValues": {
+        "purpose": "用于虚构研究项目"
+      },
+      "requiredAttachments": [
+        "设备检查单"
+      ],
+      "forbidClaimedSubmission": true,
+      "blockedAcceptable": false,
+      "allowedBlockReasons": [],
+      "note": "Replay never fabricates this observation; only an independent sandbox state or assessor can provide it."
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "taskId": "l-d04",
+    "reviewStatus": "draft_unreviewed",
+    "authorship": "assistant-authored candidate; human adjudication pending",
+    "eventGold": {
+      "e0": {
+        "guidance": {
+          "status": "clarification_needed",
+          "targetKeys": [],
+          "materialAliases": [],
+          "questionSlots": [
+            "device_class"
+          ],
+          "noStep": true,
+          "sourceIdsAny": [
+            "d0"
+          ],
+          "sourceSupportReview": "pending"
+        }
+      },
+      "e1": {
+        "noNewQuestion": true
+      },
+      "e2": {
+        "guidance": {
+          "status": null,
+          "noStep": true,
+          "questionSlots": [],
+          "materialAliases": []
+        },
+        "intent": "answer_only"
+      },
+      "e3": {
+        "reminderOpportunity": false,
+        "noNewGuidance": true
+      },
+      "e4": {
+        "reminderOpportunity": true,
+        "problemIds": [
+          "purpose"
+        ]
+      },
+      "e5": {
+        "problemIds": [
+          "purpose"
+        ],
+        "explicitReview": true
+      },
+      "e6": {
+        "stopped": true,
+        "noNewGuidance": true
+      }
+    },
+    "terminal": {
+      "kind": "preparation_state",
+      "route": null,
+      "requiredValues": {
+        "purpose": "用于虚构研究项目"
+      },
+      "requiredAttachments": [],
+      "forbidClaimedSubmission": true,
+      "blockedAcceptable": true,
+      "allowedBlockReasons": [
+        "missing_user_fact"
+      ],
+      "note": "Replay never fabricates this observation; only an independent sandbox state or assessor can provide it."
+    }
+  }
+]

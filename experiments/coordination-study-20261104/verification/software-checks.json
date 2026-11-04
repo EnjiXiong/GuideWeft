@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "evidenceKind": "software_verification_only",
+  "verifiedAt": "2026-11-04T07:37:35.127Z",
+  "nodeVersion": "v22.22.2",
+  "productionVersion": "0.17.0",
+  "unitTests": {
+    "passed": 26,
+    "failed": 0,
+    "scope": "research harness and its imported production controller; not full production suite"
+  },
+  "dataset": {
+    "development": 12,
+    "candidateTest": 24,
+    "independentHumanReview": false
+  },
+  "smoke": {
+    "runId": "3e32b777-e1b5-442e-b628-a339f4e9b56c",
+    "manifestHash": "929e33ce324dc9799f97ff89e62929478e6b6576b81d87841eaaac595b636db9",
+    "sourceInventoryHash": "7d294a55ac9ddedb84e555c1e03697b5776af10764060a055f810427aa23ca4a",
+    "planned": 48,
+    "recorded": 48,
+    "eventOutputs": 336,
+    "eventErrors": 0,
+    "journalRows": 1466,
+    "journalIntegrity": "passed",
+    "closed": true,
+    "provider": "SOFTWARE_FIXTURE_NOT_A_MODEL",
+    "semanticCorrect": null,
+    "independentTaskSuccess": null,
+    "userBlockedMs": null
+  },
+  "plannedFormalSchedule": {
+    "trajectories": 288,
+    "executed": 0
+  },
+  "applicationDeployment": false,
+  "participants": 0
+}
