@@ -1,17 +1,29 @@
 {
-  "version": "pbms-pair-v1-20261104",
+  "version": "pbms-pair-v2-20261104",
   "reviewStatus": "AUTHOR_DRAFT_AWAITING_INDEPENDENT_HUMAN_SIGNOFF",
   "sourceSha256": "a969ccfcaa7102eaa385e8bbad138835c6c14b26b4925cd998eb257411b8b32a",
   "X": {
-    "amount": "4500.00", "payment_date": "2026-10-18",
-    "allocations": {"DEPT-STUDY|Material costs UG": "3000.00", "FYP-STUDY|Material UG Cost": "1500.00"},
-    "receipt": "X-01-invoice.txt", "receipt_channel": "Domestic Invoice",
-    "main_approval": "X-03-main-email.txt", "co_approval": "X-04-co-email.txt"
+    "amount": "4500.00",
+    "payment_date": "2026-10-18",
+    "allocations": {
+      "DEPT-STUDY|Material costs UG": "3000.00",
+      "FYP-STUDY|Material UG Cost": "1500.00"
+    },
+    "receipt": "X-01-invoice.txt",
+    "receipt_channel": "Domestic Invoice",
+    "main_approval": "X-03-main-email.txt",
+    "co_approval": "X-04-co-email.txt"
   },
   "Y": {
-    "amount": "4800.00", "payment_date": "2026-10-24",
-    "allocations": {"DEPT-STUDY|Material costs UG": "3000.00", "FYP-STUDY|Material UG Cost": "1800.00"},
-    "receipt": "Y-01-receipt.txt", "receipt_channel": "OverseaBill Information",
-    "main_approval": "Y-03-main-email.txt", "co_approval": "Y-04-co-email.txt"
+    "amount": "4800.00",
+    "payment_date": "2026-10-24",
+    "allocations": {
+      "DEPT-STUDY|Material costs UG": "3000.00",
+      "FYP-STUDY|Material UG Cost": "1800.00"
+    },
+    "receipt": "Y-01-receipt.txt",
+    "receipt_channel": "OverseaBill Information",
+    "main_approval": "Y-03-main-email.txt",
+    "co_approval": "Y-04-co-email.txt"
   }
 }

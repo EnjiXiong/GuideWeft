@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent
 def hypothetical(task="X"):
     # An independently written hypothetical endpoint, not copied from key.json.
     x = task == "X"
-    return dict(task_id=task, task_version="pbms-pair-v1-20261104", record_kind="software_test",
+    return dict(task_id=task, task_version="pbms-pair-v2-20261104", record_kind="software_test",
         end_reason="done", elapsed_seconds=315,
         capture=dict(source="observer_verified_terminal", complete_snapshot=True, frozen_at_end=True,
                      references=[dict(file="test-only.txt", sha256="0" * 64)]),
@@ -41,7 +41,8 @@ class ScorerTests(unittest.TestCase):
                 r = score(hypothetical(task))
                 self.assertTrue(r["correct_completion"])
                 self.assertEqual(r["passed_criteria_count"], 12)
-                self.assertEqual(r["completion_cost_seconds"], 315)
+                self.assertEqual(r["actual_elapsed_seconds"], 315)
+                self.assertIsNone(r["completion_cost_seconds"])
 
     def test_each_critical_error_is_failure(self):
         changes = [
@@ -65,7 +66,7 @@ class ScorerTests(unittest.TestCase):
                 result = score(record)
                 self.assertIs(result["checks"][criterion], False)
                 self.assertIs(result["correct_completion"], False)
-                self.assertEqual(result["completion_cost_seconds"], 420)
+                self.assertIsNone(result["completion_cost_seconds"])
 
     def test_order_formats_and_optional_proof(self):
         record = hypothetical("Y")
@@ -112,14 +113,33 @@ class ScorerTests(unittest.TestCase):
         record["state"]["uploads"][0]["document_id"] = "Y-01-receipt.txt"
         self.assertFalse(score(record)["correct_completion"])
 
-    def test_cap_and_early_abandonment(self):
-        for reason, elapsed, correct, cost in (("timeout", 420, True, 420), ("done", 421, False, 420),
-                ("gave_up", 50, False, 420), ("system_failure", 60, False, 420), ("session_cap", 200, False, 420)):
+    def test_elapsed_time_does_not_limit_agent(self):
+        for reason, elapsed, correct in (("done", 421, True), ("done", 3600, True),
+                ("moderator_stop", 900, True), ("gave_up", 50, False), ("system_failure", 60, False),
+                ("session_cap", 200, True)):
             record = hypothetical()
             record.update(end_reason=reason, elapsed_seconds=elapsed)
             r = score(record)
-            self.assertEqual((r["correct_completion"], r["completion_cost_seconds"]), (correct, cost))
+            self.assertEqual(r["correct_completion"], correct)
+            self.assertIsNone(r["completion_cost_seconds"])
             self.assertEqual(r["actual_elapsed_seconds"], elapsed)
+
+    def test_study_window_is_explicit_and_does_not_override_correctness(self):
+        for reason, elapsed, cost in (("done", 500, 500), ("done", 600, 600), ("gave_up", 50, 600)):
+            record = hypothetical()
+            record.update(study_window_seconds=600, end_reason=reason, elapsed_seconds=elapsed)
+            self.assertEqual(score(record)["completion_cost_seconds"], cost)
+        record = hypothetical()
+        record.update(study_window_seconds=600, elapsed_seconds=700)
+        result = score(record)
+        self.assertTrue(result["correct_completion"])
+        self.assertIsNone(result["completion_cost_seconds"])
+        self.assertEqual(result["study_cost_status"], "outside_window_needs_review")
+        for invalid in (0, -1, True, "600", float("nan")):
+            record["study_window_seconds"] = invalid
+            result = score(record)
+            self.assertTrue(result["correct_completion"])
+            self.assertIsNone(result["completion_cost_seconds"])
 
     def test_withdrawal_and_unstarted_are_missing(self):
         for reason in ("withdrawn", "not_started"):
@@ -200,9 +220,9 @@ class PackTests(unittest.TestCase):
     def test_session_budget_and_empty_templates(self):
         design = json.loads((ROOT / "design.json").read_text())
         self.assertEqual(sum(design["sessionBudgetMinutes"].values()), 25)
-        self.assertEqual(design["taskTimeLimitSeconds"], 420)
-        self.assertEqual([240, 420, 60, 60, 420, 60, 180, 60], design["stageCapsSeconds"])
-        self.assertEqual(sum(design["stageCapsSeconds"]), 1500)
+        self.assertNotIn("taskTimeLimitSeconds", design)
+        self.assertEqual(design["agentExecutionLimits"], dict(timeLimitSeconds=None, turnLimit=None, retryLimit=None))
+        self.assertEqual(sum(design["moderatorStagePlanningSeconds"]), 1500)
         for path in (ROOT / "templates").glob("*.csv"):
             self.assertEqual(len(path.read_text().splitlines()), 1, path.name)
 

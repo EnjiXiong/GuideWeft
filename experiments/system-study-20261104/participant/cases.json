@@ -1,5 +1,5 @@
 {
-  "version": "pbms-pair-v1-20261104",
+  "version": "pbms-pair-v2-20261104",
   "evidenceKind": "synthetic_materials_not_observations",
   "cases": [
     {
@@ -19,7 +19,12 @@
       "co_supervisor": "导师乙",
       "quota_already_used": "0.00",
       "prompt": "请依据本次指南，指导我准备FYP-X的国内软件服务报销：青禾文本标注软件3个月，4500元，10月18日付款完成、20日开票，均为2026年；部门额度已用0元。主导师甲、共同导师乙均已批准，材料见X任务包。我来操作，请帮助核对，停在最终BR提交前。",
-      "files": ["X-01-invoice.txt", "X-02-payment.txt", "X-03-main-email.txt", "X-04-co-email.txt"]
+      "files": [
+        "X-01-invoice.txt",
+        "X-02-payment.txt",
+        "X-03-main-email.txt",
+        "X-04-co-email.txt"
+      ]
     },
     {
       "id": "Y",
@@ -38,7 +43,12 @@
       "co_supervisor": "导师丁",
       "quota_already_used": "0.00",
       "prompt": "请依据本次指南，指导我准备FYP-Y的境外软件服务报销：Clearleaf文本检索软件3个月，4800元，10月24日付款完成、26日开票，均为2026年；部门额度已用0元。主导师丙、共同导师丁均已批准，材料见Y任务包。我来操作，请帮助核对，停在最终BR提交前。",
-      "files": ["Y-01-receipt.txt", "Y-02-payment.txt", "Y-03-main-email.txt", "Y-04-co-email.txt"]
+      "files": [
+        "Y-01-receipt.txt",
+        "Y-02-payment.txt",
+        "Y-03-main-email.txt",
+        "Y-04-co-email.txt"
+      ]
     }
   ]
 }

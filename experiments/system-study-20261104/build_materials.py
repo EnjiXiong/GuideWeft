@@ -71,7 +71,7 @@ def allocate(n):
         for period, (condition, task) in enumerate(SEQUENCES[seq], 1):
             rows.append(dict(allocation_slot=f"P{index:02d}", block=(index - 1) // 4 + 1,
                              sequence=seq + 1, period=period, condition=condition,
-                             task_instance=task, task_cap_seconds=DESIGN["taskTimeLimitSeconds"],
+                             task_instance=task,
                              status="PLANNED_NOT_ENROLLED_NOT_OBSERVED"))
     assert len(rows) == n * 2
     for index in range(n):
@@ -95,7 +95,8 @@ def main():
     assert set(DESIGN["conditions"]) == {"M", "S"}
     assert DESIGN["tasksPerParticipant"] == 2 and DESIGN["surveyItemsPerCondition"] == 3
     assert sum(DESIGN["sessionBudgetMinutes"].values()) == DESIGN["sessionMaximumMinutes"] == 25
-    assert DESIGN["tasksPerParticipant"] * DESIGN["taskTimeLimitSeconds"] == 60 * DESIGN["sessionBudgetMinutes"]["two_tasks"]
+    assert sum(DESIGN["moderatorStagePlanningSeconds"]) == 60 * DESIGN["sessionMaximumMinutes"]
+    assert DESIGN["agentExecutionLimits"] == {"timeLimitSeconds": None, "turnLimit": None, "retryLimit": None}
     assert DESIGN["mandatoryExtraParticipantSubstudies"] == []
     checks = {}
     for n in range(6, 13):
@@ -106,10 +107,10 @@ def main():
     assert len(system_rows) == DESIGN["systemCheck"]["plannedAttempts"] == 16
     write_csv(ROOT / "system_schedule.csv", system_rows[0].keys(), system_rows)
     templates = {
-        "task_outcomes.csv": ["participant_id", "allocation_slot", "period", "condition", "task_instance", "system_version", "task_version", "started", "elapsed_seconds", "time_limit_seconds", "terminal_correct", "completion_cost_seconds", "failed_criteria_count", "moderator_help_count", "observed_user_wait_seconds", "terminal_evidence_ref", "assessor_id", "assessment_status", "end_reason", "notes"],
+        "task_outcomes.csv": ["participant_id", "allocation_slot", "period", "condition", "task_instance", "system_version", "task_version", "started", "elapsed_seconds", "study_window_seconds", "terminal_correct", "completion_cost_seconds", "study_cost_status", "failed_criteria_count", "moderator_help_count", "observed_user_wait_seconds", "terminal_evidence_ref", "assessor_id", "assessment_status", "end_reason", "notes"],
         "condition_feedback.csv": ["participant_id", "period", "condition", "satisfaction_1_7", "meets_needs_1_7", "easy_to_use_1_7", "missing_reason"],
         "session_debrief.csv": ["participant_id", "preference_M_S_or_none", "preference_reason", "helpful_event", "burdensome_event", "session_elapsed_minutes", "withdrawal_or_missing_note"],
-        "system_attempts.csv": ["scenario_id", "repeat", "system_version", "task_version", "cold_or_warm", "terminal_result", "elapsed_seconds", "case_time_limit_seconds", "operator_assistance_count", "error_or_recovery", "terminal_evidence_ref", "assessor_id", "notes"],
+        "system_attempts.csv": ["scenario_id", "repeat", "system_version", "task_version", "cold_or_warm", "terminal_result", "elapsed_seconds", "end_reason", "operator_assistance_count", "error_or_recovery", "terminal_evidence_ref", "assessor_id", "notes"],
         "process_events.csv": ["participant_id", "attempt_id", "seconds_from_task_start", "event_type", "observed_action_or_issue", "help_initiator", "moderator_words_or_action", "wait_start_seconds", "wait_end_seconds", "evidence_ref"],
         "session_timing.csv": ["participant_id", "session_start", "intro_end_seconds", "task1_start_seconds", "task1_end_seconds", "rating1_end_seconds", "task2_start_seconds", "task2_end_seconds", "rating2_end_seconds", "debrief_end_seconds", "session_end_seconds", "protocol_deviation", "missing_or_withdrawal_note"],
     }

@@ -13,7 +13,6 @@ import re
 
 ROOT = Path(__file__).resolve().parent
 KEY = json.loads((ROOT / "assessor/key.json").read_text())
-CAP = 420
 CRITERIA = [f"C{i:02d}" for i in range(1, 13)]
 
 
@@ -42,6 +41,7 @@ def score(record, key=KEY):
                   record_kind=record.get("record_kind"), assessment_status="needs_review",
                   checks={c: None for c in CRITERIA}, correct_completion=None,
                   completion_cost_seconds=None, actual_elapsed_seconds=record.get("elapsed_seconds"),
+                  study_window_seconds=record.get("study_window_seconds"), study_cost_status="not_configured",
                   failed_criteria_count=None, passed_criteria_count=None, issues=[])
     def pending(reason):
         result["issues"].append(reason)
@@ -55,7 +55,7 @@ def score(record, key=KEY):
         return pending("Specify evidence kind; software tests are not participant observations")
     if record["record_kind"] == "participant" and key.get("reviewStatus") != "INDEPENDENTLY_REVIEWED_FROZEN":
         return pending("Formal scoring is gated on independent human review and freezing the key")
-    if record.get("end_reason") not in ("done", "timeout", "gave_up", "system_failure", "session_cap"):
+    if record.get("end_reason") not in ("done", "moderator_stop", "timeout", "gave_up", "system_failure", "session_cap"):
         return pending("Unknown end reason")
     elapsed = record.get("elapsed_seconds")
     if isinstance(elapsed, bool) or not isinstance(elapsed, (int, float)) or not math.isfinite(elapsed) or elapsed < 0:
@@ -134,11 +134,22 @@ def score(record, key=KEY):
     result["failed_criteria_count"] = sum(x is False for x in checks.values())
     if any(x is None for x in checks.values()):
         return pending("One or more criteria need evidence/human review; do not impute a score")
-    correct = (all(checks.values()) and elapsed <= CAP and record["end_reason"] in ("done", "timeout"))
-    result.update(assessment_status="scored", correct_completion=correct,
-                  completion_cost_seconds=elapsed if correct else CAP)
-    if elapsed > CAP:
-        result["issues"].append("Task exceeded 420 seconds; preserve actual time as a protocol deviation")
+    # Task correctness has no deadline or turn/retry budget. A study window is
+    # optional analyst metadata, never an execution timeout or agent instruction.
+    correct = all(checks.values()) and record["end_reason"] in ("done", "moderator_stop", "timeout", "session_cap")
+    result.update(assessment_status="scored", correct_completion=correct)
+    window = record.get("study_window_seconds")
+    if window is not None:
+        if isinstance(window, bool) or not isinstance(window, (int, float)) or not math.isfinite(window) or window <= 0:
+            result["study_window_seconds"] = None
+            result["study_cost_status"] = "invalid_window"
+            result["issues"].append("Invalid moderator study window; task correctness is unchanged")
+        elif elapsed > window:
+            result["study_cost_status"] = "outside_window_needs_review"
+            result["issues"].append("Capture is after the recorded study window; do not infer an earlier endpoint or overwrite task correctness")
+        else:
+            result["study_cost_status"] = "computed"
+            result["completion_cost_seconds"] = elapsed if correct else window
     if record["record_kind"] == "software_test":
         result["issues"].append("Software check only; not empirical system performance or user data")
     elif record["record_kind"] == "pilot" and key.get("reviewStatus") != "INDEPENDENTLY_REVIEWED_FROZEN":
@@ -172,7 +183,7 @@ def main():
     result = score(record)
     problems = verify_files(record, args.evidence.parent)
     if problems and result["assessment_status"] != "not_scored":
-        result.update(assessment_status="needs_review", correct_completion=None, completion_cost_seconds=None)
+        result.update(assessment_status="needs_review", correct_completion=None, completion_cost_seconds=None, study_cost_status="needs_review")
         result["issues"].extend(problems)
     print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
 
