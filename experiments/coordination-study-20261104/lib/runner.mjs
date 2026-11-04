@@ -25,6 +25,7 @@ export async function runStudy(root,{out,mode='smoke',split='development',repeat
   await mkdir(dirname(out),{recursive:true});await mkdir(out); // fail rather than overwrite
   const evidenceKind=mode==='smoke'?'software_smoke':mode==='formal'?'synthetic_model_formal':'synthetic_model_development';
   const manifest={schemaVersion:1,runId:randomUUID(),createdAt:new Date().toISOString(),mode,evidenceKind,
+    studyPurpose:'optional_component_diagnostics_not_primary_system_evaluation',
     split,seed,repeats,arms,armContract:ARM_CONTRACT,requestedModel:provider.model,
     nodeVersion:process.version,productionVersion:(await readJSON(join(root,'../../prototypes/aoi-companion/package.json'))).version,
     modelSettings:mode==='smoke'?null:{endpoint,temperature:0,maxTokens:1600,thinking:'disabled',requestTimeoutMs:60000,retries:0},
@@ -90,7 +91,7 @@ export async function scoreRun(root,out){
       callsWithTokenUsage:finished.filter(c=>Number.isFinite(c.usage?.promptTokens)&&Number.isFinite(c.usage?.completionTokens)).length,
       reportedPromptTokens:finished.reduce((s,c)=>s+(c.usage?.promptTokens||0),0),reportedCompletionTokens:finished.reduce((s,c)=>s+(c.usage?.completionTokens||0),0)}];
   }));
-  const summary={evidenceKind:manifest.evidenceKind,planned:schedule.length,recorded:trials.length,
+  const summary={evidenceKind:manifest.evidenceKind,studyPurpose:manifest.studyPurpose,planned:schedule.length,recorded:trials.length,
     rubricReviewStatus:manifest.freezeHash?'human_reviewed_frozen':'pending_independent_review',
     completeJournal:events.at(-1)?.kind==='run_end',semanticCorrect:null,independentTaskSuccess:null,
     timing:intervalSummary(intervals),byArm,

@@ -1,10 +1,12 @@
-# SAGE research harness (candidate)
+# SAGE diagnostic replay harness
+
+**现行主评估已改为[整个系统的效果与体验研究](../system-study-20261104/README.md)。** 本目录保留作开发诊断；四条件、288条回放、三条件真人研究和独立模态子实验均不再是必做验收。主研究为 M（当前工作流）vs S（稳定 SAGE），每人两任务、最多25分钟，客观结果和满意度取自同一次 session。
 
 独立研究目录；不改动已安装的 SAGE 0.17.0。当前交付：12 dev + 24 候选 test、四个数值条件、追加式日志、独立结构/终态评分器、盲审导出和冻结校验。**任务答案尚未独立人审；mock 检查不是模型实验，更不是真人结果。**
 
-研究范围、各条件的实际差异和分析限制见 [PROTOCOL.md](PROTOCOL.md)。四方向验收见 [Vision](https://github.com/EnjiXiong/sage/issues/1)、[Speech](https://github.com/EnjiXiong/sage/issues/2)、[LLM](https://github.com/EnjiXiong/sage/issues/3)、[Intention](https://github.com/EnjiXiong/sage/issues/4)。
+旧回放条件的差异和分析限制见[已被替代的协议](PROTOCOL.md)。四方向现在共同服务系统验收：[Vision](https://github.com/EnjiXiong/sage/issues/1)、[Speech](https://github.com/EnjiXiong/sage/issues/2)、[LLM](https://github.com/EnjiXiong/sage/issues/3)、[Intention](https://github.com/EnjiXiong/sage/issues/4)。
 
-当前[软件验证记录](verification/SOFTWARE_CHECKS.md)：26 项测试通过，48 条开发集 mock 回放、336 个事件输出完整记录。288 条正式模型回放仅生成排程，尚未执行；正式参与者为 0。
+历史[软件验证记录](verification/SOFTWARE_CHECKS.md)：26 项测试通过，48 条开发集 mock 回放、336 个事件输出完整记录。原288条排程尚未执行，现已降为可选诊断；正式参与者为0。原始检查对应旧 commit，后续协议/代码变化不能被当成原次验证的一部分。
 
 Requires Node ≥22 for this standalone harness; production deployment retains its own Node requirement. No dependencies or installation are needed. Run from this directory:
 
@@ -25,7 +27,7 @@ For deliberate **development** model calls, set `SAGE_RESEARCH_API_KEY` and `SAG
 node cli.mjs run --mode development --split development --out .runtime/dev-001
 ```
 
-Before a formal model run, follow the [independent review worksheet](review/REVIEWING_zh.md). An independent human solves/reviews each candidate task and rubric, resolves ambiguities, updates approved aliases in `tasks/catalog.mjs`, rebuilds using `npm run build:tasks`, and completes a **separate copy** of `review/review-template.json`. Preserve their original decisions and notes. Every test row requires an approved decision, reviewer ID, human attestation and matching task/gold hashes. The committed template intentionally remains pending.
+Only if a frozen **diagnostic** model run is useful, follow the [independent review worksheet](review/REVIEWING_zh.md). An independent human solves/reviews its candidate tasks/rubrics, resolves ambiguities, updates approved aliases in `tasks/catalog.mjs`, rebuilds using `npm run build:tasks`, and completes a **separate copy** of `review/review-template.json`. Preserve their original decisions and notes. Every diagnostic test row requires an approved decision, reviewer ID, human attestation and matching task/gold hashes. The template remains pending. The legacy command name `formal` is retained for compatibility; it does not launch the new system/user study.
 
 ```sh
 node cli.mjs freeze --review .runtime/human-review.json --model EXACT_MODEL --out .runtime/freeze.json
@@ -45,4 +47,4 @@ Files:
 - `lib/runner.mjs`: full denominator, failures, raw outputs and condition-masked review packets.
 - `test/`: meaningful oracle, cancellation, no-gold-leak and freeze tests.
 
-Next required work: independently adjudicate gold; incorporate tonight's collaborator feedback into application work separately; freeze and run the real numerical comparison; audit six full human tasks and A/B/C desktop parity, then pilot and formal study at ≤12 participants. The proposed 288 trajectories and participant counts are planned, not collected.
+Next required work follows the [system protocol](../system-study-20261104/PROTOCOL.md): incorporate collaborator feedback, prepare two matched complete tasks with independent terminal rubrics, stabilize the application and validate the short session. Reviewing all 24 diagnostic gold cases is not a dependency of the new main study. The old preview remains software-only and does not implement the stable desktop comparison or participant logging.

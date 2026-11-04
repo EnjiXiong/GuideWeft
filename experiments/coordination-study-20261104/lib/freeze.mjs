@@ -44,7 +44,7 @@ export async function createFreeze(root,{reviewPath,model,out,seed=20261104,endp
   const tasks=await loadTasks(root,'test'),gold=await readJSON(join(root,'gold/test.json')),review=await readJSON(reviewPath);
   checkReview(tasks,gold,review);
   const manifest={schemaVersion:1,status:'reviewed_and_frozen',createdAt:new Date().toISOString(),
-    study:'coordination-study-20261104',kind:'fixed_event_replay',seed,arms:ARMS,armContract:ARM_CONTRACT,repeats:3,
+    study:'coordination-study-20261104',studyPurpose:'optional_component_diagnostics_not_primary_system_evaluation',kind:'fixed_event_replay',seed,arms:ARMS,armContract:ARM_CONTRACT,repeats:3,
     modelSettings:{requestedModel:model,endpoint,temperature:0,maxTokens:1600,thinking:'disabled',requestTimeoutMs:60000,retries:0},
     taskHashes:Object.fromEntries(tasks.map(t=>[t.id,digest(t)])),goldHashes:Object.fromEntries(gold.map(g=>[g.taskId,digest(g)])),
     reviewHash:digest(review),review,sourceHashes:await sourceInventory(root)};

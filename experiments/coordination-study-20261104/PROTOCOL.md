@@ -1,4 +1,6 @@
-# Coordination evaluation protocol — candidate, 2026-11-04
+# Archived coordination protocol — optional diagnostics
+
+**Superseded as the primary evaluation after instructor feedback on 4 November 2026.** The active [whole-system protocol](../system-study-20261104/PROTOCOL.md) evaluates current workflow vs usable SAGE in one short session, plus team-run end-to-end readiness checks. The original text below preserves the earlier candidate design and its limitations. Its 288 replays, A/B/C participant comparison and speech/gaze sub-studies are no longer required or scheduled as primary evidence. The replay implementation may be used to diagnose specific system failures; `formal` in the legacy CLI means a frozen diagnostic run, not the new main study. No formal model or participant data were collected under this design.
 
 Status: implementation and software verification; no formal model results or participant data. All authored answer keys await independent human adjudication. The existing 0.17.0 application is unchanged.
 

@@ -14,7 +14,7 @@ try{
   if(command==='validate')result=await validateDataset(root);
   if(command==='schedule'){
     const rows=makeSchedule(await loadTasks(root,o.split||'test'),{repeats:Number(o.repeats||3),seed});
-    await writeJSON(path('out'),rows,{exclusive:true});result={planned:rows.length,out:path('out'),status:'schedule_only_no_trials'};
+    await writeJSON(path('out'),rows,{exclusive:true});result={planned:rows.length,out:path('out'),status:'schedule_only_no_trials',studyPurpose:'optional_component_diagnostics_not_primary_system_evaluation'};
   }
   if(command==='run')result=await runStudy(root,{out:path('out'),mode:o.mode||'smoke',split:o.split||'development',
     repeats:Number(o.repeats||(o.mode==='formal'?3:1)),seed,arms:o.arms?o.arms.split(','):ARMS,freezePath:o.freeze&&path('freeze'),

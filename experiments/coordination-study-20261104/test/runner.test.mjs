@@ -12,6 +12,7 @@ test('runner preserves full denominator and spent calls when a result file is mi
   try{
     const s=await runStudy(root,{out,mode:'smoke',arms:['S']});assert.equal(s.recorded,12);assert.equal(s.evidenceKind,'software_smoke');
     assert.equal(s.semanticCorrect,null);assert.equal(s.independentTaskSuccess,null);assert.equal(s.timing.userBlockedMs,null);
+    assert.equal(s.studyPurpose,'optional_component_diagnostics_not_primary_system_evaluation');
     const schedule=await readJSON(join(out,'schedule.json')),file=join(out,'trials',schedule[0].trialId+'.json'),original=await readJSON(file);
     await writeJSON(file,{...original,wallElapsedMs:-1});await assert.rejects(scoreRun(root,out),/differs from journal/);
     await rm(file);const partial=(await scoreRun(root,out)).summary;
