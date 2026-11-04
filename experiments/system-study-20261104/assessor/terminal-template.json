@@ -1,0 +1,20 @@
+{
+  "attempt_id": "",
+  "task_id": null,
+  "task_version": "pbms-pair-v1-20261104",
+  "record_kind": null,
+  "end_reason": null,
+  "elapsed_seconds": null,
+  "capture": {"source": "observer_verified_terminal", "complete_snapshot": false, "frozen_at_end": false, "references": []},
+  "assessor": {"id": "", "description_matches_task": null, "material_contents_verified": null, "notes": ""},
+  "state": {
+    "br_type": null,
+    "description": null,
+    "service": {"kind": null, "description": null, "amount": null, "saved": null, "signed": null, "completed": null, "generated_attachment_linked": null},
+    "matters": null,
+    "uploads": null,
+    "review_reached": null,
+    "final_br_submitted": null
+  },
+  "schema_notes": "matters=[{pic,date,category,source,budget,amount}]; uploads=[{document_id,channel,status}]. Use uploaded only for saved uploads. general attachment channel=General attachment. record_kind=software_test|pilot|participant. Evidence references=[{file,sha256}]. No real observations are present."
+}

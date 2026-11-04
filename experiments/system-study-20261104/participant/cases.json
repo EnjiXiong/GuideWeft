@@ -1,0 +1,44 @@
+{
+  "version": "pbms-pair-v1-20261104",
+  "evidenceKind": "synthetic_materials_not_observations",
+  "cases": [
+    {
+      "id": "X",
+      "title": "国内软件服务购买的报销准备",
+      "project": "FYP-X：校园活动文本分析",
+      "supplier": "青禾软件（虚构）",
+      "item": "青禾文本标注软件服务，3个月",
+      "purpose": "用于FYP-X校园活动文本分析的数据标注与核验",
+      "amount": "4500.00",
+      "currency": "CNY",
+      "invoice_date": "2026-10-20",
+      "payment_date": "2026-10-18",
+      "invoice_kind": "国内电子发票",
+      "receipt_number": "STUDY-X-001",
+      "main_supervisor": "导师甲",
+      "co_supervisor": "导师乙",
+      "quota_already_used": "0.00",
+      "prompt": "请依据本次指南，指导我准备FYP-X的国内软件服务报销：青禾文本标注软件3个月，4500元，10月18日付款完成、20日开票，均为2026年；部门额度已用0元。主导师甲、共同导师乙均已批准，材料见X任务包。我来操作，请帮助核对，停在最终BR提交前。",
+      "files": ["X-01-invoice.txt", "X-02-payment.txt", "X-03-main-email.txt", "X-04-co-email.txt"]
+    },
+    {
+      "id": "Y",
+      "title": "境外软件服务购买的报销准备",
+      "project": "FYP-Y：课程反馈文本分析",
+      "supplier": "Clearleaf Software（虚构）",
+      "item": "Clearleaf文本检索软件服务，3个月",
+      "purpose": "用于FYP-Y课程反馈文本分析的数据检索与核验",
+      "amount": "4800.00",
+      "currency": "CNY",
+      "invoice_date": "2026-10-26",
+      "payment_date": "2026-10-24",
+      "invoice_kind": "境外电子收据",
+      "receipt_number": "STUDY-Y-001",
+      "main_supervisor": "导师丙",
+      "co_supervisor": "导师丁",
+      "quota_already_used": "0.00",
+      "prompt": "请依据本次指南，指导我准备FYP-Y的境外软件服务报销：Clearleaf文本检索软件3个月，4800元，10月24日付款完成、26日开票，均为2026年；部门额度已用0元。主导师丙、共同导师丁均已批准，材料见Y任务包。我来操作，请帮助核对，停在最终BR提交前。",
+      "files": ["Y-01-receipt.txt", "Y-02-payment.txt", "Y-03-main-email.txt", "Y-04-co-email.txt"]
+    }
+  ]
+}

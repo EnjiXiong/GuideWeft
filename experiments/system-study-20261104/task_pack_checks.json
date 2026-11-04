@@ -1,0 +1,49 @@
+{
+  "version": "pbms-pair-v1-20261104",
+  "guide_characters": 1142,
+  "source": "provided_word_rules_with_disclosed_research_adaptations",
+  "cases": {
+    "X": {
+      "prompt_characters": 124,
+      "task_fact_characters": 298,
+      "material_characters": 927,
+      "provided_documents": 4,
+      "required_manual_uploads": 3,
+      "generated_confirmation": 1,
+      "matters": 2,
+      "empirical_difficulty": "NOT_PILOTED"
+    },
+    "Y": {
+      "prompt_characters": 131,
+      "task_fact_characters": 319,
+      "material_characters": 1011,
+      "provided_documents": 4,
+      "required_manual_uploads": 3,
+      "generated_confirmation": 1,
+      "matters": 2,
+      "empirical_difficulty": "NOT_PILOTED"
+    }
+  },
+  "sha256": {
+    "GUIDE_zh.txt": "f28787e6ab57bc1c515af8145ba8da591f76cbdec665dd712db3986d8271e8fa",
+    "X/PROMPT_zh.txt": "2a9ef7cdd9867a8f97d6f50de0cbfef2b9a6aa21e5605a48eacc3720818b162d",
+    "X/TASK_zh.md": "9bae952ada8705fc579959495a85d7927e778a1a7caec7ee45cf4d8fe6a9a2e9",
+    "X/X-01-invoice.txt": "e0b91911600e694559179ff9e4c124c70ec31e8d3dfbc02d2377d7283ab454cd",
+    "X/X-02-payment.txt": "b5749d47f3c66c36440560c456824dbe837520077205c2168765954cf2502337",
+    "X/X-03-main-email.txt": "1442499109bb0acbee652b2ee7200a32426a4fb7a33aec47c81563fcf444d224",
+    "X/X-04-co-email.txt": "6b1c0ce92fb4a30804d9a9c2b4448e260a07c215b6b017feae552109efd006ed",
+    "X/task.html": "32d20e16752d9727c6423b4784237c7969f74636986c0edee8d5ee9cbed0f1c4",
+    "Y/PROMPT_zh.txt": "e96bb0b08561bbf2628b8aca1914ee8877f14976cd7f40169f07529226a3cc99",
+    "Y/TASK_zh.md": "0de7310851f18c2918c3104262749074bcc559a8486a021fa0db6a92df388030",
+    "Y/Y-01-receipt.txt": "58dec6f1191865ff65327d6fb1403460de0105f5cfdf93f51c42b4d6043ce26a",
+    "Y/Y-02-payment.txt": "c1bdfc83eabe377989b3bd2e6f62fd0eab47d254e796e1e9019b71b3004dfeec",
+    "Y/Y-03-main-email.txt": "2635718b6466397aca9be438a59bc040cac7a7d623bdae45c1506f8c926e27ab",
+    "Y/Y-04-co-email.txt": "f661bb5cdc7910a1224b47dacc59214d56118cfcd275d0b36417af1dca795daa",
+    "Y/task.html": "4c0c94e75260fbf12dd8e664d0418e3e62f4f1af741906ff6c0e432b05d89bdd",
+    "cases.json": "2ad074abe6b98fe9a5de1de6c9a86b637ad62d9f0195b2d424371f404e3a236c",
+    "guide.html": "23d1dc8c5acc083b80b134cc1b16c3645d2828cfc19c22dc5b99a6c2f1355fa7",
+    "index.html": "7b9afd6f096659d59818d945123e5c536aa1651539848b0303ec063807f70a26",
+    "practice.html": "2115a6a4d10c5577a146cca54fedf46a447bdaacf073e69bcaadc2f0e055c5c9"
+  },
+  "observations": 0
+}

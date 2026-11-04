@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>中性工具练习</title><style>body{max-width:850px;margin:40px auto;padding:0 24px;font:17px/1.65 system-ui,sans-serif;color:#192c3a}h1{font-size:28px}h2{margin-top:28px;font-size:21px}pre{white-space:pre-wrap;font:inherit;background:#f5f7fa;padding:18px;border-radius:8px;overflow-wrap:anywhere}a{color:#075a9c}p{margin:12px 0}@media print{body{margin:12mm;font-size:11pt}pre{padding:5mm;break-inside:avoid}nav{display:none}}</style><body><h1>中性工具练习</h1><p>只练习控件，不计正确性分数，不会发出登记。昵称填“练习用户”，备注填“工具练习”，暂存后核对。</p>
+<h2>可复制的SAGE练习目标</h2><pre>请指导我填写这份练习登记：昵称为练习用户，备注为工具练习，暂存后核对，不提交。</pre>
+<h2>练习指南（标题：登记练习v1）</h2><pre>填写昵称和备注，点击暂存，在下方核对记录。需要时可以修改并再次暂存。本页没有正式提交。</pre>
+<form id="practice"><p><label>昵称 <input id="nickname" autocomplete="off"></label></p><p><label>备注 <input id="note" autocomplete="off"></label></p><button>暂存登记</button></form>
+<h2>暂存记录</h2><p id="saved">尚未暂存</p>
+<script>document.getElementById('practice').addEventListener('submit',e=>{e.preventDefault();document.getElementById('saved').textContent='昵称：'+document.getElementById('nickname').value+'；备注：'+document.getElementById('note').value;});</script></body></html>
