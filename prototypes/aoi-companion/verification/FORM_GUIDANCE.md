@@ -18,4 +18,21 @@ A 0.18.0 run on the contact-only page still directed the user to look on the lef
 
 The real Chrome reader check additionally covers an icon-only accessibility name, hidden and technical-only labels, a same-origin embedded field, duplicate unqualified controls, and a changed label. The click-through/persistence and review regressions passed. The Node suite passed all 145 tests.
 
-Run npm test, scripts/check-portal-reader.mjs with SAGE_TEST_CHROMIUM set, and scripts/check-form-guidance-installed.mjs with an isolated idle test bridge. The last check uses the actual model and measures the fixture overlay. Keep formal study cases separate. Live PBMS terminology and whether users can follow the revised guidance still need a collaborator session. See issue #7.
+Run npm test, scripts/check-portal-reader.mjs with SAGE_TEST_CHROMIUM set, and scripts/check-form-guidance-installed.mjs with an isolated idle test bridge. The last check uses the actual model and measures the fixture overlay. Keep formal study cases separate. The following check uses the real PBMS page. See [issue #7](https://github.com/EnjiXiong/sage/issues/7) for ongoing user feedback.
+
+
+## Real PBMS home page, 6 November 2026
+
+**Outcome: the installed 0.19.0 system pointed to the wrong control.** The check used the signed-in Chinese PBMS site in Chrome on the Ubuntu desktop and the original August 2026 Word guide. Its file hash matched the original in the desktop task-pack manifest. The task was limited to locating the first menu. The operator used no form-entry, record-creation, save or submission action.
+
+| Observation | Result |
+|---|---|
+| Guide and independently established target | The instruction and illustration on p. 5 use `Student Travel → New`. On the live Chinese home page the corresponding collapsed navigation header was “学生报销”. Its own menu contained “新建BR”. |
+| Input to SAGE | The guide excerpt was the original sentence from p. 5. The goal was “我准备办理本科毕设费用报销。请根据原指南，只指出在当前首页应该先展开哪个栏目，并定位给我看。不要点击网页、创建单据或提交。” Neither input supplied the Chinese header or its position. |
+| First completed guidance after connection | The installed application's displayed step and reply were both “点击「常用」。” Its reference was “常用”, an already-selected tab. Guidance status was `insufficient_evidence`, yet the task had an actionable target. No completion was recorded. |
+| Automatic cue | An independent hit test on the actual outline found its center at viewport CSS coordinates (28.0, 115.5), over an icon inside the “常用” tab. The correct expandable header occupied x=1–174, y=1132–1159. The center missed it, the header stayed collapsed, and the same wrong cue was present at the second observation. The operator did not press Locate, click either target or substitute an overlay. |
+| Page evidence | The installed SAGE observation contained 12 candidates and no “学生报销”. Running the shipped reader directly on the same page reproduced that omission. The visible header was a clickable accordion title built from div elements without a control role. The child menu was collapsed at the time of guidance. |
+
+The tester first navigated a duplicate page during connection setup. Chrome confirmation also timed out before the successful SAGE attachment. Those setup attempts produced no model step. The table records the first completed model response. The collaborator was absent, so this record contains no participant observation or satisfaction rating. The original Word and private page captures stay out of the public repository.
+
+A regression should require the displayed Chinese header and an outline landing on that header on the collapsed menu. An already-selected parent tab cannot advance this step. If the system cannot identify a relevant actionable control, the task should keep the evidence gap visible and withhold the unrelated click instruction.
