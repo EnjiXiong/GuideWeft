@@ -5,11 +5,11 @@ import {createController} from '../lib/controller.mjs';
 import {validateGuidance} from '../lib/guidance.mjs';
 const page={version:1,source:'manual',timestamp:Date.now(),confidence:1,dwellMs:0,page:{id:'page',title:'Synthetic portal',evidence:[{label:'Request purpose',kind:'form-field',text:'Describe your goal'}]},region:{id:'overview',label:'Overview',excerpt:'Request purpose'}};
 const guide={title:'Invented guide v1',text:'# Materials\n\nPrepare a fictional project summary.'};
-function fixture({reply,opening}={}){
+function fixture({reply,opening,pageControl}={}){
  let count=0,key='page-one',openings=0;
  const c=createController({cooldownMs:0,automatic:false,guide:async(a,q,signal,context)=>{
   count++;await reply?.(signal);
-  return {text:'Fill purpose',guidance:{status:'ready',summary:'Fill purpose',nextStep:{instruction:'Fill purpose',targetId:'p0',materials:[],preconditions:[],expectedObservation:'Purpose entered',sourceIds:['p0']},missing:[],references:[{id:'p0',kind:'form-field',label:'Request purpose'}],pageId:'page',userStateRevision:context.decision.revision}};
+  return {text:'Fill purpose',guidance:{status:'ready',summary:'Fill purpose',nextStep:{instruction:'Fill purpose',targetId:'p0',...(pageControl?{pageControl}:{}),materials:[],preconditions:[],expectedObservation:'Purpose entered',sourceIds:['p0']},missing:[],references:[{id:'p0',kind:'form-field',label:'Request purpose'}],pageId:'page',userStateRevision:context.decision.revision}};
  }});
  const browser={state:()=>({connected:true}),open:async(v,signal)=>{openings++;await opening?.(signal);},
   overview:async()=>c.attention({...page,timestamp:Date.now()}),taskPage:async()=>({key}),
@@ -225,4 +225,25 @@ test('shortcut dispatch rejects pending clarification, execution and speech work
   await assert.rejects(flow.shortcut(shortcutValue(flow),()=>{stopped++;}),e=>e.code==='TASK_HELD');
   assert.equal(stopped,0);assert.equal(flow.state().completed.length,0);
  }finally{flow.close();f.close();}
+});
+
+
+test('user expansion triggers one fresh guide-backed menu observation without recording completion',async()=>{
+ const f=fixture({pageControl:{label:'Services',expanded:false}});
+ let opened=false;
+ const observations=[];
+ f.browser.overview=async options=>{
+  observations.push(options.exploreMenus);
+  f.c.attention({...page,timestamp:Date.now()});
+ };
+ f.browser.taskPage=async step=>({key:'home',targetCurrent:!opened,disclosureOpened:!!step && opened});
+ try{
+  await f.flow.start({goal:'Look up the entry',url:'https://example.org',guide});
+  opened=true; f.c.compose(true);
+  await f.flow.tick(); assert.equal(f.calls(),1);
+  opened=false; f.c.compose(false);
+  await f.flow.tick(); await f.flow.tick();
+  assert.deepEqual(observations,[true,true]);
+  assert.equal(f.calls(),2);assert.equal(f.flow.state().completed.length,0);
+ }finally{f.close();}
 });

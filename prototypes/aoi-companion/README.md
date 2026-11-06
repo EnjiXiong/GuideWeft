@@ -1,3 +1,5 @@
+**0.20.0** inspects loaded navigation branches to reconcile a guide with the current page. Guidance can name the visible header and a matching destination inside it. User expansion triggers a fresh observation. [Desktop verification](verification/FORM_GUIDANCE.md)
+
 **0.19.0** uses the current form’s labels and sections for guide-backed instructions. [Desktop verification](verification/FORM_GUIDANCE.md)
 
 **0.18.0** adds Ubuntu setup, portable task import and target cues that stay aligned until activation or dismissal. [Usage and desktop verification](verification/DESKTOP_ONBOARDING.md)

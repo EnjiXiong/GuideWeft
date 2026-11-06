@@ -1,4 +1,4 @@
-import {describePageTarget,PAGE_TARGETS} from './page-label.mjs';
+import {describePageTarget,navigationEvidence,PAGE_TARGETS} from './page-label.mjs';
 // Fixed code only: page content and model arguments are never evaluated as JavaScript.
 export const PAGE_STATE = `() => ({url:location.href,title:document.title,epoch:performance.timeOrigin,focused:document.hasFocus(),visible:document.visibilityState==='visible'})`;
 export const TARGET_STATE = `(e) => ({tag:e.tagName,type:(e.type||(e.tagName==='TEXTAREA'?'textarea':'')).toLowerCase(),name:e.name||'',role:e.getAttribute('role')||'',label:(e.getAttribute('aria-label')||e.innerText||e.labels?.[0]?.innerText||e.closest('[title]')?.getAttribute('title')||e.name||'').trim(),href:e.tagName==='A'?e.href:'',download:e.hasAttribute('download'),inForm:!!e.closest('form'),expanded:e.getAttribute('aria-expanded'),disabled:!!e.disabled||e.getAttribute('aria-disabled')==='true',readOnly:!!e.readOnly,autocomplete:e.autocomplete||'',formMethod:e.form?.method||'',formAction:e.form?.action||'',value:e.value||'',options:e.tagName==='SELECT'?[...e.options].map(o=>({value:o.value,label:o.text})):[],pageUrl:e.ownerDocument.location.href,focused:e.ownerDocument.activeElement===e})`;
@@ -36,9 +36,10 @@ export const PAGE_OVERVIEW = `() => {
 }`;
 
 // No input values are included in guidance evidence. Same-origin embedded form text is allowed.
-export const PAGE_EVIDENCE = `() => {
+export function pageEvidenceScript(exploreMenus = false) {
+ return `() => {
  const docs=[document];for(const f of document.querySelectorAll('iframe')){try{if(f.checkVisibility({visibilityProperty:true,opacityProperty:true})&&f.contentDocument?.body)docs.push(f.contentDocument);}catch{}}
- const describe=(${describePageTarget});
+ const describe=(${describePageTarget}), navigation=(${navigationEvidence});
  const result=[],counts=new Map();
  for(const d of docs){
   if(!d.body)continue;
@@ -58,12 +59,14 @@ export const PAGE_EVIDENCE = `() => {
    let section=label;if(heading){let n=e.nextElementSibling;for(let i=0;n&&i<8&&!/^H[1-4]$/.test(n.tagName)&&section.length<700;i++,n=n.nextElementSibling)section+='\\n'+(n.innerText||'');}
    const options=e.tagName==='SELECT'?[...e.options].filter(o=>!o.disabled&&!o.hidden&&!o.closest('optgroup[disabled],optgroup[hidden]')).slice(0,32).map(o=>o.label.trim().slice(0,120)).filter(Boolean):[];
    result.push({node:e,identity,label,kind,url,anchor,text:(field?'Form field: '+label:heading?section:label).slice(0,700),
-     ui:{naming,section:group,widget,enabled,readOnly,options}});
+     ui:{naming,section:group,widget,enabled,readOnly,options,...navigation(e,${exploreMenus})}});
 
   }
  }
  // Prioritize form fields and document headings over site-wide navigation.
- const selected=result.sort((a,b)=>(['form-field','heading','code'].includes(b.kind)?1:0)-(['form-field','heading','code'].includes(a.kind)?1:0)).slice(0,24);
+ const ranked=result.sort((a,b)=>(['form-field','heading','code'].includes(b.kind)?1:0)-(['form-field','heading','code'].includes(a.kind)?1:0));
+ const branches=ranked.length>24 ? ranked.filter(e=>e.ui.expanded===false).slice(0,6) : [];
+ const selected=[...new Set([...branches,...ranked])].slice(0,24);
  // Keep DOM identity only in the fixed carrier snapshot, not model evidence or
  // attributes on the site. Identical labels must not make a fresh target ambiguous.
  const registry=window.__sagePageEvidenceV1||={ids:new WeakMap(),nodes:new Map(),sequence:0};
@@ -75,6 +78,8 @@ export const PAGE_EVIDENCE = `() => {
   return entry;
  });
 }`;
+}
+export const PAGE_EVIDENCE = pageEvidenceScript();
 // Local preview deliberately dispatches no input/change/click/blur events.
 export function previewFill(value){return `(e) => {
  if(e.disabled||e.readOnly)throw Error('Field is unavailable');

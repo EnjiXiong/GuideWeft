@@ -1,4 +1,6 @@
-# SAGE implementation contract — Ubuntu 0.17.1
+# SAGE implementation contract — Ubuntu 0.20.0
+
+Guide-backed tasks inspect navigation labels inside a supported disclosure's own loaded panel. These are clues for mapping the documented operation to a visible header, never targets while collapsed. An evidence gap cannot emit a clickable page step. Recheck the header, its state and any cited child before showing the cue. When the user opens the header, observe the new page state; keep completion user-attributed.
 
 Guide-backed page actions use the live control's caption, visible section and role. Preserve same-document target revalidation, independent material preparation, and the existing read-only task boundary. See [B01 verification](verification/FORM_GUIDANCE.md).
 

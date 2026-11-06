@@ -1,3 +1,5 @@
+**0.20.0** 在文档指导任务中检查当前页面的折叠菜单，用栏目下已载入的入口核对办理路径。定位框落在可见栏目上，用户展开后 SAGE 会重新读取页面。[台式机验证](verification/FORM_GUIDANCE.md)
+
 **0.19.0** 按当前页面的原文和分组指出控件。指南的语言、位置或名称与网页不同时，SAGE 会重新定位或说明还缺少哪项页面依据。[台式机复测](verification/FORM_GUIDANCE.md)
 
 **0.18.0** 支持从 Ubuntu 桌面启动 SAGE，在“开始任务”中导入任务包。网页定位框会跟随目标，点击后收起。[使用与验证](verification/DESKTOP_ONBOARDING.md)

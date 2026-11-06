@@ -54,6 +54,9 @@ export function validateAttention(value, now = Date.now()) {
         const ui=e.ui && typeof e.ui==='object' ? {
           naming:e.ui.naming==='visible'?'visible':'accessible', section:text(e.ui.section||'','页面分组',160),
           widget:text(e.ui.widget||'','控件类型',60), enabled:e.ui.enabled===true, readOnly:e.ui.readOnly===true, ambiguous:e.ui.ambiguous===true,
+          ...(typeof e.ui.selected==='boolean'?{selected:e.ui.selected}:{}),
+          ...(typeof e.ui.expanded==='boolean'?{expanded:e.ui.expanded}:{}),
+          ...(Array.isArray(e.ui.menuItems)?{menuItems:e.ui.menuItems.slice(0,12).map(label=>text(label,'菜单入口',80))}:{}),
           options:Array.isArray(e.ui.options)?e.ui.options.slice(0,32).map(v=>text(v,'页面选项',120)):[],
         } : null;
         return {id:'p'+index,...(ui?{ui}:{}),label:text(e.label,'依据标题',160,true),text:text(e.text||'','依据内容',700),kind:text(e.kind||'page','依据类型',30),url,anchor:text(e.anchor||'','定位标记',200)};

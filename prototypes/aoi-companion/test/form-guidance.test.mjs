@@ -57,3 +57,18 @@ test('a supplemental rule explanation remains visible and a no-submit boundary s
   const g=check(raw,submit,{formContext:{knownText:['所有提交按钮都不要点。']}});
   assert.equal(g.nextStep,null);assert.match(g.summary,/停下/);
 });
+
+test('a route can use an inspected child as evidence for the visible collapsed header',()=>{
+  const header={...target,label:'Workspace B',ui:{...target.ui,expanded:false,menuItems:['Attendance receipt']}};
+  const route={...raw,nextStep:{...raw.nextStep,uiAction:'locate',menuMatch:'Attendance receipt'}};
+  const result=check(route,header);
+  assert.equal(result.nextStep.targetId,'p0');
+  assert.match(result.nextStep.instruction,/Workspace B.*Attendance receipt/);
+  assert.equal(result.nextStep.pageControl.menuMatch,'Attendance receipt');
+  assert.equal(check({...raw,nextStep:{...route.nextStep,menuMatch:'Unobserved child'}},header).nextStep,null);
+});
+test('unsupported or redundant navigation yields no actionable step',()=>{
+  assert.equal(check({...raw,status:'insufficient_evidence'}).nextStep,null);
+  assert.equal(check(raw,{...target,ui:{...target.ui,selected:true}}).nextStep,null);
+  assert.equal(check(raw,{...target,ui:{...target.ui,expanded:true}}).nextStep,null);
+});

@@ -1,6 +1,7 @@
 // A guide can identify the intended operation. Only this page can name its controls.
 export const FORM_GUIDANCE_PROMPT = `For this guide-backed task, resolve each on-page instruction against the current page's p evidence. Interpret the guide in the user's language, including translated labels, renamed or moved features and changed menu hierarchies. Match the operation, role, visible section, surrounding purpose and task goal, not just a similar word. A field in another person's or another transaction's section is a different target. Guide locations, screenshots, old labels, HTML identifiers and prior pages cannot name a current control. Keep documentary requirements and supplied facts as such. A visible option does not establish financial eligibility.
 For a page step, cite the exact targetId in nextStep.sourceIds and add nextStep.uiAction: "open", "fill", "select", "read", or "locate". Use a single enabled p target whose ui metadata supports that action. Use the exact page label in its original language; the explanation is Chinese. An accessible name may be spoken by a screen reader without appearing on screen. For a known field value you may add nextStep.valueText. For select, it must be an exact current option with a basis in the stated task or guide. Otherwise omit it. Do not add undocumented positional instructions or send the user to search for a guide-only term. If only a verified parent menu is visible, guide the user to open that parent and observe its contents before naming a child.
+Before choosing a route, compare the actual menu branches. A collapsed header (ui.expanded:false) can contain ui.menuItems: navigation labels discovered by inspecting that header's own already-loaded panel without opening it. Use them to check which branch leads to the operation implied by the guide and goal, even when both labels or positions differ. Those children are clues, not currently clickable targets or proof of eligibility. Cite the visible header as the target. When ui.menuItems is nonempty, include nextStep.menuMatch with the exact child label supporting the business operation. If only the parent label is supported, use null. If two branches are plausible and nothing distinguishes them, report the gap. After expansion, use newly visible evidence for the next instruction. Never propose opening an already-selected tab or an already-expanded branch as progress. If the task only asks where to look, use uiAction:"locate".
 For preparing materials off-page use uiAction:"prepare", targetId:null, and supported materials. If a control cannot be matched or several interpretations remain, use nextStep:null, status:"insufficient_evidence", and uiGap:"unseen" or "ambiguous". Optionally include guideTerm, a short verbatim term from the supplied guide. Never infer that a feature has been removed from a partial observation. For a question about a rule or an explanation answer it in summary; do not manufacture a page action.`;
 
 const directions = /点击|点开|点选|寻找|查找|去找|打开|进入|定位到|左上|右上|左下|右下|左侧|右侧|\b(?:click|open|find|look for|upper left|upper right)\b/i;
@@ -24,6 +25,9 @@ export function groundFormStep(guidance, raw, {selection, guide, knownText, task
     if (!step && !raw.clarification && directions.test(guidance.summary)) return formGap(guidance,'unseen',term);
     return guidance;
   }
+  if (guidance.status === 'insufficient_evidence' && step.targetId) {
+    return directions.test(guidance.summary) ? formGap(guidance,'unseen',term) : {...guidance,nextStep:null};
+  }
   const action = raw.nextStep?.uiAction;
   if (action === 'prepare' && !step.targetId && step.materials.length) {
     const instruction = '先备好' + step.materials.map(m=>'「' + m.label + '」').join('、') + '。';
@@ -32,7 +36,13 @@ export function groundFormStep(guidance, raw, {selection, guide, knownText, task
   const target = selection.page.evidence.find(e=>e.id === step.targetId);
   if (!target?.ui?.enabled || !step.sourceIds.includes(target.id)) return formGap(guidance,'unseen',term);
   if (target.ui.ambiguous) return formGap(guidance,'ambiguous',term);
-  const {section,naming,widget,options} = target.ui;
+  const {section,naming,widget,options,expanded,selected} = target.ui;
+  if (action==='open' && (selected || expanded===true)) return formGap(guidance,'unseen',term);
+  const items = target.ui.menuItems || [];
+  const isBranch = expanded===false && ['open','locate'].includes(action);
+  // One listed destination can be reported verbatim without a formatting round trip.
+  const menuMatch = raw.nextStep?.menuMatch ?? (isBranch && items.length===1 ? items[0] : null);
+  if (menuMatch && (expanded!==false || !target.ui.menuItems?.includes(menuMatch))) return formGap(guidance,'unseen',term);
   const field = target.kind === 'form-field';
   const choices = ['select-one','select-multiple','checkbox','radio','combobox'].includes(widget);
   const actions = {
@@ -42,7 +52,8 @@ export function groundFormStep(guidance, raw, {selection, guide, knownText, task
     read:'查看',locate:'找到',
   };
   let verb = Object.hasOwn(actions,action || 'locate') ? actions[action || 'locate'] : null;
-  if (knownText.some(t=>/(?:只|先)(?:需|要|帮我|请)?定位|只指出.{0,8}(?:字段|位置)/.test(t))) verb='找到';
+  const locateOnly = knownText.some(t=>/(?:只|先)(?:需|要|帮我|请)?定位|只(?:需|要)?指出|(?:不要|请勿)点击(?:网页|页面|控件)|\bonly (?:locate|point out)\b|\bdo not click\b/i.test(t));
+  if (typeof verb==='string' && locateOnly) verb='找到';
   if (typeof verb !== 'string') return formGap(guidance,'unseen',term);
   const where = section ? '在「' + section + '」中，' : '';
   const name = '「' + target.label + '」';
@@ -53,7 +64,10 @@ export function groundFormStep(guidance, raw, {selection, guide, knownText, task
   const value = typeof raw.nextStep.valueText === 'string' ? raw.nextStep.valueText.trim() : '';
   const known = value && value.length <= 120 && [...knownText,...guide.filter(e=>step.sourceIds.includes(e.id)).map(e=>e.text)].some(t=>t.includes(value));
   let instruction;
-  if (naming === 'accessible') {
+  if (expanded===false && naming==='visible' && ['open','locate'].includes(action)) {
+    instruction = where + (locateOnly || action==='locate'?'要展开的栏目是':'展开栏目') + name + '。';
+    if (menuMatch) instruction += '栏目内列有「' + menuMatch + '」。';
+  } else if (naming === 'accessible') {
     instruction = where + '用「定位」找到框中的' + (field?'字段':'控件') + '（辅助名称为' + name + '），然后' + verb + '该项。';
   } else if (verb === '填写' && known) {
     instruction = where + '在' + name + '中填写「' + value + '」。';
@@ -63,7 +77,7 @@ export function groundFormStep(guidance, raw, {selection, guide, knownText, task
     instruction = where + verb + name + '。';
   }
   // Preserve a separate explanatory answer when it adds no competing directions.
-  const keepAnswer=(taskTurn==='follow_up'||guidance.status==='insufficient_evidence') && !directions.test(guidance.summary);
+  const keepAnswer=taskTurn==='follow_up' && !directions.test(guidance.summary);
   return {...guidance,summary:keepAnswer?guidance.summary:instruction,nextStep:{...step,instruction,
-    pageControl:{label:target.label,section,widget,naming}}};
+    pageControl:{label:target.label,section,widget,naming,...(expanded!==undefined?{expanded}:{}),...(selected!==undefined?{selected}:{}),...(menuMatch?{menuMatch}:{})}}};
 }

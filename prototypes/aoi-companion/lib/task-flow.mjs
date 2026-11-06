@@ -113,7 +113,7 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
     review.invalidate();const previous=current,wasStopped=cancelled;
     current=null;seen=controller.state().guidance;busy=true; error='';cancelled=false;operationAbort=new AbortController();const ticket=++generation;
     try{
-      await clearCue();await browser.overview();
+      await clearCue();await browser.overview({exploreMenus:guide.evidence.length>0});
       if(ticket!==generation)return state();
       const before=await browser.taskPage();pageKey=before.key;pendingPage='';
       const key=fingerprint();
@@ -148,7 +148,9 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
       const page=await browser.taskPage(watched);if(!active||busy||cancelled||watched!==current)return;
       if(page.key===pageKey && page.targetCurrent===false && watched?.pageControl){
         reusable=null;review.invalidate();controller.retirePageControl(guidance);sync();
-        await clearCue();return;
+        await clearCue();
+        if (!page.disclosureOpened) return;
+        pendingPage=page.key; // Re-observe the newly visible menu without marking business progress.
       }
       if(page.key!==pageKey){review.reset({keepCoverage:true});void browser.clearHeatmap?.();pendingPage=page.key;current=null;await clearCue();note='页面已变化，等待合适时机更新当前步骤。';}
       const c=controller.state();

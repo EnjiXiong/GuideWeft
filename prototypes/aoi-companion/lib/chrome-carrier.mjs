@@ -1,6 +1,6 @@
 import {readFile} from 'node:fs/promises';
 import { randomUUID, createHash } from 'node:crypto';
-import { PAGE_STATE, POINTER_OBSERVER, PAGE_OVERVIEW, PAGE_EVIDENCE } from './chrome-observer.mjs';
+import { PAGE_STATE, POINTER_OBSERVER, PAGE_OVERVIEW, PAGE_EVIDENCE, pageEvidenceScript } from './chrome-observer.mjs';
 import {taskTargetScript} from './task-cue.mjs';
 import {actionPolicy} from './browser-rules.mjs';
 import { InputError } from './attention.mjs';
@@ -12,7 +12,8 @@ const PREFIX='mcp__chrome-devtools-mcp__';
 const ALLOWED=new Set(['new_page','list_pages','select_page','navigate_page','take_snapshot','evaluate_script','click','fill','press_key']);
 function matchesPageControl(target,control) {
  return target?.ui?.enabled && !target.ui.ambiguous && target.label===control.label &&
-   ['section','widget','naming'].every(key=>target.ui[key]===control[key]);
+   ['section','widget','naming','expanded','selected'].every(key=>target.ui[key]===control[key]) &&
+   (!control.menuMatch||target.ui.menuItems?.includes(control.menuMatch));
 }
 export function evaluation(text) {
  const body=text.match(/```json\s*\n([\s\S]*?)\n```/)?.[1];
@@ -214,7 +215,7 @@ export function createChromeCarrier(ctx,root,controller,{NativeToolExecutor,McpC
    pageId=id;ownedPages.add(id);reconnectUrl=meta.url;
    status={connected:true,pageTitle:meta.title,url:meta.url,error:''};return this.state();
   },
-  async overview(){
+  async overview({exploreMenus=false}={}){
    if(busy)throw new InputError('先停止网页任务，再查看页面。');
    if(!handle||!status.connected){
     if(!reconnectUrl)throw new InputError('请先打开工作浏览器。');
@@ -223,7 +224,7 @@ export function createChromeCarrier(ctx,root,controller,{NativeToolExecutor,McpC
    const id=await selected();
    const meta=evaluation(await call('evaluate_script',{pageId:id,function:PAGE_OVERVIEW,waitForStableDom:false}));
    status={connected:true,pageTitle:meta.title,url:meta.url,error:''};reconnectUrl=meta.url;
-   meta.evidence=evaluation(await call('evaluate_script',{pageId:id,function:PAGE_EVIDENCE,waitForStableDom:false}));
+   meta.evidence=evaluation(await call('evaluate_script',{pageId:id,function:pageEvidenceScript(exploreMenus),waitForStableDom:false}));
    taskSnapshot={id,meta,attention:attention(meta,'manual')};
    if(meta.evidence.length)meta.text += '\n'+meta.evidence.map(e=>e.label).join('\n');
    meta.text=meta.text.slice(0,2400);
@@ -239,11 +240,11 @@ export function createChromeCarrier(ctx,root,controller,{NativeToolExecutor,McpC
     const target=snap?.id===id && snap.attention.page.id===step.pageId && /^p\d+$/.test(step.targetId)
       ?snap.meta.evidence[Number(step.targetId.slice(1))]:null;
     const check=matchesPageControl(target,step.pageControl)
-      ?taskTargetScript({url:snap.meta.url,epoch:snap.meta.epoch,target,inspect:true,requireUnique:true}):null;
-    script=`()=>({...(${PAGE_STATE})(),targetCurrent:${check?`!(${check})().error`:'false'}})`;
+      ?taskTargetScript({url:snap.meta.url,epoch:snap.meta.epoch,target,inspect:true,requireUnique:true,menuMatch:step.pageControl.menuMatch}):null;
+    script=`()=>{const error=${check?`(${check})().error`:'true'};return {...(${PAGE_STATE})(),targetCurrent:!error,disclosureOpened:error==='disclosure_opened'}}`;
    }
    const meta=evaluation(await call('evaluate_script',{pageId:id,function:script,waitForStableDom:false}));
-   return {key:JSON.stringify([id,meta.url,meta.epoch]),pageTitle:meta.title,targetCurrent:meta.targetCurrent};
+   return {key:JSON.stringify([id,meta.url,meta.epoch]),pageTitle:meta.title,targetCurrent:meta.targetCurrent,disclosureOpened:meta.disclosureOpened};
 
   },
   async reviewPage(value={}){
@@ -302,7 +303,7 @@ export function createChromeCarrier(ctx,root,controller,{NativeToolExecutor,McpC
    const id=await selected(signal);if(id!==snapshot.id)throw new InputError('任务标签页已变化。','STALE_TARGET',409);
    const target=snapshot.meta.evidence[Number(index[1])];
    if(value.pageControl && !matchesPageControl(target,value.pageControl))throw new InputError('页面上的控件已经变化。','STALE_TARGET',409);
-   const script=owner=>taskTargetScript({url:snapshot.meta.url,epoch:snapshot.meta.epoch,target,...options,requireUnique:!!value.pageControl,owner});
+   const script=owner=>taskTargetScript({url:snapshot.meta.url,epoch:snapshot.meta.epoch,target,...options,menuMatch:value.pageControl?.menuMatch,requireUnique:!!value.pageControl,owner});
    const result=options.inspect
     ?evaluation(await call('evaluate_script',{pageId:id,function:script(),waitForStableDom:false},signal))
     :await showCue(id,'task',script,signal);

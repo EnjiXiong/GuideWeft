@@ -1,6 +1,6 @@
-import {describePageTarget,PAGE_TARGETS} from './page-label.mjs';
+import {describePageTarget,navigationEvidence,PAGE_TARGETS} from './page-label.mjs';
 // The carrier supplies a snapshot. The page function accepts no selectors or model code.
-function highlight({url, epoch, target, scroll, inspect, clear, owner, requireUnique}, describe, selectors) {
+function highlight({url, epoch, target, scroll, inspect, clear, owner, requireUnique, menuMatch}, describe, selectors, navigation) {
   const key = '__sageTaskCueV1';
   if (clear) {
     const cue = window[key];
@@ -14,14 +14,17 @@ function highlight({url, epoch, target, scroll, inspect, clear, owner, requireUn
     const frame = doc.defaultView?.frameElement;
     return frame?.ownerDocument === document && frame.isConnected && frame.contentDocument === doc && frame.checkVisibility({visibilityProperty:true,opacityProperty:true});
   }
-  function matches(node) {
+  function matches(node, checkNavigation = true) {
     if (!node || !node.isConnected || !liveDocument(node.ownerDocument) || !node.checkVisibility({visibilityProperty: true, opacityProperty: true})
         || node.matches(':disabled,[aria-disabled="true"]') || node.closest('[data-sage-task-cue]')) return false;
     if (target.reviewNode && window.__sageReviewV1?.nodes.get(target.reviewNode) !== node) return false;
     if (target.ui) {
       const current = describe(node);
-      return current?.label === target.label && current.kind === target.kind && current.section === target.ui.section &&
-        current.naming === target.ui.naming && current.widget === target.ui.widget && current.readOnly === target.ui.readOnly && current.enabled;
+      if (current?.label !== target.label || current.kind !== target.kind || current.section !== target.ui.section ||
+          current.naming !== target.ui.naming || current.widget !== target.ui.widget || current.readOnly !== target.ui.readOnly || !current.enabled) return false;
+      if (!checkNavigation) return true;
+      const nav = navigation(node, !!menuMatch);
+      return nav.expanded === target.ui.expanded && nav.selected === target.ui.selected && (!menuMatch || nav.menuItems?.includes(menuMatch));
     }
     const field = node.matches('input,textarea,select');
     const name = field ? node.labels?.[0]?.innerText || node.name || node.getAttribute('aria-label')
@@ -37,7 +40,9 @@ function highlight({url, epoch, target, scroll, inspect, clear, owner, requireUn
   const candidates = target.nodeId ? [window.__sagePageEvidenceV1?.nodes.get(target.nodeId)]
     : target.reviewNode ? [window.__sageReviewV1?.nodes.get(target.reviewNode)]
     : Array.from(scope.querySelectorAll('h1,h2,h3,h4,pre,a,label,button,[role="button"],input:not([type="hidden"]),textarea,select'));
-  const found = candidates.filter(matches);
+  const found = candidates.filter(node=>matches(node));
+  if (inspect && !found.length && target.nodeId && target.ui?.expanded===false && matches(candidates[0],false) && navigation(candidates[0]).expanded===true)
+    return {error:'disclosure_opened'};
   if (found.length !== 1) return {error: 'ambiguous_or_missing'};
   const node = found[0], doc = node.ownerDocument, view = doc.defaultView;
   if (requireUnique) {
@@ -133,5 +138,5 @@ function highlight({url, epoch, target, scroll, inspect, clear, owner, requireUn
 }
 
 export function taskTargetScript(options) {
-  return `() => (${highlight})(${JSON.stringify(options)},${describePageTarget},${JSON.stringify(PAGE_TARGETS)})`;
+  return `() => (${highlight})(${JSON.stringify(options)},${describePageTarget},${JSON.stringify(PAGE_TARGETS)},${navigationEvidence})`;
 }

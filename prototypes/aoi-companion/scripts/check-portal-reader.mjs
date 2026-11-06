@@ -5,7 +5,7 @@ import {mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import assert from 'node:assert/strict';
-import {PAGE_OVERVIEW,PAGE_EVIDENCE} from '../lib/chrome-observer.mjs';
+import {PAGE_OVERVIEW,PAGE_EVIDENCE,pageEvidenceScript} from '../lib/chrome-observer.mjs';
 import {taskTargetScript} from '../lib/task-cue.mjs';
 import {actionPolicy} from '../lib/browser-rules.mjs';
 const executable=process.env.SAGE_TEST_CHROMIUM;
@@ -61,6 +61,26 @@ try{
  assert.equal(await evaluate("!!document.querySelector('iframe').contentDocument.querySelector('[data-sage-task-cue]')"),true);
  await evaluate("document.getElementById('current').textContent='Employer'");
  assert.equal((await verify(target)).error,'ambiguous_or_missing');
+ // A real control can be a scripted disclosure, even when its display name is new.
+ const navigationFixture = '<div class="accordion"><div class="accordion-header">Workspace</div><div class="panel-body" style="display:none"><ul><li><a>Badge lookup</a></li><li hidden><a>Restricted</a></li><li><a aria-disabled="true">Disabled item</a></li><li><a style="display:none">Unavailable</a></li></ul><form><input value="PRIVATE_VALUE"></form></div></div><div role="tab" aria-selected="true">Home</div><button aria-controls="assets" aria-expanded="false">Documents</button><nav id="assets" hidden><a>File list</a></nav><details><summary>People</summary><nav><a>Directory</a></nav></details>';
+ await evaluate('document.body.innerHTML='+JSON.stringify(navigationFixture));
+ const visibleOnly=await evaluate('('+PAGE_EVIDENCE+')()');
+ assert.ok(!JSON.stringify(visibleOnly).includes('Badge lookup'));
+ const explored=await evaluate('('+pageEvidenceScript(true)+')()');
+ const branch=explored.find(e=>e.label==='Workspace');
+ assert.deepEqual(branch.ui.menuItems,['Badge lookup']);assert.equal(branch.ui.expanded,false);
+ assert.equal(explored.find(e=>e.label==='Home').ui.selected,true);
+ assert.deepEqual(explored.find(e=>e.label==='Documents').ui.menuItems,['File list']);
+ assert.deepEqual(explored.find(e=>e.label==='People').ui.menuItems,['Directory']);
+ assert.ok(!explored.some(e=>['Badge lookup','Directory','File list'].includes(e.label)));
+ assert.doesNotMatch(JSON.stringify(explored),/PRIVATE_VALUE|Restricted|Unavailable|Disabled item/);
+ const probe=options=>evaluate('('+taskTargetScript({...meta,target:branch,requireUnique:true,menuMatch:'Badge lookup',...options})+')()');
+ assert.equal((await probe({})).shown,true);
+ assert.equal(await evaluate("document.querySelector('.panel-body').style.display"),'none');
+ await evaluate("document.querySelector('.panel-body a').textContent='Replaced'");
+ assert.equal((await probe({inspect:true})).error,'ambiguous_or_missing');
+ await evaluate("document.querySelector('.panel-body').style.display='block'");
+ assert.equal((await probe({inspect:true})).error,'disclosure_opened');
  console.log(JSON.stringify({unnamedControlsDoNotCrash:true,ordinaryFieldReadable:true,enteredValuesExcluded:true,scriptMenusReadableAndLocatable:true,scriptLinksNotOpened:true,hiddenFrameExcluded:true,duplicateLabelLocated:true,detachedTargetRejected:true,sectionDisambiguation:true,hiddenAndTechnicalLabelsExcluded:true,accessibleNamesDistinguished:true,embeddedFormLocated:true,inPlaceRelabelRejected:true}));
 }finally{
  for(const p of pending.values())clearTimeout(p.timer);

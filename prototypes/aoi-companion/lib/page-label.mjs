@@ -1,4 +1,51 @@
-export const PAGE_TARGETS = 'h1,h2,h3,h4,pre,a,label,button,summary,[role="button"],[role="tab"],[role="menuitem"],[role="link"],[role="combobox"],[role="textbox"],[role="checkbox"],[role="radio"],[role="option"],input:not([type="hidden"]),textarea,select';
+export const PAGE_TARGETS = 'h1,h2,h3,h4,pre,a,label,button,summary,[aria-expanded][aria-controls],.accordion .accordion-header,[role="button"],[role="tab"],[role="menuitem"],[role="link"],[role="combobox"],[role="textbox"],[role="checkbox"],[role="radio"],[role="option"],input:not([type="hidden"]),textarea,select';
+
+// Inspect the destinations of a rendered disclosure without changing its state.
+// Only navigation labels inside its own controlled panel are route evidence.
+export function navigationEvidence(node, explore = false) {
+  let panel, expanded;
+  if (node.matches('details > summary') && node.parentElement.querySelector('summary') === node) {
+    panel = node.parentElement;
+    expanded = panel.open;
+  } else if (node.hasAttribute('aria-controls') && /^(true|false)$/.test(node.getAttribute('aria-expanded'))) {
+    const ids = node.getAttribute('aria-controls').trim().split(/\s+/);
+    if (ids.length === 1) panel = node.ownerDocument.getElementById(ids[0]);
+    expanded = node.getAttribute('aria-expanded') === 'true';
+  } else if (node.matches('.accordion .accordion-header') && node.nextElementSibling?.matches('.panel-body')) {
+    panel = node.nextElementSibling;
+    expanded = panel.checkVisibility({visibilityProperty:true, opacityProperty:true});
+  }
+  if (!panel || panel === node || (panel.contains(node) && !node.matches('details > summary'))) {
+    if (node.matches('[role="tab"][aria-selected]')) return {selected:node.getAttribute('aria-selected') === 'true'};
+    if (node.matches('li > a.tabs-inner')) return {selected:node.parentElement.classList.contains('tabs-selected')};
+    return {};
+  }
+  if (expanded || !explore) return {expanded};
+  const items = new Set(), itemSelector = 'a,[role="menuitem"],[role="treeitem"],.tree-title';
+  const view = panel.ownerDocument.defaultView;
+  function availableInsidePanel(el) {
+    for (let parent = el; parent && parent !== panel; parent = parent.parentElement) {
+      if (parent.matches('[hidden],[inert],[aria-hidden="true"],[aria-disabled="true"],form,table,[role="grid"],details:not([open])')) return false;
+      const style = view.getComputedStyle(parent);
+      if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') return false;
+    }
+    return true;
+  }
+  for (const item of panel.querySelectorAll(itemSelector)) {
+    if (node.contains(item) || item.querySelector(itemSelector) || !availableInsidePanel(item)) continue;
+    if (!item.closest('nav,ul,ol,[role="navigation"],[role="menu"],[role="tree"]') &&
+        !item.matches('[role="menuitem"],[role="treeitem"],.tree-title')) continue;
+    const words = [], walker = panel.ownerDocument.createTreeWalker(item, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const el = walker.currentNode.parentElement;
+      if (!el.closest('script,style,input,select,textarea,[contenteditable="true"]') && availableInsidePanel(el)) words.push(walker.currentNode.textContent);
+    }
+    const label = words.join(' ').replace(/\s+/g,' ').trim();
+    if (label && label.length <= 80) items.add(label);
+    if (items.size >= 12) break;
+  }
+  return {expanded, menuItems:[...items]};
+}
 
 // Fixed browser reader shared by the observation and later target checks.
 export function describePageTarget(node) {
