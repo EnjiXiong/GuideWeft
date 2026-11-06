@@ -35,6 +35,7 @@ export function createChromeCarrier(ctx,root,controller,{NativeToolExecutor,McpC
  let reconnectUrl='';
  const attached=process.env.SAGE_BROWSER_ATTACHED==='1';
  const initialUrl=process.env.SAGE_BROWSER_START_URL||'https://www.bing.com/';
+ let cue=null;
  let beforeActionPages=new Set(),taskSnapshot=null,reviewSnapshot=null;
  async function ensure() {
   if(closing)throw new Error('工作浏览器正在关闭。');
@@ -58,13 +59,13 @@ export function createChromeCarrier(ctx,root,controller,{NativeToolExecutor,McpC
   }).finally(()=>{opening=undefined;});
   return opening;
  }
- async function dispatch(name,args,signal) {
-  try{await ensure();}catch(e){
+ async function dispatch(name,args,signal,release=false) {
+  try{if(!release)await ensure();}catch(e){
    if(signal?.aborted||abort?.signal.aborted)throw e;
    status={...status,connected:false,error:'无法连接 Chrome。请确认浏览器已打开；若有远程调试提示，请允许后重新指导。'};
    throw e instanceof InputError?e:new InputError(status.error,'BROWSER_UNAVAILABLE',503);
   }
-  const combined=signal?AbortSignal.any([signal,abort.signal]):abort.signal;
+  const combined=release?AbortSignal.timeout(3000):signal?AbortSignal.any([signal,abort.signal]):abort.signal;
   combined.throwIfAborted();
   if(!ALLOWED.has(name))throw new Error('Unsupported SAGE browser operation.');
   const id=randomUUID();permits.add(id);
@@ -87,6 +88,27 @@ export function createChromeCarrier(ctx,root,controller,{NativeToolExecutor,McpC
  }
  function call(name,args={},signal) {
   const work=queue.then(()=>dispatch(name,args,signal));queue=work.catch(()=>{});return work;
+ }
+ function removeCue(record,release=false) {
+  const args={pageId:record.pageId,function:taskTargetScript({clear:true,owner:record.owner}),waitForStableDom:false};
+  return release?dispatch('evaluate_script',args,undefined,true):call('evaluate_script',args);
+ }
+ async function showCue(pageId,kind,script,signal) {
+  const previous=cue,record={pageId,kind,owner:randomUUID()};
+  cue=record;
+  if(previous&&previous.pageId!==pageId)await removeCue(previous).catch(()=>{});
+  if(cue!==record||closing)throw new InputError('定位请求已取消。');
+  try{
+   const result=evaluation(await call('evaluate_script',{pageId,function:script(record.owner),waitForStableDom:false},signal));
+   if(result.error&&cue===record)cue=previous?.pageId===pageId?previous:null;
+   return result;
+  }catch(error){
+   if(cue===record) {
+    await removeCue(record).catch(()=>{});
+    if(cue===record)cue=previous?.pageId===pageId?previous:null;
+   }
+   throw error;
+  }
  }
  async function selected(signal,followFocus=false) {
   const all=pagesIn(await call('list_pages',{},signal));
@@ -226,7 +248,7 @@ export function createChromeCarrier(ctx,root,controller,{NativeToolExecutor,McpC
    const snap=reviewSnapshot,id=await selected(signal);
    if(!snap||snap.id!==id)throw new InputError('检查结果已过期。','STALE_REVIEW',409);
    if(scroll)await call('select_page',{pageId:id,bringToFront:true},signal);
-   const result=evaluation(await call('evaluate_script',{pageId:id,function:reviewCueScript({url:snap.meta.url,epoch:snap.meta.epoch,scopeTarget:snap.scopeTarget,item,scroll}),waitForStableDom:false},signal));
+   const result=await showCue(id,'review',owner=>reviewCueScript({url:snap.meta.url,epoch:snap.meta.epoch,scopeTarget:snap.scopeTarget,item,scroll,owner}),signal);
    if(result.error)throw new InputError('该项已变化，请重新检查。','STALE_REVIEW',409);
    return result;
   },
@@ -252,9 +274,11 @@ export function createChromeCarrier(ctx,root,controller,{NativeToolExecutor,McpC
    const frame=frameIdentity(meta,id);
    return meta.focused&&meta.visible&&frame.frameKey===target.frameKey&&frame.layoutKey===target.layoutKey?frame:null;
   },
-  async clearTaskCue(){
-   if(!handle||(!taskSnapshot&&!reviewSnapshot))return;
-   await call('evaluate_script',{pageId:reviewSnapshot?.id||taskSnapshot.id,function:taskTargetScript({clear:true}),waitForStableDom:false});
+  async clearTaskCue(kind){
+   const record=cue;
+   if(!record||(kind&&record.kind!==kind))return;
+   if(handle)await removeCue(record);
+   if(cue===record)cue=null;
   },
   async taskTarget(value,options={},signal){
    if(busy||paused||controller.state().paused)throw new InputError('页面当前不可定位。');
@@ -263,8 +287,10 @@ export function createChromeCarrier(ctx,root,controller,{NativeToolExecutor,McpC
     throw new InputError('页面依据已过期，请刷新当前步骤。','STALE_TARGET',409);
    const id=await selected(signal);if(id!==snapshot.id)throw new InputError('任务标签页已变化。');
    const target=snapshot.meta.evidence[Number(index[1])];
-   const result=evaluation(await call('evaluate_script',{pageId:id,function:taskTargetScript({
-    url:snapshot.meta.url,epoch:snapshot.meta.epoch,target,...options}),waitForStableDom:false},signal));
+   const script=owner=>taskTargetScript({url:snapshot.meta.url,epoch:snapshot.meta.epoch,target,...options,owner});
+   const result=options.inspect
+    ?evaluation(await call('evaluate_script',{pageId:id,function:script(),waitForStableDom:false},signal))
+    :await showCue(id,'task',script,signal);
    if(result.error)throw new InputError('目标已变化、不唯一或不在当前视口，请刷新步骤或手动定位。','STALE_TARGET',409);
    return result;
   },
@@ -301,6 +327,8 @@ export function createChromeCarrier(ctx,root,controller,{NativeToolExecutor,McpC
    paused=true;abort?.abort();
    closing=(async()=>{
     await opening?.catch(()=>{});await pollDone;await queue;
+    if(handle&&cue)await removeCue(cue,true).catch(()=>{});
+    cue=null;
     const owned=handle;handle=undefined;pageId=undefined;ownedPages.clear();reconnectUrl='';taskSnapshot=null;reviewSnapshot=null;
     await mcpScope?.dispose();mcpScope=undefined;
     if(owned)await owned.dispose();

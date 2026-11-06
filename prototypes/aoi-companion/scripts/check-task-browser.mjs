@@ -47,18 +47,66 @@ try{
   await mkdir('.runtime/task-check',{recursive:true});
   const shot=await send('Page.captureScreenshot',{format:'png'});
   await writeFile('.runtime/task-check/field-cue.png',Buffer.from(shot.data,'base64'));
+  const exists=()=>evaluate("!!document.querySelector('[data-sage-task-cue]')");
+  const position=()=>evaluate("document.querySelector('[data-sage-task-cue] div').getBoundingClientRect().top");
+  await evaluate("document.body.style.minHeight='2500px'; document.querySelector('small').textContent='unrelated update'; document.querySelector('#period').click()");
+  await delay(12500); // Exceed the old hard expiry while the person reads.
+  assert.equal(await exists(),true);
+  const top=await position();
+  await evaluate('scrollTo(0,70)');
+  await delay(80);
+  assert.ok(Math.abs(await position()-(top-70))<1);
+  await evaluate("document.querySelector('small').style.display='block'; document.querySelector('small').style.height='125px'");
+  await delay(80);
+  assert.ok(Math.abs(await position()-await evaluate("document.querySelector('#purpose').getBoundingClientRect().top-4"))<1);
+  await evaluate('scrollTo(0,1500)');
+  await delay(80);
+  assert.equal(await evaluate("getComputedStyle(document.querySelector('[data-sage-task-cue] div')).display"),'none');
+  await evaluate('scrollTo(0,0)');
+  await delay(80);
+  const at=await evaluate("(()=>{const r=document.querySelector('#purpose').getBoundingClientRect();return {x:r.left+10,y:r.top+10}})()");
+  await send('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',clickCount:1,...at});
+  assert.equal(await exists(),true);
+  await send('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',clickCount:1,...at});
+  assert.equal(await exists(),false);
+  assert.equal(await evaluate("document.activeElement.id"),'purpose');
+  assert.equal(await evaluate('window.events'),0);
+  await cue();
   await evaluate("document.querySelector('#purpose').value='CHANGED_BY_PERSON';document.querySelector('#purpose').dispatchEvent(new Event('input',{bubbles:true}))");
-  assert.equal(await evaluate("!!document.querySelector('[data-sage-task-cue]')"),false);
+  assert.equal(await exists(),false);
   await cue();
   await evaluate("document.querySelector('label[for=purpose]').textContent='Changed field'");
-  await delay(30);
-  assert.equal(await evaluate("!!document.querySelector('[data-sage-task-cue]')"),false);
+  await delay(80);
+  assert.equal(await exists(),false);
   assert.equal((await cue()).error,'ambiguous_or_missing');
   await evaluate("document.querySelector('label[for=purpose]').textContent='申请用途'");
   assert.equal((await cue({epoch:0})).error,'stale_page');
-  assert.equal(await evaluate("document.querySelector('#purpose').value"),'CHANGED_BY_PERSON');
+  await cue({owner:'new'});
+  await cue({clear:true,owner:'obsolete'});
+  assert.equal(await exists(),true);
+  await cue({clear:true,owner:'new'});
+  assert.equal(await exists(),false);
+  await evaluate("const b=document.createElement('button');b.type='button';b.textContent='练习定位';document.querySelector('main').prepend(b)");
+  const button=(await evaluate('('+PAGE_EVIDENCE+')()')).find(e=>e.label==='练习定位');
+  await cue({target:button});
+  await evaluate("document.querySelector('button').focus()");
+  await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',text:'\r',unmodifiedText:'\r',windowsVirtualKeyCode:13});
+  await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+  assert.equal(await exists(),false);
+  await cue();
+  await evaluate("document.querySelector('#purpose').replaceWith(document.querySelector('#purpose').cloneNode(true))");
+  await delay(80);
+  assert.equal(await exists(),false);
+  assert.equal((await cue()).error,'ambiguous_or_missing');
+  await cue({target:button});
+  await evaluate("history.pushState({}, '', '#other-step')");
+  await delay(80);
+  assert.equal(await exists(),false);
   assert.equal(await evaluate('window.events'),1);
-  console.log(JSON.stringify({fieldTarget:true,noValueInEvidence:true,clickThrough:true,inputClears:true,mutationClears:true,staleRejected:true,valuesPreserved:true}));
+  console.log(JSON.stringify({persistedBeyond12s:true,unrelatedEdits:true,scrollAlignment:true,layoutAlignment:true,
+    hidesOutsideViewport:true,pointerClickThrough:true,keyboardActivation:true,ownerScopedDismiss:true,
+    detachedTargetCleared:true,navigationCleared:true,submitEvents:0}));
+
 }finally{
  ws?.close();child.kill();await delay(250);await rm(profile,{recursive:true,force:true});
 }

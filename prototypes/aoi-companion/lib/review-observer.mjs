@@ -86,13 +86,13 @@ export function reviewSnapshotScript(scopeTarget=null) {
   return `() => {const frame=(${GAZE_FRAME})();const data=(${inspectForm})(${JSON.stringify(scopeTarget)});return {...frame,...data};}`;
 }
 
-export function reviewCueScript({url,epoch,scopeTarget,item,scroll=false}) {
+export function reviewCueScript({url,epoch,scopeTarget,item,scroll=false,owner}) {
   return `() => {
     if(location.href!==${JSON.stringify(url)}||performance.timeOrigin!==${JSON.stringify(epoch)})return {error:'stale_page'};
     const data=(${inspectForm})(${JSON.stringify(scopeTarget)});
     const item=data.items.find(x=>x.id===${JSON.stringify(item.id)});
     if(!item||item.signature!==${JSON.stringify(item.signature)})return {error:'resolved_or_changed'};
-    return (${taskTargetScript({url,epoch,target:item.target,scroll})})();
+    return (${taskTargetScript({url,epoch,target:item.target,scroll,owner})})();
   }`;
 }
 

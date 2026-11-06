@@ -7,6 +7,7 @@ from speech_audio import Recorder, merge_transcript, transcript_notice
 from hud_state import presentation, clamp_position
 from hold_to_talk import HoldToTalk
 from task_shortcuts import ShortcutLatch
+from task_pack import load_task_pack
 from urllib.parse import urlsplit
 import json
 import os
@@ -33,7 +34,7 @@ RUNTIME.mkdir(exist_ok=True)
 
 
 def api(path, body=None):
-    data = None if body is None else json.dumps(body).encode()
+    data = None if body is None else json.dumps(body, ensure_ascii=False).encode('utf-8')
     request = urllib.request.Request(ORIGIN + '/api/' + path, data=data,
         headers={'X-Sage-Token': TOKEN, 'Content-Type': 'application/json'})
     try:
@@ -749,9 +750,11 @@ class Companion(Gtk.Window):
         except ValueError:
             domain = ''
         page = browser.get('pageTitle') or browser.get('title') or domain
-        self.page_label.set_text(page)
-        self.page_label.set_tooltip_text(domain)
-        self.page_label.set_visible(bool(page) and bool(task.get('active') or state.get('reply') or self.show_execution))
+        connection = ('网页已连接' + (' · ' + page if page else '')) if browser.get('connected') else '网页未连接'
+        loaded = '任务已载入' if task.get('active') else '任务未载入'
+        self.page_label.set_text(loaded + ' · ' + connection)
+        self.page_label.set_tooltip_text(browser.get('error') or domain or connection)
+        self.page_label.set_visible(True)
         self.entry.set_placeholder_text('新目标…' if turn_held else '回答…' if question or (self.show_execution and execution.get('phase') == 'needs_user') else '发消息…')
         busy = bool(execution.get('busy') or task.get('busy') or state.get('phase') == 'thinking')
         self.return_button.set_visible(self.show_execution and not execution.get('busy'))
@@ -1330,6 +1333,39 @@ class Companion(Gtk.Window):
         scroll.add(notes)
         box.pack_start(scroll, True, True, 5)
         notes.set_tooltip_text('最多 3000 字，保留章节标题。')
+        pack_summary = self.label(box, '', 'context')
+        pack_summary.set_selectable(True)
+        pack_summary.set_no_show_all(True)
+        import_button = Gtk.Button(label='导入任务包…')
+        box.pack_start(import_button, False, False, 4)
+
+        def choose_pack(*_):
+            picker = Gtk.FileChooserDialog(title='选择任务包 ZIP 或 manifest.json',
+                transient_for=dialog, action=Gtk.FileChooserAction.OPEN)
+            picker.add_buttons('取消', Gtk.ResponseType.CANCEL, '导入', Gtk.ResponseType.OK)
+            allowed = Gtk.FileFilter()
+            allowed.set_name('SAGE 任务包')
+            allowed.add_pattern('*.[zZ][iI][pP]')
+            allowed.add_pattern('manifest.json')
+            picker.add_filter(allowed)
+            selected = picker.get_filename() if picker.run() == Gtk.ResponseType.OK else None
+            picker.destroy()
+            if not selected:
+                return
+            try:
+                pack = load_task_pack(selected)
+            except ValueError as exc:
+                pack_summary.set_text(str(exc))
+                pack_summary.show()
+                return
+            for entry, value in zip(entries, [pack['goal'], pack['url'], pack['guide']['title']]):
+                entry.set_text(value)
+            notes.get_buffer().set_text(pack['guide']['text'])
+            names = '、'.join(Path(n).name for n in pack['materials'])
+            pack_summary.set_text(('材料 · ' + names + '\n' if names else '') + '可以说：“' + pack['speechPrompt'] + '”')
+            pack_summary.show()
+
+        import_button.connect('clicked', choose_pack)
         dialog.show_all()
         response = dialog.run()
         values = [e.get_text().strip() for e in entries]
