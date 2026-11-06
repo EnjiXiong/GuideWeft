@@ -1,5 +1,6 @@
+import {describePageTarget,PAGE_TARGETS} from './page-label.mjs';
 // The carrier supplies a snapshot. The page function accepts no selectors or model code.
-function highlight({url, epoch, target, scroll, inspect, clear, owner}) {
+function highlight({url, epoch, target, scroll, inspect, clear, owner, requireUnique}, describe, selectors) {
   const key = '__sageTaskCueV1';
   if (clear) {
     const cue = window[key];
@@ -8,10 +9,20 @@ function highlight({url, epoch, target, scroll, inspect, clear, owner}) {
   }
   if (location.href !== url || performance.timeOrigin !== epoch) return {error: 'stale_page'};
 
+  function liveDocument(doc) {
+    if (doc === document) return true;
+    const frame = doc.defaultView?.frameElement;
+    return frame?.ownerDocument === document && frame.isConnected && frame.contentDocument === doc && frame.checkVisibility({visibilityProperty:true,opacityProperty:true});
+  }
   function matches(node) {
-    if (!node || !node.isConnected || node.ownerDocument !== document || !node.checkVisibility({visibilityProperty: true, opacityProperty: true})
+    if (!node || !node.isConnected || !liveDocument(node.ownerDocument) || !node.checkVisibility({visibilityProperty: true, opacityProperty: true})
         || node.matches(':disabled,[aria-disabled="true"]') || node.closest('[data-sage-task-cue]')) return false;
     if (target.reviewNode && window.__sageReviewV1?.nodes.get(target.reviewNode) !== node) return false;
+    if (target.ui) {
+      const current = describe(node);
+      return current?.label === target.label && current.kind === target.kind && current.section === target.ui.section &&
+        current.naming === target.ui.naming && current.widget === target.ui.widget && current.readOnly === target.ui.readOnly && current.enabled;
+    }
     const field = node.matches('input,textarea,select');
     const name = field ? node.labels?.[0]?.innerText || node.name || node.getAttribute('aria-label')
       : node.innerText || node.getAttribute('aria-label') || node.closest('[title]')?.title;
@@ -28,7 +39,19 @@ function highlight({url, epoch, target, scroll, inspect, clear, owner}) {
     : Array.from(scope.querySelectorAll('h1,h2,h3,h4,pre,a,label,button,[role="button"],input:not([type="hidden"]),textarea,select'));
   const found = candidates.filter(matches);
   if (found.length !== 1) return {error: 'ambiguous_or_missing'};
-  const node = found[0];
+  const node = found[0], doc = node.ownerDocument, view = doc.defaultView;
+  if (requireUnique) {
+    const documents=[document, ...Array.from(document.querySelectorAll('iframe'), f=>f.contentDocument).filter(d=>d && liveDocument(d))];
+    let count=0;
+    for (const d of documents) {
+      const nodes=d.querySelectorAll(selectors);
+      for (const candidate of nodes) {
+        if (candidate.tagName==='LABEL' && candidate.control) continue;
+        if (matches(candidate) && ++count>1) return {error:'ambiguous_or_missing'};
+      }
+    }
+    if (count!==1) return {error:'ambiguous_or_missing'};
+  }
   if (inspect) return {tag: node.tagName, href: node.tagName === 'A' ? node.href : '', label: target.label,
     download: node.hasAttribute('download'), disabled: !!node.disabled, pageUrl: location.href};
 
@@ -36,7 +59,7 @@ function highlight({url, epoch, target, scroll, inspect, clear, owner}) {
   let clips = [];
   function readClips() {
     clips = [];
-    for (let parent = node.parentElement; parent && parent !== document.documentElement; parent = parent.parentElement) {
+    for (let parent = node.parentElement; parent && parent !== doc.documentElement; parent = parent.parentElement) {
       const style = getComputedStyle(parent);
       if (style.overflowX !== 'visible' || style.overflowY !== 'visible') {
         clips.push({parent, x: style.overflowX !== 'visible', y: style.overflowY !== 'visible'});
@@ -45,8 +68,8 @@ function highlight({url, epoch, target, scroll, inspect, clear, owner}) {
   }
   function bounds() {
     const rect = node.getBoundingClientRect();
-    let left = Math.max(0, rect.left - 4), right = Math.min(innerWidth, rect.right + 4);
-    let top = Math.max(0, rect.top - 4), bottom = Math.min(innerHeight, rect.bottom + 4);
+    let left = Math.max(0, rect.left - 4), right = Math.min(view.innerWidth, rect.right + 4);
+    let top = Math.max(0, rect.top - 4), bottom = Math.min(view.innerHeight, rect.bottom + 4);
     for (const {parent, x, y} of clips) {
       const clip = parent.getBoundingClientRect();
       if (x) {left = Math.max(left, clip.left + parent.clientLeft); right = Math.min(right, clip.left + parent.clientLeft + parent.clientWidth);}
@@ -58,14 +81,14 @@ function highlight({url, epoch, target, scroll, inspect, clear, owner}) {
   const initial = bounds();
   if (!initial) return {error: 'outside_viewport'};
   window[key]?.dispose();
-  const host = document.createElement('div');
+  const host = doc.createElement('div');
   host.dataset.sageTaskCue = '1';
   host.setAttribute('aria-hidden', 'true');
   host.style.cssText = 'position:fixed;pointer-events:none;z-index:2147483646;left:0;top:0;';
-  const box = document.createElement('div');
+  const box = doc.createElement('div');
   box.style.cssText = 'position:fixed;pointer-events:none;border:3px solid #2563eb;border-radius:6px;box-sizing:border-box;box-shadow:0 0 0 3px #ffffffaa;';
   host.append(box);
-  document.documentElement.append(host);
+  doc.documentElement.append(host);
 
   let previous, frame, dirty = false;
   function paint(rect) {
@@ -76,7 +99,7 @@ function highlight({url, epoch, target, scroll, inspect, clear, owner}) {
     if (rect) ['left', 'top', 'width', 'height'].forEach((name, i) => { box.style[name] = rect[i] + 'px'; });
   }
   function follow() {
-    if (url !== location.href || !node.isConnected || !host.isConnected) return dispose();
+    if (url !== location.href || !liveDocument(doc) || !node.isConnected || !host.isConnected) return dispose();
     if (dirty) {
       if (!matches(node)) return dispose();
       readClips();
@@ -95,14 +118,14 @@ function highlight({url, epoch, target, scroll, inspect, clear, owner}) {
   function dispose() {
     observer.disconnect();
     cancelAnimationFrame(frame);
-    for (const name of ['click', 'input', 'change']) removeEventListener(name, activated, true);
+    for (const name of ['click', 'input', 'change']) view.removeEventListener(name, activated, true);
     for (const name of ['pagehide', 'popstate', 'hashchange']) removeEventListener(name, dispose, true);
     if (window[key]?.dispose === dispose) delete window[key];
     host.remove();
   }
   window[key] = {dispose, owner};
-  observer.observe(document.documentElement, {subtree: true, childList: true, characterData: true, attributes: true});
-  for (const name of ['click', 'input', 'change']) addEventListener(name, activated, true);
+  observer.observe(doc.documentElement, {subtree: true, childList: true, characterData: true, attributes: true});
+  for (const name of ['click', 'input', 'change']) view.addEventListener(name, activated, true);
   for (const name of ['pagehide', 'popstate', 'hashchange']) addEventListener(name, dispose, true);
   paint(initial);
   frame = requestAnimationFrame(follow);
@@ -110,5 +133,5 @@ function highlight({url, epoch, target, scroll, inspect, clear, owner}) {
 }
 
 export function taskTargetScript(options) {
-  return `() => (${highlight})(${JSON.stringify(options)})`;
+  return `() => (${highlight})(${JSON.stringify(options)},${describePageTarget},${JSON.stringify(PAGE_TARGETS)})`;
 }

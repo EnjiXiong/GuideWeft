@@ -1,3 +1,4 @@
+import {formGap} from './form-guidance.mjs';
 import {
   InputError, SOURCE_LABELS, attentionKey, attentionReady,
   validateAttention, validateQuestion, validateGoal,
@@ -205,6 +206,11 @@ export function createController({ guide, mode = "harness", now = Date.now, cool
         if(onAbort)abort.signal.removeEventListener("abort",onAbort);
         if (ticket === generation) { active = null; activeAutomatic = false; activeFollowup = false; }
       }
+    },
+    retirePageControl(previous) {
+      if(guidance!==previous || !guidance?.nextStep?.pageControl)return;
+      guidance=formGap(guidance,'changed');
+      reply=guidance.summary;
     },
     close() { clearAttention(); resetDialogue(); intention.reset(); journey.reset(); goal = ""; autoSeen.clear(); },
   };

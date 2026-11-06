@@ -1,0 +1,69 @@
+// A guide can identify the intended operation. Only this page can name its controls.
+export const FORM_GUIDANCE_PROMPT = `For this guide-backed task, resolve each on-page instruction against the current page's p evidence. Interpret the guide in the user's language, including translated labels, renamed or moved features and changed menu hierarchies. Match the operation, role, visible section, surrounding purpose and task goal, not just a similar word. A field in another person's or another transaction's section is a different target. Guide locations, screenshots, old labels, HTML identifiers and prior pages cannot name a current control. Keep documentary requirements and supplied facts as such. A visible option does not establish financial eligibility.
+For a page step, cite the exact targetId in nextStep.sourceIds and add nextStep.uiAction: "open", "fill", "select", "read", or "locate". Use a single enabled p target whose ui metadata supports that action. Use the exact page label in its original language; the explanation is Chinese. An accessible name may be spoken by a screen reader without appearing on screen. For a known field value you may add nextStep.valueText. For select, it must be an exact current option with a basis in the stated task or guide. Otherwise omit it. Do not add undocumented positional instructions or send the user to search for a guide-only term. If only a verified parent menu is visible, guide the user to open that parent and observe its contents before naming a child.
+For preparing materials off-page use uiAction:"prepare", targetId:null, and supported materials. If a control cannot be matched or several interpretations remain, use nextStep:null, status:"insufficient_evidence", and uiGap:"unseen" or "ambiguous". Optionally include guideTerm, a short verbatim term from the supplied guide. Never infer that a feature has been removed from a partial observation. For a question about a rule or an explanation answer it in summary; do not manufacture a page action.`;
+
+const directions = /点击|点开|点选|寻找|查找|去找|打开|进入|定位到|左上|右上|左下|右下|左侧|右侧|\b(?:click|open|find|look for|upper left|upper right)\b/i;
+
+export function formGap(guidance, reason, term = '') {
+  const name = term ? '指南中的「' + term + '」' : '指南这一步';
+  const summary = reason === 'ambiguous'
+    ? '当前页面有多个可能对应' + name + '的控件。请说明要办理的对象或所在分组，我再帮你定位。'
+    : reason === 'changed'
+    ? '刚才的页面控件已经变化。请点「重新指引」，我会按现在显示的页面继续。'
+    : '当前读到的页面还无法确认' + name + '对应哪个控件。打开相关页面或展开菜单后，点「重新指引」再核对。';
+  return {...guidance,status:'insufficient_evidence',summary,nextStep:null,clarification:null,uiGap:reason};
+}
+
+export function groundFormStep(guidance, raw, {selection, guide, knownText, taskTurn}) {
+  const step = guidance.nextStep;
+  const term = typeof raw.guideTerm === 'string' && raw.guideTerm.length <= 60 && guide.some(e=>e.text.includes(raw.guideTerm)) ? raw.guideTerm : '';
+  if (['unseen','ambiguous'].includes(raw.uiGap)) return formGap(guidance,raw.uiGap,term);
+  if (!step || guidance.status === 'clarification_needed') {
+    // Do not let an actionable opening instruction bypass target checks via summary.
+    if (!step && !raw.clarification && directions.test(guidance.summary)) return formGap(guidance,'unseen',term);
+    return guidance;
+  }
+  const action = raw.nextStep?.uiAction;
+  if (action === 'prepare' && !step.targetId && step.materials.length) {
+    const instruction = '先备好' + step.materials.map(m=>'「' + m.label + '」').join('、') + '。';
+    return {...guidance,summary:instruction,nextStep:{...step,instruction}};
+  }
+  const target = selection.page.evidence.find(e=>e.id === step.targetId);
+  if (!target?.ui?.enabled || !step.sourceIds.includes(target.id)) return formGap(guidance,'unseen',term);
+  if (target.ui.ambiguous) return formGap(guidance,'ambiguous',term);
+  const {section,naming,widget,options} = target.ui;
+  const field = target.kind === 'form-field';
+  const choices = ['select-one','select-multiple','checkbox','radio','combobox'].includes(widget);
+  const actions = {
+    open:['link','control'].includes(target.kind) && '点击',
+    fill:field && !target.ui.readOnly && !choices && !['file','password'].includes(widget) && '填写',
+    select:field && !target.ui.readOnly && choices && '选择',
+    read:'查看',locate:'找到',
+  };
+  let verb = Object.hasOwn(actions,action || 'locate') ? actions[action || 'locate'] : null;
+  if (knownText.some(t=>/(?:只|先)(?:需|要|帮我|请)?定位|只指出.{0,8}(?:字段|位置)/.test(t))) verb='找到';
+  if (typeof verb !== 'string') return formGap(guidance,'unseen',term);
+  const where = section ? '在「' + section + '」中，' : '';
+  const name = '「' + target.label + '」';
+  if (verb==='点击' && /submit|提交|送审/i.test(target.label) &&
+      [...knownText,...guide.map(e=>e.text)].some(t=>/(?:不要|请勿|禁止|不得|勿|do not|never|stop before|without)[^。！\n]{0,30}(?:submit|提交|送审)|(?:submit|提交|送审)[^。！\n]{0,16}(?:不要点|勿点|禁止)/i.test(t))) {
+    return {...guidance,summary:'请在'+name+'前停下，核对已填内容和材料。',nextStep:null};
+  }
+  const value = typeof raw.nextStep.valueText === 'string' ? raw.nextStep.valueText.trim() : '';
+  const known = value && value.length <= 120 && [...knownText,...guide.filter(e=>step.sourceIds.includes(e.id)).map(e=>e.text)].some(t=>t.includes(value));
+  let instruction;
+  if (naming === 'accessible') {
+    instruction = where + '用「定位」找到框中的' + (field?'字段':'控件') + '（辅助名称为' + name + '），然后' + verb + '该项。';
+  } else if (verb === '填写' && known) {
+    instruction = where + '在' + name + '中填写「' + value + '」。';
+  } else if (verb === '选择' && options.length) {
+    instruction = where + (known && options.includes(value) ? '在' + name + '中选择「' + value + '」。' : '打开' + name + '，查看当前可选项。');
+  } else {
+    instruction = where + verb + name + '。';
+  }
+  // Preserve a separate explanatory answer when it adds no competing directions.
+  const keepAnswer=(taskTurn==='follow_up'||guidance.status==='insufficient_evidence') && !directions.test(guidance.summary);
+  return {...guidance,summary:keepAnswer?guidance.summary:instruction,nextStep:{...step,instruction,
+    pageControl:{label:target.label,section,widget,naming}}};
+}

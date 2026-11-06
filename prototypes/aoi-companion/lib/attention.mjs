@@ -51,7 +51,12 @@ export function validateAttention(value, now = Date.now()) {
       outline: (outline || []).map(label => text(label, "可见页面标签", 120)),
       evidence: Array.isArray(value.page?.evidence) ? value.page.evidence.slice(0,24).map((e,index) => {
         let url=''; try {const u=new URL(e.url); if(['http:','https:'].includes(u.protocol)&&!u.username&&!u.password){u.search='';url=u.href.slice(0,800);}} catch {}
-        return {id:'p'+index,label:text(e.label,'依据标题',160,true),text:text(e.text||'','依据内容',700),kind:text(e.kind||'page','依据类型',30),url,anchor:text(e.anchor||'','定位标记',200)};
+        const ui=e.ui && typeof e.ui==='object' ? {
+          naming:e.ui.naming==='visible'?'visible':'accessible', section:text(e.ui.section||'','页面分组',160),
+          widget:text(e.ui.widget||'','控件类型',60), enabled:e.ui.enabled===true, readOnly:e.ui.readOnly===true, ambiguous:e.ui.ambiguous===true,
+          options:Array.isArray(e.ui.options)?e.ui.options.slice(0,32).map(v=>text(v,'页面选项',120)):[],
+        } : null;
+        return {id:'p'+index,...(ui?{ui}:{}),label:text(e.label,'依据标题',160,true),text:text(e.text||'','依据内容',700),kind:text(e.kind||'page','依据类型',30),url,anchor:text(e.anchor||'','定位标记',200)};
       }) : [],
       // Deliberately omit URLs, query strings, screenshots and arbitrary fields.
     },

@@ -10,6 +10,10 @@ import {chromeAttachArgs,matchingPage} from './chrome-attachment.mjs';
 
 const PREFIX='mcp__chrome-devtools-mcp__';
 const ALLOWED=new Set(['new_page','list_pages','select_page','navigate_page','take_snapshot','evaluate_script','click','fill','press_key']);
+function matchesPageControl(target,control) {
+ return target?.ui?.enabled && !target.ui.ambiguous && target.label===control.label &&
+   ['section','widget','naming'].every(key=>target.ui[key]===control[key]);
+}
 export function evaluation(text) {
  const body=text.match(/```json\s*\n([\s\S]*?)\n```/)?.[1];
  if(!body)throw new Error('Chrome 未返回可验证的页面状态。');
@@ -226,11 +230,21 @@ export function createChromeCarrier(ctx,root,controller,{NativeToolExecutor,McpC
    if(!meta.text)throw new InputError('当前页没有可读取的文字。');
    controller.attention(attention(meta,'manual'));return controller.state();
   },
-  async taskPage(){
+  async taskPage(step){
    if(!handle)throw new InputError('请先打开任务页面。');
    const id=await selected();
-   const meta=evaluation(await call('evaluate_script',{pageId:id,function:PAGE_STATE,waitForStableDom:false}));
-   return {key:JSON.stringify([id,meta.url,meta.epoch]),pageTitle:meta.title};
+   let script=PAGE_STATE;
+   if(step?.pageControl) {
+    const snap=taskSnapshot;
+    const target=snap?.id===id && snap.attention.page.id===step.pageId && /^p\d+$/.test(step.targetId)
+      ?snap.meta.evidence[Number(step.targetId.slice(1))]:null;
+    const check=matchesPageControl(target,step.pageControl)
+      ?taskTargetScript({url:snap.meta.url,epoch:snap.meta.epoch,target,inspect:true,requireUnique:true}):null;
+    script=`()=>({...(${PAGE_STATE})(),targetCurrent:${check?`!(${check})().error`:'false'}})`;
+   }
+   const meta=evaluation(await call('evaluate_script',{pageId:id,function:script,waitForStableDom:false}));
+   return {key:JSON.stringify([id,meta.url,meta.epoch]),pageTitle:meta.title,targetCurrent:meta.targetCurrent};
+
   },
   async reviewPage(value={}){
    if(!handle||busy||paused||controller.state().paused)throw new InputError('任务页面当前无法检查。');
@@ -285,9 +299,10 @@ export function createChromeCarrier(ctx,root,controller,{NativeToolExecutor,McpC
    const snapshot=taskSnapshot,index=/^p(\d+)$/.exec(value.targetId||'');
    if(!snapshot||snapshot.attention.page.id!==value.pageId||!index||!snapshot.meta.evidence[Number(index[1])])
     throw new InputError('页面依据已过期，请刷新当前步骤。','STALE_TARGET',409);
-   const id=await selected(signal);if(id!==snapshot.id)throw new InputError('任务标签页已变化。');
+   const id=await selected(signal);if(id!==snapshot.id)throw new InputError('任务标签页已变化。','STALE_TARGET',409);
    const target=snapshot.meta.evidence[Number(index[1])];
-   const script=owner=>taskTargetScript({url:snapshot.meta.url,epoch:snapshot.meta.epoch,target,...options,owner});
+   if(value.pageControl && !matchesPageControl(target,value.pageControl))throw new InputError('页面上的控件已经变化。','STALE_TARGET',409);
+   const script=owner=>taskTargetScript({url:snapshot.meta.url,epoch:snapshot.meta.epoch,target,...options,requireUnique:!!value.pageControl,owner});
    const result=options.inspect
     ?evaluation(await call('evaluate_script',{pageId:id,function:script(),waitForStableDom:false},signal))
     :await showCue(id,'task',script,signal);

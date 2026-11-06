@@ -1,3 +1,5 @@
+**0.19.0** 按当前页面的原文和分组指出控件。指南的语言、位置或名称与网页不同时，SAGE 会重新定位或说明还缺少哪项页面依据。[台式机复测](verification/FORM_GUIDANCE.md)
+
 **0.18.0** 支持从 Ubuntu 桌面启动 SAGE，在“开始任务”中导入任务包。网页定位框会跟随目标，点击后收起。[使用与验证](verification/DESKTOP_ONBOARDING.md)
 
 > **2026-11-05 / 0.17.1：** 修复 Chrome 重启后的连接恢复、已打开页面绑定，以及未命名输入框导致的整页读取失败。PBMS 的脚本菜单可被识别和定位；脚本不会作为链接执行。[验证与边界](verification/REAL_PORTALS.md)。

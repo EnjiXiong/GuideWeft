@@ -17,6 +17,7 @@ import { NativeToolExecutor } from "@deepseek-ai/dsh-tool-executor-native";
 import { createChromeCarrier } from "./lib/chrome-carrier.mjs";
 import { createLinuxExecutor } from "./lib/linux-executor.mjs";
 import {STRUCTURED_GUIDANCE_PROMPT, validateGuidance} from "./lib/guidance.mjs";
+import {FORM_GUIDANCE_PROMPT,formGap} from './lib/form-guidance.mjs';
 import {requestValidatedGuidance} from './lib/guidance-repair.mjs';
 import {createTaskFlow} from './lib/task-flow.mjs';
 import {taskIntentModel} from './lib/task-intent-model.mjs';
@@ -34,6 +35,8 @@ export async function apply(ctx) {
     async guide(attention, question, signal, context) {
       const taskContext=taskFlow?.context()||{evidence:[],taskProgress:null};
       context={...context,extraEvidence:taskContext.evidence,taskProgress:taskContext.taskProgress};
+      const formContext = taskContext.evidence.length && context.view === 'live'
+        ? {knownText:[context.goal || '', question || '', ...(context.userState?.facts || []).map(f=>f.text)]} : null;
       const prior = await readFile(join(root, "prompts", "guidance.txt"), "utf8").catch(error => {
         if (error.code === "ENOENT") return SYSTEM_PROMPT;
         throw error;
@@ -48,14 +51,14 @@ export async function apply(ctx) {
       // Only the selected region for this guidance call enters the session, never raw pointer samples.
       const session = ctx.sessions.create(`sage-aoi-${randomUUID()}`, { meta: { cwd: root } });
       session.append("system/message", {
-        message: message("system", [{ type: "text", text: prior + "\n" + STRUCTURED_GUIDANCE_PROMPT }], { kind: "system-prompt" }),
+        message: message("system", [{ type: "text", text: prior + "\n" + STRUCTURED_GUIDANCE_PROMPT + (formContext ? "\n" + FORM_GUIDANCE_PROMPT : "") }], { kind: "system-prompt" }),
       }, { surfaceOp: "append" });
       session.append("user/message",
         message("user", [{ type: "text", text: buildInput(attention, question, context) }], { kind: "user" }),
         { surfaceOp: "append" });
       session.append("request/header", { header: { config: call.config }, reason: "initial" });
       await ctx.sessions.flush(session);
-      const {result,guidance}=await requestValidatedGuidance({
+      let {result,guidance}=await requestValidatedGuidance({
         signal,
         async request(attempt){
           modelMetrics.begin(attempt?'repair':'guidance');
@@ -72,7 +75,7 @@ export async function apply(ctx) {
             throw new InputError("DeepSeek 未完成请求，请检查模型设置。","MODEL_ERROR",502);
           return result;
         },
-        validate:text=>validateGuidance(text,{selection:attention,decision:context.decision,extraEvidence:taskContext.evidence,taskTurn:taskContext.taskProgress?.userTurn}),
+        validate:text=>validateGuidance(text,{selection:attention,decision:context.decision,extraEvidence:taskContext.evidence,taskTurn:taskContext.taskProgress?.userTurn,formContext}),
         async repair(error){
           const repair={task:"Repair only the JSON schema of the previous response using the same supplied evidence. Return the complete corrected JSON, not prose. Do not add actions or invent sources.",
             validationCode:error.code,allowedEvidenceIds:["region",...(attention.page.evidence||[]).map(e=>e.id),...taskContext.evidence.map(e=>e.id)],
@@ -82,6 +85,16 @@ export async function apply(ctx) {
           await ctx.sessions.flush(session);
         },
       });
+      if (guidance.nextStep?.pageControl) {
+        const step=guidance.nextStep;
+        try {
+          await browser.taskTarget({pageId:guidance.pageId,targetId:step.targetId,pageControl:step.pageControl},{inspect:true},signal);
+        } catch (error) {
+          signal.throwIfAborted();
+          if (!(error instanceof InputError) || error.code !== 'STALE_TARGET') throw error;
+          guidance=formGap(guidance,'changed');
+        }
+      }
       return {text:guidance.summary,guidance,model:route.model,usage:result.usage};
 
     },

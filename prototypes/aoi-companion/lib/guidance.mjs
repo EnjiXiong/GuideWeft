@@ -1,3 +1,4 @@
+import {groundFormStep} from './form-guidance.mjs';
 import {InputError} from './attention.mjs';
 export function evidenceFor(selection,extraEvidence=[]){
  return [{id:'region',label:selection.region.label,text:selection.region.excerpt||'',kind:'current-region',regionId:selection.region.id},...(selection.page.evidence||[]),...extraEvidence];
@@ -15,7 +16,7 @@ When taskProgress.userTurn is answer_only, answer the explanation/hypothetical/q
 When taskProgress.userTurn is follow_up, the user's task goal has not changed. Answer conceptual, quoted or hypothetical questions without turning the hypothetical alternative into the actual next task step; nextStep may be null for such answers. A reported 'done' is an unverified statement, not observed completion. When the goal changes, apply only documentary requirements relevant to the new outcome; a requirement for creating a new application is not a requirement for viewing an existing record. A valid citation ID alone does not establish applicability.
 Every sourceIds array must contain at most 4 existing evidence IDs, supporting only the current instruction; do not list every guide section.\nA status of ready needs at least one supporting source ID. An unclear query needs only the smallest missing detail that changes the correct next step. If the page and goal already disambiguate it, proceed without ritual clarification.`;
 const bounded=(value,limit)=>typeof value==='string'&&value.trim()&&value.length<=limit?value.trim():null;
-export function validateGuidance(raw,{selection,decision,extraEvidence=[],taskTurn=null}){
+export function validateGuidance(raw,{selection,decision,extraEvidence=[],taskTurn=null,formContext=null}){
  let value;try{value=typeof raw==='string'?JSON.parse(raw.trim()):raw;}catch{throw new InputError('回复格式未通过检查，请重试。','GUIDANCE_SCHEMA',502);}
  const invalid=(part='EVIDENCE')=>{throw new InputError('回复依据或结构未通过检查，请重新查看页面。','GUIDANCE_'+part,502);};
  if(!value||!['ready','clarification_needed','insufficient_evidence'].includes(value.status))invalid('STATUS');
@@ -62,7 +63,8 @@ export function validateGuidance(raw,{selection,decision,extraEvidence=[],taskTu
   nextStep=null; // Answer-only policy never grants a task target, even if the model adds one.
  }
  const allIds=[...new Set([...sourceIds,...(nextStep?.sourceIds||[]),...(nextStep?.materials||[]).flatMap(m=>m.sourceIds),...(nextStep?.targetId?[nextStep.targetId]:[]),...(clarification?.options||[]).flatMap(o=>o.sourceIds)])];
- return {status:value.status,summary:value.summary.trim(),mode:value.mode,sourceIds,nextStep,clarification,missing:value.missing.map(({field,blocking,handling})=>({field,blocking,handling})),
+ const guidance={status:value.status,summary:value.summary.trim(),mode:value.mode,sourceIds,nextStep,clarification,missing:value.missing.map(({field,blocking,handling})=>({field,blocking,handling})),
   references:allIds.map(id=>{const e=byId.get(id);return {id,label:e.label,url:e.url||'',anchor:e.anchor||'',kind:e.kind||'page',excerpt:(e.text||'').slice(0,280)};}),
   pageId:selection.page.id,regionId:selection.region.id,userStateRevision:decision.revision};
+ return formContext&&taskTurn!=='answer_only' ? groundFormStep(guidance,value,{selection,guide:extraEvidence,knownText:formContext.knownText,taskTurn}) : guidance;
 }

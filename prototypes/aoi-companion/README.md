@@ -1,3 +1,5 @@
+**0.19.0** uses the current form’s labels and sections for guide-backed instructions. [Desktop verification](verification/FORM_GUIDANCE.md)
+
 **0.18.0** adds Ubuntu setup, portable task import and target cues that stay aligned until activation or dismissal. [Usage and desktop verification](verification/DESKTOP_ONBOARDING.md)
 
 > **5 November 2026 / 0.17.1:** Repairs live Chrome attachment, existing-page binding and observation crashes on unnamed inputs. PBMS script-backed menu labels are readable and locatable without executing them. [Verification and limits](verification/REAL_PORTALS.md).

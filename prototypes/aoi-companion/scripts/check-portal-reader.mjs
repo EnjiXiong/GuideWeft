@@ -43,7 +43,25 @@ try{
  assert.equal((await evaluate('('+taskTargetScript({...meta,target:duplicate})+')()')).error,'ambiguous_or_missing');
  const refreshed=await evaluate('('+PAGE_EVIDENCE+')()');
  assert.notEqual(refreshed.find(e=>e.label==='SIS').nodeId,duplicate.nodeId);
- console.log(JSON.stringify({unnamedControlsDoNotCrash:true,ordinaryFieldReadable:true,enteredValuesExcluded:true,scriptMenusReadableAndLocatable:true,scriptLinksNotOpened:true,hiddenFrameExcluded:true,duplicateLabelLocated:true,detachedTargetRejected:true}));
+ // Document language, version and geometry all differ from the current form.
+ await evaluate(`document.body.innerHTML='<nav><button>Payment records</button></nav><main><fieldset><legend>收款人</legend><label>所属机构<input name="payee_org"></label></fieldset><fieldset><legend>出差人</legend><span id="current">所属机构</span><input aria-labelledby="current" name="employee_org"></fieldset><button aria-label="Help"></button><input name="technical_only"><button style="visibility:hidden">Old history</button><section><h2>Shipping</h2><button>Change</button><button>Change</button></section><iframe srcdoc="<label>Email<input></label>"></iframe></main>'`);
+ for(let i=0;i<40&&!await evaluate("!!document.querySelector('iframe').contentDocument.querySelector('input')");i++)await new Promise(r=>setTimeout(r,50));
+ const controls=await evaluate('('+PAGE_EVIDENCE+')()');
+ const target=controls.find(e=>e.label==='所属机构'&&e.ui.section==='出差人');
+ assert.ok(target && !target.ui.ambiguous);
+ assert.equal(controls.filter(e=>e.label==='所属机构').length,2);
+ assert.equal(controls.find(e=>e.label==='Help').ui.naming,'accessible');
+ assert.ok(controls.some(e=>e.label==='Payment records'));
+ assert.ok(!controls.some(e=>['Old history','technical_only','employee_org'].includes(e.label)));
+ const verify=entry=>evaluate('('+taskTargetScript({...meta,target:entry,inspect:true,requireUnique:true})+')()');
+ assert.equal((await verify(target)).label,'所属机构');
+ assert.equal((await verify(controls.find(e=>e.label==='Change'))).error,'ambiguous_or_missing');
+ const embedded=controls.find(e=>e.label==='Email');
+ assert.equal((await evaluate('('+taskTargetScript({...meta,target:embedded,scroll:true,requireUnique:true})+')()')).shown,true);
+ assert.equal(await evaluate("!!document.querySelector('iframe').contentDocument.querySelector('[data-sage-task-cue]')"),true);
+ await evaluate("document.getElementById('current').textContent='Employer'");
+ assert.equal((await verify(target)).error,'ambiguous_or_missing');
+ console.log(JSON.stringify({unnamedControlsDoNotCrash:true,ordinaryFieldReadable:true,enteredValuesExcluded:true,scriptMenusReadableAndLocatable:true,scriptLinksNotOpened:true,hiddenFrameExcluded:true,duplicateLabelLocated:true,detachedTargetRejected:true,sectionDisambiguation:true,hiddenAndTechnicalLabelsExcluded:true,accessibleNamesDistinguished:true,embeddedFormLocated:true,inPlaceRelabelRejected:true}));
 }finally{
  for(const p of pending.values())clearTimeout(p.timer);
  ws?.close();child.kill();server.closeAllConnections();await new Promise(r=>server.close(r));await new Promise(r=>setTimeout(r,200));await rm(profile,{recursive:true,force:true});
