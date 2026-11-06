@@ -42,7 +42,7 @@ export function createTaskReview({now=Date.now,cooldownMs=20000,idleMs=1800}={})
     if(snapshot.observedAt!==undefined&&now()-snapshot.observedAt>5000){notice=null;return;}
     if(notice.pageKey!==snapshot.key||notice.scopeId!==snapshot.scopeId){notice=null;return;}
     if(notice.items.some(i=>i.target&&!snapshot.items.some(n=>n.id===i.id&&signature(n)===signature(i))))notice=null;
-    if(notice&&notice.geometry!==snapshot.geometry){notice=null;}
+    // The cue follows the same live control through scroll and layout changes.
   }
   return {
     reset,

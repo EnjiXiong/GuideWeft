@@ -1,20 +1,20 @@
 {
   "name": "@sage-web/aoi-companion",
-  "version": "0.17.1",
+  "version": "0.18.0",
   "private": true,
   "type": "module",
   "description": "A compact task HUD with local voice input and evidence-grounded website guidance.",
   "exports": {
-    ".": "./host-runtime-9a0af1690ad5.mjs",
+    ".": "./host-runtime-5bbc935ab81c.mjs",
     "./client": "./client.js",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg",
     "./host": "./host.js",
     "./host/locale/*.json": "./locale/*.json",
     "./host/icon": "./icon.svg",
-    "./host-runtime-9a0af1690ad5": "./host-runtime-9a0af1690ad5.mjs",
-    "./host-runtime-9a0af1690ad5/locale/*.json": "./locale/*.json",
-    "./host-runtime-9a0af1690ad5/icon": "./icon.svg"
+    "./host-runtime-5bbc935ab81c": "./host-runtime-5bbc935ab81c.mjs",
+    "./host-runtime-5bbc935ab81c/locale/*.json": "./locale/*.json",
+    "./host-runtime-5bbc935ab81c/icon": "./icon.svg"
   },
   "files": [
     "index.js",
@@ -70,7 +70,8 @@
     "verification/ATTENTION_REGION_LIVE.md",
     "verification/KEYBOARD.md",
     "verification/REAL_PORTALS.md",
-    "host-runtime-9a0af1690ad5.mjs"
+    "verification/DESKTOP_ONBOARDING.md",
+    "host-runtime-5bbc935ab81c.mjs"
   ],
   "scripts": {
     "test": "node --test test/*.test.mjs",
@@ -95,9 +96,9 @@
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-tool-executor-native": "^0.2.1-rc.3",
     "@deepseek-ai/dsh-mcp-client": "^0.2.1-rc.3",
-    "@deepseek-ai/dsh-scope": "^0.2.1-rc.3"
+    "@deepseek-ai/dsh-scope": "^0.2.1-rc.3",
+    "@deepseek-ai/dsh-tool-executor-native": "^0.2.1-rc.3"
   },
   "engines": {
     "node": ">=24",

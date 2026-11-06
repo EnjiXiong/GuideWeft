@@ -1,3 +1,5 @@
+**0.18.0** 支持从 Ubuntu 桌面启动 SAGE，在“开始任务”中导入任务包。网页定位框会跟随目标，点击后收起。[使用与验证](verification/DESKTOP_ONBOARDING.md)
+
 > **2026-11-05 / 0.17.1：** 修复 Chrome 重启后的连接恢复、已打开页面绑定，以及未命名输入框导致的整页读取失败。PBMS 的脚本菜单可被识别和定位；脚本不会作为链接执行。[验证与边界](verification/REAL_PORTALS.md)。
 
 > **2026-11-04 / 0.17.0：** 点击 SAGE 标题或用 Tab 将焦点移到标题后，Enter 确认完成并继续，R 重新指引。文字输入、按钮、菜单和对话框保留原有键盘行为；网页中不拦截按键。「更多」优先显示三项常用操作，其余收进「设置与工具」。[设计](../../docs/decisions/2026-11-04-keyboard-flow.md) · [验证](verification/KEYBOARD.md) · [发布记录](../../docs/releases/0.17.0.md)。

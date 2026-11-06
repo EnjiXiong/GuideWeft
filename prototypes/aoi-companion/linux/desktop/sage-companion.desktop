@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=SAGE
+Comment=Start a guided task in Chrome
+Exec=/opt/sage-companion/launcher.py
+Icon=sage-companion
+Categories=Utility;Accessibility;
+Terminal=false
+Actions=Setup;
+
+[Desktop Action Setup]
+Name=Connection and model settings
+Name[zh_CN]=连接与模型设置
+Exec=/opt/sage-companion/launcher.py --setup

@@ -80,8 +80,8 @@ try{
   snap=await read();const offscreen=snap.items.find(i=>i.label==='其他必填项');
   assert.equal((await cue(offscreen)).error,'outside_viewport');assert.equal(await evaluate('scrollY'),0);
   assert.equal((await cue(offscreen,{scroll:true})).shown,true);assert.ok(await evaluate('scrollY')>0);
-  await evaluate("window.scrollTo(0,0)");await delay(30);
-  assert.equal(await evaluate("!!document.querySelector('[data-sage-task-cue]')"),false);
+  await evaluate("window.scrollTo(0,0)");await delay(80);
+  assert.equal(await evaluate("getComputedStyle(document.querySelector('[data-sage-task-cue] div')).display"),'none');
   // Region heatmap overlays use only aggregates; they track scrolling without
   // changing the form, and never invalidate their own layout identity.
   const regions=[...new Map(snap.items.map(i=>[i.attentionRegion.id,i.attentionRegion])).values()];

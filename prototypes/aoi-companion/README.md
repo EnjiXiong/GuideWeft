@@ -1,3 +1,5 @@
+**0.18.0** adds Ubuntu setup, portable task import and target cues that stay aligned until activation or dismissal. [Usage and desktop verification](verification/DESKTOP_ONBOARDING.md)
+
 > **5 November 2026 / 0.17.1:** Repairs live Chrome attachment, existing-page binding and observation crashes on unnamed inputs. PBMS script-backed menu labels are readable and locatable without executing them. [Verification and limits](verification/REAL_PORTALS.md).
 
 > **4 November 2026 / 0.17.0:** Enter confirms the current step and continues; R refreshes guidance inside SAGE outside editing. Click the SAGE title or reach it with Tab. Focused controls keep their normal keys; nothing is captured on the work webpage. More now exposes three common actions and collapses occasional tools. [Design](../../docs/decisions/2026-11-04-keyboard-flow.md) · [Verification](verification/KEYBOARD.md) · [Publication record](../../docs/releases/0.17.0.md).

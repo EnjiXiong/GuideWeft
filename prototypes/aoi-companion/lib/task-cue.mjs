@@ -1,41 +1,114 @@
-// Fixed DOM operations: the model selects evidence, never code or selectors.
-export function taskTargetScript({url,epoch,target,scroll=false,inspect=false,clear=false}) {
-  return `() => {
-    const key='__sageTaskCueV1';
-    const clear=()=>{window[key]?.dispose();delete window[key];};
-    if(${JSON.stringify(clear)}){clear();return {cleared:true};}
-    if(location.href!==${JSON.stringify(url)}||performance.timeOrigin!==${JSON.stringify(epoch)})return {error:'stale_page'};
-    const target=${JSON.stringify(target)};
-    const scope=document.querySelector('main,article,[role="main"]')||document.body;
-    const observed=target.nodeId?window.__sagePageEvidenceV1?.nodes.get(target.nodeId):null;
-    const nodes=target.nodeId?(observed?[observed]:[]):[...scope.querySelectorAll('h1,h2,h3,h4,pre,a,label,button,[role="button"],input:not([type="hidden"]),textarea,select')];
-    const candidates=nodes.filter(e=>{
-      if(!e.isConnected||e.ownerDocument!==document||!e.checkVisibility()||e.closest('[data-sage-task-cue]'))return false;
-      if(target.reviewNode&&window.__sageReviewV1?.nodes.get(target.reviewNode)!==e)return false;
-      const field=e.matches('input,textarea,select');
-      const label=((field?(e.labels?.[0]?.innerText||e.name||e.getAttribute('aria-label')):(e.innerText||e.getAttribute('aria-label')||e.closest('[title]')?.title))||'').trim().slice(0,160);
-      const link=e.tagName==='A'&&/^https?:$/.test(e.protocol)&&e.hasAttribute('href');
-      const kind=field?'form-field':/^H[1-4]$/.test(e.tagName)?'heading':link?'link':e.tagName==='PRE'?'code':'control';
-      return (target.reviewNode?label.slice(0,100):label)===target.label&&kind===target.kind&&(e.id||e.closest('[id]')?.id||'')===(target.anchor||'');
-    });
-    if(candidates.length!==1)return {error:'ambiguous_or_missing'};
-    const e=candidates[0];
-    if(${JSON.stringify(inspect)})return {tag:e.tagName,href:e.tagName==='A'?e.href:'',label:target.label,download:e.hasAttribute('download'),disabled:!!e.disabled,pageUrl:location.href};
-    clear();
-    if(${JSON.stringify(scroll)})e.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
-    const r=e.getBoundingClientRect();
-    if(r.bottom<=0||r.top>=innerHeight||r.right<=0||r.left>=innerWidth)return {error:'outside_viewport'};
-    const host=document.createElement('div');host.dataset.sageTaskCue='1';
-    host.style.cssText='position:fixed;pointer-events:none;z-index:2147483646;left:0;top:0;';
-    const box=document.createElement('div');
-    box.style.cssText='position:fixed;pointer-events:none;border:3px solid #2563eb;border-radius:6px;box-sizing:border-box;box-shadow:0 0 0 3px #ffffffaa;left:'+Math.max(0,r.left-4)+'px;top:'+Math.max(0,r.top-4)+'px;width:'+(Math.min(innerWidth,r.right+4)-Math.max(0,r.left-4))+'px;height:'+(Math.min(innerHeight,r.bottom+4)-Math.max(0,r.top-4))+'px;';
-    box.setAttribute('aria-hidden','true');host.append(box);document.documentElement.append(host);
-    const events=['scroll','resize','pagehide','input','pointerdown','keydown'];let timeout;
-    const dispose=()=>{clearTimeout(timeout);observer.disconnect();for(const name of events)removeEventListener(name,clear,true);host.remove();};
-    const observer=new MutationObserver(clear);
-    observer.observe(document.body,{childList:true,subtree:true,attributes:true,characterData:true});
-    window[key]={dispose};for(const name of events)addEventListener(name,clear,true);
-    timeout=setTimeout(clear,12000);
-    return {shown:true,label:target.label,expiresInMs:12000};
-  }`;
+// The carrier supplies a snapshot. The page function accepts no selectors or model code.
+function highlight({url, epoch, target, scroll, inspect, clear, owner}) {
+  const key = '__sageTaskCueV1';
+  if (clear) {
+    const cue = window[key];
+    if (cue && (!owner || cue.owner === owner)) cue.dispose();
+    return {cleared: true};
+  }
+  if (location.href !== url || performance.timeOrigin !== epoch) return {error: 'stale_page'};
+
+  function matches(node) {
+    if (!node || !node.isConnected || node.ownerDocument !== document || !node.checkVisibility({visibilityProperty: true, opacityProperty: true})
+        || node.matches(':disabled,[aria-disabled="true"]') || node.closest('[data-sage-task-cue]')) return false;
+    if (target.reviewNode && window.__sageReviewV1?.nodes.get(target.reviewNode) !== node) return false;
+    const field = node.matches('input,textarea,select');
+    const name = field ? node.labels?.[0]?.innerText || node.name || node.getAttribute('aria-label')
+      : node.innerText || node.getAttribute('aria-label') || node.closest('[title]')?.title;
+    const label = (name || '').trim().slice(0, target.reviewNode ? 100 : 160);
+    const link = node.tagName === 'A' && /^https?:$/.test(node.protocol) && node.hasAttribute('href');
+    const kind = field ? 'form-field' : /^H[1-4]$/.test(node.tagName) ? 'heading'
+      : link ? 'link' : node.tagName === 'PRE' ? 'code' : 'control';
+    return label === target.label && kind === target.kind && (node.id || node.closest('[id]')?.id || '') === (target.anchor || '');
+  }
+
+  const scope = document.querySelector('main,article,[role="main"]') || document.body;
+  const candidates = target.nodeId ? [window.__sagePageEvidenceV1?.nodes.get(target.nodeId)]
+    : target.reviewNode ? [window.__sageReviewV1?.nodes.get(target.reviewNode)]
+    : Array.from(scope.querySelectorAll('h1,h2,h3,h4,pre,a,label,button,[role="button"],input:not([type="hidden"]),textarea,select'));
+  const found = candidates.filter(matches);
+  if (found.length !== 1) return {error: 'ambiguous_or_missing'};
+  const node = found[0];
+  if (inspect) return {tag: node.tagName, href: node.tagName === 'A' ? node.href : '', label: target.label,
+    download: node.hasAttribute('download'), disabled: !!node.disabled, pageUrl: location.href};
+
+  if (scroll) node.scrollIntoView({block: 'center', inline: 'nearest', behavior: 'instant'});
+  let clips = [];
+  function readClips() {
+    clips = [];
+    for (let parent = node.parentElement; parent && parent !== document.documentElement; parent = parent.parentElement) {
+      const style = getComputedStyle(parent);
+      if (style.overflowX !== 'visible' || style.overflowY !== 'visible') {
+        clips.push({parent, x: style.overflowX !== 'visible', y: style.overflowY !== 'visible'});
+      }
+    }
+  }
+  function bounds() {
+    const rect = node.getBoundingClientRect();
+    let left = Math.max(0, rect.left - 4), right = Math.min(innerWidth, rect.right + 4);
+    let top = Math.max(0, rect.top - 4), bottom = Math.min(innerHeight, rect.bottom + 4);
+    for (const {parent, x, y} of clips) {
+      const clip = parent.getBoundingClientRect();
+      if (x) {left = Math.max(left, clip.left + parent.clientLeft); right = Math.min(right, clip.left + parent.clientLeft + parent.clientWidth);}
+      if (y) {top = Math.max(top, clip.top + parent.clientTop); bottom = Math.min(bottom, clip.top + parent.clientTop + parent.clientHeight);}
+    }
+    return rect.width && rect.height && right > left && bottom > top ? [left, top, right - left, bottom - top] : null;
+  }
+  readClips();
+  const initial = bounds();
+  if (!initial) return {error: 'outside_viewport'};
+  window[key]?.dispose();
+  const host = document.createElement('div');
+  host.dataset.sageTaskCue = '1';
+  host.setAttribute('aria-hidden', 'true');
+  host.style.cssText = 'position:fixed;pointer-events:none;z-index:2147483646;left:0;top:0;';
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;pointer-events:none;border:3px solid #2563eb;border-radius:6px;box-sizing:border-box;box-shadow:0 0 0 3px #ffffffaa;';
+  host.append(box);
+  document.documentElement.append(host);
+
+  let previous, frame, dirty = false;
+  function paint(rect) {
+    const shape = rect?.join(',') || '';
+    if (shape === previous) return;
+    previous = shape;
+    box.style.display = rect ? 'block' : 'none';
+    if (rect) ['left', 'top', 'width', 'height'].forEach((name, i) => { box.style[name] = rect[i] + 'px'; });
+  }
+  function follow() {
+    if (url !== location.href || !node.isConnected || !host.isConnected) return dispose();
+    if (dirty) {
+      if (!matches(node)) return dispose();
+      readClips();
+      dirty = false;
+    }
+    // Layout may move without a DOM mutation (e.g. fonts and CSS transitions).
+    paint(bounds());
+    frame = requestAnimationFrame(follow);
+  }
+  const observer = new MutationObserver(records => {
+    if (records.some(record => !host.contains(record.target))) dirty = true;
+  });
+  function activated(event) {
+    if (event.composedPath().includes(node) || Array.from(node.labels || []).some(label => label.contains(event.target))) dispose();
+  }
+  function dispose() {
+    observer.disconnect();
+    cancelAnimationFrame(frame);
+    for (const name of ['click', 'input', 'change']) removeEventListener(name, activated, true);
+    for (const name of ['pagehide', 'popstate', 'hashchange']) removeEventListener(name, dispose, true);
+    if (window[key]?.dispose === dispose) delete window[key];
+    host.remove();
+  }
+  window[key] = {dispose, owner};
+  observer.observe(document.documentElement, {subtree: true, childList: true, characterData: true, attributes: true});
+  for (const name of ['click', 'input', 'change']) addEventListener(name, activated, true);
+  for (const name of ['pagehide', 'popstate', 'hashchange']) addEventListener(name, dispose, true);
+  paint(initial);
+  frame = requestAnimationFrame(follow);
+  return {shown: true, label: target.label};
+}
+
+export function taskTargetScript(options) {
+  return `() => (${highlight})(${JSON.stringify(options)})`;
 }

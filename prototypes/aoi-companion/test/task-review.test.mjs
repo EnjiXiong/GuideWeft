@@ -25,10 +25,10 @@ test('dismissed issues stay suppressed across boundaries and are reconsidered af
  assert.deepEqual(f.r.select().items.map(i=>i.id),['Name']);
  assert.equal(f.r.select({explicit:true}).items.length,2);
 });
-test('resolution, geometry changes, stale observations and unknown scope cannot retain old targets',()=>{
+test('scroll preserves the review target while resolution, stale observations and scope changes clear it',()=>{
  const f=fixture();f.update();let n=f.r.select({explicit:true});assert.ok(f.r.target(n.id));
  f.snapshot.items[0].problem=null;f.snapshot.items[0].signature='filled';f.update();assert.equal(f.r.state().notice,null);
- n=f.r.select({explicit:true});f.snapshot.geometry='scrolled';f.update();assert.equal(f.r.target(n.id),null);
+ n=f.r.select({explicit:true});f.snapshot.geometry='scrolled';f.update();assert.ok(f.r.target(n.id));
  f.snapshot.observedAt=f.time();f.update();f.r.select({explicit:true});f.advance(5001);assert.equal(f.r.state().notice,null);
  f.snapshot.key='other';f.snapshot.scope='unknown';f.snapshot.items=[];delete f.snapshot.observedAt;f.update();
  assert.match(f.r.select({explicit:true}).message,/无法确定/);

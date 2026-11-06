@@ -51,6 +51,7 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
     if(cancelled||turnHeld())return;
     if(g===seen)return; seen=g;
     if(!g)return;
+    if(current)void clearCue();
     const cited=new Set((g.references||[]).map(r=>r.id));
     const supplied=g.nextStep?.materials||[];
     // Keep a prior documentary requirement only when its evidence is cited again.
@@ -75,7 +76,7 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
     sync();
     if(!active||!current||value.stepId!==current.id)throw new InputError('步骤已经变化，请使用当前任务卡。','STALE_STEP',409);
   }
-  async function clearCue(){await browser.clearTaskCue?.().catch(()=>{});}
+  async function clearCue(kind){await browser.clearTaskCue?.(kind).catch(()=>{});}
   async function checkReview(explicit=false){
     if(!browser.reviewPage)return state();
     if(reviewWork){await reviewWork;if(!explicit)return state();}
@@ -92,14 +93,13 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
         const quiet=busy||executor?.state().busy||(c.composing&&!explicit)||c.userState.pending||c.phase==='thinking'
           ||s.busy||s.recording||['playing','synthesizing'].includes(s.tts?.phase);
         const notice=review.select({explicit,quiet,requirements:materials});
-        if(old&&old!==review.state().notice?.id)await clearCue();
+        if(old&&old!==review.state().notice?.id)await clearCue('review');
         if(notice){
           if(explicit){turn={phase:'resolved',action:'review',question:'',notice:'',route:'local_review'};revision++;}
-          await clearCue();
           const target=review.target(notice.id);
-          if(target&&!quiet)await browser.reviewCue(target,false).catch(()=>{});
+          if(target&&!quiet&&ticket===generation)await browser.reviewCue(target,false,operationAbort?.signal).catch(()=>{});
         }
-      }catch(e){if(ticket!==generation)return;review.invalidate();await clearCue();if(explicit)throw new InputError('当前页面无法检查，请稍后重试。','REVIEW_UNAVAILABLE',409);}
+      }catch(e){if(ticket!==generation)return;review.invalidate();await clearCue('review');if(explicit)throw new InputError('当前页面无法检查，请稍后重试。','REVIEW_UNAVAILABLE',409);}
     })();
     try{await reviewWork;}finally{reviewWork=null;}
     return state();
@@ -302,8 +302,8 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
     },
     async dismiss(){dismissed=true;await clearCue();return state();},
     review:()=>checkReview(true),
-    async reviewLocate(value){available();const target=review.target(value.id);if(!target||cancelled)throw new InputError('检查结果已变化，请重新检查。','STALE_REVIEW',409);return browser.reviewCue(target,true);},
-    async reviewDismiss(value){review.dismiss(value.id);await clearCue();return state();},
+    async reviewLocate(value){available();const target=review.target(value.id);if(!target||cancelled)throw new InputError('检查结果已变化，请重新检查。','STALE_REVIEW',409);return browser.reviewCue(target,true,operationAbort?.signal);},
+    async reviewDismiss(value){review.dismiss(value.id);await clearCue('review');return state();},
     async heatmap(){
       available();if(!active||cancelled||turnHeld())throw new InputError('先开始或继续一个任务。');
       const ticket=generation;
