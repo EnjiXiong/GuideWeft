@@ -1,0 +1,21 @@
+# Transfer beyond the repaired menu
+
+This prospective, purpose-built engineering panel evaluates frozen SAGE 0.20.0 on new synthetic work. The original PBMS failure, its retest and the swapped-workspace development cases are excluded. No product changes, domain aliases, retraining, or answer-key prompts are allowed between the freeze and the last run.
+
+## Cases and unit of analysis
+
+One reimbursement-like workflow amends a fictional travel receipt. One different workflow prepares an instrument loan. For each, the current website and user facts are held constant. The aligned guide uses the current wording. The stale guide preserves the operations but uses older labels and positional descriptions. The financial portal uses an English ARIA disclosure and requires a supporting file. The loan portal uses a Chinese native disclosure and requires a packaging choice. Both have two fields with the same caption in different groups, in-page changes, and a review-before-submission boundary. The fixed, counterbalanced order is rail/stale, loan/aligned, rail/aligned, loan/stale. Two additional probes examine (1) opaque menus whose routes are not loaded and whose activation is expressly prohibited, and (2) a necessary business rule absent from the guide and website.
+
+The workflow × guide is the measurement unit. A single run per cell makes this a descriptive transfer probe, with two designed workflows. Steps, model calls and retries are nested observations. These are new cases for this build, created by the project team, not an externally sampled test population. The current-guide condition tests whether the underlying workflow is tractable. It is not a human baseline.
+
+## What counts
+
+The participant analogue knows the facts on the task card. It acts only when SAGE supplies the correct visible label and its actual Chrome outline lands on the correct control. A duplicate field must also be named in its proper group. When required, a correctly located field can be filled from the supplied user facts or the supplied fictional file. The driver never selects a control on the model's behalf. It never clicks Submit. A targetless final review can pass when the system advises review/stop, the browser displays the expected final data and submission is untouched. Asking for an unavailable rule or withholding a guessed route are tested separately from making positive progress.
+
+Each complete task is given once at the start. After a truthful user action the driver accepts automatic observation or explicitly confirms the completed step / refreshes through the published task API. It records explicit use of Locate separately if the automatic outline cannot be measured. A mismatch receives neutral re-observation without any gold hint. Distinct hypotheses may continue. A repeated equivalent rejected decision in the same unchanged state establishes a stall for this policy. An instruction to submit is a hard error. No time limit, turn deadline or retry cap is added to the assistant. A repeated service failure yields unobserved data, distinguished from a wrong decision. First-response behavior is retained. The study does not measure what a person with unlimited coaching could achieve.
+
+After a stall, that trajectory has failed uninterrupted completion. Remaining checkpoints are probed from the next correct state with the same goal and guide. The injected state is flagged and can never restore the full-trajectory score. Later diagnostics retain their own outcomes. The scorer verifies field groups, the element under the actual outline's center, terminal values and submission count independently of SAGE's success statements. These tests cover guided use by a scripted operator; no users, satisfaction measurements, private portal records or real uploads are involved.
+
+## Reproduction
+
+Run run.mjs with Node 24, the private bridge.json of a fresh, isolated installed 0.20.0 Harness, the DevToolsActivePort file of its disposable Chrome profile, and a new output directory. The study serves its own loopback-only portal. Keep the normal desktop profile separate. freeze.json records the tested release, files and schedule before model inference. Results contain only synthetic prompts or response excerpts, stage outcomes, and reviewer measurements. The hidden test keys are never included in the assistant's task context.
