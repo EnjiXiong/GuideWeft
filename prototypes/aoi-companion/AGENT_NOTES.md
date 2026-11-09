@@ -1,6 +1,8 @@
-# SAGE implementation contract — Ubuntu 0.24.3
+# SAGE implementation contract — Ubuntu 0.24.4
 
 The creation flow has already been tested and its result is retained. Current PBMS acceptance starts from the existing BR detail and covers subsequent independent, non-upload branches. Never call creation skipped or untested. Real end-to-end acceptance remains separate from disclosed development regressions, held-out workflows and software tests; never save, submit or sign in the real validation. Do not reuse fictional exercise facts for an existing record without the user's explicit choice.
+
+Review items may select an observed source fragment instead of asking the model to copy the passage. The renderer takes the exact current text; identifiers bind to page/frame identity and the source's object group, widget, naming, location and text version. Do not substitute another source, repair a conflicting quote, normalize numerical values or accept a stale identifier. Avoid half values from wrapped amounts, ranges or codes; an unavailable complete fragment remains unavailable. The legacy exact-quote path and the same review/source/native/coverage/business completion checks still apply. A fragment does not itself constitute a final read or user confirmation.
 
 Before showing a task clarification, a tool-free model check distinguishes supplied facts, genuine ambiguity, missing information, non-factual decisions and review of existing data. A supplied answer must bind to the current object and cite a valid exact span of an actual user source; it returns through normal grounded guidance, never directly fills a field or confirms completion. A present native field may justify a concrete comparison with the user's own materials without reading or asking them to repeat its private value. Preserve necessary questions when evidence is insufficient.
 
