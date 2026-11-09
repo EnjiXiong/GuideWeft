@@ -9,13 +9,15 @@
     "newRecordCreatedInThisIteration": false
   },
   "captureState": {
-    "productionDiagnosticVersion": "0.24.0",
-    "guidanceBase": "0.24.0",
+    "productionDiagnosticVersion": "0.24.1",
+    "guidanceBase": "0.24.1",
     "candidate024GuidanceInstalled": true,
     "taskContextBackedUp": true,
     "taskDataBasisAwaitingUserDecision": true,
-    "sourceCommit": "e05c5c2",
-    "candidate0241Tested": false
+    "sourceCommit": "95136e4",
+    "candidate0241Tested": true,
+    "immutableHost": "host-runtime-0abca9ce64cf.mjs",
+    "latestCheckScope": "read-only field observation; no complete flow, cue or user acceptance result"
   },
   "attempts": [
     {
@@ -137,6 +139,27 @@
       "anyTabindex": false,
       "anyEventAttribute": false,
       "allInTableHeader": true
+    },
+    {
+      "version": "0.24.1",
+      "sourceCommit": "95136e4",
+      "immutableHost": "host-runtime-0abca9ce64cf.mjs",
+      "check": "fresh real-page read-only observation after formatting-marker repair",
+      "activeModal": true,
+      "reportedVisibleFields": 10,
+      "namedFields": 7,
+      "unnamedFields": 3,
+      "returnedFields": 7,
+      "backgroundFieldsExcluded": 3,
+      "backgroundContentExcluded": 25,
+      "omittedContent": 25,
+      "observedRequiredEmpty": 3,
+      "observedInvalid": 3,
+      "coverageComplete": false,
+      "allSevenObservedModalFieldsNamed": true,
+      "fieldInputPerformed": false,
+      "acceptedAsCueOrUserSuccess": false,
+      "acceptedAsCompletePostcreationWorkflow": false
     }
   ],
   "compatibility": {
@@ -191,6 +214,28 @@
       "backgroundFields": 3,
       "backgroundContent": 25,
       "complete": false
+    },
+    "ordinaryObserverCoverage0241": {
+      "scope": "visible_declared_fields",
+      "visibleControls": 42,
+      "visibleFields": 10,
+      "namedFields": 7,
+      "unnamedFields": 3,
+      "unsupportedFields": 0,
+      "returnedFields": 7,
+      "unsupportedFrames": 0,
+      "unsupportedGroups": 0,
+      "observedRequiredEmpty": 3,
+      "observedInvalid": 3,
+      "truncated": true,
+      "omittedFields": 0,
+      "omittedContent": 25,
+      "omittedShellNavigation": 0,
+      "evidenceTruncated": true,
+      "activeModal": true,
+      "backgroundFields": 3,
+      "backgroundContent": 25,
+      "complete": false
     }
   },
   "actions": {
@@ -198,7 +243,8 @@
     "saveClicked": false,
     "submitClicked": false,
     "signed": false,
-    "uploaded": false
+    "uploaded": false,
+    "fieldInputPerformed": false
   },
   "connections": {
     "comparisonCount": 6,
@@ -264,7 +310,13 @@
         "providerIdentityRetained": true,
         "browserSocketSetRetained": true
       }
-    ]
+    ],
+    "release0241": {
+      "version": "0.24.1",
+      "brokerIdentityRetained": true,
+      "providerIdentityRetained": true,
+      "browserSocketSetRetained": true
+    }
   },
   "verification": {
     "compatibilityTargetedTests": {
@@ -278,11 +330,15 @@
       "skipped": 0
     },
     "countsAreOverlappingSuites": true,
-    "productionBrowserUsedByIsolatedTests": false
+    "productionBrowserUsedByIsolatedTests": false,
+    "release0241SoftwareTests": {
+      "passed": 327,
+      "total": 327,
+      "failed": 0
+    }
   },
   "pending": [
-    "resolve the demonstrated empty-formatting-marker column guard and verify the next candidate",
-    "fresh real-page field guidance and cue validation after naming repair",
+    "fresh model guidance and actual cue validation on the now-readable modal fields",
     "remaining authorized postcreation fields and review path",
     "independent new complete-workflow holdout after stabilization",
     "formal user study after stabilization"
@@ -300,6 +356,15 @@
       "candidate024GuidanceInstalled": false,
       "taskContextBackedUp": true,
       "taskDataBasisAwaitingUserDecision": true
+    },
+    {
+      "productionDiagnosticVersion": "0.24.0",
+      "guidanceBase": "0.24.0",
+      "candidate024GuidanceInstalled": true,
+      "taskContextBackedUp": true,
+      "taskDataBasisAwaitingUserDecision": true,
+      "sourceCommit": "e05c5c2",
+      "candidate0241Tested": false
     }
   ]
 }

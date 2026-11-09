@@ -46,11 +46,19 @@ A separate metadata-only read inspected the two rejected markers. Both contained
 
 The two serialized diagnostic sessions released and reacquired the existing broker lease. Their before/after receipts retained the same broker identity, provider identity and browser-socket set. Only those comparison booleans are exported. No record creation, financial entry, upload, Save, Submit or signing action was added by these read-only diagnostics.
 
-**0.24.1 has not been tested in this receipt.** The earlier failures remain in the table above, creation remains previously verified, and verification of the remaining postcreation workflow is ongoing.
+At that diagnostic checkpoint, **0.24.1 had not yet been tested**. The earlier failures remain in the table above, creation remains previously verified, and verification of the remaining postcreation workflow is ongoing. The subsequent read-only result is recorded below.
+
+## 0.24.1 follow-up: all seven observed modal fields are named
+
+The installed **0.24.1 build from `95136e4`**, using immutable host `host-runtime-0abca9ce64cf.mjs`, was checked on the same real modal through a fresh read-only observation. `activeModal` remained true. Coverage reported ten visible fields: seven named and returned fields, with the remaining three unknown fields in the excluded background. All seven observed modal fields now have readable names. The 25 background content items remained excluded and were recorded as omitted content.
+
+The same observation reported **three empty required fields and three invalid states**, with `complete: false`. Naming the fields establishes a reader improvement; it does not establish correct filling, a working instruction/cue, collaborator success or completion of the postcreation workflow. This check performed no field input, Save, Submit, signing or upload.
+
+The release software suite passed **327/327 tests**. The actual release's before/after connection receipts retained the broker identity, provider identity and browser-socket set. These software and connection results are separate from the limited real-page reading result and the still-pending task and user acceptance.
 
 ## Checks and connection retention
 
-The compatibility run passed 28 targeted tests, including the packaged inspection/target scripts and isolated real Chrome. The latest inspection run passed 21 targeted tests with no failures or skips. The suites overlap and must not be summed. They cover positive native modal/tab activation, changed targets and iframe documents, Stop before activation, refusal cases, value exclusion, table-header privacy and combined-output pressure. Isolated tests use temporary Chrome profiles and invented forms, not the production profile.
+The compatibility run passed 28 targeted tests, including the packaged inspection/target scripts and isolated real Chrome. The earlier targeted inspection run passed 21 tests with no failures or skips. The suites overlap and must not be summed. They cover positive native modal/tab activation, changed targets and iframe documents, Stop before activation, refusal cases, value exclusion, table-header privacy and combined-output pressure. Isolated tests use temporary Chrome profiles and invented forms, not the production profile.
 
 From the prototype directory, the relevant checks are:
 
@@ -64,8 +72,8 @@ Six before/after connection-receipt pairs, covering diagnostic overlays 0.23.2 t
 
 ## Current boundary and remaining acceptance
 
-The initial capture used the **0.23.7 diagnostic overlay on the stable 0.23 guidance base**; the receipt retains that capture state. The latest actual follow-up is **0.24.0 at `e05c5c2`**, with modal-background exclusion observed but field naming still incomplete. The task context remains backed up while the factual basis for subsequent entry is resolved. The next candidate, 0.24.1, has no reported test result here.
+The receipt retains the initial **0.23.7** capture and the incomplete **0.24.0 at `e05c5c2`** follow-up. The latest actual result is the **0.24.1 read-only observation from `95136e4`**: modal scope and all seven observed modal field names are available, while three empty required fields and three invalid states remain. The task context remains backed up while the factual basis for subsequent entry is resolved. This is not a completed workflow or user acceptance result.
 
-The next acceptance must preserve the observed modal scope, resolve the demonstrated formatting guard, name the previously unknown fields, and supply the relevant information to fill or check. It must then continue through the remaining authorized postcreation fields and review steps without treating omitted uploads as permission to omit financial fields. Existing no-Submit boundaries remain. Add matter still requires an actual native-opening check; successful classification alone does not satisfy it.
+The next acceptance must preserve the observed modal scope and field names, produce grounded guidance and actual cues, and supply the relevant information to fill or check. It must then continue through the remaining authorized postcreation fields and review steps without treating omitted uploads as permission to omit financial fields. Existing no-Submit boundaries remain. Add matter still requires an actual native-opening check; successful classification alone does not satisfy it.
 
-After stabilization, run a new independently prepared complete workflow and the planned short user study. No new independent complete-flow result or formal study is reported here. The current evidence supports a repaired navigation substep and improved diagnostics, not whole-system efficiency, task completion or user satisfaction.
+After stabilization, run a new independently prepared complete workflow and the planned short user study. No new independent complete-flow result or formal study is reported here. The current evidence supports a repaired navigation substep, modal scope and field naming, not whole-system efficiency, task completion or user satisfaction.
