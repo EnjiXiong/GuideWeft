@@ -1,0 +1,16 @@
+{
+  "candidate": {
+    "version": "0.24.4",
+    "productCommit": "51542c721c2b7fd78f93c909e55845a2b381614d",
+    "hostFile": "host-runtime-4e307eacc1b6.mjs",
+    "hostSha256": "4e307eacc1b69b12081e5de8d3cabd98a7b48dcc454176440af5e701d5e47b3b",
+    "packageSha256": "05b36b56e271cdfb63e339c9c1b2f80da39294b665b4f08f88037c91eecd18e9",
+    "releaseRoot": "/home/enjixiong/academics/AIAA3800-sage/runtime/continuation-0210-20261109/regression-release-0244",
+    "packagePath": "/home/enjixiong/academics/AIAA3800-sage/runtime/pbms-followup-20261109/sage-web-aoi-companion-0.24.4.tgz",
+    "sourceOverlayCommits": [],
+    "packageArchiveSha256": "b7e52cb0366fbdac98e75de7d13bfe8913f6b024893a34bf86cfaa7c9cbed154",
+    "metadataSource": "/home/enjixiong/academics/AIAA3800-sage/runtime/pbms-followup-20261109/candidate-release-0244.json",
+    "condition": "public development regression with passive fragment diagnostics"
+  },
+  "fixtureFreezeSha256": "ed9a6b5cbe973cef80f584b77f75dfde92cdd8586688a6a1018556cba0367722"
+}

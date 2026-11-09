@@ -13,6 +13,11 @@ test('snapshot allows displayed cue and pending question without copying goal, g
     taskFlow:{active:true,modelCalls:{total:5,factCheck:2,private:'SECRET'},current:{id:'step',instruction:'Read current section.',reviewItems:[{quote:'SECRET QUOTE'}]}},guidance:{status:'ready'}});
   assert.doesNotMatch(JSON.stringify(out),/SECRET/);assert.equal(out.current.instruction,'Read current section.');assert.equal(out.modelCalls.factCheck,2);
 });
+test('review diagnostics retain source and fragment identity without duplicating quote or expected facts',()=>{
+  const out=diagnosticSnapshot({taskFlow:{active:true,current:{uiAction:'read',stopBeforeSubmit:true,reviewItems:[{sourceId:'p2',fragmentId:'fragment-a',quote:'PRIVATE QUOTE',expectedText:'PRIVATE EXPECTATION',resolvesField:'PRIVATE FIELD'}]}}});
+  assert.equal(out.current.stopBeforeSubmit,true);assert.equal(out.current.reviewItems[0].fragmentId,'fragment-a');assert.equal(out.current.reviewItems[0].sourceId,'p2');
+  assert.match(out.current.reviewItems[0].quoteHash,/^[a-f0-9]{64}$/);assert.doesNotMatch(JSON.stringify(out),/PRIVATE/);
+});
 test('duplicate receipts are recorded once and changed outcomes are retained',()=>{
   const c=createCapture(),receipt={questionHash:'same',availability:'missing'};
   const state={taskFlow:{active:true,clarificationChecks:[receipt],modelCalls:{factCheck:1,total:2}}};

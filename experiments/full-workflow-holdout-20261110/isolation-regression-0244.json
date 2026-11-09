@@ -1,0 +1,11 @@
+{
+  "condition": "public development regression with passive fragment diagnostics",
+  "releaseRoot": "/home/enjixiong/academics/AIAA3800-sage/runtime/continuation-0210-20261109/regression-release-0244",
+  "harnessPid": 518823,
+  "harnessStartTicks": 3826988,
+  "harnessOrigin": "http://127.0.0.1:40005",
+  "temporaryProfile": "/home/enjixiong/academics/AIAA3800-sage/runtime/continuation-0210-20261109/browser.lKmrsz/profile",
+  "chromeDebugPort": 33345,
+  "usesProductionBroker": false,
+  "capturedWhileRunning": true
+}

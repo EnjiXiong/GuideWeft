@@ -10,6 +10,8 @@ Receipts are deduplicated. Snapshots are retained only when the selected diagnos
 
 The finalized 0.24.3 receipt schema is `taskFlow.clarificationChecks[]` with `documentKeyHash`, `availability`, `targetId`, `sources[{factId,start,end,sourceHash}]`, `proposedKind` and `questionHash`. The sanitation allowlist is restricted to those fields. In particular, a legacy raw `pageKey` is not copied. Counters come from `taskFlow.modelCalls`, including `factCheck` and `total`.
 
+For the 0.24.4 development regression, current-step diagnostics additionally retain `stopBeforeSubmit` and each review item's `sourceId`, `fragmentId`, a hash of its quote, and booleans for supplied comparison/resolution metadata. They do not copy review quotes, expected facts or resolution-field contents. This observation-only addition does not change the original task, operator or score. Each run records the specific sidecar source hashes used.
+
 The sidecar exits when the bound bridge disappears, the bound Harness exits, a `STOP` file appears in its own output directory, or the sidecar receives SIGTERM/SIGINT. Those controls stop the observer only. They do not stop or mutate the SAGE task. No duration, step or retry limit is imposed on the task.
 
 Polling is not an atomic transaction log. The frozen runner may reset the task immediately after a final result; a short-lived receipt or final state can fall between polls. The sidecar compares its last active snapshot to the last original runner decision when available and explicitly reports whether that state was captured. An absent receipt, zero observed receipts, or a lower observed call count must never be presented as proof that no check or validation happened. The original frozen score remains authoritative for task success.

@@ -1,0 +1,17 @@
+{
+  "condition": "public development regression with passive fragment diagnostics",
+  "sourceMetadata": "/home/enjixiong/academics/AIAA3800-sage/runtime/pbms-followup-20261109/candidate-release-0244.json",
+  "releaseRoot": "/home/enjixiong/academics/AIAA3800-sage/runtime/continuation-0210-20261109/regression-release-0244",
+  "archiveSha256": "b7e52cb0366fbdac98e75de7d13bfe8913f6b024893a34bf86cfaa7c9cbed154",
+  "packageJsonSha256": "05b36b56e271cdfb63e339c9c1b2f80da39294b665b4f08f88037c91eecd18e9",
+  "hostSha256": "4e307eacc1b69b12081e5de8d3cabd98a7b48dcc454176440af5e701d5e47b3b",
+  "archiveMatchesInstalledManifestAndHost": true,
+  "frozenFilesUnchanged": true,
+  "sidecarTestsPassed": 7,
+  "sidecarPreRunHashes": {
+    "diagnostic-sidecar.mjs": "0ed4c07188dc2d39f659b22ed195327c8063d0e5c6a21426110723f789c1118f",
+    "diagnostic-sidecar.test.mjs": "afe49c565725feb3ac2272f55f5d91188c74256dfe895e342420ecd2f98eae78",
+    "DIAGNOSTIC-SIDECAR.md": "7b24a34441e00eb0277fe25fd25d2758983eee345f03c4fa950c18393885dfe4"
+  },
+  "preparedAt": "2026-11-09T21:50:46.713629+00:00"
+}
