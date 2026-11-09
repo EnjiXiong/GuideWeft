@@ -229,7 +229,7 @@ test('unknown, truncated and unobserved-required coverage cannot certify complet
 test('complete visible-field coverage leads to review, while ordinary scoped explanations survive',()=>{
   const filled={...target,label:'Project',kind:'form-field',ui:{...target.ui,widget:'text',
     fieldState:{empty:false,invalid:false}}};
-  const selection={page:{id:'page',evidence:[filled],coverage:{complete:true,observedRequiredEmpty:0,observedInvalid:0}},region:{id:'area',label:'当前页面'}};
+  const selection={page:{id:'page',evidence:[filled],coverage:{complete:true,observedRequiredEmpty:0,observedInvalid:0,unsupportedGroups:0}},region:{id:'area',label:'当前页面'}};
   const final=check({...raw,summary:'全部信息填写完毕。',nextStep:null},filled,{selection});
   assert.equal(final.nextStep,null);assert.match(final.summary,/请核对/);assert.equal(final.replan,undefined);
   for(const summary of ['当前还无法确认所有信息已填写完成。','请核对所有信息是否填写完成。','指南要求准备发票。']){
@@ -280,4 +280,15 @@ test('a necessary fact question survives removal of an unsupported completion st
   assert.deepEqual(result.clarification,question);
   assert.equal(result.summary,question.question);
   assert.equal(result.replan,undefined);
+});
+
+
+test('custom data groups cannot be certified by native-field coverage',()=>{
+  const filled={...target,label:'Project',kind:'form-field',ui:{...target.ui,widget:'text',
+    fieldState:{empty:false,invalid:false}}};
+  const selection={page:{id:'page',evidence:[filled],coverage:{complete:false,observedRequiredEmpty:0,observedInvalid:0,unsupportedGroups:1}},region:{id:'area',label:'当前页面'}};
+  const result=check({...raw,summary:'所有信息已填完。',nextStep:null},filled,{selection});
+  assert.equal(result.replan.reason,'incomplete_observation');
+  assert.match(result.summary,/1个资料区.*尚未核对/);
+  assert.doesNotMatch(result.summary,/已填完/);
 });
