@@ -1,0 +1,18 @@
+{
+  "version": "0.21.1",
+  "productCommit": "fed180afd92ad2f4a0bca42bd379f0b9eed03bdf",
+  "hostFile": "host-runtime-120edfb6dbb2.mjs",
+  "hostSha256": "120edfb6dbb2dc707a7c545b4be7c18dfe406abb1e8d9c75fa48f0c75a81720e",
+  "packageSha256": "c473516dc045eb40bd69e73692c6cc26d62dc6eb1417cad080a6fc321474cafc",
+  "files": {
+    "PROTOCOL.md": "4702e7a66aa50106e1599718435a5e0b6560a6fef891fad5d6404a181803ba9d",
+    "bridge.mjs": "deb37ada4e12cfbf5176e80e1180577165a7aa1d20af3b85ff7785846b9a2ad5",
+    "cases.mjs": "6b62cb0c4d3e0ec2aba071314217eeaa961291c6ea91192ec8f1effda51acc68",
+    "fixture.mjs": "da23e63dd7c176a4429ccf35de3ec24d6a2a96fec5534054a0f4048884b8a8b6",
+    "observer.mjs": "1b2449d0b19d0f13cabb03b10a84f4491588841b07376fad92cf0ed7e3e76e47",
+    "page.mjs": "86340b944e4530b158b06144fc2529826edefbf094134d4a4a6d1a1a86e77286",
+    "run.mjs": "7b34a4e9fc3f2f49d2a94bb8ffc4ff8e6a065acd0496867fa78aed4396421bc3",
+    "score.mjs": "978be5bd0f5609723e6a3f4d6f2ee0fa4da9917b29fe033ed0722851267cced9",
+    "validate.mjs": "46c41d59bbf7f366358d8e95e18bf96806a848950b3b28bd8b5b176e9c200532"
+  }
+}
