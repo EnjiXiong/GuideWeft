@@ -16,7 +16,11 @@ const directions = /点击|点开|点选|寻找|查找|去找|打开|进入|定�
 // A prohibition does not direct the user to operate an ungrounded control.
 function hasDirections(text) {
   const prohibition=/(?:不要|请勿|禁止|不得|不必|无需|勿|别|\b(?:do not|don't|never)\b)(?:\s|再|再次|重新|重复|自行|自动|替我|直接|马上|立即|先|去|在[^。！!，,；;]{0,16})*$/i;
-  return text.replace(/[「“"][^」”"\n]*[」”"]/g,'').split(/[。！!\n，,；;]|而是|而要|但是|然而|不过|但|并且|然后|同时|而且|接着|并|\b(?:but|however|and|then|instead)\b/i).some(clause=>{
+  return text.replace(/[「“"][^」”"\n]*[」”"]/g,(quote,offset,whole)=>{
+    const before=whole.slice(0,offset),after=whole.slice(offset+quote.length);
+    const controlName=/(?:点击|点开|点选|打开|选择|找到|填写|填入|勾选|\b(?:click|open|select|choose|fill)\b)\s*$/i.test(before)||/^(?:按钮|控件|栏目|链接|标签|字段|菜单|选项|输入框)[，,\s]*(?:请)?(?:不要|请勿|不得|无需)?(?:再|再次)?(?:点击|点开|打开|选择|填写)/.test(after);
+    return controlName?'控件':quote;
+  }).split(/[。！!\n，,；;]|而是|而要|但是|然而|不过|但|并且|然后|同时|而且|接着|并|\b(?:but|however|and|then|instead)\b/i).some(clause=>{
     let previousEnd=0;
     for(const match of clause.matchAll(new RegExp(directions.source,'gi'))){
       const prefix=clause.slice(previousEnd,match.index);previousEnd=match.index+match[0].length;

@@ -181,6 +181,7 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
     const reportToCheck=reportedStep||(!question&&!userTurn?pendingCompletion:null),previousPageKey=pageKey;
     if(reportToCheck)userTurn='completion_report';
     review.invalidate();const previous=current||reportToCheck,wasStopped=cancelled,completedBefore=completed.slice();
+    const gapsBefore=structuredClone([...businessGaps]),resolutionsBefore=structuredClone([...businessResolutions]),factsRevisionBefore=businessFactsRevision;
     current=null;seen=controller.state().guidance;busy=true; error='';cancelled=false;operationAbort=new AbortController();const ticket=++generation;
     try{
       const allowMenus=userTurn!=='answer_only'&&canExploreMenus(question), expanded=new Set(),replans=new Set();
@@ -263,6 +264,9 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
           pendingPage=pageKey||'loading';note='页面正在加载，内容就绪后继续指导。';
         }else current ||= previous;
         completed=completedBefore;
+        businessGaps.clear();for(const[field,gap]of gapsBefore)businessGaps.set(field,gap);
+        businessResolutions.clear();for(const[field,proof]of resolutionsBefore)businessResolutions.set(field,proof);
+        businessFactsRevision=factsRevisionBefore;
         pendingCompletion=reportToCheck||pendingCompletion;
         seen=controller.state().guidance;reusable=null;
       }

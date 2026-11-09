@@ -913,3 +913,34 @@ test('an explanation about hypothetical missing information does not create or r
   assert.equal(f.flow.state().current,null);assert.equal(f.flow.state().businessGaps.length,0);
  }finally{f.close();}
 });
+
+
+test('failed guidance rolls back provisional business resolutions together with completion before retry',async()=>{
+ const control={label:'Request purpose',section:'',widget:'text',naming:'visible'};
+ const gap={field:control.label,blocking:true,handling:'leave_unchanged'};let present=true,failing=false;
+ const f=fixture({pageControl:control,reply:()=>{if(failing)throw new InputError('Temporary provider failure','MODEL_ERROR',502);},guidanceFor:({count})=>count===1?ledgerGuidance({missing:[gap],control}):null});
+ f.browser.overview=async()=>f.c.attention({...page,timestamp:Date.now(),page:{...page.page,evidence:[{...page.page.evidence[0],ui:{...control,enabled:true,options:[],fieldState:{empty:!present,required:false,invalid:false}}}]}});
+ try{
+  await f.flow.start({goal:'Prepare this request',url:'https://example.org',guide});const before=f.flow.state();failing=true;
+  await assert.rejects(f.flow.progress({stepId:before.current.id,status:'completed'}));
+  assert.equal(f.flow.state().completed.length,0);assert.deepEqual(f.flow.state().businessGaps,before.businessGaps);
+  assert.equal(f.flow.state().businessFactsRevision,before.businessFactsRevision);
+  failing=false;present=false;const s=f.flow.state();await f.flow.message({text:'继续',taskId:s.id,revision:s.revision,questionId:null});
+  assert.equal(f.flow.state().completed.length,0);assert.deepEqual(f.flow.state().businessGaps,before.businessGaps);
+  assert.equal(f.flow.state().goal,before.goal);
+ }finally{f.close();}
+});
+test('Stop after an observed user completion retains the completion and attributed resolution consistently',async()=>{
+ const control={label:'Request purpose',section:'',widget:'text',naming:'visible'};
+ const gap={field:control.label,blocking:true,handling:'leave_unchanged'};let block=false,release;
+ const f=fixture({pageControl:control,reply:()=>block?new Promise(r=>release=r):undefined,guidanceFor:({count})=>count===1?ledgerGuidance({missing:[gap],control}):null});
+ f.browser.overview=async()=>f.c.attention({...page,timestamp:Date.now(),page:{...page.page,evidence:[{...page.page.evidence[0],ui:{...control,enabled:true,options:[],fieldState:{empty:false,required:true,invalid:false}}}]}});
+ try{
+  await f.flow.start({goal:'Prepare this request',url:'https://example.org',guide});block=true;
+  const pending=f.flow.progress({stepId:f.flow.state().current.id,status:'completed'});
+  while(!release)await new Promise(r=>setImmediate(r));
+  f.flow.stop();release();await pending;
+  assert.equal(f.flow.state().stopped,true);assert.equal(f.flow.state().completed.length,1);
+  assert.equal(f.flow.state().completed[0].origin,'user-confirmed');assert.equal(f.flow.state().businessGaps.length,0);
+ }finally{f.close();}
+});

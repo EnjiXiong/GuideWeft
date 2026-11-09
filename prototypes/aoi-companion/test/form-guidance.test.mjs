@@ -692,3 +692,12 @@ test('a generic or unsourced review cannot clear a policy or eligibility gap',()
  const g=check(response,entry,{formContext:{knownText:['不要提交'],taskProgress:{businessGaps:[{field:'适用资格',blocking:true}]}}});
  assert.equal(g.nextStep,null);assert.equal(g.replan.validation.issue,'rule_review_without_source');
 });
+
+
+test('a quoted positive instruction remains an instruction while a quoted control caption stays a caption',()=>{
+ for(const summary of ['下一步是“打开未定位的收款页面”。','下一步是“打开未定位的收款页面”按钮。']){
+  const g=check({...raw,summary,nextStep:null});
+  assert.equal(g.status,'insufficient_evidence');assert.equal(g.uiGap,'unseen');
+ }
+ for(const summary of ['不要点击“打开详情”按钮。','“打开详情”按钮不要点击。'])assert.equal(check({...raw,summary,nextStep:null}).summary,summary);
+});
