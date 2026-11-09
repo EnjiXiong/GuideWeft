@@ -121,6 +121,14 @@ export function describePageTarget(node) {
         function headerText(part) {
           if (part.nodeType === 3) return part.textContent;
           if (part.nodeType !== 1 || !visible(part)) return '';
+          // Office HTML inserts empty paragraph markers into otherwise static
+          // headings. Ignore only a whitespace-only leaf; never treat custom
+          // marker contents or interactive/dynamic markup as a field caption.
+          if (part.tagName.toLowerCase() === 'o:p') {
+            return !part.childElementCount && !part.textContent.trim() &&
+              !(part.getAttribute('role') || '').trim() && !part.hasAttribute('tabindex') &&
+              ![...part.attributes].some(attribute => /^(?:on|aria-)/i.test(attribute.name)) ? '' : null;
+          }
           if (!part.matches(inline+',p,div,br')) return null;
           const role = (part.getAttribute('role') || '').trim().toLowerCase();
           if (role && !['presentation','none'].includes(role)) return null;

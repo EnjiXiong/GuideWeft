@@ -61,6 +61,8 @@ before(async () => {
     <table><thead><tr><th><p role="note">PRIVATE_HEADER_HELP</p></th><th><div><span role="tooltip">PRIVATE_HEADER_TOOLTIP</span></div></th><th><div contenteditable="true">PRIVATE_EDITABLE_HEADER</div></th><th><div><output>PRIVATE_HEADER_OUTPUT</output></div></th><th><div><script type="text/plain">PRIVATE_HEADER_SCRIPT</script>Ordinary text</div></th></tr></thead><tbody><tr><td><input id="helpHeader"></td><td><input id="tooltipHeader"></td><td><input id="editableHeader"></td><td><input id="dynamicHeader"></td><td><input id="scriptHeader"></td></tr></tbody></table>
     <table><thead><tr><th contenteditable="true">PRIVATE_EDITABLE_TH</th><th role="textbox">PRIVATE_CUSTOM_TH</th><th><div role="listbox">PRIVATE_CUSTOM_LISTBOX</div></th><th>Ordinary column</th></tr></thead><tbody><tr><td><input id="editableHeaderSelf"></td><td><input id="customHeaderSelf"></td><td><input id="customListHeader"></td><td><input id="normalNextToEditableHeader"></td></tr></tbody></table>
     <table><thead><tr><th><div role="status">PRIVATE_STATUS</div></th><th><span role="progressbar">PRIVATE_PROGRESS</span></th><th role="meter">PRIVATE_METER</th><th role="columnheader"><div role="presentation"><span role="none">Presentational header</span></div></th></tr></thead><tbody><tr><td><input id="statusHeader"></td><td><input id="progressHeader"></td><td><input id="meterHeader"></td><td><input id="presentationalHeader"></td></tr></tbody></table>
+    <table><thead><tr><th><p>Office item<o:p>&nbsp;</o:p></p></th><th><p>Office amount<o:p> \n </o:p></p></th><th><p>Empty marker only<o:p></o:p></p></th></tr></thead><tbody><tr><td><input id="officeItem"></td><td><input id="officeAmount"></td><td><input id="officeEmpty"></td></tr></tbody></table>
+    <table><thead><tr><th>Item<o:p>PRIVATE_OFFICE_TEXT</o:p></th><th>Item<o:p role="status">&nbsp;</o:p></th><th>Item<o:p aria-live="polite">&nbsp;</o:p></th><th>Item<o:p contenteditable="true">&nbsp;</o:p></th><th>Item<o:p><span>&nbsp;</span></o:p></th><th>Item<o:p onclick="void 0">&nbsp;</o:p></th><th>Item<o:p tabindex="0">&nbsp;</o:p></th><th>Item<w:p>&nbsp;</w:p></th><th>Item<o:p aria-label="PRIVATE_OFFICE_ARIA">&nbsp;</o:p></th></tr></thead><tbody><tr><td><input id="officeNonempty"></td><td><input id="officeDynamic"></td><td><input id="officeLive"></td><td><input id="officeEditable"></td><td><input id="officeChildren"></td><td><input id="officeHandler"></td><td><input id="officeFocusable"></td><td><input id="otherOfficeTag"></td><td><input id="officeAccessible"></td></tr></tbody></table>
     <iframe src="/embedded"></iframe>
     <pre id="result"></pre>
   `;
@@ -182,4 +184,12 @@ check('merged cells in an unrelated row group do not invalidate a rectangular fi
   assert.equal(results.values.footerGridCount?.label,'Footer-safe count');
   assert.equal(results.values.footerGridTotal?.label,'Footer-safe total');
   for (const id of ['bodySpanA','bodySpanB','priorSpanA','priorSpanB','priorSpanC']) assert.equal(results.values[id],null,id);
+});
+
+check('only empty inert Office paragraph markers are ignored within verified column headings', () => {
+  assert.equal(results.values.officeItem?.label,'Office item');
+  assert.equal(results.values.officeAmount?.label,'Office amount');
+  assert.equal(results.values.officeEmpty?.label,'Empty marker only');
+  for (const id of ['officeNonempty','officeDynamic','officeLive','officeEditable','officeChildren','officeHandler','officeFocusable','otherOfficeTag','officeAccessible']) assert.equal(results.values[id],null,id);
+  assert.doesNotMatch(JSON.stringify(results.values),/PRIVATE_/);
 });
