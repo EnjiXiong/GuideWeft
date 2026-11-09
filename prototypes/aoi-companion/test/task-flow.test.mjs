@@ -525,7 +525,7 @@ function replanGuidance(reason,targetIds=['p0']){
   missing:[],references:[],replan:{reason,targetIds}};
 }
 test('a guarded suggestion re-observes and guides the remaining field without changing the goal',async()=>{
- for(const reason of ['already_satisfied','unfinished_fields','incomplete_observation']){
+ for(const reason of ['already_satisfied','unfinished_fields','incomplete_observation','insufficient_step_detail']){
   let observations=0;const questions=[],states=[],modes=[];
   const f=fixture({guidanceFor:({count,question,attention})=>{
    questions.push(question);states.push(attention.page.evidence[0].text);
@@ -671,7 +671,7 @@ function clarificationFixture(){
    ?{status:'clarification_needed',mode:context.decision.mode,summary:'核对现有申请，还是新建？',sourceIds:['p0'],nextStep:null,
      clarification:{question:'核对现有申请，还是新建？',neededFor:'确定当前办理对象',slot:'current-request',kind:'goal',options:[]},missing:[]}
    :{status:'ready',mode:context.decision.mode,summary:'填写当前用途。',sourceIds:['p0'],clarification:null,missing:[],
-     nextStep:{instruction:'填写当前用途。',uiAction:'fill',targetId:'p0',sourceIds:['p0'],materials:[],preconditions:[],expectedObservation:'用途已填写'}};
+     nextStep:{instruction:'填写当前用途。',uiAction:'fill',valueText:'this request',targetId:'p0',sourceIds:['p0'],materials:[],preconditions:[],expectedObservation:'用途已填写'}};
   const g=validateGuidance(raw,{selection:a,decision:context.decision,formContext:{knownText:[context.goal]}});
   return {text:g.summary,guidance:g};
  }});
@@ -720,4 +720,39 @@ test('Stop during the fresh read after a task answer prevents late guidance and 
   f.flow.stop();release();await work;
   assert.equal(f.calls(),1);assert.equal(f.cues.length,0);assert.equal(f.flow.state().stopped,true);
  }finally{f.close();}
+});
+
+
+test('a concrete final read followed by normal done reaches a bounded end without replaying the cue',async()=>{
+ let contexts=[],reads=0,cues=0;
+ const entry={label:'委托核对',kind:'heading',text:'委托核对 批次标记',ui:{enabled:true,naming:'visible',section:'',widget:'h2',options:[]}};
+ const coverage={scope:'visible_declared_fields',complete:true,visibleControls:0,visibleFields:0,namedFields:0,
+  unnamedFields:0,unsupportedFields:0,returnedFields:0,unsupportedFrames:0,unsupportedGroups:0,truncated:false,observedRequiredEmpty:0,observedInvalid:0};
+ let flow;
+ const c=createController({automatic:false,cooldownMs:0,guide:async(a,q,signal,context)=>{
+  contexts.push(flow.context().taskProgress);
+  const response={status:'ready',mode:context.decision.mode,summary:'本次准备先到这里，尚未提交。',sourceIds:['p0'],clarification:null,missing:[],
+   ...(contexts.length===1?{nextStep:{instruction:'核对批次标记。',expectedObservation:'批次标记符合原始资料',preconditions:[],sourceIds:['p0'],targetId:'p0',materials:[],uiAction:'read',
+    reviewItems:[{sourceId:'p0',quote:'批次标记',expectedText:'A73'}],stopBeforeSubmit:true}}:{nextStep:null,preparationBoundary:true})};
+  const g=validateGuidance(response,{selection:a,decision:context.decision,taskTurn:flow.context().taskProgress.userTurn,formContext:{knownText:[context.goal]}});
+  return {text:g.summary,guidance:g};
+ }});
+ const browser={state:()=>({connected:true}),open:async()=>{},overview:async()=>{
+  reads++;c.attention({...page,timestamp:Date.now(),page:{...page.page,evidence:[entry],coverage}});
+ },taskPage:async()=>({key:'same-review-page'}),clearTaskCue:async()=>{},taskCue:async()=>{cues++;return {shown:true};}};
+ flow=createTaskFlow({controller:c,browser,intervalMs:0,refreshReuseMs:0});
+ try{
+  await flow.start({goal:'核对批次 A73，停在提交前，不要提交。',url:'https://example.org'});
+  const before=flow.state();assert.ok(before.current,JSON.stringify(c.state().guidance));assert.equal(before.current.uiAction,'read');assert.equal(before.current.stopBeforeSubmit,true);
+  assert.match(before.current.instruction,/A73.*不要提交/);
+  await flow.message({text:'我完成了',taskId:before.id,revision:before.revision,questionId:null});
+  assert.equal(reads,2);assert.equal(contexts.length,2);assert.equal(cues,1);
+  assert.equal(contexts[1].completionReport.observation,'unknown');
+  assert.equal(contexts[1].completed[0].origin,'user-confirmed');
+  assert.equal(contexts[1].completed[0].uiAction,'read');
+  assert.equal(flow.state().current,null);
+  assert.match(c.state().guidance.summary,/尚未提交.*仍需你本人/);
+  assert.match(flow.state().note,/尚未提交/);
+  await flow.tick();assert.equal(contexts.length,2);assert.equal(cues,1);
+ }finally{flow.close();c.close();}
 });

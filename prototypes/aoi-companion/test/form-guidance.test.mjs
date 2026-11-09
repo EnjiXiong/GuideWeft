@@ -143,7 +143,8 @@ test('equivalent options still require a current option, an exact quote and an a
   const fill={...entry,ui:{...entry.ui,widget:'text',options:[]}};
   const result=check({...raw,nextStep:{...n,uiAction:'fill'}},fill,{extraEvidence:[source]});
   assert.doesNotMatch(result.summary,/文件数字化/);
-  assert.equal(result.nextStep.choiceMapping,undefined);
+  assert.equal(result.nextStep,null);
+  assert.equal(result.replan.reason,'insufficient_step_detail');
 });
 
 test('accessible choices retain the exact verified option and cannot preserve a competing summary',()=>{
@@ -447,4 +448,102 @@ test('answer-only attribution does not excuse endorsing an actual completion cla
     assert.equal(result.status,'insufficient_evidence',summary);
     assert.match(result.summary,/总描述.*仍需填写或修正/);
   }
+});
+
+
+const completeCoverage={complete:true,observedRequiredEmpty:0,observedInvalid:0,unsupportedGroups:0};
+function currentPage(entries,coverage=completeCoverage){return {page:{id:'page',evidence:entries,coverage},region:{id:'area',label:'当前页面'}};}
+const description={...target,label:'总描述',kind:'form-field',ui:{...target.ui,section:'',widget:'textarea',fieldState:{empty:true,required:true,invalid:false}}};
+const reviewHeading={...target,label:'资料核对',text:'资料核对\n批次标记\n取件约定',kind:'heading',ui:{...target.ui,section:'',widget:'h2'}};
+test('description suggestions quote user facts and synchronize the visible observation',()=>{
+ const response={...raw,nextStep:{...raw.nextStep,uiAction:'fill',valueText:'unsourced paraphrase',valueParts:['扫描馆藏','保留页码'],expectedObservation:'出现上述文字'}};
+ const g=check(response,description,{formContext:{knownText:['用途是扫描馆藏','请保留页码']}});
+ assert.match(g.nextStep.instruction,/填写「扫描馆藏；保留页码」/);
+ assert.match(g.nextStep.instruction,/建议.*确认/);
+ assert.match(g.nextStep.expectedObservation,/扫描馆藏；保留页码/);
+ assert.doesNotMatch(g.nextStep.expectedObservation,/上述|unsourced/);
+ assert.deepEqual(g.nextStep.valueSuggestion.quotes,['扫描馆藏','保留页码']);
+});
+test('unknown text stays unknown and composition cannot synthesize protected financial facts',()=>{
+ const response={...raw,nextStep:{...raw.nextStep,uiAction:'fill',valueParts:['账户','17'],expectedObservation:'出现上述文字'}};
+ for(const label of ['收款账户说明','申请人姓名','日期备注','金额','项目说明','总描述']){
+  const g=check(response,{...description,label},{formContext:{knownText:label==='总描述'?['账户']:['账户','17']}});
+  assert.equal(g.nextStep,null,label);assert.equal(g.replan.reason,'insufficient_step_detail',label);
+  assert.doesNotMatch(g.summary,/上述文字|账户；17/);
+ }
+ const guideOnly=check({...response,nextStep:{...response.nextStep,valueParts:['Orbit']}},description);
+ assert.equal(guideOnly.nextStep,null); // Guide facts are not supplied user facts for a composed description.
+ const exact=check({...response,nextStep:{...response.nextStep,valueText:'A-17'}},{...description,label:'收款账户'},
+  {formContext:{knownText:['指定收款账户 A-17']}});
+ assert.match(exact.nextStep.instruction,/填写「A-17」/);
+});
+test('an exact supplied value replaces dangling model observations for visible and accessible fields',()=>{
+ for(const naming of ['visible','accessible']){
+  const g=check({...raw,nextStep:{...raw.nextStep,uiAction:'fill',valueText:'Orbit',expectedObservation:'上述文字已填入'}},
+   {...description,ui:{...description.ui,naming}});
+  assert.match(g.nextStep.instruction,/Orbit/);
+  assert.match(g.nextStep.expectedObservation,/Orbit/);
+  assert.doesNotMatch(g.nextStep.expectedObservation,/上述/);
+ }
+});
+test('final review keeps concrete comparisons and the requested stop boundary',()=>{
+ const response={...raw,summary:'核对后停止，不要提交。',nextStep:{...raw.nextStep,uiAction:'read',
+  reviewItems:[{sourceId:'p0',quote:'批次标记',expectedText:'A73'},{sourceId:'p0',quote:'取件约定',expectedText:'周四下午领取'}],stopBeforeSubmit:true}};
+ const g=check(response,reviewHeading,{selection:currentPage([reviewHeading]),taskTurn:'completion_report',
+  formContext:{knownText:['批次 A73；周四下午领取；核对后不要提交']}});
+ assert.match(g.nextStep.instruction,/批次标记.*A73.*取件约定.*周四下午领取/);
+ assert.match(g.summary,/停在当前页面，不要提交/);
+ assert.match(g.nextStep.expectedObservation,/批次标记.*A73/);
+ assert.equal(g.nextStep.stopBeforeSubmit,true);
+ assert.equal(g.nextStep.uiAction,'read');
+});
+test('a review quote must exist in cited current evidence and its expected fact needs a source',()=>{
+ for(const item of [
+  {sourceId:'p0',quote:'不存在的字段'},
+  {sourceId:'d0',quote:'Orbit'},
+  {sourceId:'p0',quote:'批次标记',expectedText:'fabricated'},
+ ]){
+  const g=check({...raw,nextStep:{...raw.nextStep,uiAction:'read',reviewItems:[item]}},reviewHeading);
+  assert.equal(g.nextStep,null);assert.equal(g.replan.reason,'insufficient_step_detail');
+ }
+ const g=check({...raw,nextStep:{...raw.nextStep,uiAction:'read',reviewItems:[{sourceId:'p0',quote:'取件约定'}]}},reviewHeading);
+ assert.match(g.nextStep.instruction,/取件约定.*原始材料/);
+});
+test('a custom reviewed checkbox requires concrete comparison before suggesting confirmation',()=>{
+ const entry={...description,label:'取件约定已核对',text:'取件约定已核对',ui:{...description.ui,widget:'checkbox',fieldState:{checked:false,empty:true,required:true,invalid:false}}};
+ const response={...raw,nextStep:{...raw.nextStep,uiAction:'select',checked:true}};
+ assert.equal(check(response,entry).replan.reason,'insufficient_step_detail');
+ const g=check({...response,nextStep:{...response.nextStep,reviewItems:[{sourceId:'p0',quote:'取件约定',expectedText:'周四下午领取'}]}},entry,
+  {formContext:{knownText:['周四下午领取']}});
+ assert.match(g.nextStep.instruction,/先核对.*周四下午领取.*确认相符后.*选择/);
+});
+test('limited preparation end needs the requested boundary and leaves accuracy with the user',()=>{
+ const response={...raw,summary:'本次准备先到这里，尚未提交。',nextStep:null,preparationBoundary:true};
+ const g=check(response,reviewHeading,{selection:currentPage([reviewHeading]),formContext:{knownText:['核对后不要提交']}});
+ assert.equal(g.nextStep,null);assert.equal(g.status,'ready');assert.equal(g.preparationBoundary,true);
+ assert.match(g.summary,/本次准备先到这里.*尚未提交/);
+ assert.match(g.summary,/仍需你本人/);
+ assert.doesNotMatch(g.summary,/全表.*完成|可以提交/);
+ const without=check({...response,summary:'请打开资料核对。'},reviewHeading,{selection:currentPage([reviewHeading])});
+ assert.equal(without.preparationBoundary,undefined);assert.equal(without.status,'insufficient_evidence');
+});
+test('a limited end never hides required empty fields or unknown custom coverage',()=>{
+ const response={...raw,summary:'本次准备到此，尚未提交。',nextStep:null,preparationBoundary:true};
+ for(const [entries,coverage,reason] of [
+  [[reviewHeading,description],completeCoverage,'unfinished_fields'],
+  [[reviewHeading],{...completeCoverage,unsupportedGroups:1},'incomplete_observation'],
+  [[reviewHeading],undefined,'incomplete_observation']
+ ]){
+  const selection=currentPage(entries,coverage);if(coverage===undefined)delete selection.page.coverage;
+  const g=check(response,reviewHeading,{selection,formContext:{knownText:['不要提交']}});
+  assert.equal(g.preparationBoundary,undefined);assert.equal(g.replan.reason,reason);
+ }
+});
+test('negative submit instructions survive without disguising a separate ungrounded action',()=>{
+ const response={...raw,nextStep:null,summary:'请停在当前核对页，不要点击提交。'};
+ assert.equal(check(response).summary,response.summary);
+ for(const summary of ['不要点击提交，但请打开未定位的页面。','请打开未定位的页面并不要点击提交。']){
+  const hidden=check({...response,summary});
+  assert.equal(hidden.status,'insufficient_evidence');assert.equal(hidden.uiGap,'unseen');
+ }
 });

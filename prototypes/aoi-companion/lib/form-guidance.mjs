@@ -1,13 +1,51 @@
 // A guide can identify the intended operation. Only this page can name its controls.
 export const FORM_GUIDANCE_PROMPT = `For this guide-backed task, resolve each on-page instruction against the current page's p evidence. Interpret the guide in the user's language, including translated labels, renamed or moved features and changed menu hierarchies. Match the operation, role, visible section, surrounding purpose and task goal, not just a similar word. A field in another person's or another transaction's section is a different target. Guide locations, screenshots, old labels, HTML identifiers and prior pages cannot name a current control. Keep documentary requirements and supplied facts as such. A visible option does not establish financial eligibility.
 After navigation or a completion report, reason forward from the original goal and the CURRENT controls. A page can replace a menu with a form without changing its URL or using the old guide's page title. Use its field groups and roles to identify the next requirement. Do not send the user back to the old menu or require the old label to reappear. When groups distinguish two identically named fields and one matches the requested object's role, choose that field and state its group. An unverified completion report does not erase the fresh page evidence. Ask about missing user facts or business rules, not a translation that the current form already supports.
-For a page step, cite the exact targetId in nextStep.sourceIds and add nextStep.uiAction: "open", "fill", "select", "upload", "read", or "locate". Use a single enabled p target whose ui metadata supports that action. Use the exact page label in its original language; the explanation is Chinese. An accessible name may be spoken by a screen reader without appearing on screen. For a file input use upload as nextStep.uiAction and name the required material in nextStep.materials. This guides the user to select their own file. For a known field value or supplied filename you may add nextStep.valueText. For select, valueText must be an exact current option with a basis in the stated task or guide. If the option is a translation or renamed equivalent of an explicitly stated operation, add nextStep.valueBasis: {"relation":"equivalent_label","sourceId":"a cited d evidence ID or task","quote":"the exact short source phrase"}. Use sourceId task only for a phrase in the supplied goal or user facts. Cite the corresponding d source in nextStep.sourceIds. This is a semantic mapping of the same named operation, not a new fact or financial eligibility decision. Do not use it to choose a different project, person, account, amount or unestablished policy. Explain a real ambiguity or missing rule instead. Otherwise omit valueText. Do not add undocumented positional instructions or send the user to search for a guide-only term. If only a verified parent menu is visible, guide the user to open that parent and observe its contents before naming a child.
+For a page step, cite the exact targetId in nextStep.sourceIds and add nextStep.uiAction: "open", "fill", "select", "upload", "read", or "locate". Use a single enabled p target whose ui metadata supports that action. Use the exact page label in its original language; the explanation is Chinese. An accessible name may be spoken by a screen reader without appearing on screen. For a file input use upload as nextStep.uiAction and name the required material in nextStep.materials. This guides the user to select their own file. For a known field value or supplied filename you may add nextStep.valueText. For select, valueText must be an exact current option with a basis in the stated task or guide. If the option is a translation or renamed equivalent of an explicitly stated operation, add nextStep.valueBasis: {"relation":"equivalent_label","sourceId":"a cited d evidence ID or task","quote":"the exact short source phrase"}. Use sourceId task only for a phrase in the supplied goal or user facts. Cite the corresponding d source in nextStep.sourceIds. This is a semantic mapping of the same named operation, not a new fact or financial eligibility decision. Do not use it to choose a different project, person, account, amount or unestablished policy. Explain a real ambiguity or missing rule instead. For an empty text field, never emit a bare instruction to fill its label without stating what to enter. An exact supplied value is preferred. For a description/purpose/notes field only, you may instead set nextStep.valueParts to 1-4 short verbatim phrases from the user's supplied facts (not the guide). The renderer joins them as a suggested description for the user to verify; it is not verified truth. Never compose a person, account, project identifier, amount or date this way. If the needed value is unknown, ask the single necessary user fact rather than inventing a value or repeating a bare fill cue. Do not add undocumented positional instructions or send the user to search for a guide-only term. If only a verified parent menu is visible, guide the user to open that parent and observe its contents before naming a child.
 Continue the original goal across all remaining steps using fresh page evidence and taskProgress. A completed step is context for choosing the next requirement, not a replacement goal. Native ui.fieldState describes whether the field is empty or invalid and whether a file is selected, without exposing values. If taskProgress.completionReport.observation is empty or invalid, keep its reported step as the next requirement and explain what remains. When it is present, use the original goal, guide and completed history to move to the next relevant unfilled field, material or review action. An unknown observation leaves completion attributed only to the user. Nonempty does not prove semantic correctness. fileSelected does not establish upload success; when files have been selected, check visible upload status or a required upload action before asking the user to review. Avoid re-requesting a value or material already provided in the goal.
 For a checkbox selection, set nextStep.checked to true for selecting it or false for clearing it, according to the stated goal or applicable guide. Compare this intended state with ui.fieldState.checked. The caption of a checkbox does not by itself require selecting it.\nInspect all current field states before choosing a step, including fields the user completed ahead of your instructions. For checked=true, invalid=false checkbox/radio fields, do not ask the user to select them again. Preserve them and choose the next unmet requirement unless the user explicitly requests a change. For nonempty text/select fields, retain the existing entry and request a comparison with the supplied value only when relevant; do not require re-entry. Read/locate requests about an existing entry remain valid. A selected file needs its visible upload result checked and does not imply a completed upload.\nBefore choosing a route, compare the actual menu branches. A collapsed header (ui.expanded:false) can contain ui.menuItems: navigation labels discovered by inspecting that header's own already-loaded panel without opening it. Use them to check which branch leads to the operation implied by the guide and goal, even when both labels or positions differ. Those children are clues, not currently clickable targets or proof of eligibility. Cite the visible header as the target. When ui.menuItems is nonempty, include nextStep.menuMatch with the exact child label supporting the business operation. If only the parent label is supported, use null. If two branches are plausible and nothing distinguishes them, report the gap. After expansion, use newly visible evidence for the next instruction. Never propose opening an already-selected tab or an already-expanded branch as progress. If the task only asks where to look, use uiAction:"locate".
 The page coverage describes visible declared fields only, never the whole business process. Missing coverage, unnamed fields, truncation, unsupported fields or frames, and unsupportedGroups (custom data sections whose contents cannot yet be checked) leave completion unknown. Use a specific observed field or section control to continue checking, or ask the single missing fact needed for that step. Never conclude the entire form, information or materials are complete merely because the guide ended, observed fields are nonempty, a choice is selected, or a file was selected. Even complete visible coverage cannot prove entered values are correct or hidden business sections are finished.
+For a read/review action, specify nextStep.reviewItems: [{"sourceId":"cited current p evidence ID","quote":"short exact label or text from that evidence","expectedText":"optional exact supplied task fact or cited guide phrase"}]. Each item states what the user should compare; cite its sourceId in nextStep.sourceIds. Use 1-4 items, especially for custom sections and final review. If expectedText is unknown, omit it and ask the user to compare the quoted item with their original materials. A checkbox labelled reviewed is not proof its contents were compared: include the relevant reviewItems before suggesting that confirmation checkbox. expectedObservation must be self-contained, never refer to absent text as 上述文字/that text.
+When the requested boundary is before submission, continue all other supported preparatory fields and reviews first. Do not truncate other requirements merely because one signature/upload is excluded. At the actual final review, use uiAction:"read", concrete reviewItems and nextStep.stopBeforeSubmit:true. After the user confirms this read and fresh evidence shows no remaining required field or observation gap, return nextStep:null with preparationBoundary:true and explain the limited end: preparation stops here, the user remains responsible for accuracy, nothing has been submitted. Do not repeat the same final read or emit uiGap merely because no further control should be clicked. Do not claim the whole business process or semantic correctness has been verified.
 For preparing materials off-page use uiAction:"prepare", targetId:null, and supported materials. If a control cannot be matched or several interpretations remain, use nextStep:null, status:"insufficient_evidence", and uiGap:"unseen" or "ambiguous". Optionally include guideTerm, a short verbatim term from the supplied guide. Never infer that a feature has been removed from a partial observation. For a question about a rule or an explanation answer it in summary; do not manufacture a page action.`;
 
 const directions = /点击|点开|点选|寻找|查找|去找|打开|进入|定位到|选择|填写|填入|勾选|上传|左上|右上|左下|右下|左侧|右侧|\b(?:click|open|find|select|choose|fill|upload|look for|upper left|upper right)\b/i;
+
+
+// A prohibition does not direct the user to operate an ungrounded control.
+function hasDirections(text) {
+  return text.split(/[。！!\n，,；;]|但是|然而|不过|但|并且|然后|同时|而且|接着|并|\b(?:but|however|and|then)\b/i).some(clause=>
+    directions.test(clause) && !/(?:不要|请勿|禁止|不得|不必|无需|勿|别|\b(?:do not|don't|never)\b).{0,12}(?:点击|点开|打开|进入|选择|填写|填入|勾选|上传|\b(?:click|open|select|choose|fill|upload)\b)/i.test(clause));
+}
+function noSubmitRequested(texts) {
+  return texts.some(t=>/(?:不要|请勿|禁止|不得|勿|do not|never|stop before|without)[^。！\n]{0,30}(?:submit|提交|送审)|(?:submit|提交|送审)[^。！\n]{0,16}(?:不要点|勿点|禁止)|(?:停在|停留在)[^。！\n]{0,20}(?:提交|送审)[^。！\n]{0,4}(?:前|之前)/i.test(t));
+}
+function suggestedDescription(parts,target,knownText) {
+  const label=target.label;
+  if (!['text','textarea'].includes(target.ui.widget) ||
+      !/描述|用途|事由|说明|备注|description|purpose|remarks?|notes?/i.test(label) ||
+      /账号|帐号|账户|收款|姓名|人名|日期|时间|金额|数额|单价|项目|account|payee|name|date|time|amount|price|project/i.test(label) ||
+      !Array.isArray(parts) || parts.length<1 || parts.length>4 ||
+      parts.some(p=>typeof p!=='string'||!p.trim()||p.length>80||!knownText.some(t=>t.includes(p.trim())))) return null;
+  const quotes=parts.map(p=>p.trim()),value=quotes.join('；');
+  return value.length<=120 ? {value,quotes} : null;
+}
+function reviewDetails(items,{selection,sources,knownText,guide}) {
+  if (!Array.isArray(items) || !items.length || items.length>4) return [];
+  const texts=[...knownText,...guide.filter(e=>sources.includes(e.id)).map(e=>e.text)];
+  const valid=[];
+  for(const item of items){
+    const entry=selection.page.evidence.find(e=>e.id===item?.sourceId);
+    if(!entry || !sources.includes(entry.id) || typeof item.quote!=='string' || !item.quote.trim() || item.quote.length>100 ||
+      ![entry.label,entry.text].some(t=>t?.includes(item.quote.trim()))) return [];
+    const expected=item.expectedText;
+    if(expected!==undefined && (typeof expected!=='string'||!expected.trim()||expected.length>120||!texts.some(t=>t.includes(expected.trim())))) return [];
+    valid.push({sourceId:entry.id,quote:item.quote.trim(),...(expected!==undefined?{expectedText:expected.trim()}:{})});
+  }
+  return valid;
+}
+const describeReviews=items=>items.map(item=>'「'+item.quote+'」'+(item.expectedText?'是否与「'+item.expectedText+'」一致':'是否与你的原始材料一致')).join('；');
+const boundarySummary='本次准备先到这里，尚未提交。请停在当前页面，不要点击提交；内容是否准确仍需你本人对照原始材料确认。';
 
 export function formGap(guidance, reason, term = '') {
   const name = term ? '指南中的「' + term + '」' : '指南这一步';
@@ -73,6 +111,13 @@ export function guardFormCompletion(guidance, {selection,explanationOnly=false})
   if (actionTarget && !claimsFormCompletion(guidance.nextStep.instruction)) {
     return {...guidance,summary:guidance.nextStep.instruction};
   }
+  const gap=completionGap(guidance,selection);
+  if(gap)return gap;
+  return {...guidance,summary:'请核对当前字段内容和所需材料是否符合办理要求。',nextStep:null,clarification:null};
+}
+
+function completionGap(guidance,selection,{limitedBoundary=false}={}) {
+  const fields=(selection.page.evidence||[]).filter(entry=>entry.kind==='form-field' && entry.ui?.enabled && !entry.ui.readOnly);
   const remaining=fields.filter(entry=>entry.ui.fieldState?.invalid ||
     entry.ui.fieldState?.required && entry.ui.fieldState?.empty);
   if (remaining.length) {
@@ -80,7 +125,12 @@ export function guardFormCompletion(guidance, {selection,explanationOnly=false})
     return replan(guidance,'unfinished_fields',remaining,labels.join('、')+'仍需填写或修正。');
   }
   const coverage=selection.page.coverage;
-  if (!coverage?.complete || coverage.observedRequiredEmpty || coverage.observedInvalid || coverage.unsupportedGroups) {
+  // A static review page can contain no editable fields. It cannot establish
+  // whole-form completion, but it can support a limited stop with user review.
+  const staticReview=limitedBoundary && coverage?.scope==='visible_declared_fields' && coverage.visibleFields===0 &&
+    coverage.returnedFields===0 && !coverage.unnamedFields && !coverage.unsupportedFields &&
+    !coverage.unsupportedFrames && !coverage.unsupportedGroups && !coverage.truncated;
+  if ((!coverage?.complete && !staticReview) || coverage.observedRequiredEmpty || coverage.observedInvalid || coverage.unsupportedGroups) {
     const gaps=[];
     if (coverage?.observedRequiredEmpty) gaps.push('仍有'+coverage.observedRequiredEmpty+'个必填项为空');
     if (coverage?.observedInvalid) gaps.push('仍有'+coverage.observedInvalid+'个字段未通过页面检查');
@@ -91,20 +141,27 @@ export function guardFormCompletion(guidance, {selection,explanationOnly=false})
     const summary=(gaps.length?gaps.join('，'):'当前观察范围尚不完整')+'，需要继续核对。';
     return replan(guidance,'incomplete_observation',[],summary);
   }
-  return {...guidance,summary:'请核对当前字段内容和所需材料是否符合办理要求。',nextStep:null,clarification:null};
+  return null;
 }
 
 export function groundFormStep(guidance, raw, {selection, guide, knownText, taskTurn}) {
   const step = guidance.nextStep;
   const term = typeof raw.guideTerm === 'string' && raw.guideTerm.length <= 60 && guide.some(e=>e.text.includes(raw.guideTerm)) ? raw.guideTerm : '';
+  const stopRequested=noSubmitRequested([...knownText,...guide.map(e=>e.text)]);
+  if (!step && raw.preparationBoundary===true && guidance.status==='ready' && stopRequested) {
+    const gap=completionGap(guidance,selection,{limitedBoundary:true});
+    if(gap)return gap;
+    if(guidance.missing.some(item=>item.blocking))return replan(guidance,'insufficient_step_detail',[],'仍有必要资料未确认，需要继续核对。');
+    return {...guidance,summary:boundarySummary,preparationBoundary:true};
+  }
   if (['unseen','ambiguous'].includes(raw.uiGap)) return formGap(guidance,raw.uiGap,term);
   if (!step || guidance.status === 'clarification_needed') {
     // Do not let an actionable opening instruction bypass target checks via summary.
-    if (!step && !raw.clarification && directions.test(guidance.summary)) return formGap(guidance,'unseen',term);
+    if (!step && !raw.clarification && hasDirections(guidance.summary)) return formGap(guidance,'unseen',term);
     return guidance;
   }
   if (guidance.status === 'insufficient_evidence' && step.targetId) {
-    return directions.test(guidance.summary) ? formGap(guidance,'unseen',term) : {...guidance,nextStep:null};
+    return hasDirections(guidance.summary) ? formGap(guidance,'unseen',term) : {...guidance,nextStep:null};
   }
   let action = raw.nextStep?.uiAction;
   if (action === 'prepare' && !step.targetId && step.materials.length) {
@@ -166,20 +223,34 @@ export function groundFormStep(guidance, raw, {selection, guide, knownText, task
   const where = section ? '在「' + section + '」中，' : '';
   const name = '「' + target.label + '」';
   if (verb==='点击' && /submit|提交|送审/i.test(target.label) &&
-      [...knownText,...guide.map(e=>e.text)].some(t=>/(?:不要|请勿|禁止|不得|勿|do not|never|stop before|without)[^。！\n]{0,30}(?:submit|提交|送审)|(?:submit|提交|送审)[^。！\n]{0,16}(?:不要点|勿点|禁止)/i.test(t))) {
+      stopRequested) {
     return {...guidance,summary:'请在'+name+'前停下，核对已填内容和材料。',nextStep:null};
   }
-  const value = typeof raw.nextStep.valueText === 'string' ? raw.nextStep.valueText.trim() : '';
-  const known = value && value.length <= 120 && [...knownText,...guide.filter(e=>step.sourceIds.includes(e.id)).map(e=>e.text)].some(t=>t.includes(value));
+  let value = typeof raw.nextStep.valueText === 'string' ? raw.nextStep.valueText.trim() : '';
+  let known = value && value.length <= 120 && [...knownText,...guide.filter(e=>step.sourceIds.includes(e.id)).map(e=>e.text)].some(t=>t.includes(value));
+  const suggestion=action==='fill' && !known ? suggestedDescription(raw.nextStep.valueParts,target,knownText) : null;
+  if(suggestion){value=suggestion.value;known=true;}
+  const reviews=reviewDetails(raw.nextStep.reviewItems,{selection,sources:step.sourceIds,knownText,guide});
+  if(verb==='填写' && !known && fieldState?.empty!==false) {
+    return replan(guidance,'insufficient_step_detail',[target],'「'+target.label+'」需要具体填写内容；请根据已提供事实说明填什么，缺少必要事实时再询问。');
+  }
+  if(action==='select' && widget==='checkbox' && requestedChecked===true && /核对|reviewed|verified/i.test(target.label) && !reviews.length) {
+    return replan(guidance,'insufficient_step_detail',[target],'勾选「'+target.label+'」之前，需要说明具体核对内容和对照依据。');
+  }
+  if(action==='read' && !locateOnly && !reviews.length && !field) {
+    return replan(guidance,'insufficient_step_detail',[target],'需要说明「'+target.label+'」中应核对哪些内容及依据。');
+  }
   const choiceMapping = action === 'select' && verb === '选择' && !known
     ? equivalentChoice(raw.nextStep.valueBasis,{value,options,sources:step.sourceIds,guide,knownText}) : null;
   let instruction;
-  if (expanded===false && naming==='visible' && ['open','locate'].includes(action)) {
+  if (action==='read' && !locateOnly) {
+    instruction=where+'查看'+name+'，核对'+(reviews.length?describeReviews(reviews):'该项当前状态是否符合你的办理情况')+'。';
+  } else if (expanded===false && naming==='visible' && ['open','locate'].includes(action)) {
     instruction = where + (locateOnly || action==='locate'?'要展开的栏目是':'展开栏目') + name + '。';
     if (menuMatch) instruction += '栏目内列有「' + menuMatch + '」。';
   } else if (['填写','选择'].includes(verb) && fieldState?.empty===false && !fieldState.invalid &&
       !['checkbox','radio'].includes(widget)) {
-    const expected=(known || choiceMapping) && (!options.length || options.includes(value)) ? '是否为「'+value+'」' : '是否符合本次任务';
+    const expected=(known || choiceMapping) && (!options.length || options.includes(value)) ? '是否为「'+value+'」' : '是否与你的原始材料一致';
     instruction=where+name+'已有内容，请核对'+expected+'。相符时保留，需要时再修改。';
   } else if (action === 'upload' && !locateOnly) {
     const suppliedText = [...knownText,...guide.filter(e=>step.sourceIds.includes(e.id)).map(e=>e.text)];
@@ -203,8 +274,24 @@ export function groundFormStep(guidance, raw, {selection, guide, knownText, task
   } else {
     instruction = where + verb + name + '。';
   }
+  if(reviews.length && action!=='read' && !locateOnly) instruction='先核对'+describeReviews(reviews)+'；确认相符后，'+instruction;
+  if(suggestion) instruction+='这是根据你提供的事实组合的建议，请确认表述准确后使用。';
+  const stopAfterReview=action==='read' && !locateOnly && raw.nextStep.stopBeforeSubmit===true && stopRequested;
+  if(stopAfterReview) {
+    const gap=completionGap(guidance,selection,{limitedBoundary:true});
+    if(gap)return gap;
+    instruction+='核对后本次准备到此，停在当前页面，不要提交。';
+  }
+  // Keep the observation coupled to the rendered instruction, including rejected
+  // or composed values. Model prose may otherwise refer to text we did not retain.
+  let expectedObservation=step.expectedObservation;
+  if(verb==='填写') expectedObservation=known?name+'中显示「'+value+'」；请本人确认内容准确。':name+'的内容已由你对照原始材料核对。';
+  else if(action==='select' && widget==='checkbox') expectedObservation=name+(requestedChecked===false?'已取消勾选。':'已勾选；相关声明仍由你本人确认。');
+  else if(action==='read') expectedObservation=reviews.length?'你已对照原始材料核对：'+describeReviews(reviews)+'。':'你已核对'+name+'的当前状态。';
+  else if(verb==='选择' && options.length) expectedObservation=(known||choiceMapping)&&options.includes(value)?name+'显示「'+value+'」；请核对选择是否适用。':name+'的当前可选项已显示。';
+  if(stopAfterReview) expectedObservation+='页面保持未提交。';
   // Preserve a separate explanatory answer when it adds no competing directions.
-  const keepAnswer=taskTurn==='follow_up' && !directions.test(guidance.summary);
-  return {...guidance,summary:keepAnswer?guidance.summary:instruction,nextStep:{...step,instruction,...(requestedChecked!==undefined?{checked:requestedChecked}:{}),...(choiceMapping?{choiceMapping}:{}),
+  const keepAnswer=taskTurn==='follow_up' && !hasDirections(guidance.summary);
+  return {...guidance,summary:keepAnswer?guidance.summary:instruction,nextStep:{...step,instruction,expectedObservation,uiAction:action,...(reviews.length?{reviewItems:reviews}:{}),...(suggestion?{valueSuggestion:suggestion}:{}),...(stopAfterReview?{stopBeforeSubmit:true}:{}),...(requestedChecked!==undefined?{checked:requestedChecked}:{}),...(choiceMapping?{choiceMapping}:{}),
     pageControl:{label:target.label,section,widget,naming,...(requestedChecked!==undefined?{desiredChecked:requestedChecked}:{}),...(expanded!==undefined?{expanded}:{}),...(selected!==undefined?{selected}:{}),...(menuMatch?{menuMatch}:{})}}};
 }
