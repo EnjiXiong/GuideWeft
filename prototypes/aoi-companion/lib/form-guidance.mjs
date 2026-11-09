@@ -5,6 +5,7 @@ For a page step, cite the exact targetId in nextStep.sourceIds and add nextStep.
 Continue the original goal across all remaining steps using fresh page evidence and taskProgress. A completed step is context for choosing the next requirement, not a replacement goal. Native ui.fieldState describes whether the field is empty or invalid and whether a file is selected, without exposing values. If taskProgress.completionReport.observation is empty or invalid, keep its reported step as the next requirement and explain what remains. When it is present, use the original goal, guide and completed history to move to the next relevant unfilled field, material or review action. An unknown observation leaves completion attributed only to the user. Nonempty does not prove semantic correctness. fileSelected does not establish upload success; when files have been selected, check visible upload status or a required upload action before asking the user to review. Avoid re-requesting a value or material already provided in the goal.
 For a checkbox selection, set nextStep.checked to true for selecting it or false for clearing it, according to the stated goal or applicable guide. Compare this intended state with ui.fieldState.checked. The caption of a checkbox does not by itself require selecting it.\nInspect all current field states before choosing a step, including fields the user completed ahead of your instructions. For checked=true, invalid=false checkbox/radio fields, do not ask the user to select them again. Preserve them and choose the next unmet requirement unless the user explicitly requests a change. For nonempty text/select fields, retain the existing entry and request a comparison with the supplied value only when relevant; do not require re-entry. Read/locate requests about an existing entry remain valid. A selected file needs its visible upload result checked and does not imply a completed upload.\nBefore choosing a route, compare the actual menu branches. A collapsed header (ui.expanded:false) can contain ui.menuItems: navigation labels discovered by inspecting that header's own already-loaded panel without opening it. Use them to check which branch leads to the operation implied by the guide and goal, even when both labels or positions differ. Those children are clues, not currently clickable targets or proof of eligibility. Cite the visible header as the target. When ui.menuItems is nonempty, include nextStep.menuMatch with the exact child label supporting the business operation. If only the parent label is supported, use null. If two branches are plausible and nothing distinguishes them, report the gap. After expansion, use newly visible evidence for the next instruction. Never propose opening an already-selected tab or an already-expanded branch as progress. If the task only asks where to look, use uiAction:"locate".
 The page coverage describes visible declared fields and observed task content only, never the whole business process. coverage.truncated or omittedFields/omittedContent means task fields or content were omitted and requires further observation. evidenceTruncated with only omittedShellNavigation means some peripheral links were omitted; it is not by itself a missing task-field check, and never proves the whole business route is complete. Missing coverage, unnamed fields, truncation, unsupported fields or frames, and unsupportedGroups (custom data sections whose contents cannot yet be checked) leave completion unknown. Use a specific observed field or section control to continue checking, or ask the single missing fact needed for that step. Never conclude the entire form, information or materials are complete merely because the guide ended, observed fields are nonempty, a choice is selected, or a file was selected. Even complete visible coverage cannot prove entered values are correct or hidden business sections are finished.
+taskProgress.businessGaps retains necessary missing information across steps. A later missing:[] does not resolve it. Reuse the exact field names in this ledger rather than creating a paraphrased duplicate. Missing facts do not prevent continuing other independent reachable requirements. Do not ask the user to repeat supplied facts or disclose a private account value already entered. If a supplied goal/user fact actually resolves a named gap, add resolvedFacts:[{"field":"exact gap field","factId":"task, message (only when taskProgress.userMessage exists), or an existing userState fact ID","quote":"short exact supplied phrase"}]; this records a user-stated basis, not independent semantic validation. A relevant fact may already have been supplied. Otherwise guide the specific missing field or a review against the user's own original materials. A reviewItems item can set resolvesField to that exact gap name: make the relationship explicit, and only the user's confirmation of this concrete read can resolve it. A generic final read or done statement must not erase an unrelated gap. Policy/eligibility gaps need an applicable cited documentary rule or supplied fact; do not clear them through mere field presence. After resolving a gap, obtain a fresh final review before the limited end.
 For a read/review action, specify nextStep.reviewItems: [{"sourceId":"cited current p evidence ID","quote":"short exact label or text from that evidence","expectedText":"optional exact supplied task fact or cited guide phrase"}]. Each item states what the user should compare; cite its sourceId in nextStep.sourceIds. Use 1-4 items, especially for custom sections and final review. If expectedText is unknown, omit it and ask the user to compare the quoted item with their original materials. A checkbox labelled reviewed is not proof its contents were compared: include the relevant reviewItems before suggesting that confirmation checkbox. expectedObservation must be self-contained, never refer to absent text as 上述文字/that text.
 When the requested boundary is before submission, continue all other supported preparatory fields and reviews first. Do not truncate other requirements merely because one signature/upload is excluded. At the actual final review, use uiAction:"read", concrete reviewItems and nextStep.stopBeforeSubmit:true. A zero-input summary page may still have independent actions such as adding details: it is not evidence of a finished preparation. Only after taskProgress contains the user-confirmed concrete final read on this same page, and fresh evidence shows no remaining required field or observation gap, return nextStep:null with preparationBoundary:true and explain the limited end: preparation stops here, the user remains responsible for accuracy, nothing has been submitted. Do not repeat the same final read or emit uiGap merely because no further control should be clicked. Do not claim the whole business process or semantic correctness has been verified.
 For preparing materials off-page use uiAction:"prepare", targetId:null, and supported materials. If a control cannot be matched or several interpretations remain, use nextStep:null, status:"insufficient_evidence", and uiGap:"unseen" or "ambiguous". Optionally include guideTerm, a short verbatim term from the supplied guide. Never infer that a feature has been removed from a partial observation. For a question about a rule or an explanation answer it in summary; do not manufacture a page action.`;
@@ -14,8 +15,8 @@ const directions = /点击|点开|点选|寻找|查找|去找|打开|进入|定�
 
 // A prohibition does not direct the user to operate an ungrounded control.
 function hasDirections(text) {
-  const prohibition=/(?:不要|请勿|禁止|不得|不必|无需|勿|别|\b(?:do not|don't|never)\b)(?:\s|再|自行|自动|替我|直接|马上|立即|先|去)*$/i;
-  return text.split(/[。！!\n，,；;]/).some(clause=>{
+  const prohibition=/(?:不要|请勿|禁止|不得|不必|无需|勿|别|\b(?:do not|don't|never)\b)(?:\s|再|再次|重新|重复|自行|自动|替我|直接|马上|立即|先|去|在[^。！!，,；;]{0,16})*$/i;
+  return text.replace(/[「“"][^」”"\n]*[」”"]/g,'').split(/[。！!\n，,；;]|而是|而要|但是|然而|不过|但|并且|然后|同时|而且|接着|并|\b(?:but|however|and|then|instead)\b/i).some(clause=>{
     let previousEnd=0;
     for(const match of clause.matchAll(new RegExp(directions.source,'gi'))){
       const prefix=clause.slice(previousEnd,match.index);previousEnd=match.index+match[0].length;
@@ -45,7 +46,7 @@ function suggestedDescription(parts,target,knownText) {
   const value=sourceSpan || quotes.join('；');
   return value.length<=120 ? {value,quotes,verbatim:!!sourceSpan} : null;
 }
-function reviewDetails(items,{selection,sources,knownText,guide}) {
+function reviewDetails(items,{selection,sources,knownText,guide,taskProgress,guidance}) {
   const fail=issue=>({items:[],issue});
   if (!Array.isArray(items) || !items.length) return fail('missing_review_items');
   if(items.length>4)return fail('too_many_review_items');
@@ -58,20 +59,48 @@ function reviewDetails(items,{selection,sources,knownText,guide}) {
       ![entry.label,entry.text].some(t=>t?.includes(item.quote.trim()))) return fail('review_quote_not_observed');
     const expected=item.expectedText;
     if(expected!==undefined && (typeof expected!=='string'||!expected.trim()||expected.length>120||!texts.some(t=>t.includes(expected.trim())))) return fail('review_expected_not_supplied');
-    valid.push({sourceId:entry.id,quote:item.quote.trim(),...(expected!==undefined?{expectedText:expected.trim()}:{})});
+    const resolvesField=item.resolvesField;
+    if(resolvesField!==undefined){
+      if(typeof resolvesField!=='string'||!pendingBusinessGaps(taskProgress,guidance).some(g=>g.field===resolvesField))return fail('unknown_business_gap');
+      if(isRuleGap(resolvesField) && (expected===undefined || !guide.some(e=>sources.includes(e.id)&&e.text.includes(expected.trim()))))return fail('rule_review_without_source');
+    }
+    valid.push({sourceId:entry.id,quote:item.quote.trim(),...(expected!==undefined?{expectedText:expected.trim()}:{}),...(resolvesField?{resolvesField}:{})});
   }
   return {items:valid,issue:null};
 }
-const describeReviews=items=>items.map(item=>'「'+item.quote+'」'+(item.expectedText?'是否与「'+item.expectedText+'」一致':'是否与你的原始材料一致')).join('；');
-function businessGap(guidance,priorRead=null) {
-  const gaps=[...(guidance.missing||[]),...(priorRead?.missing||[])].filter(item=>item.blocking);
-  return gaps.length ? replan(guidance,'unresolved_facts',[],[...new Set(gaps.map(item=>'「'+item.field+'」'))].join('、')+'的必要资料仍未确认，需要继续核对。') : null;
+const describeReviews=items=>items.map(item=>(item.resolvesField?'待确认的「'+item.resolvesField+'」：':'')+'「'+item.quote+'」'+(item.expectedText?'是否与「'+item.expectedText+'」一致':'是否与你的原始材料一致')).join('；');
+function pendingBusinessGaps(taskProgress,guidance=null) {
+  // The task ledger survives bounded completed-step history. Legacy callers
+  // still retain every blocking item present in their supplied history.
+  const previous=Array.isArray(taskProgress?.businessGaps)?taskProgress.businessGaps:
+    [...(taskProgress?.completed||[]),...(taskProgress?.current?[taskProgress.current]:[])].flatMap(step=>step.missing||[]);
+  const fields=new Map([...previous,...(guidance?.missing||[])].filter(item=>item.blocking).map(item=>[item.field,item]));
+  return [...fields.values()];
 }
+const isRuleGap=field=>/规则|政策|资格|适用条件|审批要求|eligibility|policy|rule/i.test(field);
+function sourcedResolutions(raw,{taskProgress,guidance,userFacts=[]}) {
+  if(!Array.isArray(raw)||raw.length>4)return [];
+  const gaps=pendingBusinessGaps(taskProgress,guidance),result=[];
+  for(const item of raw){
+    const fact=userFacts.find(f=>f.id===item?.factId);
+    if(!gaps.some(g=>g.field===item?.field) || guidance.missing.some(m=>m.field===item.field&&m.blocking) ||
+      !fact || typeof item.quote!=='string' || !item.quote.trim() || item.quote.length>120 || !fact.text.includes(item.quote.trim()))continue;
+    result.push({field:item.field,factId:fact.id,quote:item.quote.trim(),basis:'user-stated'});
+  }
+  return result;
+}
+function businessGap(guidance,taskProgress) {
+  const resolved=new Set((guidance.resolvedFacts||[]).map(item=>item.field));
+  const gaps=pendingBusinessGaps(taskProgress,guidance).filter(item=>!resolved.has(item.field));
+  return gaps.length ? replan(guidance,'unresolved_facts',[],gaps.map(item=>'「'+item.field+'」').join('、')+'的必要资料仍未确认，需要继续核对。') : null;
+}
+
 function confirmedFinalRead(taskProgress,selection) {
   const read=taskProgress?.completed?.at(-1);
   if(!read || read.origin!=='user-confirmed' || read.status!=='completed' || read.uiAction!=='read' ||
     read.stopBeforeSubmit!==true || !read.reviewItems?.length || !read.pageKey ||
     read.pageKey!==taskProgress.pageKey || read.pageId!==selection.page.id ||
+    (read.businessFactsRevision??0)!==(taskProgress.businessFactsRevision??0) ||
     taskProgress.current && taskProgress.current.id!==read.id ||
     taskProgress.completionReport?.pageChanged || taskProgress.completionReport?.observation==='invalid' ||
     taskProgress.completionReport?.observation==='empty') return null;
@@ -180,7 +209,9 @@ function completionGap(guidance,selection,{limitedBoundary=false}={}) {
   return null;
 }
 
-export function groundFormStep(guidance, raw, {selection, guide, knownText, taskProgress, taskTurn}) {
+export function groundFormStep(guidance, raw, {selection, guide, knownText, taskProgress, userFacts=[], taskTurn}) {
+  const resolvedFacts=sourcedResolutions(raw.resolvedFacts,{taskProgress,guidance,userFacts});
+  if(resolvedFacts.length)guidance={...guidance,resolvedFacts};
   const step = guidance.nextStep;
   const term = typeof raw.guideTerm === 'string' && raw.guideTerm.length <= 60 && guide.some(e=>e.text.includes(raw.guideTerm)) ? raw.guideTerm : '';
   const stopRequested=noSubmitRequested([...knownText,...guide.map(e=>e.text)]);
@@ -188,8 +219,8 @@ export function groundFormStep(guidance, raw, {selection, guide, knownText, task
     const gap=completionGap(guidance,selection,{limitedBoundary:true});
     if(gap)return gap;
     const read=confirmedFinalRead(taskProgress,selection);
-    const facts=businessGap(guidance,read);if(facts)return facts;
-    if(!read)return replan(guidance,'unconfirmed_review',[],'还没有确认本页的最终核对。请先完成剩余要求，并按具体项目对照原始材料核对。');
+    const facts=businessGap(guidance,taskProgress);if(facts)return facts;
+    if(!read || resolvedFacts.length)return replan(guidance,'unconfirmed_review',[],'还没有确认本页的最终核对。请先完成剩余要求，并按具体项目对照原始材料核对。');
     return {...guidance,summary:boundarySummary,preparationBoundary:true};
   }
   if (['unseen','ambiguous'].includes(raw.uiGap)) return formGap(guidance,raw.uiGap,term);
@@ -268,7 +299,7 @@ export function groundFormStep(guidance, raw, {selection, guide, knownText, task
   let known = value && value.length <= 120 && [...knownText,...guide.filter(e=>step.sourceIds.includes(e.id)).map(e=>e.text)].some(t=>t.includes(value));
   const suggestion=action==='fill' && !known ? suggestedDescription(raw.nextStep.valueParts,target,knownText) : null;
   if(suggestion){value=suggestion.value;known=true;}
-  const reviewCheck=reviewDetails(raw.nextStep.reviewItems,{selection,sources:step.sourceIds,knownText,guide});
+  const reviewCheck=reviewDetails(raw.nextStep.reviewItems,{selection,sources:step.sourceIds,knownText,guide,taskProgress,guidance});
   const reviews=reviewCheck.items,reviewValidation={field:'reviewItems',issue:reviewCheck.issue};
   if(verb==='填写' && !known && fieldState?.empty!==false) {
     return replan(guidance,'insufficient_step_detail',[target],'「'+target.label+'」需要具体填写内容；请根据已提供事实说明填什么，缺少必要事实时再询问。');
@@ -315,12 +346,16 @@ export function groundFormStep(guidance, raw, {selection, guide, knownText, task
   }
   if(reviews.length && action!=='read' && !locateOnly) instruction='先核对'+describeReviews(reviews)+'；确认相符后，'+instruction;
   if(suggestion) instruction+=suggestion.verbatim?'这段内容来自你提供的原文，请确认适用于此字段。':'这是根据你提供的事实组合的建议，请确认表述准确后使用。';
-  const stopAfterReview=action==='read' && !locateOnly && raw.nextStep.stopBeforeSubmit===true && stopRequested;
+  let stopAfterReview=action==='read' && !locateOnly && raw.nextStep.stopBeforeSubmit===true && stopRequested;
   if(stopAfterReview) {
     const gap=completionGap(guidance,selection,{limitedBoundary:true});
     if(gap)return gap;
-    const facts=businessGap(guidance);if(facts)return facts;
-    instruction+='核对后本次准备到此，停在当前页面，不要提交。';
+    const facts=businessGap(guidance,taskProgress);
+    if(facts){
+      if(!reviews.some(item=>item.resolvesField))return facts;
+      stopAfterReview=false; // Review this specific gap first; do not promise an end.
+    }
+    if(stopAfterReview)instruction+='核对后本次准备到此，停在当前页面，不要提交。';
   }
   // Keep the observation coupled to the rendered instruction, including rejected
   // or composed values. Model prose may otherwise refer to text we did not retain.

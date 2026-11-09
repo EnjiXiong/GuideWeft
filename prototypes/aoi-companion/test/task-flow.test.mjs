@@ -806,3 +806,110 @@ test('a normal done report recovers a pending report even after an explanation r
   assert.equal(f.flow.state().completed.length,1);assert.equal(f.flow.state().goal,original.goal);
  }finally{f.close();}
 });
+
+
+function ledgerGuidance({missing=[],resolvedFacts,control,read=false,resolveField}={}){
+ return {status:'ready',summary:read?'请对照原始材料核对当前项目。':'填写用途。',missing,references:[{id:'p0',label:control?.label||'Request purpose',kind:read?'heading':'form-field'}],
+  ...(resolvedFacts?{resolvedFacts}:{}),nextStep:{instruction:read?'请对照原始材料核对当前项目。':'填写用途。',targetId:'p0',sourceIds:['p0'],materials:[],preconditions:[],expectedObservation:'本人核对当前项目',uiAction:read?'read':'fill',...(control?{pageControl:control}:{}),
+   ...(resolveField?{reviewItems:[{sourceId:'p0',quote:control.label,resolvesField:resolveField}]}:{})}};
+}
+test('unresolved business facts survive step history truncation and an unrelated done report',async()=>{
+ const gap={field:'真实收款账户',blocking:true,handling:'leave_unchanged'};
+ const f=fixture({guidanceFor:({count})=>count===1?ledgerGuidance({missing:[gap]}):null});
+ try{
+  await f.flow.start({goal:'Prepare without inventing account information',url:'https://example.org',guide});
+  for(let i=0;i<15;i++)await f.flow.progress({stepId:f.flow.state().current.id,status:'completed'});
+  assert.equal(f.flow.state().completed.length,12);
+  assert.ok(f.flow.state().completed.every(step=>!step.missing?.some(item=>item.field===gap.field)));
+  assert.equal(f.flow.context().taskProgress.businessGaps[0].field,gap.field);
+  assert.equal(f.flow.state().businessGaps.length,1);
+  f.flow.reset();assert.equal(f.flow.state().businessGaps.length,0);
+ }finally{f.close();}
+});
+test('a field completed ahead of guidance resolves only its matching readiness gap after user confirmation',async()=>{
+ const control={label:'Request purpose',section:'Application',widget:'text',naming:'visible'};
+ const gaps=[{field:'Request purpose',blocking:true,handling:'leave_unchanged'},{field:'真实收款账户',blocking:true,handling:'leave_unchanged'}];
+ const f=fixture({pageControl:control,guidanceFor:({count})=>count===1?ledgerGuidance({missing:gaps,control}):null});
+ f.browser.overview=async()=>f.c.attention({...page,timestamp:Date.now(),page:{...page.page,evidence:[{...page.page.evidence[0],ui:{...control,enabled:true,readOnly:false,options:[],fieldState:{empty:false,required:true,invalid:false}}}]}});
+ try{
+  await f.flow.start({goal:'Retain entered content and review it',url:'https://example.org',guide});
+  assert.equal(f.flow.state().businessGaps.length,2);
+  const before=f.flow.state();await f.flow.message({text:'我完成了',taskId:before.id,revision:before.revision,questionId:null});
+  assert.deepEqual(f.flow.state().businessGaps.map(g=>g.field),['真实收款账户']);
+  assert.equal(f.flow.state().completed[0].origin,'user-confirmed');
+  assert.ok(f.flow.state().businessFactsRevision>before.businessFactsRevision);
+ }finally{f.close();}
+});
+test('a specific account review resolves its attributed gap without reading or requesting the private value',async()=>{
+ const control={label:'真实收款账户',section:'',widget:'h3',naming:'visible'};
+ const gap={field:control.label,blocking:true,handling:'leave_unchanged'};
+ const f=fixture({guidanceFor:({count})=>count===1?ledgerGuidance({missing:[gap],control,read:true,resolveField:gap.field}):null});
+ f.browser.overview=async()=>f.c.attention({...page,timestamp:Date.now(),page:{...page.page,evidence:[{label:control.label,text:control.label,kind:'heading',ui:{...control,enabled:true,options:[]}}]}});
+ try{
+  await f.flow.start({goal:'Review account against my own original document',url:'https://example.org',guide});
+  const before=f.flow.state();assert.equal(before.businessGaps.length,1);
+  await f.flow.message({text:'我完成了',taskId:before.id,revision:before.revision,questionId:null});
+  assert.equal(f.flow.state().businessGaps.length,0);
+  assert.equal(f.flow.state().completed[0].origin,'user-confirmed');
+  assert.ok(f.flow.state().businessFactsRevision>f.flow.state().completed[0].businessFactsRevision);
+  assert.equal(f.flow.context().taskProgress.completionReport,null);
+ }finally{f.close();}
+});
+test('deleting a fact that supported a resolution reopens its gap without retaining the deleted text',async()=>{
+ const text='凭证 R73 已由本人核对';let factId;
+ const f=fixture({guidanceFor:({count})=>count===1?ledgerGuidance({missing:[{field:'真实收款账户',blocking:true,handling:'leave_unchanged'}]}):
+  count===2?ledgerGuidance({resolvedFacts:[{field:'真实收款账户',factId,quote:text}]}):null});
+ try{
+  await f.flow.start({goal:'Prepare this request',url:'https://example.org',guide});
+  f.c.progress({action:'update',revision:f.c.state().userState.revision,facts:[text],topics:[]});
+  factId=f.c.state().userState.facts[0].id;
+  await f.flow.refresh();assert.equal(f.flow.state().businessGaps.length,0);
+  const before=f.flow.state();await f.flow.message({text:'删除“'+text+'”',taskId:before.id,revision:before.revision,questionId:null});
+  assert.equal(f.flow.state().businessGaps[0].field,'真实收款账户');
+  assert.equal(f.flow.state().completed.length,0);
+  assert.ok(!JSON.stringify(f.flow.context()).includes(text));
+  assert.equal(f.c.state().userState.facts.length,0);
+ }finally{f.close();}
+});
+test('a changed review validation issue receives its specific repair before repeated-state detection',async()=>{
+ const contexts=[];
+ const f=fixture({guidanceFor:({count})=>{
+  contexts.push(structuredClone(f.flow.context().taskProgress));
+  if(count<=2)return {...replanGuidance('insufficient_step_detail'),replan:{reason:'insufficient_step_detail',targetIds:['p0'],validation:{field:'reviewItems',issue:count===1?'missing_review_items':'review_quote_not_observed'}}};
+  return null;
+ }});
+ try{
+  await f.flow.start({goal:'Review the request',url:'https://example.org',guide});
+  assert.equal(f.calls(),3);assert.ok(f.flow.state().current);
+  assert.equal(contexts[2].replan.validation.issue,'review_quote_not_observed');
+  assert.match(contexts[2].replan.instruction,/逐字出现/);
+ }finally{f.close();}
+});
+
+
+test('only the actual current follow-up message is exposed as a resolution source and Stop clears it',async()=>{
+ let context,block,release;
+ const f=fixture({interpret:async()=>({raw:JSON.stringify({action:'follow_up',goalQuote:null,question:null})}),reply:async()=>{
+  context=structuredClone(f.flow.context().taskProgress);if(block)await new Promise(r=>release=r);
+ }});
+ try{
+  await f.flow.start({goal:'Prepare',url:'https://example.org',guide});assert.equal(context.userMessage,undefined);
+  const before=f.flow.state(),text='我已在网页对照原始凭证核对收款信息';
+  await f.flow.message({text,taskId:before.id,revision:before.revision,questionId:null});
+  assert.equal(context.userMessage,text);assert.equal(f.flow.context().taskProgress.userMessage,undefined);
+  await f.flow.refresh('内部重新观察提示');assert.equal(context.userMessage,undefined);
+  block=true;const s=f.flow.state();const pending=f.flow.message({text,taskId:s.id,revision:s.revision,questionId:null});
+  while(!release)await new Promise(r=>setImmediate(r));
+  f.flow.stop();assert.equal(f.flow.context().taskProgress.userMessage,undefined);release();await pending;
+ }finally{f.close();}
+});
+
+
+test('an explanation about hypothetical missing information does not create or resolve task business gaps',async()=>{
+ const f=fixture({guidanceFor:({count})=>count===2?ledgerGuidance({missing:[{field:'假设中的收款字段',blocking:true,handling:'leave_unchanged'}]}):null});
+ try{
+  await f.flow.start({goal:'Prepare the current request',url:'https://example.org',guide});
+  const before=f.flow.state();await f.flow.message({text:'解释一下未填写时的提示',taskId:before.id,revision:before.revision,questionId:null});
+  assert.equal(f.flow.state().current,null);assert.equal(f.flow.state().businessGaps.length,0);
+ }finally{f.close();}
+});

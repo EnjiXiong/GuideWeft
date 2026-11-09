@@ -648,3 +648,47 @@ test('review validation distinguishes omitted metadata, uncited text and unsuppo
   assert.equal(g.replan.validation.issue,issue);assert.equal(g.nextStep,null);
  }
 });
+
+
+test('position words, repeated-action adverbs and quoted control captions keep a real prohibition',()=>{
+ for(const summary of ['请勿在此页面点击提交。','无需再次填写费用说明。','不要点击“打开详情”按钮。']){
+  const g=check({...raw,summary,nextStep:null});assert.equal(g.summary,summary);assert.equal(g.uiGap,undefined);
+ }
+ const g=check({...raw,summary:'不要在这里提交而是打开收款页面。',nextStep:null});
+ assert.equal(g.uiGap,'unseen');
+});
+
+test('an earlier blocking business fact survives an unrelated final read that omits missing metadata',()=>{
+ const taskProgress=finalReviewContext();taskProgress.completed.unshift({id:'earlier',origin:'user-confirmed',status:'completed',missing:[{field:'真实收款账户',blocking:true,handling:'leave_unchanged'}]});
+ const response={...raw,summary:'本次准备先到这里，尚未提交。',nextStep:null,preparationBoundary:true};
+ const g=check(response,reviewHeading,{selection:currentPage([reviewHeading]),formContext:{knownText:['不要提交'],taskProgress}});
+ assert.equal(g.preparationBoundary,undefined);assert.equal(g.replan.reason,'unresolved_facts');assert.match(g.summary,/真实收款账户/);
+});
+test('a source-backed existing user fact can resolve a gap but cannot reuse an older final read',()=>{
+ const taskProgress={...finalReviewContext(),businessGaps:[{field:'收款信息',blocking:true}],businessFactsRevision:2};
+ taskProgress.completed[0].businessFactsRevision=2;
+ const response={...raw,summary:'本次准备先到这里，尚未提交。',nextStep:null,preparationBoundary:true,
+  resolvedFacts:[{field:'收款信息',factId:'f1',quote:'收款信息已由本人核对'}]};
+ const formContext={knownText:['不要提交'],taskProgress,userFacts:[{id:'f1',text:'收款信息已由本人核对，请继续。'}]};
+ const g=check(response,reviewHeading,{selection:currentPage([reviewHeading]),formContext});
+ assert.equal(g.resolvedFacts[0].basis,'user-stated');assert.equal(g.preparationBoundary,undefined);assert.equal(g.replan.reason,'unconfirmed_review');
+ const fabricated=check({...response,resolvedFacts:[{field:'收款信息',factId:'f1',quote:'未提供的账户值'}]},reviewHeading,{selection:currentPage([reviewHeading]),formContext});
+ assert.equal(fabricated.resolvedFacts,undefined);assert.equal(fabricated.replan.reason,'unresolved_facts');
+ const stale={...taskProgress,businessGaps:[],businessFactsRevision:3};
+ assert.equal(check({...response,resolvedFacts:[]},reviewHeading,{selection:currentPage([reviewHeading]),formContext:{...formContext,taskProgress:stale}}).replan.reason,'unconfirmed_review');
+});
+test('a private account can be specifically reviewed without disclosing its typed value',()=>{
+ const entry={...reviewHeading,label:'收款账户',text:'收款账户'};
+ const response={...raw,missing:[],nextStep:{...raw.nextStep,uiAction:'read',stopBeforeSubmit:true,
+  reviewItems:[{sourceId:'p0',quote:'收款账户',resolvesField:'真实收款账户'}]}};
+ const g=check(response,entry,{selection:currentPage([entry]),formContext:{knownText:['不要提交'],taskProgress:{businessGaps:[{field:'真实收款账户',blocking:true}]}}});
+ assert.match(g.nextStep.instruction,/真实收款账户.*原始材料/);assert.equal(g.nextStep.stopBeforeSubmit,undefined);
+ assert.equal(g.nextStep.reviewItems[0].resolvesField,'真实收款账户');
+ assert.doesNotMatch(g.nextStep.instruction,/请输入.*账号|发送.*账号/);
+});
+test('a generic or unsourced review cannot clear a policy or eligibility gap',()=>{
+ const entry={...reviewHeading,label:'适用资格',text:'适用资格'};
+ const response={...raw,nextStep:{...raw.nextStep,uiAction:'read',reviewItems:[{sourceId:'p0',quote:'适用资格',resolvesField:'适用资格'}]}};
+ const g=check(response,entry,{formContext:{knownText:['不要提交'],taskProgress:{businessGaps:[{field:'适用资格',blocking:true}]}}});
+ assert.equal(g.nextStep,null);assert.equal(g.replan.validation.issue,'rule_review_without_source');
+});

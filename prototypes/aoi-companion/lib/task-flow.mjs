@@ -30,20 +30,38 @@ export function parseGuide(value={}) {
 export function createTaskFlow({controller,browser,executor,interpret,intervalMs=1500,intentTimeoutMs=25000,
   localRouting=true,refreshReuseMs=30000,now=Date.now,modelStats=()=>null,speechState=()=>({})}) {
   let active=false, id='', revision=0, guide=parseGuide(), current=null, completed=[], materials=[], busy=false, note='', error='';
+  const businessGaps=new Map(),businessResolutions=new Map();let businessFactsRevision=0;
+  const factHash=text=>createHash('sha256').update(text).digest('hex');
+  const userFacts=()=>[{id:'task',text:controller.state().goal||''},...(controller.state().userState.facts||[]),...(guidanceUserMessage?[{id:'message',text:guidanceUserMessage}]:[])];
+  const isRuleGap=field=>/规则|政策|资格|适用条件|审批要求|eligibility|policy|rule/i.test(field);
+  function clearBusinessGaps(){businessGaps.clear();businessResolutions.clear();businessFactsRevision=0;}
+  function resolveBusinessGap(field,basis,extra={}){
+    const gap=businessGaps.get(field);if(!gap)return;
+    businessGaps.delete(field);businessResolutions.set(field,{gap,basis,...extra});businessFactsRevision++;
+  }
+  function invalidateFactResolutions(){
+    const facts=userFacts();
+    for(const[field,proof]of businessResolutions){
+      if(proof.basis!=='user-stated')continue;
+      const fact=facts.find(f=>f.id===proof.factId);
+      if(!fact||factHash(fact.text)!==proof.factHash){businessGaps.set(field,proof.gap);businessResolutions.delete(field);businessFactsRevision++;}
+    }
+  }
+  let guidanceUserMessage='';
   let operationAbort=null,ticking=false;
   let turn={phase:'idle',action:null,question:'',notice:''}, pendingChange=null, guidanceTurn=null;
   let reusable=null, guidancePrevious=null, completionReport=null, pendingCompletion=null, guidanceReplan=null;
   const turnHeld=()=>['interpreting','needs_clarification','error'].includes(turn.phase);
   const review=createTaskReview({now});let reviewWork=null;
   let generation=0, seen=null, pageKey='', pendingPage='', timer, cancelled=false, dismissed=false;
-  const state=()=>{sync();return structuredClone({active,id,revision,busy,stopped:cancelled,turn,current,completed,materials,note,error,
+  const state=()=>{sync();return structuredClone({active,id,revision,busy,stopped:cancelled,turn,current,completed,materials,note,error,businessGaps:[...businessGaps.values()],businessFactsRevision,
     guideTitle:guide.title,guideText:guide.text,goal:active?controller.state().goal:'',dismissed,modelCalls:modelStats(),
     review:active&&!cancelled&&!turnHeld()&&!controller.state().paused&&!controller.state().userState.pending?review.state():null});};
   function fingerprint() {
     const c=controller.state(),a=c.attention;
     return createHash('sha256').update(JSON.stringify({page:a?.page,region:a?.region,goal:c.goal,
       userRevision:c.userState.revision,question:c.userState.pending?.id,guide:guide.text,mode:c.intention.mode,
-      completed:completed.map(s=>s.id)})).digest('hex');
+      completed:completed.map(s=>s.id),businessFactsRevision})).digest('hex');
   }
   function sync() {
     if(!active)return;
@@ -52,6 +70,18 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
     if(g===seen)return; seen=g;
     if(!g)return;
     if(current)void clearCue();
+    for(const item of (guidanceTurn==='answer_only'?[]:g.missing||[]).filter(item=>item.blocking)){
+      if(businessGaps.has(item.field))continue;
+      const fields=(controller.state().attention?.page?.evidence||[]).filter(entry=>entry.kind==='form-field'&&
+        (entry.label===item.field||(entry.ui?.section+' · '+entry.label)===item.field));
+      const entry=fields.length===1?fields[0]:null;
+      businessGaps.set(item.field,{field:item.field,blocking:true,...(entry?{control:{label:entry.label,section:entry.ui?.section||'',widget:entry.ui?.widget,pageKey}}:{})});
+      businessResolutions.delete(item.field);businessFactsRevision++;
+    }
+    for(const item of guidanceTurn==='answer_only'?[]:g.resolvedFacts||[]){
+      const fact=userFacts().find(f=>f.id===item.factId);
+      if(fact&&fact.text.includes(item.quote))resolveBusinessGap(item.field,fact.id==='message'?'user-message':'user-stated',{factId:fact.id,factHash:factHash(fact.text)});
+    }
     const cited=new Set((g.references||[]).map(r=>r.id));
     const supplied=g.nextStep?.materials||[];
     // Keep a prior documentary requirement only when its evidence is cited again.
@@ -63,7 +93,7 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
     current=g.nextStep&&guidanceTurn!=='answer_only'?{id:randomUUID(),status:'needs_review',origin:'suggested',
       instruction:g.nextStep.instruction,expectedObservation:g.nextStep.expectedObservation,
       preconditions:g.nextStep.preconditions,materials:structuredClone(materials),
-      missing:g.missing,targetId:g.nextStep.targetId||null,pageId:g.pageId,pageKey,
+      missing:g.missing,targetId:g.nextStep.targetId||null,pageId:g.pageId,pageKey,businessFactsRevision,
       ...(g.nextStep.uiAction?{uiAction:g.nextStep.uiAction}:{}),
       ...(g.nextStep.reviewItems?{reviewItems:g.nextStep.reviewItems}:{}),
       ...(g.nextStep.stopBeforeSubmit?{stopBeforeSubmit:true}:{}),
@@ -126,6 +156,20 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
       :field?.empty?'empty':field?'present':'unknown';
     completionReport={step,observation,targetPresent:matches.length===1,pageChanged:pageChanged||step.pageId!==c.attention?.page?.id};
     if(observation==='empty'||observation==='invalid')return;
+    if(!pageChanged&&step.pageId===c.attention?.page?.id&&matches.length===1){
+      // Presence plus this user's matching step report establishes readiness,
+      // never the correctness of a private value that the reader does not expose.
+      for(const[fieldName,gap]of businessGaps){
+        const identity=gap.control;
+        if(!isRuleGap(fieldName)&&observation==='present'&&identity&&identity.pageKey===step.pageKey&&
+          identity.label===label&&identity.section===(control?.section||'')&&identity.widget===control?.widget)
+          resolveBusinessGap(fieldName,'user-confirmed-present');
+      }
+      if(step.uiAction==='read')for(const item of step.reviewItems||[]){
+        if(item.resolvesField&&step.sourceIds.includes(item.sourceId)&&c.attention.page.evidence.some(entry=>
+          [entry.label,entry.text].some(text=>text?.includes(item.quote))))resolveBusinessGap(item.resolvesField,'user-reviewed');
+      }
+    }
     if(!completed.some(item=>item.id===step.id))completed.push({...step,status:'completed',origin:'user-confirmed'});
     completed=completed.slice(-12);
   }
@@ -159,7 +203,7 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
             await browser.taskCue({pageId:current.pageId,targetId:current.targetId,pageControl:current.pageControl,scroll:false},operationAbort.signal).catch(()=>{});
           return state();
         }
-        guidanceTurn=userTurn;
+        guidanceTurn=userTurn;guidanceUserMessage=['follow_up','answer_only'].includes(userTurn)?question:'';
         guidancePrevious=previous||reportToCheck;
         if(report){recordCompletion(report,before.key!==previousPageKey);report=null;}
         const request=question||'请按当前网页实际显示的名称指导下一步，结合指南核对办理意图、事实和材料。';
@@ -175,7 +219,7 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
         if(userTurn!=='answer_only'&&['already_satisfied','unfinished_fields','incomplete_observation','insufficient_step_detail','unconfirmed_review','unresolved_facts'].includes(replan?.reason)){
           // Retry a rejected suggestion against fresh evidence; an identical rejection is a gap,
           // not task completion. Changed evidence or remaining targets may legitimately need another pass.
-          const rejection=JSON.stringify([pageKey,replan.reason,[...(replan.targetIds||[])].sort(),c.attention?.page?.evidence,c.attention?.page?.coverage]);
+          const rejection=JSON.stringify([pageKey,replan.reason,replan.validation?.issue||null,[...(replan.targetIds||[])].sort(),c.attention?.page?.evidence,c.attention?.page?.coverage]);
           if(!replans.has(rejection)){
             replans.add(rejection);reusable=null;
             replanQuestion=replan.reason==='already_satisfied'
@@ -189,7 +233,7 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
               :replan.reason==='insufficient_step_detail'
               ?'保留原目标。上一项缺少可执行的具体内容：填写时给出已有来源的值，描述类字段可用 valueParts 引用用户原话组成待确认建议；核对时用 reviewItems 指明当前资料及对照依据。未知必要值只追问一个问题。不要重复裸字段名或使用“上述文字”。'
               :'当前页面的观察范围仍不完整。保留原目标，结合 coverage 和已经观察到的控件，从有证据的资料区入口继续核对并说明需要填写或上传什么；若缺少必要事实，只追问一个问题。不要虚构目标或宣告任务完成。';
-            const reviewRepairs={missing_review_items:'请提供具体reviewItems，逐项引用当前p证据中的短原文；最终read也必须有这些核对项。',too_many_review_items:'一次核对最多4项，每项必须有当前页面依据。',uncited_review_source:'reviewItems的sourceId必须是当前p证据且列入nextStep.sourceIds。',review_quote_not_observed:'reviewItems.quote必须逐字出现于对应当前p证据的label或text中，不要改写标点或拼接另一条证据。',review_expected_not_supplied:'reviewItems.expectedText必须逐字来自用户已提供事实或已引用指南；未知时省略它，明确请用户对照原始材料，不能猜值。'};
+            const reviewRepairs={missing_review_items:'请提供具体reviewItems，逐项引用当前p证据中的短原文；最终read也必须有这些核对项。',too_many_review_items:'一次核对最多4项，每项必须有当前页面依据。',uncited_review_source:'reviewItems的sourceId必须是当前p证据且列入nextStep.sourceIds。',review_quote_not_observed:'reviewItems.quote必须逐字出现于对应当前p证据的label或text中，不要改写标点或拼接另一条证据。',unknown_business_gap:'resolvesField必须逐字对应taskProgress.businessGaps中仍待确认的field。',rule_review_without_source:'规则或资格缺口必须有已引用指南中的具体规则作为expectedText，不能用泛泛核对或字段非空替代。',review_expected_not_supplied:'reviewItems.expectedText必须逐字来自用户已提供事实或已引用指南；未知时省略它，明确请用户对照原始材料，不能猜值。'};
             const repair=reviewRepairs[replan.validation?.issue];if(repair)replanQuestion+=' '+repair;
             guidanceReplan={request:question,instruction:replanQuestion,...(replan.validation?{validation:replan.validation}:{})};
             continue;
@@ -223,7 +267,7 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
         seen=controller.state().guidance;reusable=null;
       }
       throw e;
-    }finally{if(ticket===generation){busy=false;guidanceTurn=null;guidancePrevious=null;completionReport=null;guidanceReplan=null;}}
+    }finally{if(ticket===generation){busy=false;guidanceTurn=null;guidanceUserMessage='';guidancePrevious=null;completionReport=null;guidanceReplan=null;}}
   }
   async function tick(){
     if(ticking||!active||busy||cancelled||turnHeld()||executor?.state().busy||controller.state().paused||!browser.state().connected)return;
@@ -262,7 +306,7 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
   if(intervalMs){timer=setInterval(()=>void tick(),intervalMs);timer.unref?.();}
   return {
     state,
-    context:()=>({evidence:active?guide.evidence:[],taskProgress:active?{pageKey,current:current||guidancePrevious,completed,materials,userTurn:guidanceTurn,completionReport,...(guidanceReplan?{replan:guidanceReplan}:{})}:null}),
+    context:()=>({evidence:active?guide.evidence:[],taskProgress:active?{pageKey,...(guidanceUserMessage?{userMessage:guidanceUserMessage}:{}),businessGaps:[...businessGaps.values()],businessFactsRevision,current:current||guidancePrevious,completed,materials,userTurn:guidanceTurn,completionReport,...(guidanceReplan?{replan:guidanceReplan}:{})}:null}),
     async start(value={}) {
       available();
       const goal=typeof value.goal==='string'?value.goal.trim():'';
@@ -271,7 +315,7 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
       if(!['http:','https:'].includes(url.protocol)||url.username||url.password)throw new InputError('只支持普通 HTTP/HTTPS 网页地址。');
       const nextGuide=parseGuide(value.guide);
       this.stop();review.reset();
-      id=randomUUID();active=true;guide=nextGuide;completed=[];materials=[];current=null;seen=null;note='正在打开任务页面。';error='';
+      id=randomUUID();active=true;guide=nextGuide;clearBusinessGaps();completed=[];materials=[];current=null;seen=null;note='正在打开任务页面。';error='';
       controller.goal(goal);controller.helpMode('steps');controller.automatic(false);controller.compose(false);controller.taskMode?.(true);
       busy=true;const ticket=++generation;cancelled=false;operationAbort=new AbortController();
       try{await browser.open({url:url.href,newTab:true,reuseExisting:true},operationAbort.signal);if(ticket!==generation)return state();}
@@ -361,7 +405,7 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
         review.reset();
         // The interpreter may select only literal user text. Invalidate all old
         // task identities, answers and derived progress before fresh guidance.
-        id=randomUUID();completed=[];materials=[];current=null;seen=null;pendingCompletion=null;pendingPage='';revision++;
+        id=randomUUID();clearBusinessGaps();completed=[];materials=[];current=null;seen=null;pendingCompletion=null;pendingPage='';revision++;
         controller.goal(plan.goal);controller.helpMode('steps');
         turn.notice='目标已更新，旧任务信息和进度已清除；指南保留供核对。';
         return refresh(text,false,'replace_goal');
@@ -378,6 +422,7 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
           return [parts.length>1?parts.slice(0,-1).join(' → ')+' → '+plan.factQuote:plan.factQuote];
         });
         controller.progress({action:'update',revision:user.revision,facts:updated,topics:[]});
+        invalidateFactResolutions();
         completed=[];materials=[];current=null;seen=null;reusable=null;pendingCompletion=null;pendingPage='';revision++;
         turn.notice=plan.action==='delete_fact'?'已删除这条任务信息，并清除旧对话和相关进度。':'已更新这条任务信息，并清除旧对话和相关进度。';
         // Do not send deleted text back to guidance as a new user message.
@@ -449,9 +494,9 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
     reviewActive:()=>active&&!cancelled&&!turnHeld(),
     async observeGaze(target,point,radius,capturedAt){const ticket=generation;const frame=await browser.reviewGaze?.(target);if(ticket!==generation||!frame||cancelled)return false;return review.gaze({...frame,point,radius,capturedAt});},
     reviewSignalLost:()=>review.signalLost(),
-    stop(){void browser.clearHeatmap?.();review.invalidate();review.signalLost();reusable=null;guidanceTurn=null;guidancePrevious=null;completionReport=null;pendingCompletion=null;guidanceReplan=null;operationAbort?.abort();generation++;busy=false;cancelled=true;pendingChange=null;turn={phase:'cancelled',action:null,question:'',notice:''};note='已停止提示；任务和指南仍保留，可主动刷新继续。';controller.cancelGuidance?.();void clearCue();return state();},
-    invalidate(){this.stop();current=null;completed=[];materials=[];seen=controller.state().guidance;revision++;return state();},
-    reset(){this.stop();review.reset();active=false;guide=parseGuide();current=null;completed=[];materials=[];seen=null;pageKey='';pendingPage='';error='';note='';controller.taskMode?.(false);revision++;return state();},
+    stop(){void browser.clearHeatmap?.();review.invalidate();review.signalLost();reusable=null;guidanceTurn=null;guidanceUserMessage='';guidancePrevious=null;completionReport=null;pendingCompletion=null;guidanceReplan=null;operationAbort?.abort();generation++;busy=false;cancelled=true;pendingChange=null;turn={phase:'cancelled',action:null,question:'',notice:''};note='已停止提示；任务和指南仍保留，可主动刷新继续。';controller.cancelGuidance?.();void clearCue();return state();},
+    invalidate(){this.stop();invalidateFactResolutions();current=null;completed=[];materials=[];seen=controller.state().guidance;revision++;return state();},
+    reset(){this.stop();review.reset();clearBusinessGaps();active=false;guide=parseGuide();current=null;completed=[];materials=[];seen=null;pageKey='';pendingPage='';error='';note='';controller.taskMode?.(false);revision++;return state();},
     close(){clearInterval(timer);this.reset();},
     tick,
   };
