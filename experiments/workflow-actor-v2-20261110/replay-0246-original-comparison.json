@@ -1,0 +1,11 @@
+{
+  "originalReplayAttempted": true,
+  "exitCode": 1,
+  "fullOriginalReplayPassed": false,
+  "originalScoresRecomputedByFrozenV2Replay": true,
+  "originalScoreDisagreementObservations": [
+    11
+  ],
+  "difference": "Original scorer allowed the proposed first read; frozen v2 actor rejected ambiguous mixed text region before any read action.",
+  "protocolsInterchangeable": false
+}

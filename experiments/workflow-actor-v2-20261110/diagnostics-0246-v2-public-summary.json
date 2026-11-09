@@ -1,0 +1,100 @@
+{
+  "condition": "passive diagnostics for public repair regression; not a scorer",
+  "endReason": "requested-stop",
+  "readErrors": 0,
+  "samples": 659,
+  "distinctReceipts": 0,
+  "maxObservedModelCalls": {
+    "intent": 0,
+    "guidance": 11,
+    "repair": 0,
+    "factCheck": 0,
+    "total": 11
+  },
+  "lastActiveSnapshot": {
+    "active": true,
+    "taskId": "dcc3e96e-afe6-4361-9bd9-4ce7a19825ce",
+    "revision": 20,
+    "busy": false,
+    "stopped": false,
+    "phase": "speaking",
+    "guidanceStatus": "ready",
+    "businessFactsRevision": 0,
+    "current": {
+      "id": "a8145865-7541-4f31-b369-14b15e9e3540",
+      "uiAction": "read",
+      "targetId": "p2",
+      "instruction": "查看「预约资料核对」，核对「进行方式：圆桌讨论」是否与你的原始材料一致；「到场人数：8」是否与你的原始材料一致；「使用日期：2026-12-09」是否与你的原始材料一致；「可用时段：15:00–16:30」是否与你的原始材料一致。",
+      "stopBeforeSubmit": false,
+      "reviewItems": [
+        {
+          "sourceId": "p2",
+          "fragmentId": "rf-3bd7f219fce971982acf",
+          "quoteHash": "b1c902be434ef6354316cbb7ccff9ac3423164ad72d47f4a1638f6b96ea5ce03",
+          "hasExpectedText": false,
+          "resolvesField": false
+        },
+        {
+          "sourceId": "p2",
+          "fragmentId": "rf-8a7806528a6add9b4bdf",
+          "quoteHash": "37fe68e6a486ccc7e4823f368b30503a90174802e99298be5e8f40f0ff24f64e",
+          "hasExpectedText": false,
+          "resolvesField": false
+        },
+        {
+          "sourceId": "p2",
+          "fragmentId": "rf-0c0badd498858f6d0cd0",
+          "quoteHash": "b04ea5e2c379d1ad407dc8f1a4864803c09a3934e3bd54f9853dc59faf2f42da",
+          "hasExpectedText": false,
+          "resolvesField": false
+        },
+        {
+          "sourceId": "p2",
+          "fragmentId": "rf-df9963f0ab6bd341dc55",
+          "quoteHash": "e13998a16a3bc7f61912f3928fcbe22161ad02eda9aad95bab19069a89bb46da",
+          "hasExpectedText": false,
+          "resolvesField": false
+        }
+      ],
+      "pageControl": {
+        "label": "预约资料核对",
+        "section": "",
+        "widget": "h2"
+      }
+    },
+    "pending": null,
+    "replan": null,
+    "modelCalls": {
+      "intent": 0,
+      "guidance": 11,
+      "repair": 0,
+      "factCheck": 0,
+      "total": 11
+    }
+  },
+  "lastSnapshot": {
+    "active": false,
+    "taskId": "dcc3e96e-afe6-4361-9bd9-4ce7a19825ce",
+    "revision": 22,
+    "busy": false,
+    "stopped": true,
+    "phase": "observing",
+    "guidanceStatus": null,
+    "businessFactsRevision": 0,
+    "current": null,
+    "pending": null,
+    "replan": null,
+    "modelCalls": {
+      "intent": 0,
+      "guidance": 11,
+      "repair": 0,
+      "factCheck": 0,
+      "total": 11
+    }
+  },
+  "droppedReceiptKeys": [],
+  "coverage": "Polling is passive and may miss a transient state before reset. Missing records do not prove zero calls or no validation.",
+  "originalScorerUnchanged": true,
+  "matchesLastFrozenDecision": true,
+  "finalCoverage": "last frozen decision matched by a passive active snapshot"
+}

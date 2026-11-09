@@ -1,0 +1,34 @@
+{
+  "version": "passive-fixed-fact-check-fields-0246",
+  "baseSidecarSha256": "0ed4c07188dc2d39f659b22ed195327c8063d0e5c6a21426110723f789c1118f",
+  "sidecarSha256": "f4ca0ccd65b4342741e7a7d229b7310296b83e37fecaef49ecb237779ee41d46",
+  "patchSha256": "308b3c3c307538b92722da53250213136d018418c50d66b8363f2b8184eb1a2b",
+  "protocolActorChanged": false,
+  "readRoute": "GET /api/state",
+  "addedReceiptFields": [
+    "scope",
+    "checkId",
+    "attempt",
+    "dispatched",
+    "outcome",
+    "issue",
+    "stage",
+    "finishKind"
+  ],
+  "shapeCollected": false,
+  "scope": "host-session",
+  "ringLimitRead": 12,
+  "modelCallsSource": "Unchanged product taskFlow.modelCalls; maxima across passive samples. Receipts are not added to these counters.",
+  "pureChecks": {
+    "tests": 2,
+    "passed": 2,
+    "failed": 0,
+    "coverage": [
+      "unknown/raw values excluded by fixed whitelist",
+      "two attempts retained separately; repeated polling deduplicated without changing call counts"
+    ]
+  },
+  "pollingLimit": "May miss a transient state between samples. No raw model response or provider configuration collected.",
+  "patchContextLines": 0,
+  "patchApplication": "Apply to the original sidecar with a unified-diff tool supporting zero context; verify base and resulting SHA-256."
+}
