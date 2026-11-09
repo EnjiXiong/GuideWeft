@@ -1,4 +1,6 @@
-# SAGE implementation contract — Ubuntu 0.22.1
+# SAGE implementation contract — Ubuntu 0.22.2
+
+Answer-only turns still read the current page and reject unsupported completion assertions, while preserving genuine explanations. A request to change another field cannot bypass protection for an already-satisfied checkbox; change intent must refer to that target, with negations preserved.
 
 Task clarification records the answer before fresh observation and the normal grounded guidance/cue path. Explicit currentPage requests prefer the current snapshot even when the outer page identity is unchanged; ordinary follow-up questions retain their historical anchor. Failed rereads keep the answer, and Stop discards late guidance.
 
