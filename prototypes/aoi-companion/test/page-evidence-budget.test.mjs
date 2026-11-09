@@ -34,6 +34,18 @@ before(async()=>{
             .replace('{"testPlaceholder":true}',JSON.stringify({url:location.href,epoch:performance.timeOrigin,target,inspect:true,requireUnique:true}));
           inspections.push((0,eval)('('+code+')')());
         }
+        const detailDoc=document.querySelector('iframe').contentDocument, original=detailDoc.body.innerHTML;
+        detailDoc.body.innerHTML=Array.from({length:14},(_,i)=>'<button>Toolbar '+i+'</button>').join('')+
+          '<h2>Request sections</h2><label>PRIVATE_NAME_LABEL</label><p><label>PRIVATE_AMOUNT_LABEL</label></p><label>PRIVATE_EXTRA_LABEL</label>'+
+          Array.from({length:6},(_,i)=>'<a role="tab" aria-selected="'+(i===0?'true':'false')+'">Section '+i+'</a>').join('');
+        const crowded=read(),crowdedSummary=overview();
+        const tabInspections=[];
+        for(const target of crowded.filter(e=>typeof e.ui.selected==='boolean')){
+          const code=${JSON.stringify(taskTargetScript({testPlaceholder:true}))}
+            .replace('{"testPlaceholder":true}',JSON.stringify({url:location.href,epoch:performance.timeOrigin,target,inspect:true,requireUnique:true}));
+          tabInspections.push((0,eval)('('+code+')')());
+        }
+        detailDoc.body.innerHTML=original;
         const nav=document.querySelector('nav'), plain=document.createElement('div');
         plain.innerHTML=nav.innerHTML;nav.replaceWith(plain);
         const unmarkedShell=read();
@@ -47,7 +59,8 @@ before(async()=>{
         document.getElementById('result').textContent=JSON.stringify({
           initial:summarize(initial),unmarkedShell:summarize(unmarkedShell),multipleFrames:summarize(multipleFrames),
           sameDocument:summarize(sameDocument),navigationOnly:summarize(navigationOnly),
-          summary:summary.text,inspections,events,
+          summary:summary.text,inspections,events,crowded:summarize(crowded),crowdedSummary:crowdedSummary.text,tabInspections,
+          crowdedPrivateExposed:JSON.stringify(crowded).includes('PRIVATE_')||JSON.stringify(crowdedSummary).includes('PRIVATE_'),
           privateContentExposed:JSON.stringify(initial).includes('PRIVATE_')||JSON.stringify(summary).includes('PRIVATE_')
         });
       }catch(error){document.getElementById('result').textContent=JSON.stringify({error:error.stack});}
@@ -104,4 +117,16 @@ check('newly retained business controls can be revalidated without dispatching a
   assert.deepEqual(results.inspections.map(e=>e.label),['Add line item','Attachments','Complete purchase']);
   assert.ok(results.inspections.every(e=>!e.error));
   assert.equal(results.events,0);
+});
+
+check('six observed tabs precede crowded toolbar controls and remain locatable',()=>{
+  for(let i=0;i<6;i++)assert.ok(results.crowded.some(e=>e.label==='Section '+i));
+  assert.equal(results.tabInspections.length,6);
+  assert.ok(results.tabInspections.every(e=>!e.error));
+  assert.ok(results.crowded.length<=24);
+});
+check('unbound labels neither consume control slots nor leak through summary or heading context',()=>{
+  assert.equal(results.crowdedPrivateExposed,false);
+  assert.ok(results.crowded.every(e=>e.widget!=='label'));
+  assert.doesNotMatch(results.crowdedSummary,/PRIVATE_/);
 });

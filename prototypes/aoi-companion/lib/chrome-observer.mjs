@@ -80,11 +80,17 @@ function visiblePageDocuments() {
   return docs;
 }
 
+// Unbound labels often render stored data rather than name an actionable field.
+function containsBareLabel(node) {
+  const labels = node.tagName === 'LABEL' ? [node] : [...node.querySelectorAll('label')];
+  return labels.some(label => !label.control && !label.closest('button,a,[role=button],[role=tab],[role=menuitem],[role=link]'));
+}
+
 export const PAGE_OVERVIEW = `() => {
- const docs=(${visiblePageDocuments})();
+ const docs=(${visiblePageDocuments})(), bareLabel=(${containsBareLabel});
  const excluded='input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="textbox"],[role="combobox"]';
  // Embedded summaries contain only UI captions, not arbitrary detail tables.
- const nodes=[...docs.slice(1),document].flatMap(d=>[...d.querySelectorAll(d===document?'h1,h2,h3,p,nav a,button,label':'h1,h2,h3,h4,button,label,[role=button],[role=tab]')]).filter(e=>e.checkVisibility({visibilityProperty:true,opacityProperty:true})&&!e.closest(excluded)&&!e.querySelector(excluded));
+ const nodes=[...docs.slice(1),document].flatMap(d=>[...d.querySelectorAll(d===document?'h1,h2,h3,p,nav a,button,label':'h1,h2,h3,h4,button,label,[role=button],[role=tab]')]).filter(e=>e.checkVisibility({visibilityProperty:true,opacityProperty:true})&&!e.closest(excluded)&&!e.querySelector(excluded)&&!bareLabel(e));
  const outline=nodes.filter(e=>e.matches('h1,h2,h3,nav a,button')).slice(0,12).map(e=>(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,120)).filter(Boolean);
  return {url:location.href,epoch:performance.timeOrigin,title:document.title.slice(0,200),label:'当前页面概览',text:nodes.map(e=>(e.innerText||e.getAttribute('aria-label')||'').trim()).filter(Boolean).join('\\n').slice(0,2400),outline};
 }`;
@@ -122,6 +128,7 @@ export function fieldStateFor(node) {
 export function pageEvidenceScript(exploreMenus = false) {
  return `() => {
  const docs=(${visiblePageDocuments})();
+ const bareLabel=(${containsBareLabel});
  const describe=(${describePageTarget}), navigation=(${navigationEvidence}), fieldState=(${fieldStateFor});
  const result=[],counts=new Map(),fields=new Map(),controls=new Set(),customGroups=new Set();
  const visible=e=>e.checkVisibility({visibilityProperty:true,opacityProperty:true})&&!e.closest('[data-sage-task-cue]');
@@ -154,7 +161,7 @@ export function pageEvidenceScript(exploreMenus = false) {
   for(const e of nodes){
    if(!visible(e))continue;
    if(e.matches(controlSelector))controls.add(e);
-   if(e.tagName==='LABEL'&&e.control)continue; // The named field owns this caption.
+   if((e.tagName==='LABEL'&&e.control)||bareLabel(e))continue; // Bound captions belong to fields; bare labels may contain stored data.
    const info=fields.has(e)?fields.get(e).info:describe(e);if(!info)continue;
    const {label,kind,link,naming,section:group,widget,enabled,readOnly}=info;
    const state=kind==='form-field'?(fields.get(e)?.state||fieldState(e)):null;
@@ -165,7 +172,7 @@ export function pageEvidenceScript(exploreMenus = false) {
    // the agent may open. Their JavaScript is neither returned nor executed.
    let url=link?e.href:d.location.protocol==='about:'&&d!==document?document.location.href:d.location.href;
    try{const u=new URL(url);if(!['http:','https:'].includes(u.protocol))continue;u.search='';u.hash=anchor&&!e.matches('a')?anchor:u.hash;url=u.href;}catch{continue;}
-   let section=label;if(heading){let n=e.nextElementSibling;for(let i=0;n&&i<8&&!/^H[1-4]$/.test(n.tagName)&&section.length<700;i++,n=n.nextElementSibling)section+='\\n'+(n.innerText||'');}
+   let section=label;if(heading){let n=e.nextElementSibling;for(let i=0;n&&i<8&&!/^H[1-4]$/.test(n.tagName)&&section.length<700;i++,n=n.nextElementSibling)if(!bareLabel(n))section+='\\n'+(n.innerText||'');}
    const options=e.tagName==='SELECT'?[...e.options].filter(o=>!o.disabled&&!o.hidden&&!o.closest('optgroup[disabled],optgroup[hidden]')).slice(0,32).map(o=>o.label.trim().slice(0,120)).filter(Boolean):[];
    result.push({node:e,identity,label,kind,url,anchor,text:(field?'Form field: '+label:heading?section:label).slice(0,700),
      ui:{naming,section:group,widget,enabled,readOnly,options,...(state?{fieldState:state}:{}),...navigation(e,${exploreMenus})}});
@@ -174,7 +181,7 @@ export function pageEvidenceScript(exploreMenus = false) {
  }
  // Keep a bounded view of each task document/content region. Site-wide shell
  // navigation must not exhaust the budget before an embedded detail toolbar.
- const rank=e=>['form-field','heading','code'].includes(e.kind)?1:0;
+ const rank=e=>['form-field','heading','code'].includes(e.kind)?2:typeof e.ui.selected==='boolean'?1:0;
  const ranked=result.sort((a,b)=>rank(b)-rank(a));
  const contentSelector='main,article,[role=main],[role=dialog],[role=tabpanel]';
  const shellSelector='nav,header,aside,[role=navigation],[role=banner],[role=complementary]';
