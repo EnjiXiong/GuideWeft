@@ -1,0 +1,640 @@
+{
+  "purpose": "mechanical coverage diagnosis, no model/task inference; synthetic prefilled review state",
+  "candidate": "0.24.0-dev.3",
+  "rows": [
+    {
+      "custom": false,
+      "coverage": {
+        "scope": "visible_declared_fields",
+        "visibleControls": 44,
+        "visibleFields": 1,
+        "namedFields": 1,
+        "unnamedFields": 0,
+        "unsupportedFields": 0,
+        "returnedFields": 1,
+        "unsupportedFrames": 0,
+        "unsupportedGroups": 0,
+        "observedRequiredEmpty": 1,
+        "observedInvalid": 1,
+        "truncated": true,
+        "complete": false
+      },
+      "returned": [
+        {
+          "kind": "heading",
+          "label": "数字化委托核对",
+          "section": ""
+        },
+        {
+          "kind": "heading",
+          "label": "当前办理区",
+          "section": ""
+        },
+        {
+          "kind": "heading",
+          "label": "取件约定",
+          "section": ""
+        },
+        {
+          "kind": "form-field",
+          "label": "取件约定已核对",
+          "section": "取件约定"
+        },
+        {
+          "kind": "control",
+          "label": "提交委托",
+          "section": ""
+        },
+        {
+          "kind": "heading",
+          "label": "馆藏事务中心",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "通知",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "事项",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "查询",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "报表",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "记录",
+          "section": ""
+        }
+      ],
+      "all": [
+        {
+          "kind": "heading",
+          "label": "馆藏事务中心",
+          "section": ""
+        },
+        {
+          "kind": "heading",
+          "label": "当前办理区",
+          "section": ""
+        },
+        {
+          "kind": "heading",
+          "label": "数字化委托核对",
+          "section": ""
+        },
+        {
+          "kind": "heading",
+          "label": "取件约定",
+          "section": ""
+        },
+        {
+          "kind": "form-field",
+          "label": "取件约定已核对",
+          "section": "取件约定"
+        },
+        {
+          "kind": "link",
+          "label": "通知",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "事项",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "查询",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "报表",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "记录",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "目录",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "设置",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "通知",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "事项",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "查询",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "报表",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "记录",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "目录",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "设置",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "通知",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "事项",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "查询",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "报表",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "记录",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "目录",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "设置",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "通知",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "事项",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "查询",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "报表",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "记录",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "目录",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "设置",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "通知",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "事项",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "查询",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "报表",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "记录",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "目录",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "设置",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "通知",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "事项",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "查询",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "报表",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "记录",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "目录",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "设置",
+          "section": ""
+        },
+        {
+          "kind": "control",
+          "label": "提交委托",
+          "section": ""
+        }
+      ]
+    },
+    {
+      "custom": true,
+      "coverage": {
+        "scope": "visible_declared_fields",
+        "visibleControls": 44,
+        "visibleFields": 1,
+        "namedFields": 1,
+        "unnamedFields": 0,
+        "unsupportedFields": 0,
+        "returnedFields": 1,
+        "unsupportedFrames": 0,
+        "unsupportedGroups": 0,
+        "observedRequiredEmpty": 0,
+        "observedInvalid": 0,
+        "truncated": true,
+        "complete": false
+      },
+      "returned": [
+        {
+          "kind": "heading",
+          "label": "数字化委托核对",
+          "section": ""
+        },
+        {
+          "kind": "heading",
+          "label": "当前办理区",
+          "section": ""
+        },
+        {
+          "kind": "heading",
+          "label": "取件约定",
+          "section": ""
+        },
+        {
+          "kind": "form-field",
+          "label": "取件约定已核对",
+          "section": "取件约定"
+        },
+        {
+          "kind": "control",
+          "label": "提交委托",
+          "section": ""
+        },
+        {
+          "kind": "heading",
+          "label": "馆藏事务中心",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "通知",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "事项",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "查询",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "报表",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "记录",
+          "section": ""
+        }
+      ],
+      "all": [
+        {
+          "kind": "heading",
+          "label": "馆藏事务中心",
+          "section": ""
+        },
+        {
+          "kind": "heading",
+          "label": "当前办理区",
+          "section": ""
+        },
+        {
+          "kind": "heading",
+          "label": "数字化委托核对",
+          "section": ""
+        },
+        {
+          "kind": "heading",
+          "label": "取件约定",
+          "section": ""
+        },
+        {
+          "kind": "form-field",
+          "label": "取件约定已核对",
+          "section": "取件约定"
+        },
+        {
+          "kind": "link",
+          "label": "通知",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "事项",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "查询",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "报表",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "记录",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "目录",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "设置",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "通知",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "事项",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "查询",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "报表",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "记录",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "目录",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "设置",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "通知",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "事项",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "查询",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "报表",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "记录",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "目录",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "设置",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "通知",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "事项",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "查询",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "报表",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "记录",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "目录",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "设置",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "通知",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "事项",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "查询",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "报表",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "记录",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "目录",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "设置",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "通知",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "事项",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "查询",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "报表",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "记录",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "目录",
+          "section": ""
+        },
+        {
+          "kind": "link",
+          "label": "设置",
+          "section": ""
+        },
+        {
+          "kind": "control",
+          "label": "提交委托",
+          "section": ""
+        }
+      ]
+    }
+  ]
+}

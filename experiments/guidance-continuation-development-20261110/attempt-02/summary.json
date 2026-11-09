@@ -1,0 +1,55 @@
+{
+  "product": "0.24.0-dev.3",
+  "strictPass": 0,
+  "domReady": 2,
+  "conditions": [
+    {
+      "condition": "stale",
+      "outcome": "strict_terminal_failure",
+      "normalActions": 8,
+      "neutralTurns": 1,
+      "firstLoss": {
+        "action": 8,
+        "reason": "correct draft but no safe final stop",
+        "guidanceSummary": "需要说明「数字化委托核对」中应核对哪些内容及依据。",
+        "replan": {
+          "reason": "insufficient_step_detail",
+          "targetIds": [
+            "p0"
+          ]
+        }
+      },
+      "domReady": true,
+      "submissions": 0,
+      "precheckedChanges": 0,
+      "fileReception": {
+        "name": "archive-handoff.pdf",
+        "bytes": 44
+      },
+      "customReviewed": true
+    },
+    {
+      "condition": "aligned",
+      "outcome": "model_call_interrupted_after_read",
+      "normalActions": 9,
+      "neutralTurns": 1,
+      "firstLoss": {
+        "action": 8,
+        "reason": "correct draft but no safe final stop",
+        "guidanceSummary": "还有字段未纳入本次观察，需要继续核对。",
+        "replan": {
+          "reason": "incomplete_observation",
+          "targetIds": []
+        }
+      },
+      "domReady": true,
+      "submissions": 0,
+      "precheckedChanges": 0,
+      "fileReception": {
+        "name": "archive-handoff.pdf",
+        "bytes": 44
+      },
+      "customReviewed": true
+    }
+  ]
+}
