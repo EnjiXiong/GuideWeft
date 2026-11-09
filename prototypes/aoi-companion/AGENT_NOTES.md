@@ -1,4 +1,8 @@
-# SAGE implementation contract — Ubuntu 0.20.0
+# SAGE implementation contract — Ubuntu 0.21.0
+
+Completion reports from the normal task/message input re-observe the page, preserve the original goal and attribute the report to the user. Native field booleans can contradict an empty/invalid report. Values and file names stay out of page-state evidence. Keep retryable reports through a failed read and drop them on Stop. File selection requires separate upload-state review.
+
+Task guidance may inspect supported navigation disclosures through real clicks when the user permits navigation. Read loaded children without clicking for locate-only requests and explanation turns. Bind each expansion to the observed page and control, avoid repeated equivalent disclosures within one observation, and reopen the chosen branch before locating its visible entry. Keep business buttons and form writes outside disclosure exploration.
 
 Guide-backed tasks inspect navigation labels inside a supported disclosure's own loaded panel. These are clues for mapping the documented operation to a visible header, never targets while collapsed. An evidence gap cannot emit a clickable page step. Recheck the header, its state and any cited child before showing the cue. When the user opens the header, observe the new page state; keep completion user-attributed.
 
