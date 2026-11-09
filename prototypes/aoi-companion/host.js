@@ -111,7 +111,7 @@ export async function apply(ctx) {
     browser = createChromeCarrier(ctx, root, controller, { NativeToolExecutor, McpClient, createScope });
     executor = createLinuxExecutor(ctx, root, browser, controller, { NativeToolExecutor });
   }
-  if(browser)taskFlow=createTaskFlow({controller,browser,executor,interpret:taskIntentModel(ctx,root,modelMetrics),modelStats:()=>modelMetrics.state(),speechState:()=>speech?.state()||{}});
+  if(browser)taskFlow=createTaskFlow({controller,browser,executor,interpret:taskIntentModel(ctx,root,modelMetrics),modelStats:()=>modelMetrics.state(),modelDiagnostics:()=>modelMetrics.factCheckDiagnostics(),speechState:()=>speech?.state()||{}});
   speech=createSpeech({root,getStep:()=>{
     const task=taskFlow?.state(), state=controller.state();
     return task?.active&&!task.stopped&&!task.busy&&!state.paused&&state.phase!=='thinking'&&!state.userState.pending&&!executor?.state().busy?(task.review?.notice||task.current):null;

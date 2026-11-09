@@ -5,6 +5,7 @@ const hash=text=>createHash('sha256').update(text).digest('hex');
 const short=(value,max)=>typeof value==='string'&&value.trim()&&value.length<=max;
 export const FACT_CHECK_PROMPT=`Review a proposed clarification before it is shown. Use only the supplied user-authored facts and value-free current field descriptors. Return one JSON object, no tools or operations:
 {"availability":"provided|ambiguous|missing|not_factual|review_existing","targetId":null,"candidates":[],"reason":"short explanation"}
+Use exactly the four top-level keys shown above, no extra keys and no Markdown fences. targetId must be null or a string ID. reason must be a nonempty string of at most 240 characters. candidates must be an array of at most 3 objects, each with exactly factId and quote; factId must be a string and quote must be a nonempty contiguous source excerpt of at most 160 characters. Length limits are JavaScript string lengths. Never shorten a quote by changing its spelling, numbers, punctuation or meaning.
 A user fact's contextQuestion is a prior MODEL question only: use it to understand the user's answer, never as a quoted answer source or permission to adopt a proposed value. Only that fact's text is the user-authored source.
 Each candidate is {"factId":"existing user fact ID","quote":"one contiguous verbatim source excerpt"}. Do not paraphrase or create values. targetId is an existing current field/control ID only when the question uniquely concerns that exact object and section; otherwise null.
 Determine what the question actually requests, regardless of its kind label. A question about a field value can be mislabeled preference or goal. A previously stated preference or explicit goal is still supplied information, not a new choice to ask again.
@@ -20,24 +21,29 @@ export function factCheckInput(guidance,formContext,selection){
    ...(e.ui.fieldState?{fieldState:Object.fromEntries(['empty','invalid','required','fileSelected','checked'].filter(k=>typeof e.ui.fieldState[k]==='boolean').map(k=>[k,e.ui.fieldState[k]]))}:{})}))};
 }
 export function validateFactCheck(raw,input){
- const invalid=()=>{throw new InputError('已有资料核对未通过检查，请重新指导；原任务和资料仍保留。','FACT_CHECK_SCHEMA',502);};
- let value;try{value=typeof raw==='string'?JSON.parse(raw):raw;}catch{invalid();}
- if(!value||Array.isArray(value)||Object.keys(value).sort().join(',')!=='availability,candidates,reason,targetId'||
-   !['provided','ambiguous','missing','not_factual','review_existing'].includes(value.availability)||!short(value.reason,240)||
-   !Array.isArray(value.candidates)||value.candidates.length>3)invalid();
+ const invalid=issue=>{const error=new InputError('已有资料核对未通过检查，请重新指导；原任务和资料仍保留。','FACT_CHECK_SCHEMA',502);error.factCheckIssue=issue;throw error;};
+ let value;try{value=typeof raw==='string'?JSON.parse(raw):raw;}catch{invalid('json');}
+ if(!value||typeof value!=='object'||Array.isArray(value))invalid('object');
+ if(Object.keys(value).sort().join(',')!=='availability,candidates,reason,targetId')invalid('keys');
+ if(!['provided','ambiguous','missing','not_factual','review_existing'].includes(value.availability))invalid('availability');
+ if(!short(value.reason,240))invalid('reason');
+ if(!Array.isArray(value.candidates)||value.candidates.length>3)invalid('candidates');
  const target=value.targetId===null?null:input.fields.find(e=>e.id===value.targetId&&e.enabled&&!e.ambiguous);
- if(value.targetId!==null&&!target)invalid();
+ if(value.targetId!==null&&!target)invalid('target');
  const sources=value.candidates.map(candidate=>{
-  if(!candidate||Object.keys(candidate).sort().join(',')!=='factId,quote'||!short(candidate.quote,160))invalid();
+  if(!candidate||typeof candidate!=='object'||Array.isArray(candidate)||
+    Object.keys(candidate).sort().join(',')!=='factId,quote'||typeof candidate.factId!=='string')invalid('candidate_shape');
+  if(!short(candidate.quote,160))invalid('candidate_quote');
   const fact=input.userFacts.find(f=>f.id===candidate.factId),quote=candidate.quote.trim();
-  if(!fact||!fact.text.includes(quote))invalid();
+  if(!fact)invalid('source');
+  if(!fact.text.includes(quote))invalid('quote');
   const start=fact.text.indexOf(quote);return {factId:fact.id,start,end:start+quote.length,sourceHash:hash(fact.text)};
  });
- if(value.availability==='provided'&&sources.length!==1)invalid();
- if(['missing','not_factual','review_existing'].includes(value.availability)&&sources.length)invalid();
+ if(value.availability==='provided'&&sources.length!==1)invalid('provided_count');
+ if(['missing','not_factual','review_existing'].includes(value.availability)&&sources.length)invalid('unexpected_candidates');
  if(value.availability==='review_existing'&&(!target||target.kind!=='form-field'||
    target.fieldState?.empty!==false||target.fieldState?.invalid!==false||
-   !['text','textarea','email','tel','url','search','number','date','time','datetime-local','month','week','password','select-one','select-multiple'].includes(target.widget)))invalid();
+   !['text','textarea','email','tel','url','search','number','date','time','datetime-local','month','week','password','select-one','select-multiple'].includes(target.widget)))invalid('existing_target');
  return {availability:value.availability,targetId:value.targetId,sources};
 }
 // References contain no copied value. Reconstruct a hint only from the CURRENT

@@ -3,14 +3,15 @@
 
 def presentation(state, *, sending=False, voice_phase='idle', execution_view=False):
     task = state.get('taskFlow') or {}
-    step = task.get('current') or {}
+    continuation_hold = bool(task.get('active') and task.get('continuationHold') and not task.get('stopped'))
+    step = {} if continuation_hold else task.get('current') or {}
     execution = state.get('execution') or {}
     speech = state.get('speech') or {}
     tts = speech.get('tts') or {}
     turn = task.get('turn') or {}
     turn_held = turn.get('phase') in ('interpreting', 'needs_clarification', 'error')
-    question = (state.get('userState') or {}).get('pending')
-    review = (task.get('review') or {}).get('notice') if not turn_held and not question and not execution_view and not task.get('stopped') else None
+    question = None if continuation_hold else (state.get('userState') or {}).get('pending')
+    review = (task.get('review') or {}).get('notice') if not continuation_hold and not turn_held and not question and not execution_view and not task.get('stopped') else None
     # An answer to an explicit turn can coexist with a next step. In particular,
     # missing page evidence must not disappear behind an otherwise valid action.
     reply = (state.get('reply') or '').strip()
@@ -29,6 +30,8 @@ def presentation(state, *, sending=False, voice_phase='idle', execution_view=Fal
         primary, label = None, ''
     elif task.get('active') and task.get('stopped'):
         primary, label = 'refresh', '继续当前任务'
+    elif continuation_hold:
+        primary, label = 'refresh', '继续核对'
     elif review:
         primary, label = ('review-locate', '定位待核对项') if review.get('targetId') else ('review-dismiss', '返回步骤')
     elif task.get('active'):
@@ -59,6 +62,8 @@ def presentation(state, *, sending=False, voice_phase='idle', execution_view=Fal
         badge = '有一个问题'
     elif task.get('active') and task.get('stopped'):
         badge = '已停止指导'
+    elif continuation_hold:
+        badge = '核对已暂停'
     elif task.get('error') or state.get('error'):
         badge = '需要查看'
     elif review:

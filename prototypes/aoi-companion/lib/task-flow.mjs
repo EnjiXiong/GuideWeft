@@ -29,8 +29,8 @@ export function parseGuide(value={}) {
 
 // Task guidance has no form-writing capability. Step completion is always attributed.
 export function createTaskFlow({controller,browser,executor,interpret,intervalMs=1500,intentTimeoutMs=25000,
-  localRouting=true,refreshReuseMs=30000,now=Date.now,modelStats=()=>null,speechState=()=>({})}) {
-  let active=false, id='', revision=0, guide=parseGuide(), current=null, completed=[], materials=[], busy=false, note='', error='', clarificationChecks=[];
+  localRouting=true,refreshReuseMs=30000,now=Date.now,modelStats=()=>null,modelDiagnostics=()=>[],speechState=()=>({})}) {
+  let active=false, id='', revision=0, guide=parseGuide(), current=null, completed=[], materials=[], busy=false, note='', error='', clarificationChecks=[],continuationHold=null;
   const businessGaps=new Map(),businessResolutions=new Map();let businessFactsRevision=0;
   const factHash=text=>createHash('sha256').update(text).digest('hex');
   const userFacts=()=>[{id:'task',text:controller.state().goal||''},...userFactSources(controller.state().userState.facts||[]),...(guidanceUserMessage?[{id:'message',text:guidanceUserMessage}]:[])];
@@ -56,8 +56,8 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
   const review=createTaskReview({now});let reviewWork=null;
   let generation=0, seen=null, pageKey='', pendingPage='', timer, cancelled=false, dismissed=false;
   const state=()=>{sync();return structuredClone({active,id,revision,busy,stopped:cancelled,turn,current,completed,materials,note,error,clarificationChecks,businessGaps:[...businessGaps.values()],businessFactsRevision,
-    guideTitle:guide.title,guideText:guide.text,goal:active?controller.state().goal:'',dismissed,modelCalls:modelStats(),
-    review:active&&!cancelled&&!turnHeld()&&!controller.state().paused&&!controller.state().userState.pending?review.state():null});};
+    continuationHold,factCheckDiagnostics:modelDiagnostics(),guideTitle:guide.title,guideText:guide.text,goal:active?controller.state().goal:'',dismissed,modelCalls:modelStats(),
+    review:active&&!cancelled&&!continuationHold&&!turnHeld()&&!controller.state().paused&&!controller.state().userState.pending?review.state():null});};
   function fingerprint() {
     const c=controller.state(),a=c.attention;
     return createHash('sha256').update(JSON.stringify({page:a?.page,region:a?.region,goal:c.goal,
@@ -116,7 +116,7 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
   async function checkReview(explicit=false){
     if(!browser.reviewPage)return state();
     if(reviewWork){await reviewWork;if(!explicit)return state();}
-    if(!active||cancelled||turnHeld()||controller.state().paused)return state();
+    if(!active||cancelled||continuationHold||turnHeld()||controller.state().paused)return state();
     const before=controller.state();
     if(explicit){available();if(before.userState.pending)throw new InputError('请先处理当前问题，再检查表单。');}
     const ticket=generation,old=review.state().notice?.id;
@@ -200,7 +200,7 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
     if(reportToCheck)userTurn='completion_report';
     review.invalidate();const previous=current||reportToCheck,wasStopped=cancelled,completedBefore=completed.slice();
     const gapsBefore=structuredClone([...businessGaps]),resolutionsBefore=structuredClone([...businessResolutions]),factsRevisionBefore=businessFactsRevision;
-    current=null;seen=controller.state().guidance;busy=true; error='';cancelled=false;operationAbort=new AbortController();const ticket=++generation;
+    current=null;seen=controller.state().guidance;busy=true; error='';continuationHold=null;cancelled=false;operationAbort=new AbortController();const ticket=++generation;
     try{
       const allowMenus=userTurn!=='answer_only'&&canExploreMenus(question), expanded=new Set(),replans=new Set();
       let report=reportToCheck,replanQuestion='',inspectedMenus=false;
@@ -300,12 +300,21 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
         businessFactsRevision=factsRevisionBefore;
         pendingCompletion=reportToCheck||pendingCompletion;
         seen=controller.state().guidance;reusable=null;
+        if(e.code==='FACT_CHECK_UNAVAILABLE'){
+          // Never publish the unchecked question or sync its suggested facts.
+          // The normal rollback above keeps the report retryable on fresh input.
+          current=null;continuationHold={code:'FACT_CHECK_UNAVAILABLE'};note=error;revision++;
+          await clearCue();
+          if(ticket!==generation)return state();
+          busy=false;
+          return state();
+        }
       }
       throw e;
     }finally{if(ticket===generation){busy=false;guidanceTurn=null;guidanceUserMessage='';guidancePrevious=null;completionReport=null;guidanceReplan=null;}}
   }
   async function tick(){
-    if(ticking||!active||busy||cancelled||turnHeld()||executor?.state().busy||controller.state().paused||!browser.state().connected)return;
+    if(ticking||!active||busy||cancelled||continuationHold||turnHeld()||executor?.state().busy||controller.state().paused||!browser.state().connected)return;
     ticking=true;const ticket=generation;
     try{
       const watched=current,guidance=controller.state().guidance;
@@ -526,10 +535,10 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
       return review.coverage({...frame,point,capturedAt});
     },
     clearCoverage:()=>review.clearCoverage(),
-    reviewActive:()=>active&&!cancelled&&!turnHeld(),
+    reviewActive:()=>active&&!cancelled&&!continuationHold&&!turnHeld(),
     async observeGaze(target,point,radius,capturedAt){const ticket=generation;const frame=await browser.reviewGaze?.(target);if(ticket!==generation||!frame||cancelled)return false;return review.gaze({...frame,point,radius,capturedAt});},
     reviewSignalLost:()=>review.signalLost(),
-    stop(){void browser.clearHeatmap?.();review.invalidate();review.signalLost();reusable=null;guidanceTurn=null;guidanceUserMessage='';guidancePrevious=null;completionReport=null;pendingCompletion=null;guidanceReplan=null;operationAbort?.abort();generation++;busy=false;cancelled=true;pendingChange=null;turn={phase:'cancelled',action:null,question:'',notice:''};note='已停止提示；任务和指南仍保留，可主动刷新继续。';controller.cancelGuidance?.();void clearCue();return state();},
+    stop(){continuationHold=null;void browser.clearHeatmap?.();review.invalidate();review.signalLost();reusable=null;guidanceTurn=null;guidanceUserMessage='';guidancePrevious=null;completionReport=null;pendingCompletion=null;guidanceReplan=null;operationAbort?.abort();generation++;busy=false;cancelled=true;pendingChange=null;turn={phase:'cancelled',action:null,question:'',notice:''};note='已停止提示；任务和指南仍保留，可主动刷新继续。';controller.cancelGuidance?.();void clearCue();return state();},
     invalidate(){this.stop();invalidateFactResolutions();clarificationChecks=[];current=null;completed=[];materials=[];seen=controller.state().guidance;revision++;return state();},
     reset(){this.stop();review.reset();clearBusinessGaps();active=false;guide=parseGuide();current=null;completed=[];materials=[];seen=null;pageKey='';pendingPage='';error='';note='';controller.taskMode?.(false);revision++;return state();},
     close(){clearInterval(timer);this.reset();},

@@ -76,6 +76,28 @@ class TaskControls(unittest.TestCase):
         self.assertFalse(view['stop'])
         self.assertEqual(view['badge'], '已停止指导')
 
+    def test_checker_hold_has_enabled_fresh_recovery_without_old_actions(self):
+        state = task_state('form-field')
+        state['taskFlow'].update({
+            'continuationHold': {'code': 'FACT_CHECK_UNAVAILABLE'}, 'busy': False,
+            'note': '原目标、资料和完成报告仍保留；请说“继续”重新核对。',
+            'turn': {'phase': 'resolved', 'action': 'follow_up'},
+            'review': {'notice': {'targetId': 'old-review'}},
+        })
+        state['phase'] = 'error'
+        state['error'] = '已有资料核对仍未通过，接续已暂停。'
+        state['reply'] = 'An old instruction'
+        view = presentation(state)
+        self.assertEqual(view['primary'], 'refresh')
+        self.assertEqual(view['primary_label'], '继续核对')
+        self.assertTrue(view['primary_enabled'])
+        self.assertTrue(view['task_card'])
+        self.assertTrue(view['send_enabled'])
+        self.assertFalse(view['complete'])
+        self.assertFalse(view['review'])
+        self.assertFalse(view['reply'])
+        self.assertEqual(view['badge'], '核对已暂停')
+
     def test_execution_approval_is_not_hidden_by_task_actions(self):
         view = presentation(task_state(), execution_view=True)
         self.assertIsNone(view['primary'])
