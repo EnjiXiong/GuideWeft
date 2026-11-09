@@ -78,3 +78,33 @@ export function validateGuidance(raw,{selection,decision,extraEvidence=[],taskTu
  const grounded=groundFormStep(guidance,value,{selection,guide:extraEvidence,knownText:formContext.knownText,taskProgress:formContext.taskProgress,userFacts:formContext.userFacts,taskTurn});
  return guardFormCompletion(grounded,{selection});
 }
+
+
+// Only actual user statements may support values. Generated continuation and
+// validation-repair instructions are requests to the model, never user facts.
+export function taskFormContext(taskProgress,context) {
+  if(!taskProgress || context.view!=='live')return null;
+  const userFacts=[{id:'task',text:context.goal||''},...(context.userState?.facts||[]),
+    ...(taskProgress.userMessage?[{id:'message',text:taskProgress.userMessage}]:[])];
+  return {taskProgress,userFacts,knownText:userFacts.map(f=>f.text)};
+}
+
+// Close an explicitly requested preparation boundary only on the fresh report
+// of the concrete final read. Use the same validator as model responses; this
+// local transition cannot relax native, observation or business-fact guards.
+export function completePreparedReview(options) {
+  const progress=options.formContext?.taskProgress,report=progress?.completionReport;
+  const read=progress?.completed?.at(-1);
+  if(options.taskTurn!=='completion_report' || !read || !report ||
+      report.step?.id!==read.id || report.targetPresent!==true || report.pageChanged ||
+      !['present','unknown'].includes(report.observation) || !read.pageControl)return null;
+  const control=read.pageControl;
+  const matches=options.selection.page.evidence.filter(e=>e.label===control.label &&
+    e.ui?.section===control.section && e.ui?.widget===control.widget);
+  if(matches.length!==1)return null;
+  const raw={status:'ready',summary:'本次准备先到这里，尚未提交。',mode:options.decision.mode,
+    sourceIds:[matches[0].id],nextStep:null,clarification:null,missing:[],preparationBoundary:true};
+  const guidance=validateGuidance(raw,options);
+  return guidance.preparationBoundary===true
+    ? {...guidance,provenance:'local-confirmed-final-review'} : null;
+}

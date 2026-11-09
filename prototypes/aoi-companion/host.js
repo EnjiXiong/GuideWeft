@@ -16,7 +16,7 @@ import {createScope} from "@deepseek-ai/dsh-scope";
 import { NativeToolExecutor } from "@deepseek-ai/dsh-tool-executor-native";
 import { createChromeCarrier } from "./lib/chrome-carrier.mjs";
 import { createLinuxExecutor } from "./lib/linux-executor.mjs";
-import {STRUCTURED_GUIDANCE_PROMPT, validateGuidance} from "./lib/guidance.mjs";
+import {STRUCTURED_GUIDANCE_PROMPT, validateGuidance, taskFormContext, completePreparedReview} from "./lib/guidance.mjs";
 import {FORM_GUIDANCE_PROMPT,formGap} from './lib/form-guidance.mjs';
 import {requestValidatedGuidance} from './lib/guidance-repair.mjs';
 import {createTaskFlow} from './lib/task-flow.mjs';
@@ -35,8 +35,11 @@ export async function apply(ctx) {
     async guide(attention, question, signal, context) {
       const taskContext=taskFlow?.context()||{evidence:[],taskProgress:null};
       context={...context,extraEvidence:taskContext.evidence,taskProgress:taskContext.taskProgress};
-      const formContext = taskContext.taskProgress && context.view === 'live'
-        ? {taskProgress:taskContext.taskProgress,userFacts:[{id:'task',text:context.goal||''},...(context.userState?.facts||[]),...(taskContext.taskProgress.userMessage?[{id:'message',text:taskContext.taskProgress.userMessage}]:[])],knownText:[context.goal || '', question || '', ...(context.userState?.facts || []).map(f=>f.text)]} : null;
+      const formContext=taskFormContext(taskContext.taskProgress,context);
+      signal.throwIfAborted();
+      const completed=completePreparedReview({selection:attention,decision:context.decision,
+        extraEvidence:taskContext.evidence,taskTurn:taskContext.taskProgress?.userTurn,formContext});
+      if(completed)return {text:completed.summary,guidance:completed,model:'',usage:null};
       const prior = await readFile(join(root, "prompts", "guidance.txt"), "utf8").catch(error => {
         if (error.code === "ENOENT") return SYSTEM_PROMPT;
         throw error;

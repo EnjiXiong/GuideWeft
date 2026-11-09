@@ -99,6 +99,19 @@ function businessGap(guidance,taskProgress) {
   return gaps.length ? replan(guidance,'unresolved_facts',[],gaps.map(item=>'「'+item.field+'」').join('、')+'的必要资料仍未确认，需要继续核对。') : null;
 }
 
+const reviewText=text=>String(text||'').normalize('NFKC').replace(/[\s\p{P}\p{S}]/gu,'');
+function concreteReview(item,entry,selection) {
+  if(![entry.label,entry.text].some(text=>text?.includes(item.quote)))return false;
+  // A native field caption identifies a value to compare. Aggregated heading
+  // text can also contain nearby action captions, which are not prepared data.
+  if(entry.kind==='form-field')return true;
+  const quote=reviewText(item.quote);
+  const captions=selection.page.evidence.filter(e=>e.kind!=='form-field').map(e=>reviewText(e.label)).filter(Boolean);
+  if(!quote || captions.some(caption=>caption.includes(quote)))return false;
+  let content=quote;
+  for(const caption of captions.sort((a,b)=>b.length-a.length))content=content.split(caption).join('');
+  return !!content;
+}
 function confirmedFinalRead(taskProgress,selection) {
   const read=taskProgress?.completed?.at(-1);
   if(!read || read.origin!=='user-confirmed' || read.status!=='completed' || read.uiAction!=='read' ||
@@ -111,10 +124,10 @@ function confirmedFinalRead(taskProgress,selection) {
   // The last confirmation must still refer to observed review content. Stable
   // browser page identity alone does not mean its displayed section is unchanged.
   if(!read.reviewItems.every(item=>selection.page.evidence.some(entry=>
-    [entry.label,entry.text].some(text=>text?.includes(item.quote))))) return null;
+    concreteReview(item,entry,selection)))) return null;
   return read;
 }
-const boundarySummary='本次准备先到这里，尚未提交。请停在当前页面，不要点击提交；内容是否准确仍需你本人对照原始材料确认。';
+const boundarySummary='已记录你对本页具体内容的核对确认。本次准备先到这里，尚未提交。请停在当前页面，不要点击提交；内容是否准确仍需你本人对照原始材料确认。';
 
 export function formGap(guidance, reason, term = '') {
   const name = term ? '指南中的「' + term + '」' : '指南这一步';
@@ -359,6 +372,8 @@ export function groundFormStep(guidance, raw, {selection, guide, knownText, task
       if(!reviews.some(item=>item.resolvesField))return facts;
       stopAfterReview=false; // Review this specific gap first; do not promise an end.
     }
+    if(stopAfterReview && !reviews.every(item=>{const entry=selection.page.evidence.find(e=>e.id===item.sourceId);return entry&&concreteReview(item,entry,selection);}))
+      return replan(guidance,'insufficient_step_detail',[target],'最终核对需要具体字段或资料内容；只读栏目标题不能结束准备。',{field:'reviewItems',issue:'review_only_caption'});
     if(stopAfterReview)instruction+='核对后本次准备到此，停在当前页面，不要提交。';
   }
   // Keep the observation coupled to the rendered instruction, including rejected
