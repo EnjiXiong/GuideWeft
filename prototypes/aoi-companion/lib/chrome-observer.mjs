@@ -1,6 +1,35 @@
 import {describePageTarget,navigationEvidence,PAGE_TARGETS} from './page-label.mjs';
 // Fixed code only: page content and model arguments are never evaluated as JavaScript.
 export const PAGE_STATE = `() => ({url:location.href,title:document.title,epoch:performance.timeOrigin,focused:document.hasFocus(),visible:document.visibilityState==='visible'})`;
+// Track document replacement without observing field values or ordinary DOM edits.
+// Weak identities distinguish same-URL reloads and replaced iframe elements.
+function taskDocumentState() {
+  const registry = window.__sageTaskDocumentsV1 ||= {ids:new WeakMap(), sequence:0};
+  function identity(value) {
+    if (!registry.ids.has(value)) registry.ids.set(value, ++registry.sequence);
+    return registry.ids.get(value);
+  }
+  const frameDocuments = [];
+  let ready = document.readyState !== 'loading';
+  for (const frame of document.querySelectorAll('iframe')) {
+    const rect = frame.getBoundingClientRect();
+    if (!frame.checkVisibility({visibilityProperty:true, opacityProperty:true}) || !rect.width || !rect.height) continue;
+    try {
+      const child = frame.contentDocument;
+      if (!child) continue;
+      const url = child.location.href;
+      const source = frame.getAttribute('src');
+      const awaitingSource = !frame.hasAttribute('srcdoc') && source?.trim() &&
+        url === 'about:blank' && new URL(source, document.baseURI).href !== 'about:blank';
+      if (child.readyState === 'loading' || awaitingSource) ready = false;
+      frameDocuments.push([identity(frame), identity(child), url, child.defaultView.performance.timeOrigin]);
+    } catch {}
+  }
+  return {url:location.href,title:document.title,epoch:performance.timeOrigin,
+    focused:document.hasFocus(),visible:document.visibilityState==='visible',frameDocuments,ready};
+}
+export const TASK_PAGE_STATE = '(' + taskDocumentState.toString() + ')';
+
 export const TARGET_STATE = `(e) => ({tag:e.tagName,type:(e.type||(e.tagName==='TEXTAREA'?'textarea':'')).toLowerCase(),name:e.name||'',role:e.getAttribute('role')||'',label:(e.getAttribute('aria-label')||e.innerText||e.labels?.[0]?.innerText||e.closest('[title]')?.getAttribute('title')||e.name||'').trim(),href:e.tagName==='A'?e.href:'',download:e.hasAttribute('download'),inForm:!!e.closest('form'),expanded:e.getAttribute('aria-expanded'),disabled:!!e.disabled||e.getAttribute('aria-disabled')==='true',readOnly:!!e.readOnly,autocomplete:e.autocomplete||'',formMethod:e.form?.method||'',formAction:e.form?.action||'',value:e.value||'',options:e.tagName==='SELECT'?[...e.options].map(o=>({value:o.value,label:o.text})):[],pageUrl:e.ownerDocument.location.href,focused:e.ownerDocument.activeElement===e})`;
 
 export const POINTER_OBSERVER = `() => {

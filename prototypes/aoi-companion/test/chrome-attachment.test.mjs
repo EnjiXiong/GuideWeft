@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {chromeAttachArgs,matchingPage} from '../lib/chrome-attachment.mjs';
 import {createChromeCarrier,pagesIn} from '../lib/chrome-carrier.mjs';
-import {PAGE_STATE,PAGE_OVERVIEW,PAGE_EVIDENCE} from '../lib/chrome-observer.mjs';
+import {PAGE_STATE,TASK_PAGE_STATE,PAGE_OVERVIEW,PAGE_EVIDENCE} from '../lib/chrome-observer.mjs';
 
 test('attachment resolves the configured live profile through the official provider, retaining endpoint compatibility',()=>{
  const args=chromeAttachArgs({cli:'/official/mcp.js',userDataDir:'/profile',endpoint:'ws://127.0.0.1:1/stale'});
@@ -41,7 +41,7 @@ async function fixture(run){
   if(name==='new_page'||name==='navigate_page')throw new Error('Unexpected navigation');
   if(name==='evaluate_script'){
    const page=f.pages.find(p=>p.id===args.pageId),meta={url:f.race?'https://unrelated.example/':page.url,title:'Portal',epoch:1,focused:page.focused??true,visible:true};
-   text=encoded(args.function===PAGE_STATE?meta:args.function===PAGE_OVERVIEW?{...meta,label:'Overview',text:'Task portal',outline:[]}:args.function===PAGE_EVIDENCE?[]:null);
+   text=encoded((args.function===PAGE_STATE||args.function===TASK_PAGE_STATE)?{...meta,frameDocuments:[],ready:true}:args.function===PAGE_OVERVIEW?{...meta,label:'Overview',text:'Task portal',outline:[]}:args.function===PAGE_EVIDENCE?[]:null);
   }
   return {results:[{result:{content:[{type:'text',text}]}}]};
  }}};
@@ -84,4 +84,32 @@ test('initial connection failure does not claim connection and can retry an exis
  await assert.rejects(browser.open({url:'https://portal.example/task',reuseExisting:true}),e=>e.code==='BROWSER_UNAVAILABLE');
  assert.equal(browser.state().connected,false);
  await browser.overview();assert.equal(browser.state().connected,true);assert.equal(f.starts,2);
+}));
+
+test('a closed task reports disconnection and explicit observation adopts a unique replacement at the original URL',()=>fixture(async(browser,f)=>{
+ await browser.open({url:'https://portal.example/task',reuseExisting:true});
+ f.pages=f.pages.filter(page=>page.id!==2);
+ f.pages.push({id:7,url:'https://portal.example/task'});
+ await assert.rejects(browser.taskPage(),error=>error.code==='BROWSER_PAGE_MISSING');
+ assert.equal(browser.state().connected,false);
+ assert.match(browser.state().error,/任务标签页已关闭/);
+ await browser.overview();
+ assert.equal(await browser.selected(),7);
+ assert.equal(browser.state().connected,true);
+ assert.equal(f.observations.length,1);
+ assert.ok(!f.calls.some(call=>['new_page','navigate_page'].includes(call.name)));
+}));
+test('missing or ambiguous replacement tabs stay disconnected without adopting unrelated tabs',()=>fixture(async(browser,f)=>{
+ await browser.open({url:'https://portal.example/task',reuseExisting:true});
+ f.pages=f.pages.filter(page=>page.id!==2);
+ await assert.rejects(browser.taskPage(),error=>error.code==='BROWSER_PAGE_MISSING');
+ await assert.rejects(browser.overview(),error=>error.code==='BROWSER_PAGE_MISSING');
+ assert.equal(browser.state().connected,false);
+ assert.match(browser.state().error,/原任务页面已关闭/);
+ f.pages.push({id:7,url:'https://portal.example/task'},{id:8,url:'https://portal.example/task'});
+ await assert.rejects(browser.overview(),error=>error.code==='BROWSER_AMBIGUOUS_PAGE');
+ assert.equal(browser.state().connected,false);
+ assert.match(browser.state().error,/多个标签页/);
+ assert.equal(f.observations.length,0);
+ assert.ok(!f.calls.some(call=>['new_page','navigate_page'].includes(call.name)));
 }));

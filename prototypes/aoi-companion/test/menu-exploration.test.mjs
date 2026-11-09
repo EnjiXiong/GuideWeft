@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createChromeCarrier} from '../lib/chrome-carrier.mjs';
-import {PAGE_STATE, PAGE_OVERVIEW, pageEvidenceScript} from '../lib/chrome-observer.mjs';
+import {PAGE_STATE, TASK_PAGE_STATE, PAGE_OVERVIEW, pageEvidenceScript} from '../lib/chrome-observer.mjs';
 
 async function fixture(run) {
   const previous = process.env.SAGE_BROWSER_ATTACHED;
   delete process.env.SAGE_BROWSER_ATTACHED;
   const page = {url:'https://example.org/tasks', epoch:1, title:'Tasks'};
   const calls = [], observations = [];
-  const f = {calls, observations, count:0, onMenu:()=>{}};
+  const f = {calls, observations, count:0, onMenu:()=>{}, frameDocuments:[], ready:true, onDocumentRead:()=>{}};
   const controller = {state:()=>({paused:false}),attention:value=>observations.push(value)};
   const ctx = {
     agentDefaultModel:{currentSelection:()=>({})},
@@ -21,6 +21,10 @@ async function fixture(run) {
       if(name==='evaluate_script') {
         let result = {cleared:true};
         if(args.function===PAGE_STATE)result=page;
+        else if(args.function===TASK_PAGE_STATE){
+          f.onDocumentRead();
+          result={...page,frameDocuments:f.frameDocuments,ready:f.ready};
+        }
         else if(args.function===PAGE_OVERVIEW)result={...page,label:'Overview',text:'Available services',outline:[]};
         else if([pageEvidenceScript(false),pageEvidenceScript(true)].includes(args.function))result=[{label:'Observed entry'}];
         else if(args.function.includes('function expandOne(')) {
@@ -56,8 +60,9 @@ test('exploration observes the final menu state before publishing guidance evide
   assert.equal(f.count,3);
   assert.equal(f.observations.length,1);
   const functions=f.calls.filter(call=>call.name==='evaluate_script').map(call=>call.args.function);
-  assert.equal(functions.at(-2),PAGE_OVERVIEW);
-  assert.equal(functions.at(-1),pageEvidenceScript(true));
+  assert.equal(functions.at(-3),PAGE_OVERVIEW);
+  assert.equal(functions.at(-2),pageEvidenceScript(true));
+  assert.equal(functions.at(-1),TASK_PAGE_STATE);
   assert.equal(f.observations[0].region.excerpt,'Available services\nObserved entry');
 }));
 test('stop before or during exploration prevents later menu activations',()=>fixture(async(browser,f)=>{
@@ -69,5 +74,24 @@ test('stop before or during exploration prevents later menu activations',()=>fix
   f.onMenu=()=>running.abort();
   await assert.rejects(browser.overview({exploreMenus:true,signal:running.signal}),{name:'AbortError'});
   assert.equal(f.count,1);
+  assert.equal(f.observations.length,0);
+}));
+
+test('an iframe still loading cannot publish the old outer-page evidence',()=>fixture(async(browser,f)=>{
+  f.ready=false;
+  await assert.rejects(browser.overview({exploreMenus:true}),error=>error.code==='PAGE_LOADING');
+  assert.equal(f.count,0);
+  assert.equal(f.observations.length,0);
+  assert.equal((await browser.taskPage()).ready,false);
+}));
+test('iframe document identities change task keys and reject a read racing navigation',()=>fixture(async(browser,f)=>{
+  f.frameDocuments=[[1,2,'https://example.org/embedded',100]];
+  const old=await browser.taskPage();
+  assert.equal((await browser.taskPage()).key,old.key);
+  f.frameDocuments=[[1,3,'https://example.org/embedded',101]];
+  assert.notEqual((await browser.taskPage()).key,old.key);
+  let reads=0;
+  f.onDocumentRead=()=>{if(++reads===2)f.frameDocuments=[[1,4,'https://example.org/embedded',102]];};
+  await assert.rejects(browser.overview(),error=>error.code==='PAGE_LOADING');
   assert.equal(f.observations.length,0);
 }));
