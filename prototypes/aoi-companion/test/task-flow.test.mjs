@@ -287,7 +287,7 @@ test('a completion report cannot clear an observed empty or invalid current fiel
 });
 
 test('menu exploration respects explicit no-click instructions while permitting a stop-before-submit goal',async()=>{
- for(const [goal,allowed] of [['只定位，不要点击任何栏目',false],['Prepare a draft. Do not click any menu.',false],['准备草稿，不要点击提交',true],['准备草稿。任何Submit/提交按钮都不要点击，包括服务确认单的Submit。',true],['Do not click Submit. Prepare the draft.',true]]){
+ for(const [goal,allowed] of [['只定位，不要点击任何栏目',false],['Prepare a draft. Do not click any menu.',false],['准备草稿，不要点击提交',true],['准备草稿。任何Submit/提交按钮都不要点击，包括服务确认单的Submit。',true],['Do not click Submit. Prepare the draft.',true],['不得提交也不要打开任何菜单',false]]){
   const f=fixture();let options;
   f.browser.overview=async v=>{options=v;f.c.attention({...page,timestamp:Date.now()});};
   try{
