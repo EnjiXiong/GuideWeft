@@ -5,7 +5,7 @@ import {createController} from '../lib/controller.mjs';
 import {validateGuidance} from '../lib/guidance.mjs';
 const page={version:1,source:'manual',timestamp:Date.now(),confidence:1,dwellMs:0,page:{id:'page',title:'Synthetic portal',evidence:[{label:'Request purpose',kind:'form-field',text:'Describe your goal'}]},region:{id:'overview',label:'Overview',excerpt:'Request purpose'}};
 const guide={title:'Invented guide v1',text:'# Materials\n\nPrepare a fictional project summary.'};
-function fixture({reply,opening,pageControl}={}){
+function fixture({reply,opening,pageControl,interpret}={}){
  let count=0,key='page-one',openings=0;
  const c=createController({cooldownMs:0,automatic:false,guide:async(a,q,signal,context)=>{
   count++;await reply?.(signal);
@@ -14,7 +14,7 @@ function fixture({reply,opening,pageControl}={}){
  const browser={state:()=>({connected:true}),open:async(v,signal)=>{openings++;await opening?.(signal);},
   overview:async()=>c.attention({...page,timestamp:Date.now()}),taskPage:async()=>({key}),
   taskCue:async()=>({shown:true}),clearTaskCue:async()=>{},openTaskTarget:async()=>{}};
- const flow=createTaskFlow({controller:c,browser,intervalMs:0,refreshReuseMs:0});
+ const flow=createTaskFlow({controller:c,browser,interpret,intervalMs:0,refreshReuseMs:0});
  return {flow,c,browser,setKey:v=>key=v,calls:()=>count,openings:()=>openings,close(){flow.close();c.close();}};
 }
 test('guide locators retain supplied headings and reject oversized/untitled input',()=>{
@@ -352,5 +352,84 @@ test('an explanation request reads the current page without opening menus',async
   await f.flow.message({text:'解释一下这个字段',taskId:before.id,revision:before.revision,questionId:null});
   assert.equal(mode,false);
   assert.equal(f.flow.state().completed.length,0);
+ }finally{f.close();}
+});
+
+test('classified follow-up guidance receives the prior step without marking it completed',async()=>{
+ let context;
+ const f=fixture({interpret:async()=>({raw:JSON.stringify({action:'follow_up',goalQuote:null,question:null})}),
+  reply:()=>{context=f.flow.context().taskProgress;}});
+ try{
+  await f.flow.start({goal:'Prepare the whole request',url:'https://example.org',guide});
+  const before=f.flow.state();
+  await f.flow.message({text:'请结合刚才那项再看看',taskId:before.id,revision:before.revision,questionId:null});
+  assert.equal(context.current.id,before.current.id);
+  assert.equal(context.completionReport,null);
+  assert.equal(f.flow.state().completed.length,0);
+  assert.equal(f.flow.state().goal,before.goal);
+ }finally{f.close();}
+});
+test('completion survives a transient page-read failure and is rechecked once on refresh',async()=>{
+ let context;
+ const f=fixture({reply:()=>{context=f.flow.context().taskProgress;}});
+ try{
+  await f.flow.start({goal:'Prepare',url:'https://example.org',guide});
+  const before=f.flow.state(),overview=f.browser.overview;
+  f.browser.overview=async()=>{throw Error('temporary read failure');};
+  await assert.rejects(f.flow.message({text:'我已经完成了这一项',taskId:before.id,revision:before.revision,questionId:null}));
+  assert.equal(f.flow.state().current.id,before.current.id);
+  assert.equal(f.flow.state().completed.length,0);
+  f.browser.overview=overview;
+  await f.flow.refresh();
+  assert.equal(context.current.id,before.current.id);
+  assert.equal(context.completionReport.step.id,before.current.id);
+  assert.equal(context.userTurn,'completion_report');
+  assert.equal(f.flow.state().completed.length,1);
+  await f.flow.refresh();
+  assert.equal(f.flow.state().completed.length,1);
+  assert.equal(context.completionReport,null);
+ }finally{f.close();}
+});
+test('a failed guidance call rolls back provisional completion before retry',async()=>{
+ let failing=false,context;
+ const f=fixture({reply:()=>{context=f.flow.context().taskProgress;if(failing)throw Error('temporary provider error');}});
+ try{
+  await f.flow.start({goal:'Prepare',url:'https://example.org',guide});
+  const before=f.flow.state();failing=true;
+  await assert.rejects(f.flow.message({text:'这一步已经完成，请继续',taskId:before.id,revision:before.revision,questionId:null}));
+  assert.equal(f.flow.state().completed.length,0);
+  assert.equal(f.flow.state().current.id,before.current.id);
+  failing=false;await f.flow.refresh();
+  assert.equal(context.completionReport.step.id,before.current.id);
+  assert.equal(f.flow.state().completed.length,1);
+ }finally{f.close();}
+});
+test('Stop discards a failed read and its pending completion before resuming',async()=>{
+ const f=fixture();let reject;
+ try{
+  await f.flow.start({goal:'Prepare',url:'https://example.org',guide});
+  const before=f.flow.state(),overview=f.browser.overview;
+  f.browser.overview=()=>new Promise((resolve,fail)=>reject=fail);
+  const pending=f.flow.message({text:'我完成了',taskId:before.id,revision:before.revision,questionId:null});
+  while(!reject)await new Promise(r=>setImmediate(r));
+  f.flow.stop();reject(Error('read cancelled'));await assert.rejects(pending);
+  assert.equal(f.flow.state().current,null);
+  assert.equal(f.flow.state().completed.length,0);
+  f.browser.overview=overview;await f.flow.refresh();
+  assert.equal(f.flow.state().completed.length,0);
+ }finally{f.close();}
+});
+test('completion context identifies a new page without requiring an old control to remain',async()=>{
+ let context;
+ const f=fixture({reply:()=>{context=f.flow.context().taskProgress;}});
+ try{
+  await f.flow.start({goal:'Prepare',url:'https://example.org',guide});
+  const before=f.flow.state();
+  f.browser.overview=async()=>f.c.attention({...page,timestamp:Date.now(),page:{id:'other-page',title:'New form',evidence:[]}});
+  await f.flow.message({text:'我完成了',taskId:before.id,revision:before.revision,questionId:null});
+  assert.equal(context.completionReport.pageChanged,true);
+  assert.equal(context.completionReport.targetPresent,false);
+  assert.equal(context.completionReport.observation,'unknown');
+  assert.equal(f.flow.state().completed[0].origin,'user-confirmed');
  }finally{f.close();}
 });

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {buildTaskIntentInput,validateTaskIntent,isExplicitStop} from '../lib/task-intent.mjs';
 import {createTaskFlow} from '../lib/task-flow.mjs';
+import {localTaskIntent} from '../lib/task-router.mjs';
 import {createController} from '../lib/controller.mjs';
 import {validateGuidance} from '../lib/guidance.mjs';
 import {startServer} from '../lib/server.mjs';
@@ -211,4 +212,14 @@ test('uncooperative guidance times out and late replies cannot mutate a newer ta
   c.goal('New goal');finish({text:'late old reply'});await new Promise(r=>setImmediate(r));
   assert.equal(c.state().goal,'New goal');assert.equal(c.state().reply,'');
  }finally{c.close();}
+});
+
+test('natural completion variants preserve pending answers, negation and hypotheticals',()=>{
+ for(const text of ['这一步已经完成，请继续','我已经完成了这一项','这一项填好了','I have finished this step, please continue']){
+  assert.equal(localTaskIntent({text}).acknowledge,true,text);
+  assert.notEqual(localTaskIntent({text,pendingQuestion:{question:'是否需要帮助',options:[]}})?.acknowledge,true,text);
+  assert.equal(localTaskIntent({text,pendingChange:{text:'更换目标'}}),null,text);
+ }
+ for(const text of ['这一步还没有完成，请继续','如果完成了这一项呢？','我没有完成','“我完成了”是什么意思？','不要把这一步标成完成'])
+  assert.notEqual(localTaskIntent({text})?.acknowledge,true,text);
 });

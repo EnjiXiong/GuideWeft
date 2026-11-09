@@ -32,7 +32,7 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
   let active=false, id='', revision=0, guide=parseGuide(), current=null, completed=[], materials=[], busy=false, note='', error='';
   let operationAbort=null,ticking=false;
   let turn={phase:'idle',action:null,question:'',notice:''}, pendingChange=null, guidanceTurn=null;
-  let reusable=null, guidancePrevious=null, completionReport=null;
+  let reusable=null, guidancePrevious=null, completionReport=null, pendingCompletion=null;
   const turnHeld=()=>['interpreting','needs_clarification','error'].includes(turn.phase);
   const review=createTaskReview({now});let reviewWork=null;
   let generation=0, seen=null, pageKey='', pendingPage='', timer, cancelled=false, dismissed=false;
@@ -117,9 +117,9 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
       (!control||e.ui?.section===control.section&&e.ui?.widget===control.widget))||[];
     const field=step.pageId===c.attention?.page?.id&&matches.length===1?matches[0].ui?.fieldState:null;
     const observation=field?.invalid?'invalid':field?.empty?'empty':field?'present':'unknown';
-    completionReport={step,observation};
+    completionReport={step,observation,targetPresent:matches.length===1,pageChanged:step.pageId!==c.attention?.page?.id};
     if(observation==='empty'||observation==='invalid')return;
-    completed.push({...step,status:'completed',origin:'user-confirmed'});
+    if(!completed.some(item=>item.id===step.id))completed.push({...step,status:'completed',origin:'user-confirmed'});
     completed=completed.slice(-12);
   }
   async function refresh(question='',automatic=false,userTurn=null,reportedStep=null) {
@@ -127,11 +127,13 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
     if(turnHeld())throw new InputError('请先说明这次要如何调整目标，或停止后继续原任务。','TASK_INTENT_PENDING',409);
     if(!active)throw new InputError('请先开始一个任务。');
     if(controller.state().userState.pending&&userTurn!=='answer_only')throw new InputError('请先回答或暂缓当前问题。');
-    review.invalidate();const previous=current,wasStopped=cancelled;
+    const reportToCheck=reportedStep||(!question&&!userTurn?pendingCompletion:null);
+    if(reportToCheck)userTurn='completion_report';
+    review.invalidate();const previous=current||reportToCheck,wasStopped=cancelled,completedBefore=completed.slice();
     current=null;seen=controller.state().guidance;busy=true; error='';cancelled=false;operationAbort=new AbortController();const ticket=++generation;
     try{
       const allowMenus=userTurn!=='answer_only'&&canExploreMenus(question), expanded=new Set();
-      let report=reportedStep;
+      let report=reportToCheck;
       for (;;) {
         await clearCue();
         await browser.overview({inspectMenus:guide.evidence.length>0||allowMenus,exploreMenus:allowMenus&&expanded.size===0,signal:operationAbort.signal});
@@ -149,7 +151,7 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
           return state();
         }
         guidanceTurn=userTurn;
-        guidancePrevious=previous||reportedStep;
+        guidancePrevious=previous||reportToCheck;
         if(report){recordCompletion(report);report=null;}
         await controller.ask({question:question||'请按当前网页实际显示的名称指导下一步，结合指南核对办理意图、事实和材料。',pin:true,currentPage:true,preserveQuestion:userTurn==='answer_only'});
         if(ticket!==generation)return state();
@@ -167,13 +169,20 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
             continue;
           }
         }
+        if(reportToCheck)pendingCompletion=null;
         reusable=current?{key:fingerprint(),at:now(),guidance:controller.state().guidance}:null;
         if(current?.targetId&&!dismissed&&!controller.state().composing)
           await browser.taskCue({pageId:current.pageId,targetId:current.targetId,pageControl:current.pageControl,scroll:false},operationAbort.signal).catch(()=>{});
         return state();
       }
     }catch(e){
-      if(ticket===generation){error=e instanceof InputError?e.message:'当前页面暂不可用，请重新查看。';}
+      if(ticket===generation){
+        error=e instanceof InputError?e.message:'当前页面暂不可用，请重新查看。';
+        current ||= previous;
+        completed=completedBefore;
+        pendingCompletion=reportToCheck||pendingCompletion;
+        seen=controller.state().guidance;reusable=null;
+      }
       throw e;
     }finally{if(ticket===generation){busy=false;guidanceTurn=null;guidancePrevious=null;completionReport=null;}}
   }
@@ -254,6 +263,7 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
         return refresh('用户说「'+text+'」。请根据当前页面核对进度，继续原目标并指出下一项需要填写或上传的内容。',false,'completion_report');
       }
       if(!local&&!interpret)throw new InputError('意图判断暂不可用，可用开始新任务明确设置目标。','TASK_INTENT_UNAVAILABLE',503);
+      const priorStep=current;
       current=null;seen=controller.state().guidance;revision++;
       controller.cancelGuidance?.();busy=true;cancelled=false;error='';
       const ticket=++generation, abort=new AbortController();operationAbort=abort;
@@ -291,7 +301,7 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
         review.reset();
         // The interpreter may select only literal user text. Invalidate all old
         // task identities, answers and derived progress before fresh guidance.
-        id=randomUUID();completed=[];materials=[];current=null;seen=null;pendingPage='';revision++;
+        id=randomUUID();completed=[];materials=[];current=null;seen=null;pendingCompletion=null;pendingPage='';revision++;
         controller.goal(plan.goal);controller.helpMode('steps');
         turn.notice='目标已更新，旧任务信息和进度已清除；指南保留供核对。';
         return refresh(text,false,'replace_goal');
@@ -308,13 +318,14 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
           return [parts.length>1?parts.slice(0,-1).join(' → ')+' → '+plan.factQuote:plan.factQuote];
         });
         controller.progress({action:'update',revision:user.revision,facts:updated,topics:[]});
-        completed=[];materials=[];current=null;seen=null;reusable=null;pendingPage='';revision++;
+        completed=[];materials=[];current=null;seen=null;reusable=null;pendingCompletion=null;pendingPage='';revision++;
         turn.notice=plan.action==='delete_fact'?'已删除这条任务信息，并清除旧对话和相关进度。':'已更新这条任务信息，并清除旧对话和相关进度。';
         // Do not send deleted text back to guidance as a new user message.
         return refresh('用户已修改任务信息。仅依据现在保留的信息重新指导；已删除内容保持未知。',false,plan.action);
       }
       if(plan.action==='answer_only')return refresh(text,false,'answer_only');
       if(pending)return this.clarify({id:pending.id,answer:text});
+      current=priorStep;
       return refresh(text,false,'follow_up');
     },
     async clarify(value){
@@ -373,7 +384,7 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
     reviewActive:()=>active&&!cancelled&&!turnHeld(),
     async observeGaze(target,point,radius,capturedAt){const ticket=generation;const frame=await browser.reviewGaze?.(target);if(ticket!==generation||!frame||cancelled)return false;return review.gaze({...frame,point,radius,capturedAt});},
     reviewSignalLost:()=>review.signalLost(),
-    stop(){void browser.clearHeatmap?.();review.invalidate();review.signalLost();reusable=null;guidanceTurn=null;guidancePrevious=null;completionReport=null;operationAbort?.abort();generation++;busy=false;cancelled=true;pendingChange=null;turn={phase:'cancelled',action:null,question:'',notice:''};note='已停止提示；任务和指南仍保留，可主动刷新继续。';controller.cancelGuidance?.();void clearCue();return state();},
+    stop(){void browser.clearHeatmap?.();review.invalidate();review.signalLost();reusable=null;guidanceTurn=null;guidancePrevious=null;completionReport=null;pendingCompletion=null;operationAbort?.abort();generation++;busy=false;cancelled=true;pendingChange=null;turn={phase:'cancelled',action:null,question:'',notice:''};note='已停止提示；任务和指南仍保留，可主动刷新继续。';controller.cancelGuidance?.();void clearCue();return state();},
     invalidate(){this.stop();current=null;completed=[];materials=[];seen=controller.state().guidance;revision++;return state();},
     reset(){this.stop();review.reset();active=false;guide=parseGuide();current=null;completed=[];materials=[];seen=null;pageKey='';pendingPage='';error='';note='';controller.taskMode?.(false);revision++;return state();},
     close(){clearInterval(timer);this.reset();},
