@@ -1,4 +1,6 @@
-# SAGE implementation contract — Ubuntu 0.22.0
+# SAGE implementation contract — Ubuntu 0.22.1
+
+Task clarification records the answer before fresh observation and the normal grounded guidance/cue path. Explicit currentPage requests prefer the current snapshot even when the outer page identity is unchanged; ordinary follow-up questions retain their historical anchor. Failed rereads keep the answer, and Stop discards late guidance.
 
 Task evidence prioritizes active content and grouped navigation over the outer shell. Observation coverage counts unknown/missing fields and unsupported custom data groups; complete visible coverage is not task completion or value verification. Already-satisfied choices trigger fresh guidance under the original goal, with repeated identical states detected instead of an arbitrary turn limit. Checkbox intent includes the desired checked state. Stop invalidates continuations waiting on cue cleanup. Preserve user-entered values and never announce whole-form completion from a partial read.
 
