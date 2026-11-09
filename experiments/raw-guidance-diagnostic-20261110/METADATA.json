@@ -1,0 +1,26 @@
+{
+  "diagnosticOnly": true,
+  "inferenceRun": false,
+  "sourceCommit": "51542c721c2b7fd78f93c909e55845a2b381614d",
+  "version": "0.24.4-diagnostic.2",
+  "releaseRoot": "/home/enjixiong/academics/AIAA3800-sage/runtime/continuation-0210-20261109/candidate-0244-raw-diagnostic-02",
+  "hostFile": "host-runtime-456e2d962864.mjs",
+  "hostSha256": "456e2d962864818b7980ee385f16c965413a7ae2379e092f1aa23ef7bc08871f",
+  "packagePath": "/home/enjixiong/academics/AIAA3800-sage/runtime/raw-guidance-diagnostic-20261110/sage-web-aoi-companion-0.24.4-diagnostic.2.tgz",
+  "packageSha256": "5318f6dfc298cb3fd5e82665776a1b032ee88a9a558344eb7fae0a08da659488",
+  "baselinePackageSha256": "b7e52cb0366fbdac98e75de7d13bfe8913f6b024893a34bf86cfaa7c9cbed154",
+  "instrumentationSha256": "49a11467cfc30e577999db3e716c3dc4cd1e3a392318bea775f514bc62e8130d",
+  "traceModuleSha256": "8a0c1acae54d87d41b0c1562c9262bd2b91515405a7f02390e65a5303605f84f",
+  "branchMapPath": "/home/enjixiong/academics/AIAA3800-sage/runtime/raw-guidance-diagnostic-20261110/branch-map.json",
+  "softwareTests": {
+    "passed": 363,
+    "failed": 0
+  },
+  "parity": {
+    "variants": 12,
+    "identical": true,
+    "modelCalls": 0,
+    "browserStarts": 0
+  },
+  "actualWorkflowRun": false
+}
