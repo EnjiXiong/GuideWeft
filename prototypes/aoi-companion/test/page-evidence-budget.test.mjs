@@ -45,6 +45,20 @@ before(async()=>{
             .replace('{"testPlaceholder":true}',JSON.stringify({url:location.href,epoch:performance.timeOrigin,target,inspect:true,requireUnique:true}));
           tabInspections.push((0,eval)('('+code+')')());
         }
+        const list=detailDoc.createElement('ul');
+        for(const tab of detailDoc.querySelectorAll('[role=tab]')){
+          tab.removeAttribute('role');tab.removeAttribute('aria-selected');
+          const item=detailDoc.createElement('li');if(!list.children.length)item.className='hover';
+          item.append(tab);list.append(item);
+        }
+        detailDoc.body.append(list);
+        const unmarkedTabs=read(),unmarkedInspections=[];
+        for(const target of unmarkedTabs.filter(e=>e.label.startsWith('Section '))){
+          const code=${JSON.stringify(taskTargetScript({testPlaceholder:true}))}
+            .replace('{"testPlaceholder":true}',JSON.stringify({url:location.href,epoch:performance.timeOrigin,target,inspect:true,requireUnique:true}));
+          unmarkedInspections.push((0,eval)('('+code+')')());
+        }
+        const inventedSelection=unmarkedTabs.filter(e=>e.label.startsWith('Section ')).some(e=>Object.hasOwn(e.ui,'selected'));
         detailDoc.body.innerHTML=original;
         const nav=document.querySelector('nav'), plain=document.createElement('div');
         plain.innerHTML=nav.innerHTML;nav.replaceWith(plain);
@@ -60,6 +74,7 @@ before(async()=>{
           initial:summarize(initial),unmarkedShell:summarize(unmarkedShell),multipleFrames:summarize(multipleFrames),
           sameDocument:summarize(sameDocument),navigationOnly:summarize(navigationOnly),
           summary:summary.text,inspections,events,crowded:summarize(crowded),crowdedSummary:crowdedSummary.text,tabInspections,
+          unmarkedTabs:summarize(unmarkedTabs),unmarkedInspections,inventedSelection,
           crowdedPrivateExposed:JSON.stringify(crowded).includes('PRIVATE_')||JSON.stringify(crowdedSummary).includes('PRIVATE_'),
           privateContentExposed:JSON.stringify(initial).includes('PRIVATE_')||JSON.stringify(summary).includes('PRIVATE_')
         });
@@ -129,4 +144,12 @@ check('unbound labels neither consume control slots nor leak through summary or 
   assert.equal(results.crowdedPrivateExposed,false);
   assert.ok(results.crowded.every(e=>e.widget!=='label'));
   assert.doesNotMatch(results.crowdedSummary,/PRIVATE_/);
+});
+
+check('unmarked list entry groups survive toolbar crowding without inventing selected state',()=>{
+  for(let i=0;i<6;i++)assert.ok(results.unmarkedTabs.some(e=>e.label==='Section '+i));
+  assert.equal(results.unmarkedInspections.length,6);
+  assert.ok(results.unmarkedInspections.every(e=>!e.error));
+  assert.equal(results.inventedSelection,false);
+  assert.ok(results.unmarkedTabs.length<=24);
 });

@@ -181,7 +181,10 @@ export function pageEvidenceScript(exploreMenus = false) {
  }
  // Keep a bounded view of each task document/content region. Site-wide shell
  // navigation must not exhaust the budget before an embedded detail toolbar.
- const rank=e=>['form-field','heading','code'].includes(e.kind)?2:typeof e.ui.selected==='boolean'?1:0;
+ // List-based entry groups need no ARIA tab state to outrank a flat toolbar.
+ // This changes sampling only; it neither infers selection nor permits actions.
+ const groupedEntry=e=>e.node.matches('a,button,input[type=button],[role=link],[role=button]')&&e.node.closest('nav,ul,ol,[role=navigation]');
+ const rank=e=>['form-field','heading','code'].includes(e.kind)?2:(typeof e.ui.selected==='boolean'||groupedEntry(e))?1:0;
  const ranked=result.sort((a,b)=>rank(b)-rank(a));
  const contentSelector='main,article,[role=main],[role=dialog],[role=tabpanel]';
  const shellSelector='nav,header,aside,[role=navigation],[role=banner],[role=complementary]';
