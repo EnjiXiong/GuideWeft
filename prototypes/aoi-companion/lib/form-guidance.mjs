@@ -3,7 +3,7 @@ export const FORM_GUIDANCE_PROMPT = `For this guide-backed task, resolve each on
 After navigation or a completion report, reason forward from the original goal and the CURRENT controls. A page can replace a menu with a form without changing its URL or using the old guide's page title. Use its field groups and roles to identify the next requirement. Do not send the user back to the old menu or require the old label to reappear. When groups distinguish two identically named fields and one matches the requested object's role, choose that field and state its group. An unverified completion report does not erase the fresh page evidence. Ask about missing user facts or business rules, not a translation that the current form already supports.
 For a page step, cite the exact targetId in nextStep.sourceIds and add nextStep.uiAction: "open", "fill", "select", "upload", "read", or "locate". Use a single enabled p target whose ui metadata supports that action. Use the exact page label in its original language; the explanation is Chinese. An accessible name may be spoken by a screen reader without appearing on screen. For a file input use upload as nextStep.uiAction and name the required material in nextStep.materials. This guides the user to select their own file. For a known field value or supplied filename you may add nextStep.valueText. For select, valueText must be an exact current option with a basis in the stated task or guide. If the option is a translation or renamed equivalent of an explicitly stated operation, add nextStep.valueBasis: {"relation":"equivalent_label","sourceId":"a cited d evidence ID or task","quote":"the exact short source phrase"}. Use sourceId task only for a phrase in the supplied goal or user facts. Cite the corresponding d source in nextStep.sourceIds. This is a semantic mapping of the same named operation, not a new fact or financial eligibility decision. Do not use it to choose a different project, person, account, amount or unestablished policy. Explain a real ambiguity or missing rule instead. Otherwise omit valueText. Do not add undocumented positional instructions or send the user to search for a guide-only term. If only a verified parent menu is visible, guide the user to open that parent and observe its contents before naming a child.
 Continue the original goal across all remaining steps using fresh page evidence and taskProgress. A completed step is context for choosing the next requirement, not a replacement goal. Native ui.fieldState describes whether the field is empty or invalid and whether a file is selected, without exposing values. If taskProgress.completionReport.observation is empty or invalid, keep its reported step as the next requirement and explain what remains. When it is present, use the original goal, guide and completed history to move to the next relevant unfilled field, material or review action. An unknown observation leaves completion attributed only to the user. Nonempty does not prove semantic correctness. fileSelected does not establish upload success; when files have been selected, check visible upload status or a required upload action before asking the user to review. Avoid re-requesting a value or material already provided in the goal.
-Before choosing a route, compare the actual menu branches. A collapsed header (ui.expanded:false) can contain ui.menuItems: navigation labels discovered by inspecting that header's own already-loaded panel without opening it. Use them to check which branch leads to the operation implied by the guide and goal, even when both labels or positions differ. Those children are clues, not currently clickable targets or proof of eligibility. Cite the visible header as the target. When ui.menuItems is nonempty, include nextStep.menuMatch with the exact child label supporting the business operation. If only the parent label is supported, use null. If two branches are plausible and nothing distinguishes them, report the gap. After expansion, use newly visible evidence for the next instruction. Never propose opening an already-selected tab or an already-expanded branch as progress. If the task only asks where to look, use uiAction:"locate".
+Inspect all current field states before choosing a step, including fields the user completed ahead of your instructions. For checked=true, invalid=false checkbox/radio fields, do not ask the user to select them again. Preserve them and choose the next unmet requirement unless the user explicitly requests a change. For nonempty text/select fields, retain the existing entry and request a comparison with the supplied value only when relevant; do not require re-entry. Read/locate requests about an existing entry remain valid. A selected file needs its visible upload result checked and does not imply a completed upload.\nBefore choosing a route, compare the actual menu branches. A collapsed header (ui.expanded:false) can contain ui.menuItems: navigation labels discovered by inspecting that header's own already-loaded panel without opening it. Use them to check which branch leads to the operation implied by the guide and goal, even when both labels or positions differ. Those children are clues, not currently clickable targets or proof of eligibility. Cite the visible header as the target. When ui.menuItems is nonempty, include nextStep.menuMatch with the exact child label supporting the business operation. If only the parent label is supported, use null. If two branches are plausible and nothing distinguishes them, report the gap. After expansion, use newly visible evidence for the next instruction. Never propose opening an already-selected tab or an already-expanded branch as progress. If the task only asks where to look, use uiAction:"locate".
 For preparing materials off-page use uiAction:"prepare", targetId:null, and supported materials. If a control cannot be matched or several interpretations remain, use nextStep:null, status:"insufficient_evidence", and uiGap:"unseen" or "ambiguous". Optionally include guideTerm, a short verbatim term from the supplied guide. Never infer that a feature has been removed from a partial observation. For a question about a rule or an explanation answer it in summary; do not manufacture a page action.`;
 
 const directions = /点击|点开|点选|寻找|查找|去找|打开|进入|定位到|选择|填写|填入|勾选|上传|左上|右上|左下|右下|左侧|右侧|\b(?:click|open|find|select|choose|fill|upload|look for|upper left|upper right)\b/i;
@@ -29,6 +29,51 @@ function equivalentChoice(basis, {value, options, sources, guide, knownText}) {
     : sources.includes(basis.sourceId) ? guide.filter(e=>e.id===basis.sourceId).map(e=>e.text) : [];
   if (!texts.some(text=>text.includes(quote))) return null;
   return {relation:'equivalent_label',sourceId:basis.sourceId,quote,option:value};
+}
+
+function replan(guidance, reason, targets, summary) {
+  return {...guidance,status:'insufficient_evidence',summary,nextStep:null,clarification:null,
+    replan:{reason,targetIds:targets.map(target=>target.id)}};
+}
+
+// A complete observation of visible native fields still cannot certify task
+// completion, value correctness, hidden steps or uploads. Prevent such claims
+// from being presented as an observed result.
+function claimsFormCompletion(text) {
+  const sentences = text.split(/[。！!\n]/);
+  return sentences.some(sentence => {
+    if (/^\s*(?:done|finished|complete|completed|已完成|完成了|填好了|填完了)\s*[.!！]?\s*$/i.test(sentence)) return true;
+    if (/(?:^|[，,；;])\s*(?:所需)?(?:信息|内容|材料|必填项)(?:已经|已|都|均|全部)*(?:准备)?(?:齐全|就绪|填写完成|填写完毕|填好|填完|完成)/.test(sentence)) return true;
+    if (/(?:尚未|还未|无法|不能|是否|能否|尚不|并未|没有)(?:[^，,；;]{0,14})(?:完成|填完|齐全|就绪|提交)/i.test(sentence)) return false;
+    return /(?:全部|所有|整个|整张)[^。！？\n]{0,16}(?:填写完成|填写完毕|已填|填完|填好|完成|齐全|准备好|就绪)|(?:表单|表格|申请|草稿)[^。！？\n]{0,8}(?:已|均|都)[^。！？\n]{0,6}(?:完成|填完|填好|齐全|就绪)|(?:已经|已)(?:经|全部|都)?(?:填完|填好|填写完毕)(?=[，,。！？!\s]|$)|(?:可以|能够|可直接|可立即)(?:直接|立即|现在)?(?:提交|送审)|\b(?:all|everything|entire form|whole form)\b.{0,45}\b(?:complete|completed|filled|ready)\b|\b(?:form|application|draft)\s+(?:is|has been)\s+(?:fully\s+)?(?:complete|completed|ready)\b|\b(?:ready for submission|you can (?:now )?submit)\b/i.test(sentence);
+  });
+}
+
+export function guardFormCompletion(guidance, {selection}) {
+  if (!claimsFormCompletion(guidance.summary+' '+(guidance.nextStep?.instruction||''))) return guidance;
+  const fields=(selection.page.evidence||[]).filter(entry=>entry.kind==='form-field' && entry.ui?.enabled && !entry.ui.readOnly);
+  const actionTarget=fields.find(entry=>entry.id===guidance.nextStep?.targetId);
+  if (actionTarget && !claimsFormCompletion(guidance.nextStep.instruction)) {
+    return {...guidance,summary:guidance.nextStep.instruction};
+  }
+  const remaining=fields.filter(entry=>entry.ui.fieldState?.invalid ||
+    entry.ui.fieldState?.required && entry.ui.fieldState?.empty);
+  if (remaining.length) {
+    const labels=remaining.slice(0,3).map(entry=>'「'+(entry.ui.section?entry.ui.section+' · ':'')+entry.label+'」');
+    return replan(guidance,'unfinished_fields',remaining,labels.join('、')+'仍需填写或修正。');
+  }
+  const coverage=selection.page.coverage;
+  if (!coverage?.complete || coverage.observedRequiredEmpty || coverage.observedInvalid) {
+    const gaps=[];
+    if (coverage?.observedRequiredEmpty) gaps.push('仍有'+coverage.observedRequiredEmpty+'个必填项为空');
+    if (coverage?.observedInvalid) gaps.push('仍有'+coverage.observedInvalid+'个字段未通过页面检查');
+    if (coverage?.unnamedFields) gaps.push('有'+coverage.unnamedFields+'个可见字段尚未识别名称');
+    if (coverage?.truncated) gaps.push('还有字段未纳入本次观察');
+    if (coverage?.unsupportedFields || coverage?.unsupportedFrames) gaps.push('还有尚未读取的控件或内嵌页面');
+    const summary=(gaps.length?gaps.join('，'):'当前观察范围尚不完整')+'，需要继续核对。';
+    return replan(guidance,'incomplete_observation',[],summary);
+  }
+  return {...guidance,summary:'请核对当前字段内容和所需材料是否符合办理要求。',nextStep:null,clarification:null};
 }
 
 export function groundFormStep(guidance, raw, {selection, guide, knownText, taskTurn}) {
@@ -63,6 +108,14 @@ export function groundFormStep(guidance, raw, {selection, guide, knownText, task
     : statedMatch ?? (isBranch && items.length===1 ? items[0] : null);
   if (menuMatch && (expanded!==false || !target.ui.menuItems?.includes(menuMatch))) return formGap(guidance,'unseen',term);
   const field = target.kind === 'form-field';
+  const fieldState=target.ui.fieldState;
+  const requestedChange=[...knownText,raw.nextStep?.instruction||''].some(text=>
+    /取消勾选|取消选择|取消选中|不要勾选|去掉勾选|更改|修改|改成|改为|换成|\buncheck\b|\bdeselect\b|\bchange\b/i.test(text));
+  const negativeChoice=/^(?:false|no|off|否|不勾选|取消勾选)$/i.test(raw.nextStep?.valueText||'');
+  if (action==='select' && ['checkbox','radio'].includes(widget) && fieldState?.checked===true &&
+      !fieldState.invalid && !requestedChange && !negativeChoice) {
+    return replan(guidance,'already_satisfied',[target],'「'+target.label+'」已经勾选，继续核对剩余项目。');
+  }
   const choices = ['select-one','select-multiple','checkbox','radio','combobox'].includes(widget);
   if (widget === 'file' && ['fill','select'].includes(action)) action = 'upload';
   const actions = {
@@ -74,6 +127,9 @@ export function groundFormStep(guidance, raw, {selection, guide, knownText, task
   };
   let verb = Object.hasOwn(actions,action || 'locate') ? actions[action || 'locate'] : null;
   const locateOnly = knownText.some(t=>/(?:只|先)(?:需|要|帮我|请)?定位|只(?:需|要)?指出|(?:不要|请勿)点击(?:网页|页面|控件)|\bonly (?:locate|point out)\b|\bdo not click\b/i.test(t));
+  if (action==='select' && widget==='checkbox' &&
+      (negativeChoice || /取消勾选|取消选择|取消选中|去掉勾选|\buncheck\b|\bdeselect\b/i.test(raw.nextStep?.instruction||'')) &&
+      knownText.some(text=>/取消勾选|取消选择|取消选中|不要勾选|去掉勾选|\buncheck\b|\bdeselect\b/i.test(text))) verb='取消勾选';
   if (typeof verb==='string' && locateOnly) verb='找到';
   if (typeof verb !== 'string') return formGap(guidance,'unseen',term);
   const where = section ? '在「' + section + '」中，' : '';
@@ -90,13 +146,19 @@ export function groundFormStep(guidance, raw, {selection, guide, knownText, task
   if (expanded===false && naming==='visible' && ['open','locate'].includes(action)) {
     instruction = where + (locateOnly || action==='locate'?'要展开的栏目是':'展开栏目') + name + '。';
     if (menuMatch) instruction += '栏目内列有「' + menuMatch + '」。';
+  } else if (['填写','选择'].includes(verb) && fieldState?.empty===false && !fieldState.invalid &&
+      !['checkbox','radio'].includes(widget)) {
+    const expected=(known || choiceMapping) && (!options.length || options.includes(value)) ? '是否为「'+value+'」' : '是否符合本次任务';
+    instruction=where+name+'已有内容，请核对'+expected+'。相符时保留，需要时再修改。';
   } else if (action === 'upload' && !locateOnly) {
     const suppliedText = [...knownText,...guide.filter(e=>step.sourceIds.includes(e.id)).map(e=>e.text)];
     const labels = step.materials.map(m=>m.label).filter(label=>
       !/\.[a-z0-9]{1,8}(?:$|\s|[」”])/i.test(label) || suppliedText.some(text=>text.includes(label)));
     const material = known ? value : labels.join('、');
     const fieldName = naming === 'accessible' ? '框中的文件控件（辅助名称为' + name + '）' : name;
-    instruction = where + '在' + fieldName + '中选择' + (material ? '「' + material + '」' : '本步骤要求的文件') + '。选择后核对页面的上传状态。';
+    instruction = fieldState?.fileSelected
+      ? where+fieldName+'已有文件选择记录，请核对'+(material?'是否为「'+material+'」以及':'')+'页面的上传状态，需要时再更换。'
+      : where + '在' + fieldName + '中选择' + (material ? '「' + material + '」' : '本步骤要求的文件') + '。选择后核对页面的上传状态。';
   } else if (naming === 'accessible') {
     const control = '框中的' + (field?'字段':'控件') + '（辅助名称为' + name + '）';
     instruction = where + (verb==='选择' && options.length

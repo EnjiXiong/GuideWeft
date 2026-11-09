@@ -158,3 +158,101 @@ test('accessible choices retain the exact verified option and cannot preserve a 
  const fill={...entry,label:'Project',ui:{...entry.ui,widget:'text',options:[]}};
  assert.match(check({...raw,nextStep:{...raw.nextStep,uiAction:'fill',valueText:'Orbit'}},fill).summary,/填写「Orbit」/);
 });
+
+test('a checked checkbox or radio is retained while explicit inspection and changes stay possible',()=>{
+  const entry={...target,label:'Receipt is attached',kind:'form-field',ui:{...target.ui,widget:'checkbox',
+    fieldState:{empty:false,invalid:false,checked:true,required:true}}};
+  const select={...raw,nextStep:{...raw.nextStep,uiAction:'select'}};
+  const result=check(select,entry);
+  assert.equal(result.nextStep,null);
+  assert.deepEqual(result.replan,{reason:'already_satisfied',targetIds:['p0']});
+  assert.match(result.summary,/已经勾选/);
+  assert.equal(check(select,{...entry,ui:{...entry.ui,widget:'radio'}}).replan.reason,'already_satisfied');
+  for(const action of ['read','locate']){
+    const result=check({...raw,nextStep:{...raw.nextStep,uiAction:action}},entry);
+    assert.equal(result.nextStep.targetId,'p0');assert.equal(result.replan,undefined);
+  }
+  const change=check({...select,nextStep:{...select.nextStep,instruction:'取消勾选该项',valueText:'否'}},entry,
+    {formContext:{knownText:['请取消勾选这项。']}});
+  assert.equal(change.replan,undefined);
+  assert.match(change.nextStep.instruction,/取消勾选/);
+});
+
+test('unchecked or invalid choices still need the requested step',()=>{
+  const select={...raw,nextStep:{...raw.nextStep,uiAction:'select'}};
+  for(const fieldState of [{empty:true,invalid:false,checked:false},{empty:false,invalid:true,checked:true}]){
+    const entry={...target,kind:'form-field',ui:{...target.ui,widget:'checkbox',fieldState}};
+    const result=check(select,entry);assert.equal(result.replan,undefined);assert.equal(result.nextStep.targetId,'p0');
+  }
+});
+
+test('prefilled native text and options are compared without requiring re-entry',()=>{
+  const filled={...target,label:'Project',kind:'form-field',ui:{...target.ui,widget:'text',
+    fieldState:{empty:false,invalid:false}}};
+  const fill={...raw,nextStep:{...raw.nextStep,uiAction:'fill',valueText:'Orbit'}};
+  const result=check(fill,filled);
+  assert.match(result.nextStep.instruction,/已有内容.*核对是否为「Orbit」.*相符时保留/);
+  const select=check({...fill,nextStep:{...fill.nextStep,uiAction:'select'}},
+    {...filled,ui:{...filled.ui,widget:'select-one',options:['Orbit','Amber']}});
+  assert.match(select.nextStep.instruction,/相符时保留/);
+  const file=check({...raw,nextStep:{...raw.nextStep,uiAction:'upload',materials:[{label:'发票',sourceIds:['d0']}]}},
+    {...filled,label:'Supporting proof',ui:{...filled.ui,widget:'file',fieldState:{empty:false,invalid:false,fileSelected:true}}});
+  assert.match(file.nextStep.instruction,/已有文件选择记录.*上传状态/);
+  assert.doesNotMatch(file.nextStep.instruction,/上传成功|已上传/);
+});
+
+test('a completion claim redirects to concrete required or invalid fields',()=>{
+  const empty={...target,label:'Project name',kind:'form-field',ui:{...target.ui,widget:'text',
+    fieldState:{empty:true,invalid:false,required:true}}};
+  const claim={...raw,summary:'所有信息已经填写完成，可以提交。',nextStep:null};
+  const result=check(claim,empty);
+  assert.equal(result.status,'insufficient_evidence');
+  assert.deepEqual(result.replan,{reason:'unfinished_fields',targetIds:['p0']});
+  assert.match(result.summary,/Project name.*仍需填写或修正/);
+  assert.doesNotMatch(result.summary,/填写完成|可以提交/);
+  const invalid=check(claim,{...empty,ui:{...empty.ui,fieldState:{empty:false,invalid:true,required:false}}});
+  assert.equal(invalid.replan.reason,'unfinished_fields');
+});
+
+test('unknown, truncated and unobserved-required coverage cannot certify completion',()=>{
+  const claim={...raw,summary:'表单已经完成。',nextStep:null};
+  const filled={...target,label:'Project',kind:'form-field',ui:{...target.ui,widget:'text',
+    fieldState:{empty:false,invalid:false}}};
+  for(const coverage of [undefined,{complete:false,unnamedFields:2},{complete:false,truncated:true},{complete:false,unsupportedFrames:1},{complete:true,observedRequiredEmpty:1}]){
+    const selection={page:{id:'page',evidence:[filled],...(coverage?{coverage}:{})},region:{id:'area',label:'当前页面'}};
+    const result=check(claim,filled,{selection});
+    assert.equal(result.replan.reason,'incomplete_observation');
+    assert.doesNotMatch(result.summary,/已经完成/);
+  }
+});
+
+test('complete visible-field coverage leads to review, while ordinary scoped explanations survive',()=>{
+  const filled={...target,label:'Project',kind:'form-field',ui:{...target.ui,widget:'text',
+    fieldState:{empty:false,invalid:false}}};
+  const selection={page:{id:'page',evidence:[filled],coverage:{complete:true,observedRequiredEmpty:0,observedInvalid:0}},region:{id:'area',label:'当前页面'}};
+  const final=check({...raw,summary:'全部信息填写完毕。',nextStep:null},filled,{selection});
+  assert.equal(final.nextStep,null);assert.match(final.summary,/请核对/);assert.equal(final.replan,undefined);
+  for(const summary of ['当前还无法确认所有信息已填写完成。','请核对所有信息是否填写完成。','指南要求准备发票。']){
+    const result=check({...raw,summary,nextStep:null},filled,{selection,taskTurn:'answer_only'});
+    assert.equal(result.summary,summary);
+  }
+});
+
+test('a grounded remaining-field instruction survives an inaccurate completion summary',()=>{
+  const empty={...target,label:'Project',kind:'form-field',ui:{...target.ui,widget:'text',
+    fieldState:{empty:true,invalid:false,required:true}}};
+  const response={...raw,summary:'所有信息已完成。',nextStep:{...raw.nextStep,uiAction:'fill',valueText:'Orbit'}};
+  const result=check(response,empty,{taskTurn:'follow_up'});
+  assert.equal(result.nextStep.targetId,'p0');
+  assert.match(result.summary,/填写「Orbit」/);
+  assert.equal(result.replan,undefined);
+  assert.doesNotMatch(result.summary,/已完成/);
+});
+
+test('bare completion and material-completeness statements also retain unknown coverage',()=>{
+  for(const summary of ['完成了。','填完了。','Done.','材料已齐全。','信息填写完成。']){
+    const result=check({...raw,summary,nextStep:null});
+    assert.equal(result.replan?.reason,'incomplete_observation',summary);
+    assert.doesNotMatch(result.summary,/已齐全|填写完成/);
+  }
+});
