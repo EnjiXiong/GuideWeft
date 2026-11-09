@@ -16,6 +16,12 @@ The two publicly disclosed 6 November workflows were reused as development regre
 
 The final compiled runtime is host-runtime-c16cc2a21321.mjs, SHA-256 c16cc2a21321f81e3373010b3e162ae3a9bc88e4e81d586b077f21e5d1c8c401. Product source was frozen at 6cb602404ae8ef7a6dea6eb2137247d0a0c08869. The separately prepared fresh workflows and scorer are under experiments/continuation-20261109.
 
+## Fresh complete-flow verification
+
+The separately authored visitor-access and document-scanning workflows each ran with a current and an obsolete guide after the final product freeze. All four reached the correct draft review, accepted the correct supporting file and recorded zero submissions. Two required only the original goal and ordinary completion statements. Each visitor run required one extra neutral continuation request after a correctly located select was described only as an instruction to inspect its options. The frozen operator required an explicit option before selecting; it did not test opening the select as initially requested.
+
+The independent replay verified 30 scored observations, 24 completion statements, two neutral continuation requests and a separate false-completion diagnostic. The latter kept an untouched empty field pending. Actual asynchronous menu requests and automatic cue hits were checked independently. These are two synthetic workflows with one run per guide pairing; they do not measure participant efficiency or satisfaction. See the [complete report and replay](../../../experiments/continuation-20261109/REPORT.md).
+
 ## Live PBMS preparation
 
 The installed desktop SAGE loaded the existing task X package, its original Word excerpt and facts, and four material references. After the user signed in, the old logout tab had closed and multiple matching PBMS home tabs prevented a unique reconnection. The user kept the intended tab. SAGE reattached to that page.
