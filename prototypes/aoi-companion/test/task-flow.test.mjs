@@ -660,3 +660,64 @@ test('replanning a maximum-length user request retains its full text without exc
   assert.equal(f.flow.context().taskProgress.replan,undefined);
  }finally{f.close();}
 });
+
+function clarificationFixture(){
+ let calls=0,reads=0,readHook=null;const contexts=[],cues=[];
+ const control={kind:'form-field',label:'Current purpose',text:'Current purpose',
+  ui:{enabled:true,readOnly:false,naming:'visible',section:'Request',widget:'text',options:[],fieldState:{empty:true,invalid:false,required:true}}};
+ const c=createController({automatic:false,cooldownMs:0,guide:async(a,q,signal,context)=>{
+  calls++;contexts.push({a,context});
+  const raw=calls===1
+   ?{status:'clarification_needed',mode:context.decision.mode,summary:'核对现有申请，还是新建？',sourceIds:['p0'],nextStep:null,
+     clarification:{question:'核对现有申请，还是新建？',neededFor:'确定当前办理对象',slot:'current-request',kind:'goal',options:[]},missing:[]}
+   :{status:'ready',mode:context.decision.mode,summary:'填写当前用途。',sourceIds:['p0'],clarification:null,missing:[],
+     nextStep:{instruction:'填写当前用途。',uiAction:'fill',targetId:'p0',sourceIds:['p0'],materials:[],preconditions:[],expectedObservation:'用途已填写'}};
+  const g=validateGuidance(raw,{selection:a,decision:context.decision,formContext:{knownText:[context.goal]}});
+  return {text:g.summary,guidance:g};
+ }});
+ const browser={state:()=>({connected:true}),open:async()=>{},overview:async()=>{
+   reads++;await readHook?.();
+   c.attention({...page,timestamp:Date.now(),page:{...page.page,evidence:[{...control,label:reads===1?'Previous purpose':'Current purpose'}]},
+    region:{id:'overview-'+reads,label:'Overview',excerpt:reads===1?'Old content':'Current content'}});
+  },taskPage:async()=>({key:'same-shell'}),clearTaskCue:async()=>{},
+  taskCue:async(value)=>{cues.push(value);return{shown:true}}};
+ const flow=createTaskFlow({controller:c,browser,intervalMs:0,refreshReuseMs:0});
+ return{c,flow,cues,contexts,calls:()=>calls,reads:()=>reads,setReadHook:v=>readHook=v,close(){flow.close();c.close();}};
+}
+test('answering a task question rereads the same page and automatically cues its grounded next control',async()=>{
+ const f=clarificationFixture();try{
+  await f.flow.start({goal:'Prepare this request',url:'https://example.org',guide});
+  const pending=f.c.state().userState.pending;
+  await f.flow.clarify({id:pending.id,answer:'核对现有申请'});
+  assert.equal(f.calls(),2);assert.equal(f.reads(),2);
+  assert.equal(f.contexts[1].context.view,'live');
+  assert.equal(f.contexts[1].a.page.evidence[0].label,'Current purpose');
+  assert.equal(f.cues.length,1);assert.equal(f.cues[0].pageControl.label,'Current purpose');
+  assert.match(f.flow.state().current.instruction,/Current purpose/);
+  assert.equal(f.c.state().userState.pending,null);
+  assert.equal(f.flow.state().guideTitle,guide.title);
+ }finally{f.close();}
+});
+test('a failed fresh read retains the task answer for retry without repeating the question',async()=>{
+ const f=clarificationFixture();try{
+  await f.flow.start({goal:'Prepare this request',url:'https://example.org',guide});
+  const pending=f.c.state().userState.pending;
+  f.setReadHook(()=>{throw new Error('read failed')});
+  await assert.rejects(f.flow.clarify({id:pending.id,answer:'核对现有申请'}));
+  assert.equal(f.calls(),1);assert.equal(f.c.state().userState.pending,null);
+  assert.ok(f.c.state().userState.facts.some(x=>x.text.includes('核对现有申请')));
+  f.setReadHook(null);await f.flow.refresh();assert.equal(f.calls(),2);assert.equal(f.cues.length,1);
+ }finally{f.close();}
+});
+test('Stop during the fresh read after a task answer prevents late guidance and cues',async()=>{
+ const f=clarificationFixture();let release;
+ try{
+  await f.flow.start({goal:'Prepare this request',url:'https://example.org',guide});
+  const pending=f.c.state().userState.pending;
+  f.setReadHook(()=>new Promise(r=>release=r));
+  const work=f.flow.clarify({id:pending.id,answer:'核对现有申请'});
+  while(!release)await new Promise(r=>setImmediate(r));
+  f.flow.stop();release();await work;
+  assert.equal(f.calls(),1);assert.equal(f.cues.length,0);assert.equal(f.flow.state().stopped,true);
+ }finally{f.close();}
+});

@@ -372,8 +372,13 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
     async clarify(value){
       if(turnHeld())throw new InputError('请先说明这次目标调整，旧问题已暂缓。','TASK_INTENT_PENDING',409);
       available();busy=true;const ticket=++generation;
-      try{await controller.clarify(value);if(ticket===generation)sync();return state();}
-      finally{if(ticket===generation)busy=false;}
+      try{
+        await controller.clarify(value,{deferGuidance:true});
+        if(ticket!==generation)return state();
+        sync();
+      }finally{if(ticket===generation)busy=false;}
+      if(ticket!==generation || value.skip===true || !controller.state().guidance)return state();
+      return refresh('',false,'follow_up');
     },
     async locate(value){
       available();checkStep(value);
