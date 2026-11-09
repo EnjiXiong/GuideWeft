@@ -27,7 +27,11 @@ Run scripts/check-chrome-broker-browser.mjs with explicit SAGE_MCP_SDK_ROOT, SAG
 
 ## Desktop migration and scope
 
-The independent service is installed and running. The existing SAGE connection has been preserved while the new broker requests its initial Chrome authorization. Production migration and the repeated-Harness-restart acceptance check are pending that native user action.
+The user authorized initial migration on 10 November 2026. A fresh read-only list_pages call succeeded through the production broker, then its client was closed to release the lease. The desktop was configured to use the private broker socket and SAGE 0.23.0 was installed. The operator restarted sage-harness.service twice. Each new SAGE instance freshly read the existing PBMS page and produced 填写「总描述」。 The original goal and guide text were restored exactly on both runs.
+
+Across the baseline and two completed restarts, the broker's systemd invocation/start identity, the official provider's process/start identity and its established TCP socket inode to Chrome's active debugging port were identical. Harness had three distinct process and invocation identities. Thus these two application restarts made zero new browser connections, and no additional Allow action was requested during them. This comparison uses fresh installed-SAGE reads, not a cached page list. See the [sanitized production receipt](chrome-broker-live-20261110.json); raw process/socket identities and private state snapshots remain outside the repository.
+
+SAGE is left connected with its original task/guide and current description instruction. No financial values, Save or Submit were touched. The temporary migration client was closed, and the process-held idle inhibitor was explicitly released. Task restoration in this check was operator-driven and does not establish automatic recovery of all application state.
 
 An existing WebSocket cannot be safely transferred from the old provider process. Initial migration therefore requires one authorization for the new persistent connection. Chrome's consent mechanism is not disabled or automated. Browser restarts, revoked/expired authorization, user logout and broker termination may require a new authorization; application-only restart and ordinary client reconnect are the intended no-new-connection cases.
 

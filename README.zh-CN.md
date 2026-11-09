@@ -1,3 +1,5 @@
+> **台式机 0.23.0：** 独立后台连接服务保留 Chrome 授权连接。真实环境连续两次重启 SAGE/Harness，均复用同一条浏览器连接并恢复 PBMS 指导；260 项软件测试通过。首次迁移及 Chrome/连接服务本身重启仍可能需要原生授权。[验收与范围](prototypes/aoi-companion/verification/CHROME_CONNECTION_REUSE.md)。
+
 > **台式机 0.22.2：** 接续指导使用实际勾选、必填、空值状态和页面读取覆盖情况；回答澄清后重新观察并自动定位。244 项软件测试通过。真实 0.22.1 已定位发票页签和空描述，并拒绝误报完成。独立新流程两种指南条件均到达正确资料/核对状态，但均未满足明确结束提示标准。0.22.2 补上问答完成断言和无关修改请求的检查，真实误报完成和直接询问状态两条路径均保留未完成项。[证据与待办](prototypes/aoi-companion/verification/EMBEDDED_FORMS.md)。
 
 > **0.17.0：** 在 SAGE 内、离开文字编辑后，Enter 确认当前步骤已完成并继续，R 重新指引。菜单只优先显示常用操作。本轮同时发布无摄像头遗漏检查、区域关注热图及完整开发实测记录。[发布记录](docs/releases/0.17.0.md) · [快捷键验证](prototypes/aoi-companion/verification/KEYBOARD.md)。
