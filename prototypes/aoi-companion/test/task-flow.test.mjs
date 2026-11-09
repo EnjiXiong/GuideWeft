@@ -247,3 +247,68 @@ test('user expansion triggers one fresh guide-backed menu observation without re
   assert.equal(f.calls(),2);assert.equal(f.flow.state().completed.length,0);
  }finally{f.close();}
 });
+
+test('natural completion keeps the original goal and obtains a new step without another confirmation',async()=>{
+ const f=fixture();
+ try{
+  await f.flow.start({goal:'Prepare the whole request',url:'https://example.org',guide});
+  for(const text of ['我完成了','我填好了','我已经上传好了','done']){
+   const before=f.flow.state();
+   await f.flow.message({text,taskId:before.id,revision:before.revision,questionId:null});
+   const after=f.flow.state();
+   assert.equal(after.goal,'Prepare the whole request');
+   assert.equal(after.completed.at(-1).id,before.current.id);
+   assert.equal(after.completed.at(-1).origin,'user-confirmed');
+   assert.notEqual(after.current.id,before.current.id);
+   await assert.rejects(f.flow.message({text,taskId:before.id,revision:before.revision,questionId:null}),e=>e.code==='STALE_TASK');
+  }
+  assert.equal(f.calls(),5);
+ }finally{f.close();}
+});
+
+test('a completion report cannot clear an observed empty or invalid current field',async()=>{
+ let context;
+ const control={label:'Request purpose',section:'Request',widget:'text',naming:'visible'};
+ const f=fixture({pageControl:control,reply:()=>{context=f.flow.context();}});
+ let fieldState={empty:true,invalid:false,required:true};
+ f.browser.overview=async()=>f.c.attention({...page,timestamp:Date.now(),page:{...page.page,evidence:[
+  {...page.page.evidence[0],ui:{...control,enabled:true,readOnly:false,options:[],fieldState}}]}});
+ try{
+  await f.flow.start({goal:'Prepare',url:'https://example.org',guide});
+  for(const expected of ['empty','invalid','present']){
+   const before=f.flow.state();
+   await f.flow.message({text:'我完成了',taskId:before.id,revision:before.revision,questionId:null});
+   assert.equal(context.taskProgress.completionReport.observation,expected);
+   assert.equal(context.taskProgress.current.id,before.current.id);
+   assert.equal(f.flow.state().completed.length,expected==='present'?1:0);
+   fieldState=expected==='empty'?{empty:false,invalid:true,required:true}:{empty:false,invalid:false,required:true};
+  }
+ }finally{f.close();}
+});
+
+test('menu exploration respects explicit no-click instructions while permitting a stop-before-submit goal',async()=>{
+ for(const [goal,allowed] of [['只定位，不要点击任何栏目',false],['Prepare a draft. Do not click any menu.',false],['准备草稿，不要点击提交',true]]){
+  const f=fixture();let options;
+  f.browser.overview=async v=>{options=v;f.c.attention({...page,timestamp:Date.now()});};
+  try{
+   await f.flow.start({goal,url:'https://example.org',guide});
+   assert.equal(options.exploreMenus,allowed);
+   assert.ok(options.signal instanceof AbortSignal);
+  }finally{f.close();}
+ }
+});
+
+test('Stop aborts the completion observation without recording progress or reviving a cue',async()=>{
+ const f=fixture();let resolve,signal;
+ try{
+  await f.flow.start({goal:'Prepare',url:'https://example.org',guide});
+  const before=f.flow.state();
+  f.browser.overview=opts=>{signal=opts.signal;return new Promise(r=>resolve=r);};
+  const work=f.flow.message({text:'我完成了',taskId:before.id,revision:before.revision,questionId:null});
+  while(!resolve)await new Promise(r=>setImmediate(r));
+  f.flow.stop();assert.equal(signal.aborted,true);resolve();await work;
+  assert.equal(f.flow.state().completed.length,0);
+  assert.equal(f.flow.state().stopped,true);
+  assert.equal(f.calls(),1);
+ }finally{f.close();}
+});

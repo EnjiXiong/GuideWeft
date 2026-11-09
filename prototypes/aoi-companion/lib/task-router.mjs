@@ -31,7 +31,7 @@ export function localTaskIntent({text,pendingQuestion=null,pendingChange=null,fa
     return output('answer_only','explicit_explanation');
   if(/^(?:继续|下一步|帮我看看|重新查看|刷新当前页面|continue|next step)$/i.test(plain)&&!pendingQuestion)
     return output('follow_up','explicit_continue');
-  if(/^(?:完成了|好了|done|finished)$/i.test(plain)&&!pendingQuestion)
+  if(/^(?:(?:我)?(?:已经|已)?(?:完成|填完|填好|上传完|上传好|选好)(?:了)?|好了|done|finished|i(?: have|'ve)? (?:finished|completed)(?: (?:it|this step))?)$/i.test(plain)&&!pendingQuestion)
     return {...output('follow_up','completion_report'),acknowledge:true};
   return null;
 }

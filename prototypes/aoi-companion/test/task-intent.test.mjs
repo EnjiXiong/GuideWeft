@@ -156,8 +156,9 @@ test('local routes avoid classification for explanation, exact choice, deferral 
   await f.start();await f.send('申请用途是什么意思？');
   assert.equal(f.intentInputs.length,0);assert.equal(f.calls.length,2);assert.equal(f.flow.state().current,null);
   await f.flow.refresh();const before=f.flow.state();await f.send('完成了');
-  assert.equal(f.calls.length,3);assert.equal(f.intentInputs.length,0);assert.equal(f.flow.state().current.id,before.current.id);
-  assert.deepEqual(f.flow.state().completed,[]);assert.equal(f.flow.state().turn.route,'completion_report');
+  assert.equal(f.calls.length,4);assert.equal(f.intentInputs.length,0);assert.notEqual(f.flow.state().current.id,before.current.id);
+  assert.equal(f.flow.state().completed[0].origin,'user-confirmed');assert.equal(f.flow.state().goal,before.goal);
+  assert.equal(f.flow.state().turn.route,'completion_report');
  }finally{f.close();}
  for(const answer of ['查询','不知道']){
   const g=fixture({localRouting:true,firstQuestion:true});try{

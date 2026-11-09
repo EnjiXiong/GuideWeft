@@ -32,7 +32,7 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
   let active=false, id='', revision=0, guide=parseGuide(), current=null, completed=[], materials=[], busy=false, note='', error='';
   let operationAbort=null,ticking=false;
   let turn={phase:'idle',action:null,question:'',notice:''}, pendingChange=null, guidanceTurn=null;
-  let reusable=null;
+  let reusable=null, guidancePrevious=null, completionReport=null;
   const turnHeld=()=>['interpreting','needs_clarification','error'].includes(turn.phase);
   const review=createTaskReview({now});let reviewWork=null;
   let generation=0, seen=null, pageKey='', pendingPage='', timer, cancelled=false, dismissed=false;
@@ -105,7 +105,24 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
     try{await reviewWork;}finally{reviewWork=null;}
     return state();
   }
-  async function refresh(question='',automatic=false,userTurn=null) {
+  function canExploreMenus(question) {
+    const c=controller.state();
+    const text=[c.goal,guide.text,...c.userState.facts.map(f=>f.text),question].join('\n');
+    return !/(?:只|仅)(?:需|要|帮我|请)?(?:定位|指出)|(?:不要|请勿|禁止|不得|先别)(?:再|自动|自行|替我)?(?:点击|点开|展开|打开)(?!(?:提交|保存|送审))|\bonly (?:locate|point out)\b|\b(?:do not|don't|never) (?:click|open|expand)(?!\s+(?:submit|save)\b)\b/i.test(text);
+  }
+  function recordCompletion(step) {
+    const c=controller.state(),control=step.pageControl;
+    const label=control?.label||step.references.find(r=>r.id===step.targetId)?.label;
+    const matches=c.attention?.page?.evidence?.filter(e=>e.label===label&&
+      (!control||e.ui?.section===control.section&&e.ui?.widget===control.widget))||[];
+    const field=step.pageId===c.attention?.page?.id&&matches.length===1?matches[0].ui?.fieldState:null;
+    const observation=field?.invalid?'invalid':field?.empty?'empty':field?'present':'unknown';
+    completionReport={step,observation};
+    if(observation==='empty'||observation==='invalid')return;
+    completed.push({...step,status:'completed',origin:'user-confirmed'});
+    completed=completed.slice(-12);
+  }
+  async function refresh(question='',automatic=false,userTurn=null,reportedStep=null) {
     available();
     if(turnHeld())throw new InputError('请先说明这次要如何调整目标，或停止后继续原任务。','TASK_INTENT_PENDING',409);
     if(!active)throw new InputError('请先开始一个任务。');
@@ -113,7 +130,8 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
     review.invalidate();const previous=current,wasStopped=cancelled;
     current=null;seen=controller.state().guidance;busy=true; error='';cancelled=false;operationAbort=new AbortController();const ticket=++generation;
     try{
-      await clearCue();await browser.overview({exploreMenus:guide.evidence.length>0});
+      await clearCue();
+      await browser.overview({inspectMenus:guide.evidence.length>0,exploreMenus:canExploreMenus(question),signal:operationAbort.signal});
       if(ticket!==generation)return state();
       const before=await browser.taskPage();pageKey=before.key;pendingPage='';
       const key=fingerprint();
@@ -126,6 +144,8 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
         return state();
       }
       guidanceTurn=userTurn;
+      guidancePrevious=previous||reportedStep;
+      if(reportedStep)recordCompletion(reportedStep);
       await controller.ask({question:question||'请按当前网页实际显示的名称指导下一步，结合指南核对办理意图、事实和材料。',pin:true,currentPage:true,preserveQuestion:userTurn==='answer_only'});
       if(ticket!==generation)return state();
       const after=await browser.taskPage();
@@ -138,7 +158,7 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
     }catch(e){
       if(ticket===generation){error=e instanceof InputError?e.message:'当前页面暂不可用，请重新查看。';}
       throw e;
-    }finally{if(ticket===generation){busy=false;guidanceTurn=null;}}
+    }finally{if(ticket===generation){busy=false;guidanceTurn=null;guidancePrevious=null;completionReport=null;}}
   }
   async function tick(){
     if(ticking||!active||busy||cancelled||turnHeld()||executor?.state().busy||controller.state().paused||!browser.state().connected)return;
@@ -164,7 +184,7 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
   if(intervalMs){timer=setInterval(()=>void tick(),intervalMs);timer.unref?.();}
   return {
     state,
-    context:()=>({evidence:active?guide.evidence:[],taskProgress:active?{current,completed,materials,userTurn:guidanceTurn}:null}),
+    context:()=>({evidence:active?guide.evidence:[],taskProgress:active?{current:current||guidancePrevious,completed,materials,userTurn:guidanceTurn,completionReport}:null}),
     async start(value={}) {
       available();
       const goal=typeof value.goal==='string'?value.goal.trim():'';
@@ -212,8 +232,9 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
       const input={text,goal:controller.state().goal,pendingQuestion:pending,pendingChange,facts};
       const local=localRouting?localTaskIntent(input):null;
       if(local?.acknowledge) {
-        turn={phase:'resolved',action:'follow_up',question:'',route:local.route,notice:'已收到完成说明；如需推进，请确认当前步骤。'};
-        revision++;return state();
+        turn={phase:'resolved',action:'follow_up',question:'',route:local.route,notice:'正在核对这一步并查看下一项。'};
+        if(current)return this.progress({stepId:current.id,status:'completed'});
+        return refresh('用户说「'+text+'」。请根据当前页面核对进度，继续原目标并指出下一项需要填写或上传的内容。',false,'completion_report');
       }
       if(!local&&!interpret)throw new InputError('意图判断暂不可用，可用开始新任务明确设置目标。','TASK_INTENT_UNAVAILABLE',503);
       current=null;seen=controller.state().guidance;revision++;
@@ -302,8 +323,9 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
     async progress(value){
       available();checkStep(value);
       if(value.status==='completed'){
-        completed.push({...current,status:'completed',origin:'user-confirmed'});completed=completed.slice(-12);current=null;revision++;
-        return refresh('用户确认上一建议步骤已完成；这是用户陈述，不是系统验证。根据当前页核对可见结果并指导下一步，仍未知的字段保持未知。');
+        const reported=current;
+        revision++;
+        return refresh('用户报告上一项已完成。先核对当前页面和 completionReport；仍为空或无效时继续指导该项，否则按原目标找下一项，说明应填写的内容或应选择的材料，并定位实际控件。已有输入不代表内容正确，选中文件不代表上传成功。',false,'completion_report',reported);
       }
       if(!['blocked','needs_review'].includes(value.status))throw new InputError('步骤状态无效。');
       current={...current,status:value.status,origin:'user'};revision++;await clearCue();return state();
@@ -334,7 +356,7 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
     reviewActive:()=>active&&!cancelled&&!turnHeld(),
     async observeGaze(target,point,radius,capturedAt){const ticket=generation;const frame=await browser.reviewGaze?.(target);if(ticket!==generation||!frame||cancelled)return false;return review.gaze({...frame,point,radius,capturedAt});},
     reviewSignalLost:()=>review.signalLost(),
-    stop(){void browser.clearHeatmap?.();review.invalidate();review.signalLost();reusable=null;guidanceTurn=null;operationAbort?.abort();generation++;busy=false;cancelled=true;pendingChange=null;turn={phase:'cancelled',action:null,question:'',notice:''};note='已停止提示；任务和指南仍保留，可主动刷新继续。';controller.cancelGuidance?.();void clearCue();return state();},
+    stop(){void browser.clearHeatmap?.();review.invalidate();review.signalLost();reusable=null;guidanceTurn=null;guidancePrevious=null;completionReport=null;operationAbort?.abort();generation++;busy=false;cancelled=true;pendingChange=null;turn={phase:'cancelled',action:null,question:'',notice:''};note='已停止提示；任务和指南仍保留，可主动刷新继续。';controller.cancelGuidance?.();void clearCue();return state();},
     invalidate(){this.stop();current=null;completed=[];materials=[];seen=controller.state().guidance;revision++;return state();},
     reset(){this.stop();review.reset();active=false;guide=parseGuide();current=null;completed=[];materials=[];seen=null;pageKey='';pendingPage='';error='';note='';controller.taskMode?.(false);revision++;return state();},
     close(){clearInterval(timer);this.reset();},
