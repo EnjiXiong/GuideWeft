@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {chromeAttachArgs,matchingPage} from '../lib/chrome-attachment.mjs';
 import {createChromeCarrier,pagesIn} from '../lib/chrome-carrier.mjs';
-import {PAGE_STATE,TASK_PAGE_STATE,PAGE_OVERVIEW,PAGE_EVIDENCE} from '../lib/chrome-observer.mjs';
+import {PAGE_STATE,TASK_PAGE_STATE,PAGE_OVERVIEW,PAGE_EVIDENCE,pageObservationScript} from '../lib/chrome-observer.mjs';
 
 test('attachment resolves the configured live profile through the official provider, retaining endpoint compatibility',()=>{
  const args=chromeAttachArgs({cli:'/official/mcp.js',userDataDir:'/profile',endpoint:'ws://127.0.0.1:1/stale'});
@@ -41,7 +41,7 @@ async function fixture(run){
   if(name==='new_page'||name==='navigate_page')throw new Error('Unexpected navigation');
   if(name==='evaluate_script'){
    const page=f.pages.find(p=>p.id===args.pageId),meta={url:f.race?'https://unrelated.example/':page.url,title:'Portal',epoch:1,focused:page.focused??true,visible:true};
-   text=encoded((args.function===PAGE_STATE||args.function===TASK_PAGE_STATE)?{...meta,frameDocuments:[],ready:true}:args.function===PAGE_OVERVIEW?{...meta,label:'Overview',text:'Task portal',outline:[]}:args.function===PAGE_EVIDENCE?[]:null);
+   text=encoded((args.function===PAGE_STATE||args.function===TASK_PAGE_STATE)?{...meta,frameDocuments:[],ready:true}:args.function===PAGE_OVERVIEW?{...meta,label:'Overview',text:'Task portal',outline:[]}:args.function===pageObservationScript()?{evidence:[],coverage:{complete:true}}:args.function===PAGE_EVIDENCE?[]:null);
   }
   return {results:[{result:{content:[{type:'text',text}]}}]};
  }}};

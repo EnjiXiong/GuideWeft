@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createChromeCarrier} from '../lib/chrome-carrier.mjs';
-import {PAGE_STATE, TASK_PAGE_STATE, PAGE_OVERVIEW, pageEvidenceScript} from '../lib/chrome-observer.mjs';
+import {PAGE_STATE, TASK_PAGE_STATE, PAGE_OVERVIEW, pageObservationScript} from '../lib/chrome-observer.mjs';
 
 async function fixture(run) {
   const previous = process.env.SAGE_BROWSER_ATTACHED;
@@ -26,7 +26,7 @@ async function fixture(run) {
           result={...page,frameDocuments:f.frameDocuments,ready:f.ready};
         }
         else if(args.function===PAGE_OVERVIEW)result={...page,label:'Overview',text:'Available services',outline:[]};
-        else if([pageEvidenceScript(false),pageEvidenceScript(true)].includes(args.function))result=[{label:'Observed entry'}];
+        else if([pageObservationScript(false),pageObservationScript(true)].includes(args.function))result={evidence:[{label:'Observed entry'}],coverage:{complete:false,unnamedFields:1}};
         else if(args.function.includes('function expandOne(')) {
           f.count++;
           f.onMenu();
@@ -53,7 +53,7 @@ test('loaded-menu inspection without exploration dispatches no activation',()=>f
   await browser.overview({inspectMenus:true,exploreMenus:false});
   assert.equal(f.count,0);
   assert.equal(f.observations.length,1);
-  assert.ok(f.calls.some(call=>call.args.function===pageEvidenceScript(true)));
+  assert.ok(f.calls.some(call=>call.args.function===pageObservationScript(true)));
 }));
 test('exploration observes the final menu state before publishing guidance evidence',()=>fixture(async(browser,f)=>{
   await browser.overview({exploreMenus:true,inspectMenus:false});
@@ -61,9 +61,10 @@ test('exploration observes the final menu state before publishing guidance evide
   assert.equal(f.observations.length,1);
   const functions=f.calls.filter(call=>call.name==='evaluate_script').map(call=>call.args.function);
   assert.equal(functions.at(-3),PAGE_OVERVIEW);
-  assert.equal(functions.at(-2),pageEvidenceScript(true));
+  assert.equal(functions.at(-2),pageObservationScript(true));
   assert.equal(functions.at(-1),TASK_PAGE_STATE);
   assert.equal(f.observations[0].region.excerpt,'Available services\nObserved entry');
+  assert.deepEqual(f.observations[0].page.coverage,{complete:false,unnamedFields:1});
 }));
 test('stop before or during exploration prevents later menu activations',()=>fixture(async(browser,f)=>{
   const stopped=new AbortController();

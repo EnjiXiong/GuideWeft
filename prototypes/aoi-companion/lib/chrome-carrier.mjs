@@ -1,6 +1,6 @@
 import {readFile} from 'node:fs/promises';
 import { randomUUID, createHash } from 'node:crypto';
-import { PAGE_STATE, TASK_PAGE_STATE, POINTER_OBSERVER, PAGE_OVERVIEW, PAGE_EVIDENCE, pageEvidenceScript } from './chrome-observer.mjs';
+import { PAGE_STATE, TASK_PAGE_STATE, POINTER_OBSERVER, PAGE_OVERVIEW, pageObservationScript } from './chrome-observer.mjs';
 import {taskTargetScript} from './task-cue.mjs';
 import {actionPolicy} from './browser-rules.mjs';
 import { InputError } from './attention.mjs';
@@ -136,7 +136,7 @@ export function createChromeCarrier(ctx,root,controller,{NativeToolExecutor,McpC
  function attention(meta,source='pointer') {
   const digest=value=>createHash('sha256').update(value).digest('hex').slice(0,32);
   return {version:1,source,...(source==='pointer'?{adapter:'chrome-cdp'}:{}),timestamp:Date.now(),confidence:.85,dwellMs:meta.dwellMs||0,
-   page:{id:digest(meta.url+'|'+meta.epoch),title:meta.title,outline:meta.outline,evidence:meta.evidence||[]},
+   page:{id:digest(meta.url+'|'+meta.epoch),title:meta.title,outline:meta.outline,evidence:meta.evidence||[],...(meta.coverage?{coverage:meta.coverage}:{})},
    region:{id:digest(meta.label+'|'+meta.text),label:meta.label,excerpt:meta.text,...(meta.rect?{rect:meta.rect}:{})}};
  }
  async function poll(){
@@ -146,7 +146,7 @@ export function createChromeCarrier(ctx,root,controller,{NativeToolExecutor,McpC
    const id=await selected(undefined,true);
    const meta=evaluation(await call('evaluate_script',{pageId:id,function:POINTER_OBSERVER,waitForStableDom:false}));
    if(busy||paused||controller.state().paused||attentionSource()==='gaze')return;
-   if(meta){meta.evidence=evaluation(await call('evaluate_script',{pageId:id,function:PAGE_EVIDENCE,waitForStableDom:false}));status={...status,pageTitle:meta.title,url:meta.url,error:''};controller.attention(attention(meta));}
+   if(meta){const observation=evaluation(await call('evaluate_script',{pageId:id,function:pageObservationScript(),waitForStableDom:false}));meta.evidence=observation.evidence;meta.coverage=observation.coverage;status={...status,pageTitle:meta.title,url:meta.url,error:''};controller.attention(attention(meta));}
    else controller.clear({adapter:'chrome-cdp'});
   } catch(error){status.error=error instanceof InputError?error.message:'网页关注暂不可用；请重新指导。';controller.clear({adapter:'chrome-cdp'});}
   finally {polling=false;}
@@ -170,10 +170,11 @@ export function createChromeCarrier(ctx,root,controller,{NativeToolExecutor,McpC
    if(!meta||frameIdentity(meta,id).frameKey!==target.frameKey||frameIdentity(meta,id).layoutKey!==target.layoutKey)return null;
    const result=attention(meta,'gaze');
    // Page evidence is bounded and read again only for an accepted coarse region.
-   meta.evidence=evaluation(await call('evaluate_script',{pageId:id,function:PAGE_EVIDENCE,waitForStableDom:false}));
+   const observation=evaluation(await call('evaluate_script',{pageId:id,function:pageObservationScript(),waitForStableDom:false}));
+   meta.evidence=observation.evidence;meta.coverage=observation.coverage;
    const after=evaluation(await call('evaluate_script',{pageId:id,function:GAZE_FRAME,waitForStableDom:false}));
    if(busy||paused||!after?.focused||!after?.visible||frameIdentity(after,id).layoutKey!==target.layoutKey)return null;
-   result.page.evidence=meta.evidence;return result;
+   result.page.evidence=meta.evidence;result.page.coverage=meta.coverage;return result;
   },
   async gazeTarget(target,point,owner){
    if(!handle||busy||paused)return false;
@@ -257,7 +258,8 @@ export function createChromeCarrier(ctx,root,controller,{NativeToolExecutor,McpC
    if(exploreMenus)before=ensureReady(await documentState());
    const meta=evaluation(await call('evaluate_script',{pageId:id,function:PAGE_OVERVIEW,waitForStableDom:false},signal));
    status={connected:true,pageTitle:meta.title,url:meta.url,error:''};reconnectUrl=meta.url;
-   meta.evidence=evaluation(await call('evaluate_script',{pageId:id,function:pageEvidenceScript(inspectMenus||exploreMenus),waitForStableDom:false},signal));
+   const observation=evaluation(await call('evaluate_script',{pageId:id,function:pageObservationScript(inspectMenus||exploreMenus),waitForStableDom:false},signal));
+   meta.evidence=observation.evidence;meta.coverage=observation.coverage;
    const after=ensureReady(await documentState());
    if(documentKey(before)!==documentKey(after))
     throw new InputError('任务页面正在切换，请等待新页面就绪。','PAGE_LOADING',409);

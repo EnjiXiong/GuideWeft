@@ -35,7 +35,7 @@ export async function apply(ctx) {
     async guide(attention, question, signal, context) {
       const taskContext=taskFlow?.context()||{evidence:[],taskProgress:null};
       context={...context,extraEvidence:taskContext.evidence,taskProgress:taskContext.taskProgress};
-      const formContext = taskContext.evidence.length && context.view === 'live'
+      const formContext = taskContext.taskProgress && context.view === 'live'
         ? {knownText:[context.goal || '', question || '', ...(context.userState?.facts || []).map(f=>f.text)]} : null;
       const prior = await readFile(join(root, "prompts", "guidance.txt"), "utf8").catch(error => {
         if (error.code === "ENOENT") return SYSTEM_PROMPT;
