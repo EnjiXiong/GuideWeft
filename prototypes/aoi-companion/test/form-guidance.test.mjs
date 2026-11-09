@@ -110,3 +110,38 @@ test('a visible destination can redundantly cite its own name as a menu clue',()
  assert.equal(check(decision,entry).nextStep.targetId,'p0');
  assert.equal(check({...decision,nextStep:{...decision.nextStep,menuMatch:'Unobserved branch'}},entry).nextStep,null);
 });
+
+test('a translated option can be grounded to a quoted source without inventing user facts',()=>{
+  const entry={...target,kind:'form-field',label:'服务类型',ui:{...target.ui,widget:'select-one',options:['文件数字化','设备借用']}};
+  const source={id:'d0',label:'Original guide',kind:'guide-excerpt',text:'Choose Document digitization for this request.'};
+  const basis={relation:'equivalent_label',sourceId:'d0',quote:'Document digitization'};
+  const decision={...raw,nextStep:{...raw.nextStep,uiAction:'select',valueText:'文件数字化',valueBasis:basis}};
+  const result=check(decision,entry,{extraEvidence:[source]});
+  assert.match(result.summary,/选择「文件数字化」/);
+  assert.deepEqual(result.nextStep.choiceMapping,{...basis,option:'文件数字化'});
+  const taskBasis={...basis,sourceId:'task'};
+  assert.match(check({...decision,sourceIds:['p0'],nextStep:{...decision.nextStep,sourceIds:['p0'],valueBasis:taskBasis}},entry,
+    {extraEvidence:[],formContext:{knownText:['I need Document digitization.']}}).summary,/选择「文件数字化」/);
+});
+test('equivalent options still require a current option, an exact quote and an applicable cited source',()=>{
+  const entry={...target,kind:'form-field',label:'服务类型',ui:{...target.ui,widget:'select-one',options:['文件数字化','设备借用']}};
+  const source={id:'d0',label:'Guide',kind:'guide-excerpt',text:'Choose Document digitization.'};
+  const basis={relation:'equivalent_label',sourceId:'d0',quote:'Document digitization'};
+  const n={...raw.nextStep,uiAction:'select',valueText:'文件数字化',valueBasis:basis};
+  for(const change of [
+    {valueText:'未出现的选项'},
+    {valueBasis:{...basis,quote:'Borrow equipment'}},
+    {valueBasis:{...basis,sourceId:'d8'}},
+    {sourceIds:['p0']},
+    {valueBasis:{...basis,sourceId:'task'}},
+    {valueBasis:{...basis,relation:'eligible_for'}},
+  ]) {
+    const result=check({...raw,nextStep:{...n,...change}},entry,{extraEvidence:[source]});
+    assert.match(result.summary,/查看当前可选项/);
+    assert.equal(result.nextStep.choiceMapping,undefined);
+  }
+  const fill={...entry,ui:{...entry.ui,widget:'text',options:[]}};
+  const result=check({...raw,nextStep:{...n,uiAction:'fill'}},fill,{extraEvidence:[source]});
+  assert.doesNotMatch(result.summary,/文件数字化/);
+  assert.equal(result.nextStep.choiceMapping,undefined);
+});

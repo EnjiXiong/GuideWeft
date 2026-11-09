@@ -111,14 +111,14 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
       .replace(/(?:submit|提交|保存|送审)(?:[ /／、]*(?:submit|提交|保存|送审))*(?:按钮|控件|操作)?(?:都|均|一律)?(?:不要|请勿|禁止|不得)(?:再|自动|自行|替我)?(?:点击|点开|展开|打开)/gi,'');
     return !/(?:只|仅)(?:需|要|帮我|请)?(?:定位|指出)|(?:不要|请勿|禁止|不得|先别)(?:再|自动|自行|替我)?(?:点击|点开|展开|打开)(?!(?:提交|保存|送审))|\bonly (?:locate|point out)\b|\b(?:do not|don't|never) (?:click|open|expand)(?!\s+(?:submit|save)\b)\b/i.test(text);
   }
-  function recordCompletion(step) {
+  function recordCompletion(step,pageChanged=false) {
     const c=controller.state(),control=step.pageControl;
     const label=control?.label||step.references.find(r=>r.id===step.targetId)?.label;
     const matches=c.attention?.page?.evidence?.filter(e=>e.label===label&&
       (!control||e.ui?.section===control.section&&e.ui?.widget===control.widget))||[];
-    const field=step.pageId===c.attention?.page?.id&&matches.length===1?matches[0].ui?.fieldState:null;
+    const field=!pageChanged&&step.pageId===c.attention?.page?.id&&matches.length===1?matches[0].ui?.fieldState:null;
     const observation=field?.invalid?'invalid':field?.empty?'empty':field?'present':'unknown';
-    completionReport={step,observation,targetPresent:matches.length===1,pageChanged:step.pageId!==c.attention?.page?.id};
+    completionReport={step,observation,targetPresent:matches.length===1,pageChanged:pageChanged||step.pageId!==c.attention?.page?.id};
     if(observation==='empty'||observation==='invalid')return;
     if(!completed.some(item=>item.id===step.id))completed.push({...step,status:'completed',origin:'user-confirmed'});
     completed=completed.slice(-12);
@@ -128,7 +128,7 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
     if(turnHeld())throw new InputError('请先说明这次要如何调整目标，或停止后继续原任务。','TASK_INTENT_PENDING',409);
     if(!active)throw new InputError('请先开始一个任务。');
     if(controller.state().userState.pending&&userTurn!=='answer_only')throw new InputError('请先回答或暂缓当前问题。');
-    const reportToCheck=reportedStep||(!question&&!userTurn?pendingCompletion:null);
+    const reportToCheck=reportedStep||(!question&&!userTurn?pendingCompletion:null),previousPageKey=pageKey;
     if(reportToCheck)userTurn='completion_report';
     review.invalidate();const previous=current||reportToCheck,wasStopped=cancelled,completedBefore=completed.slice();
     current=null;seen=controller.state().guidance;busy=true; error='';cancelled=false;operationAbort=new AbortController();const ticket=++generation;
@@ -153,7 +153,7 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
         }
         guidanceTurn=userTurn;
         guidancePrevious=previous||reportToCheck;
-        if(report){recordCompletion(report);report=null;}
+        if(report){recordCompletion(report,before.key!==previousPageKey);report=null;}
         await controller.ask({question:question||'请按当前网页实际显示的名称指导下一步，结合指南核对办理意图、事实和材料。',pin:true,currentPage:true,preserveQuestion:userTurn==='answer_only'});
         if(ticket!==generation)return state();
         const after=await browser.taskPage();
@@ -179,7 +179,10 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
     }catch(e){
       if(ticket===generation){
         error=e instanceof InputError?e.message:'当前页面暂不可用，请重新查看。';
-        current ||= previous;
+        if(e.code==='PAGE_LOADING'){
+          current=null;controller.retirePageControl(controller.state().guidance);
+          pendingPage=pageKey||'loading';note='页面正在加载，内容就绪后继续指导。';
+        }else current ||= previous;
         completed=completedBefore;
         pendingCompletion=reportToCheck||pendingCompletion;
         seen=controller.state().guidance;reusable=null;
@@ -193,6 +196,12 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
     try{
       const watched=current,guidance=controller.state().guidance;
       const page=await browser.taskPage(watched);if(!active||busy||cancelled||watched!==current)return;
+      if(page.ready===false){
+        reusable=null;review.invalidate();
+        if(current){controller.retirePageControl(guidance);current=null;seen=controller.state().guidance;await clearCue();}
+        pendingPage=page.key;note='页面正在加载，内容就绪后继续指导。';
+        return;
+      }
       if(page.key===pageKey && page.targetCurrent===false && watched?.pageControl){
         reusable=null;review.invalidate();controller.retirePageControl(guidance);sync();
         await clearCue();

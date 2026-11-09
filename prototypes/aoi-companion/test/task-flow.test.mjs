@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {createTaskFlow,parseGuide} from '../lib/task-flow.mjs';
 import {createController} from '../lib/controller.mjs';
 import {validateGuidance} from '../lib/guidance.mjs';
+import {InputError} from '../lib/attention.mjs';
 const page={version:1,source:'manual',timestamp:Date.now(),confidence:1,dwellMs:0,page:{id:'page',title:'Synthetic portal',evidence:[{label:'Request purpose',kind:'form-field',text:'Describe your goal'}]},region:{id:'overview',label:'Overview',excerpt:'Request purpose'}};
 const guide={title:'Invented guide v1',text:'# Materials\n\nPrepare a fictional project summary.'};
 function fixture({reply,opening,pageControl,interpret}={}){
@@ -431,5 +432,39 @@ test('completion context identifies a new page without requiring an old control 
   assert.equal(context.completionReport.targetPresent,false);
   assert.equal(context.completionReport.observation,'unknown');
   assert.equal(f.flow.state().completed[0].origin,'user-confirmed');
+ }finally{f.close();}
+});
+
+test('embedded document loading retires the old cue and guides once after readiness',async()=>{
+ const f=fixture();let ready=true,key='page-one';
+ f.browser.taskPage=async()=>({key,ready});
+ try{
+  await f.flow.start({goal:'Prepare',url:'https://example.org',guide});
+  key='same-shell-new-frame';ready=false;
+  await f.flow.tick();await f.flow.tick();
+  assert.equal(f.calls(),1);assert.equal(f.flow.state().current,null);
+  ready=true;await f.flow.tick();assert.equal(f.calls(),2);
+  await f.flow.tick();assert.equal(f.calls(),2);
+ }finally{f.close();}
+});
+test('a page becoming busy during overview retries when ready, with no model call on partial evidence',async()=>{
+ const f=fixture();let loading=false;
+ const overview=f.browser.overview;
+ f.browser.overview=async()=>{if(loading)throw new InputError('Loading','PAGE_LOADING',409);return overview();};
+ try{
+  await f.flow.start({goal:'Prepare',url:'https://example.org',guide});
+  loading=true;f.setKey('frame-two');await f.flow.tick();
+  assert.equal(f.calls(),1);assert.equal(f.flow.state().current,null);
+  loading=false;await f.flow.tick();assert.equal(f.calls(),2);
+  await f.flow.tick();assert.equal(f.calls(),2);
+ }finally{f.close();}
+});
+test('Stop prevents a loading frame from resuming guidance when it becomes ready',async()=>{
+ const f=fixture();let ready=true;
+ f.browser.taskPage=async()=>({key:'frame',ready});
+ try{
+  await f.flow.start({goal:'Prepare',url:'https://example.org',guide});
+  ready=false;await f.flow.tick();f.flow.stop();
+  ready=true;await f.flow.tick();assert.equal(f.calls(),1);
  }finally{f.close();}
 });
