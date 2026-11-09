@@ -1,3 +1,4 @@
+import {concreteReview,reviewFragments} from './review-evidence.mjs';
 // A guide can identify the intended operation. Only this page can name its controls.
 export const FORM_GUIDANCE_PROMPT = `For this guide-backed task, resolve each on-page instruction against the current page's p evidence. Interpret the guide in the user's language, including translated labels, renamed or moved features and changed menu hierarchies. Match the operation, role, visible section, surrounding purpose and task goal, not just a similar word. A field in another person's or another transaction's section is a different target. Guide locations, screenshots, old labels, HTML identifiers and prior pages cannot name a current control. Keep documentary requirements and supplied facts as such. A visible option does not establish financial eligibility.
 After navigation or a completion report, reason forward from the original goal and the CURRENT controls. A page can replace a menu with a form without changing its URL or using the old guide's page title. Use its field groups and roles to identify the next requirement. Do not send the user back to the old menu or require the old label to reappear. When groups distinguish two identically named fields and one matches the requested object's role, choose that field and state its group. An unverified completion report does not erase the fresh page evidence. Ask about missing user facts or business rules, not a translation that the current form already supports.
@@ -6,7 +7,7 @@ Continue the original goal across all remaining steps using fresh page evidence 
 For a checkbox selection, set nextStep.checked to true for selecting it or false for clearing it, according to the stated goal or applicable guide. Compare this intended state with ui.fieldState.checked. The caption of a checkbox does not by itself require selecting it.\nInspect all current field states before choosing a step, including fields the user completed ahead of your instructions. For checked=true, invalid=false checkbox/radio fields, do not ask the user to select them again. Preserve them and choose the next unmet requirement unless the user explicitly requests a change. For nonempty text/select fields, retain the existing entry and request a comparison with the supplied value only when relevant; do not require re-entry. Read/locate requests about an existing entry remain valid. A selected file needs its visible upload result checked and does not imply a completed upload.\nBefore choosing a route, compare the actual menu branches. A collapsed header (ui.expanded:false) can contain ui.menuItems: navigation labels discovered by inspecting that header's own already-loaded panel without opening it. Use them to check which branch leads to the operation implied by the guide and goal, even when both labels or positions differ. Those children are clues, not currently clickable targets or proof of eligibility. Cite the visible header as the target. When ui.menuItems is nonempty, include nextStep.menuMatch with the exact child label supporting the business operation. If only the parent label is supported, use null. If two branches are plausible and nothing distinguishes them, report the gap. After expansion, use newly visible evidence for the next instruction. Never propose opening an already-selected tab or an already-expanded branch as progress. If the task only asks where to look, use uiAction:"locate".
 The page coverage describes visible declared fields and observed task content only, never the whole business process. When coverage.activeModal is true, guide only the current modal evidence: backgroundFields and backgroundContent describe underlying requirements that remain unobserved, not completed; continue the actionable modal fields without asking the user to find covered background controls, preserve the original goal and its independent branches, and reread the original page after the modal closes. coverage.truncated or omittedFields/omittedContent means task fields or content were omitted and requires further observation. evidenceTruncated with only omittedShellNavigation means some peripheral links were omitted; it is not by itself a missing task-field check, and never proves the whole business route is complete. Missing coverage, unnamed fields, truncation, unsupported fields or frames, and unsupportedGroups (custom data sections whose contents cannot yet be checked) leave completion unknown. Use a specific observed field or section control to continue checking, or ask the single missing fact needed for that step. Never conclude the entire form, information or materials are complete merely because the guide ended, observed fields are nonempty, a choice is selected, or a file was selected. Even complete visible coverage cannot prove entered values are correct or hidden business sections are finished.
 taskProgress.businessGaps retains necessary missing information across steps. A later missing:[] does not resolve it. Reuse the exact field names in this ledger rather than creating a paraphrased duplicate. Missing facts do not prevent continuing other independent reachable requirements. Do not ask the user to repeat supplied facts or disclose a private account value already entered. If a supplied goal/user fact actually resolves a named gap, add resolvedFacts:[{"field":"exact gap field","factId":"task, message (only when taskProgress.userMessage exists), or an existing userState fact ID","quote":"short exact supplied phrase"}]; this records a user-stated basis, not independent semantic validation. A relevant fact may already have been supplied. Otherwise guide the specific missing field or a review against the user's own original materials. A reviewItems item can set resolvesField to that exact gap name: make the relationship explicit, and only the user's confirmation of this concrete read can resolve it. A generic final read or done statement must not erase an unrelated gap. Policy/eligibility gaps need an applicable cited documentary rule or supplied fact; do not clear them through mere field presence. After resolving a gap, obtain a fresh final review before the limited end.
-For a read/review action, specify nextStep.reviewItems: [{"sourceId":"cited current p evidence ID","quote":"short exact label or text from that evidence","expectedText":"optional exact supplied task fact or cited guide phrase"}]. Each item states what the user should compare; cite its sourceId in nextStep.sourceIds. Use 1-4 items, especially for custom sections and final review. If expectedText is unknown, omit it and ask the user to compare the quoted item with their original materials. A checkbox labelled reviewed is not proof its contents were compared: include the relevant reviewItems before suggesting that confirmation checkbox. expectedObservation must be self-contained, never refer to absent text as 上述文字/that text.
+For a read/review action, prefer nextStep.reviewItems: [{"sourceId":"cited current p evidence ID","fragmentId":"an exact ID in that evidence's reviewFragments","expectedText":"optional exact supplied task fact or cited guide phrase"}]. Select a relevant current fragment ID; the renderer uses its observed text verbatim, so omit quote rather than copying or translating it. A fragment identifies what to compare, not correctness or completed work. Never reuse IDs from another source or an earlier observation. If no suitable fragment exists, the legacy quote form remains available with a short exact label/text substring from that same current evidence; do not repair punctuation, translate or combine sources. Each item states what the user should compare; cite its sourceId in nextStep.sourceIds. Use 1-4 items, especially for custom sections and final review. If expectedText is unknown, omit it and ask the user to compare the quoted item with their original materials. A checkbox labelled reviewed is not proof its contents were compared: include the relevant reviewItems before suggesting that confirmation checkbox. expectedObservation must be self-contained, never refer to absent text as 上述文字/that text.
 When the requested boundary is before submission, continue all other supported preparatory fields and reviews first. Do not truncate other requirements merely because one signature/upload is excluded. At the actual final review, use uiAction:"read", concrete reviewItems and nextStep.stopBeforeSubmit:true. A zero-input summary page may still have independent actions such as adding details: it is not evidence of a finished preparation. Only after taskProgress contains the user-confirmed concrete final read on this same page, and fresh evidence shows no remaining required field or observation gap, return nextStep:null with preparationBoundary:true and explain the limited end: preparation stops here, the user remains responsible for accuracy, nothing has been submitted. Do not repeat the same final read or emit uiGap merely because no further control should be clicked. Do not claim the whole business process or semantic correctness has been verified.
 For preparing materials off-page use uiAction:"prepare", targetId:null, and supported materials. If a control cannot be matched or several interpretations remain, use nextStep:null, status:"insufficient_evidence", and uiGap:"unseen" or "ambiguous". Optionally include guideTerm, a short verbatim term from the supplied guide. Never infer that a feature has been removed from a partial observation. For a question about a rule or an explanation answer it in summary; do not manufacture a page action.`;
 
@@ -59,8 +60,15 @@ function reviewDetails(items,{selection,sources,knownText,guide,taskProgress,gui
   for(const item of items){
     const entry=selection.page.evidence.find(e=>e.id===item?.sourceId);
     if(!entry || !sources.includes(entry.id))return fail('uncited_review_source');
-    if(typeof item.quote!=='string' || !item.quote.trim() || item.quote.length>100 ||
-      ![entry.label,entry.text].some(t=>t?.includes(item.quote.trim()))) return fail('review_quote_not_observed');
+    let quote=item.quote;
+    if(item.fragmentId!==undefined){
+      const fragment=reviewFragments(entry,selection,taskProgress?.pageKey).find(part=>part.id===item.fragmentId);
+      if(!fragment)return fail('unknown_review_fragment');
+      if(quote!==undefined&&quote!==fragment.text)return fail('conflicting_review_quote');
+      quote=fragment.text;
+    }
+    if(typeof quote!=='string' || !quote.trim() || quote.length>100 ||
+      ![entry.label,entry.text].some(t=>t?.includes(quote.trim()))) return fail('review_quote_not_observed');
     const expected=item.expectedText;
     if(expected!==undefined && (typeof expected!=='string'||!expected.trim()||expected.length>120||!texts.some(t=>t.includes(expected.trim())))) return fail('review_expected_not_supplied');
     const resolvesField=item.resolvesField;
@@ -68,7 +76,7 @@ function reviewDetails(items,{selection,sources,knownText,guide,taskProgress,gui
       if(typeof resolvesField!=='string'||!pendingBusinessGaps(taskProgress,guidance).some(g=>g.field===resolvesField))return fail('unknown_business_gap');
       if(isRuleGap(resolvesField) && (expected===undefined || !guide.some(e=>sources.includes(e.id)&&e.text.includes(expected.trim()))))return fail('rule_review_without_source');
     }
-    valid.push({sourceId:entry.id,quote:item.quote.trim(),...(expected!==undefined?{expectedText:expected.trim()}:{}),...(resolvesField?{resolvesField}:{})});
+    valid.push({sourceId:entry.id,quote:quote.trim(),...(item.fragmentId!==undefined?{fragmentId:item.fragmentId}:{}),...(expected!==undefined?{expectedText:expected.trim()}:{}),...(resolvesField?{resolvesField}:{})});
   }
   return {items:valid,issue:null};
 }
@@ -99,19 +107,6 @@ function businessGap(guidance,taskProgress) {
   return gaps.length ? replan(guidance,'unresolved_facts',[],gaps.map(item=>'「'+item.field+'」').join('、')+'的必要资料仍未确认，需要继续核对。') : null;
 }
 
-const reviewText=text=>String(text||'').normalize('NFKC').replace(/[\s\p{P}\p{S}]/gu,'');
-function concreteReview(item,entry,selection) {
-  if(![entry.label,entry.text].some(text=>text?.includes(item.quote)))return false;
-  // A native field caption identifies a value to compare. Aggregated heading
-  // text can also contain nearby action captions, which are not prepared data.
-  if(entry.kind==='form-field')return true;
-  const quote=reviewText(item.quote);
-  const captions=selection.page.evidence.filter(e=>e.kind!=='form-field').map(e=>reviewText(e.label)).filter(Boolean);
-  if(!quote || captions.some(caption=>caption.includes(quote)))return false;
-  let content=quote;
-  for(const caption of captions.sort((a,b)=>b.length-a.length))content=content.split(caption).join('');
-  return !!content;
-}
 function confirmedFinalRead(taskProgress,selection) {
   const read=taskProgress?.completed?.at(-1);
   if(!read || read.origin!=='user-confirmed' || read.status!=='completed' || read.uiAction!=='read' ||
@@ -124,7 +119,7 @@ function confirmedFinalRead(taskProgress,selection) {
   // The last confirmation must still refer to observed review content. Stable
   // browser page identity alone does not mean its displayed section is unchanged.
   if(!read.reviewItems.every(item=>selection.page.evidence.some(entry=>
-    concreteReview(item,entry,selection)))) return null;
+    concreteReview(item,entry,selection,taskProgress?.pageKey)))) return null;
   return read;
 }
 const boundarySummary='已记录你对本页具体内容的核对确认。本次准备先到这里，尚未提交。请停在当前页面，不要点击提交；内容是否准确仍需你本人对照原始材料确认。';
@@ -372,7 +367,7 @@ export function groundFormStep(guidance, raw, {selection, guide, knownText, task
       if(!reviews.some(item=>item.resolvesField))return facts;
       stopAfterReview=false; // Review this specific gap first; do not promise an end.
     }
-    if(stopAfterReview && !reviews.every(item=>{const entry=selection.page.evidence.find(e=>e.id===item.sourceId);return entry&&concreteReview(item,entry,selection);}))
+    if(stopAfterReview && !reviews.every(item=>{const entry=selection.page.evidence.find(e=>e.id===item.sourceId);return entry&&concreteReview(item,entry,selection,taskProgress?.pageKey);}))
       return replan(guidance,'insufficient_step_detail',[target],'最终核对需要具体字段或资料内容；只读栏目标题不能结束准备。',{field:'reviewItems',issue:'review_only_caption'});
     if(stopAfterReview)instruction+='核对后本次准备到此，停在当前页面，不要提交。';
   }

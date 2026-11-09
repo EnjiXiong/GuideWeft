@@ -882,7 +882,7 @@ test('a changed review validation issue receives its specific repair before repe
   await f.flow.start({goal:'Review the request',url:'https://example.org',guide});
   assert.equal(f.calls(),3);assert.ok(f.flow.state().current);
   assert.equal(contexts[2].replan.validation.issue,'review_quote_not_observed');
-  assert.match(contexts[2].replan.instruction,/逐字出现/);
+  assert.match(contexts[2].replan.instruction,/reviewFragments.*fragmentId/);
  }finally{f.close();}
 });
 

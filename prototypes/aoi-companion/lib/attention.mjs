@@ -1,3 +1,4 @@
+import {reviewFragmentEvidence} from './review-evidence.mjs';
 import {gazeQualityReady,boundedGazeQuality} from './gaze-quality.mjs';
 export const SOURCE_LABELS = Object.freeze({
   pointer: "鼠标停留（模拟）",
@@ -155,7 +156,7 @@ export function buildInput(a, question, context = {}) {
     helpDecision: context.decision || null,
     userState: context.userState || null,
     taskProgress: context.taskProgress || null,
-    availableEvidence: [{id:"region",label:a.region.label,text:a.region.excerpt||"",kind:"current-region"},...(a.page.evidence||[]),...(context.extraEvidence||[])],
+    availableEvidence: [{id:"region",label:a.region.label,text:a.region.excerpt||"",kind:"current-region"},...(context.taskProgress?reviewFragmentEvidence(a,context.taskProgress.pageKey):(a.page.evidence||[])),...(context.extraEvidence||[])],
     evidence: {
       source: a.source, sourceLabel: SOURCE_LABELS[a.source],
       confidence: a.confidence, dwellMs: a.dwellMs,
