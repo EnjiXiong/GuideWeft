@@ -1,3 +1,5 @@
+> **台式机 0.22.1：** 接续指导使用实际勾选、必填、空值状态和页面读取覆盖情况；回答澄清后重新观察并自动定位。236 项软件测试通过。独立新流程两种指南条件均到达正确资料/核对状态，但均未满足明确结束提示标准。最终真实 PBMS 复验待台式机解锁。[证据与待办](prototypes/aoi-companion/verification/EMBEDDED_FORMS.md)。
+
 > **0.17.0：** 在 SAGE 内、离开文字编辑后，Enter 确认当前步骤已完成并继续，R 重新指引。菜单只优先显示常用操作。本轮同时发布无摄像头遗漏检查、区域关注热图及完整开发实测记录。[发布记录](docs/releases/0.17.0.md) · [快捷键验证](prototypes/aoi-companion/verification/KEYBOARD.md)。
 
 > **台式机 0.16.1：** 真人区域检查未区分核对过的左右内容与未核对的中间内容；完整核对对照未完成。已增加防打扰保护：没有持续的内容区记录时，不生成注视复查建议；保留原始热图。页面漏填检查通过。详见[记录与限制](prototypes/aoi-companion/verification/ATTENTION_REGION_LIVE.md)。

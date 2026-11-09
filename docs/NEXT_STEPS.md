@@ -1,5 +1,7 @@
 # Next development tasks
 
+The installed 0.22.1 increment addresses embedded forms, precompleted choices and unsupported whole-form completion, including fresh clarification continuation. See [verification](../prototypes/aoi-companion/verification/EMBEDDED_FORMS.md). Next verify the actual partial PBMS form and automatic cue after desktop unlock, then improve the terminal interaction exposed by the independent workflow. Keep its 2/2 correct draft endpoints distinct from 0/2 strict terminal-guidance success; these disclosed cases are now regression material.
+
 Updated 4 November 2026. Follow the [task-completion decision](decisions/2026-11-01-task-completion.md) and the revised four GitHub issues. Correct task completion time and effort are the main outcome.
 
 ## Current increment
