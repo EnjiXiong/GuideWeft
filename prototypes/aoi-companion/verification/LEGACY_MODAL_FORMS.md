@@ -56,6 +56,14 @@ The same observation reported **three empty required fields and three invalid st
 
 The release software suite passed **327/327 tests**. The actual release's before/after connection receipts retained the broker identity, provider identity and browser-socket set. These software and connection results are separate from the limited real-page reading result and the still-pending task and user acceptance.
 
+## 0.24.2 follow-up: field names retained after manual-navigation repair
+
+The installed **0.24.2 build from `e3a5b556`**, with immutable host `host-runtime-96f0cb8962fd.mjs`, retained the same seven named/returned modal fields, three unknown background fields, 25 omitted background content items, three empty required fields and three invalid states. A local comparison additionally matched each of the seven known interface captions to exactly one field. Only match counts and booleans were exported; the private snapshot was not exported. Coverage still reports `complete: false`.
+
+This release passed **335/335 software tests**. Its deployment retained the same broker, provider and browser connection. The application is installed and connected in inspection mode; active task guidance and factual entry remain paused pending the user's factual-basis decision and desktop availability. No financial values, Save, Submit, signature or upload actions were added.
+
+The separate manual-navigation repair keeps a still-valid unsupported disclosure as a manual cue only when the fixed reader proves no click was dispatched. Stale, inert, covered or uncertain actions do not receive that fallback. Isolated tests also check that an active modal prevents automatic clicks on background navigation. This real PBMS check verifies retained reading and connection, **not** real acceptance of that manual-navigation path.
+
 ## Checks and connection retention
 
 The compatibility run passed 28 targeted tests, including the packaged inspection/target scripts and isolated real Chrome. The earlier targeted inspection run passed 21 tests with no failures or skips. The suites overlap and must not be summed. They cover positive native modal/tab activation, changed targets and iframe documents, Stop before activation, refusal cases, value exclusion, table-header privacy and combined-output pressure. Isolated tests use temporary Chrome profiles and invented forms, not the production profile.
@@ -72,7 +80,7 @@ Six before/after connection-receipt pairs, covering diagnostic overlays 0.23.2 t
 
 ## Current boundary and remaining acceptance
 
-The receipt retains the initial **0.23.7** capture and the incomplete **0.24.0 at `e05c5c2`** follow-up. The latest actual result is the **0.24.1 read-only observation from `95136e4`**: modal scope and all seven observed modal field names are available, while three empty required fields and three invalid states remain. The task context remains backed up while the factual basis for subsequent entry is resolved. This is not a completed workflow or user acceptance result.
+The receipt retains the initial **0.23.7** capture and the incomplete **0.24.0 at `e05c5c2`** follow-up. The latest actual result is the **0.24.2 read-only observation from `e3a5b556`**: modal scope and all seven observed modal field names are available, while three empty required fields and three invalid states remain. The task context remains backed up while the factual basis for subsequent entry is resolved. This is not a completed workflow or user acceptance result.
 
 The next acceptance must preserve the observed modal scope and field names, produce grounded guidance and actual cues, and supply the relevant information to fill or check. It must then continue through the remaining authorized postcreation fields and review steps without treating omitted uploads as permission to omit financial fields. Existing no-Submit boundaries remain. Add matter still requires an actual native-opening check; successful classification alone does not satisfy it.
 

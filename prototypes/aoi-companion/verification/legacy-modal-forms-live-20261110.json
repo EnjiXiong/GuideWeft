@@ -9,15 +9,16 @@
     "newRecordCreatedInThisIteration": false
   },
   "captureState": {
-    "productionDiagnosticVersion": "0.24.1",
-    "guidanceBase": "0.24.1",
+    "productionDiagnosticVersion": "0.24.2",
+    "guidanceBase": "0.24.2",
     "candidate024GuidanceInstalled": true,
     "taskContextBackedUp": true,
     "taskDataBasisAwaitingUserDecision": true,
-    "sourceCommit": "95136e4",
+    "sourceCommit": "e3a5b55679c532dbc5cff99c9eb4cd521b0250b5",
     "candidate0241Tested": true,
-    "immutableHost": "host-runtime-0abca9ce64cf.mjs",
-    "latestCheckScope": "read-only field observation; no complete flow, cue or user acceptance result"
+    "immutableHost": "host-runtime-96f0cb8962fd.mjs",
+    "latestCheckScope": "inspection-only; field labels checked by booleans; no complete flow, cue or user acceptance result",
+    "activeTaskGuidance": false
   },
   "attempts": [
     {
@@ -160,6 +161,38 @@
       "fieldInputPerformed": false,
       "acceptedAsCueOrUserSuccess": false,
       "acceptedAsCompletePostcreationWorkflow": false
+    },
+    {
+      "version": "0.24.2",
+      "sourceCommit": "e3a5b55679c532dbc5cff99c9eb4cd521b0250b5",
+      "immutableHost": "host-runtime-96f0cb8962fd.mjs",
+      "check": "fresh real-page observation and local known-caption equality checks",
+      "activeModal": true,
+      "reportedVisibleFields": 10,
+      "namedFields": 7,
+      "unnamedFields": 3,
+      "returnedFields": 7,
+      "backgroundFieldsExcluded": 3,
+      "backgroundContentExcluded": 25,
+      "omittedContent": 25,
+      "observedRequiredEmpty": 3,
+      "observedInvalid": 3,
+      "coverageComplete": false,
+      "allSevenObservedModalFieldsNamed": true,
+      "fieldInputPerformed": false,
+      "acceptedAsCueOrUserSuccess": false,
+      "acceptedAsCompletePostcreationWorkflow": false,
+      "knownCaptionMatchCounts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "oneToOneKnownCaptionMatch": true,
+      "privateValuesExported": false
     }
   ],
   "compatibility": {
@@ -316,6 +349,12 @@
       "brokerIdentityRetained": true,
       "providerIdentityRetained": true,
       "browserSocketSetRetained": true
+    },
+    "release0242": {
+      "version": "0.24.2",
+      "brokerIdentityRetained": true,
+      "providerIdentityRetained": true,
+      "browserSocketSetRetained": true
     }
   },
   "verification": {
@@ -334,6 +373,11 @@
     "release0241SoftwareTests": {
       "passed": 327,
       "total": 327,
+      "failed": 0
+    },
+    "release0242SoftwareTests": {
+      "passed": 335,
+      "total": 335,
       "failed": 0
     }
   },
@@ -365,6 +409,17 @@
       "taskDataBasisAwaitingUserDecision": true,
       "sourceCommit": "e05c5c2",
       "candidate0241Tested": false
+    },
+    {
+      "productionDiagnosticVersion": "0.24.1",
+      "guidanceBase": "0.24.1",
+      "candidate024GuidanceInstalled": true,
+      "taskContextBackedUp": true,
+      "taskDataBasisAwaitingUserDecision": true,
+      "sourceCommit": "95136e4",
+      "candidate0241Tested": true,
+      "immutableHost": "host-runtime-0abca9ce64cf.mjs",
+      "latestCheckScope": "read-only field observation; no complete flow, cue or user acceptance result"
     }
   ]
 }
