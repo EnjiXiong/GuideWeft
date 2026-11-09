@@ -1,4 +1,10 @@
-# SAGE implementation contract — Ubuntu 0.23.0
+# SAGE implementation contract — Ubuntu 0.24.1
+
+The creation flow has already been tested and its result is retained. Current PBMS acceptance starts from the existing BR detail and covers subsequent independent, non-upload branches. Never call creation skipped or untested. Real end-to-end acceptance remains separate from disclosed development regressions, held-out workflows and software tests; never save, submit or sign in the real validation. Do not reuse fictional exercise facts for an existing record without the user's explicit choice.
+
+Sequential guidance retains the original goal and unresolved business facts across steps. Fresh native field evidence can skip already-satisfied choices and contradict a completion report. Ordinary continuation restores a retryable completion report after transient failure; Stop cancels late results and rolls back incomplete continuation state. Questions injected for protocol repair are not user facts. Concrete final review can finish locally only after fresh, same-page, user-confirmed evidence satisfies the normal validation rules, with no unresolved native, coverage or business gaps. This ending remains user-attributed and records its local provenance rather than claiming another model inference.
+
+Legacy grid captions are accepted only from verified, aligned header structures. Inert layout wrappers and empty Office paragraph markers can occur inside those headers; reject editable, interactive, dynamic, semantic or ambiguous alternatives. An active modal scopes its own guidance and cue targets; underlying unfinished task branches remain outstanding and must be reread after closure. Unknown field coverage must remain visible. See [real modal evidence](verification/LEGACY_MODAL_FORMS.md) and [post-creation acceptance](verification/POST_CREATION_FLOW.md).
 
 An explicitly configured local browser broker owns the official MCP/CDP connection in a separate user service. SAGE connects through a private Unix socket; application restarts must not stop or silently bypass the broker. Only one downstream lease can dispatch; cancelled queued operations do not run, dispatched operations drain, and uncertain writes require review. Never suppress Chrome consent or present broker failures as a request for repeated Allow clicks. See linux/CHROME_BROKER.md.
 
