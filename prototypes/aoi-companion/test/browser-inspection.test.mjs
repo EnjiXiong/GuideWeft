@@ -22,6 +22,9 @@ test('fixed inspection reads visible direct-frame controls without executing han
   '<textarea>PRIVATE_TEXTAREA_VALUE</textarea><select><option>PRIVATE_OPTION_VALUE</option></select>'+
   '<table><tr><th>Payee</th><td><span>PRIVATE_ACCOUNT_TEXT</span><button>Select</button></td></tr></table>'+
   '<table id="legacy"><tr><td>Item name</td><td>Service dates</td></tr><tr><td><input id="item" name="itemName" value="PRIVATE_ITEM"></td><td><span>Start date:</span><input name="startDate" value="PRIVATE_DATE"></td></tr></table><div contenteditable="true">PRIVATE_EDITABLE_TEXT</div>'+
+  '<table><tr><th>Description</th><td>PRIVATE_STATIC_DESCRIPTION</td></tr><tr><th>Service</th><td><input id="detailField" value="PRIVATE_DETAIL_VALUE"></td></tr></table>'+
+  '<table><tr><td>Summary</td><td>PRIVATE_STATIC_SUMMARY</td></tr><tr><th>Amount</th><td><input id="summaryField"></td></tr></table>'+
+  '<div class="window-mask" style="position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:50"></div><div id="modal-shell" class="window" style="position:fixed;left:100px;top:80px;width:300px;height:200px;z-index:51"><div id="modal-body" class="window-body" role="dialog" aria-modal="true">PRIVATE_MODAL_BODY</div></div>'+
   '<a href="/account">1234 5678 9012</a></section>'+
   '<div class="tabs-container"><div class="tabs-header"><ul class="tabs"><li><a class="tabs-inner" role="tab" aria-controls="invoice-panel">Invoice tab</a></li></ul></div><div class="tabs-panels"><div id="invoice-panel" role="tabpanel"><input value="PRIVATE_PANEL_VALUE"></div></div></div>'+
   '<iframe srcdoc="'+escape(embedded)+'"></iframe>'+
@@ -69,6 +72,9 @@ test('fixed inspection reads visible direct-frame controls without executing han
   const result=await evaluate(BROWSER_INSPECTION+'()');
   assert.equal(result.pageURL,origin+'/inspection?fixture=1');assert.equal(result.route,'/inspection');
   assert.equal(result.truncated,false);
+  for(const id of ['detailField','summaryField'])assert.deepEqual(result.fields.find(field=>field.id===id).columnHeaders,[]);
+  const mask=result.surfaces.find(surface=>surface.kind==='mask');assert.equal(mask.zIndex,50);assert.ok(mask.rect.width>300);
+  const modal=result.surfaces.find(surface=>surface.id==='modal-body');assert.equal(modal.ariaModal,'true');assert.equal(modal.parent.id,'modal-shell');assert.equal(modal.enclosing.id,'modal-shell');assert.equal(modal.visible,true);assert.ok(result.surfaces.every(surface=>!Object.hasOwn(surface,'text')));
   assert.ok(result.fields.find(field=>field.id==='wrapped').candidates.some(candidate=>candidate.text==='Reference name'));
   const item=result.fields.find(field=>field.id==='item');assert.equal(item.name,'itemName');assert.equal(item.cell.index,0);assert.ok(item.columnHeaders.some(header=>header.text==='Item name'&&header.column===0));
   const date=result.fields.find(field=>field.name==='startDate');assert.ok(date.candidates.some(candidate=>candidate.text==='Start date:'));

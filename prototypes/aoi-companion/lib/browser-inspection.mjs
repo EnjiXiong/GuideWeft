@@ -3,7 +3,7 @@ import {taskNavigationFor} from './browser-rules.mjs';
 // Read button/link metadata, not field values or arbitrary page text.
 function inspectBrowserControls(classifyNavigation) {
  const pageURL=location.href,epoch=performance.timeOrigin;
- const result={pageURL,epoch,route:location.pathname,controls:[],fields:[],handlers:[],helpers:[],navigationFunctions:[],truncated:false,fieldsTruncated:false,budgetTruncated:false,unsupportedFrames:0};
+ const result={pageURL,epoch,route:location.pathname,controls:[],fields:[],surfaces:[],handlers:[],helpers:[],navigationFunctions:[],truncated:false,fieldsTruncated:false,budgetTruncated:false,unsupportedFrames:0};
  if(document.visibilityState!=='visible')return {...result,error:'hidden_page'};
  const excluded='input:not([type=button],[type=submit],[type=reset]),textarea,select,[contenteditable]:not([contenteditable=false]),[role=textbox],[role=combobox],script,style,pre,code,[data-sage-task-cue]';
  const visible=node=>!!node && !node.closest('[hidden],[inert],[aria-hidden=true]') && node.checkVisibility({visibilityProperty:true,opacityProperty:true}) && node.getBoundingClientRect().width>0 && node.getBoundingClientRect().height>0;
@@ -81,11 +81,20 @@ function inspectBrowserControls(classifyNavigation) {
   if(cell?.previousElementSibling)add('preceding_cell',cell.previousElementSibling);
   const headers=[];
   if(table){
-   const first=[...table.rows].find(item=>item.closest('table')===table);
-   const headerRows=[...table.rows].filter(item=>item.closest('table')===table&&(item.parentElement?.tagName==='THEAD'||item.querySelector('th'))).slice(0,2);
-   // Legacy column headings may be TD cells in the first, entirely static row.
-   if(!headerRows.length&&first&&first!==row&&!first.querySelector(fieldSelector))headerRows.push(first);
+   const rows=[...table.rows].filter(item=>item.closest('table')===table),first=rows[0];
+   const headerRows=rows.filter(item=>{
+    const cells=[...item.cells];
+    return cells.length&& (item.parentElement?.tagName==='THEAD'||cells.every(cell=>cell.tagName==='TH'&&cell.getAttribute('scope')!=='row')||cells.some(cell=>cell.matches('[scope=col],[role=columnheader]')));
+   }).slice(0,2);
+   // A TH + TD detail row is a label/value pair, never a column heading row.
+   // Legacy all-TD headings need a matching field in every following column.
+   const firstCells=[...(first?.cells||[])],nextCells=[...(rows[1]?.cells||[])];
+   const legacyHeader=!headerRows.length&&first!==row&&firstCells.length>1&&firstCells.every(cell=>cell.tagName==='TD'&&!!staticCaption(cell)&&!cell.querySelector('a,button'))&&
+    nextCells.length===firstCells.length&&nextCells.every((cell,index)=>cell.tagName==='TD'&&cell.colSpan===firstCells[index].colSpan&&cell.rowSpan===1&&!!cell.querySelector(fieldSelector));
+   if(legacyHeader)headerRows.push(first);
    for(const headerRow of headerRows)for(const header of [...headerRow.cells].slice(0,12)){
+    const explicit=headerRow.parentElement?.tagName==='THEAD'||headerRow===first&&legacyHeader||header.tagName==='TH'&&header.getAttribute('scope')!=='row'||header.matches('[scope=col],[role=columnheader]');
+    if(!explicit)continue;
     const text=staticCaption(header);if(text)headers.push({column:header.cellIndex,colSpan:header.colSpan,rowSpan:header.rowSpan,tag:header.tagName.toLowerCase(),text});
    }
   }
@@ -173,6 +182,23 @@ function inspectBrowserControls(classifyNavigation) {
     result.unsupportedFrames += [...child.querySelectorAll('iframe')].filter(visible).length;
    }else result.unsupportedFrames++;
   }catch{result.unsupportedFrames++;}
+ }
+ // Structural modal evidence only: no titles, body text, controls or values.
+ const surfaceSelector='dialog,[role=dialog],[aria-modal=true],.window,.window-body,.easyui-window,.window-mask,.modal-backdrop,.ui-widget-overlay';
+ const rectOf=element=>{const r=element.getBoundingClientRect();return Object.fromEntries(['x','y','width','height'].map(key=>[key,Math.round(r[key]*10)/10]));};
+ for(const entry of [...docs.slice(1),docs[0]]){
+  const nodes=[...entry.document.querySelectorAll(surfaceSelector)].sort((a,b)=>Number(visible(b))-Number(visible(a)));
+  for(const node of nodes){
+   if(result.surfaces.length>=20)break;
+   const style=entry.document.defaultView.getComputedStyle(node),parent=node.parentElement;
+   const mask=node.matches('.window-mask,.modal-backdrop,.ui-widget-overlay');
+   const surface={...structure(node),frame:entry.frame,kind:mask?'mask':'dialog',ariaModal:node.getAttribute('aria-modal'),zIndex:style.zIndex==='auto'?null:Number(style.zIndex),position:style.position,rect:rectOf(node)};
+   if(parent)surface.parent={tag:parent.tagName.toLowerCase(),id:(parent.id||'').slice(0,160),classes:[...parent.classList].slice(0,8).map(name=>name.slice(0,80))};
+   const enclosing=parent?.closest(surfaceSelector);
+   if(enclosing)surface.enclosing={tag:enclosing.tagName.toLowerCase(),id:(enclosing.id||'').slice(0,160),classes:[...enclosing.classList].slice(0,8).map(name=>name.slice(0,80))};
+   if(entry.frame!=='top')surface.frameRect=rectOf(entry.document.defaultView.frameElement);
+   result.surfaces.push(surface);
+  }
  }
  const navigationCache=new Map();let navigationRemaining=24000;
  function navigationDiagnosis(node,frame){
