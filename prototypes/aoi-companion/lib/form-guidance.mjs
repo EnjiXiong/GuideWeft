@@ -3,7 +3,7 @@ export const FORM_GUIDANCE_PROMPT = `For this guide-backed task, resolve each on
 After navigation or a completion report, reason forward from the original goal and the CURRENT controls. A page can replace a menu with a form without changing its URL or using the old guide's page title. Use its field groups and roles to identify the next requirement. Do not send the user back to the old menu or require the old label to reappear. When groups distinguish two identically named fields and one matches the requested object's role, choose that field and state its group. An unverified completion report does not erase the fresh page evidence. Ask about missing user facts or business rules, not a translation that the current form already supports.
 For a page step, cite the exact targetId in nextStep.sourceIds and add nextStep.uiAction: "open", "fill", "select", "upload", "read", or "locate". Use a single enabled p target whose ui metadata supports that action. Use the exact page label in its original language; the explanation is Chinese. An accessible name may be spoken by a screen reader without appearing on screen. For a file input use upload as nextStep.uiAction and name the required material in nextStep.materials. This guides the user to select their own file. For a known field value or supplied filename you may add nextStep.valueText. For select, valueText must be an exact current option with a basis in the stated task or guide. If the option is a translation or renamed equivalent of an explicitly stated operation, add nextStep.valueBasis: {"relation":"equivalent_label","sourceId":"a cited d evidence ID or task","quote":"the exact short source phrase"}. Use sourceId task only for a phrase in the supplied goal or user facts. Cite the corresponding d source in nextStep.sourceIds. This is a semantic mapping of the same named operation, not a new fact or financial eligibility decision. Do not use it to choose a different project, person, account, amount or unestablished policy. Explain a real ambiguity or missing rule instead. Otherwise omit valueText. Do not add undocumented positional instructions or send the user to search for a guide-only term. If only a verified parent menu is visible, guide the user to open that parent and observe its contents before naming a child.
 Continue the original goal across all remaining steps using fresh page evidence and taskProgress. A completed step is context for choosing the next requirement, not a replacement goal. Native ui.fieldState describes whether the field is empty or invalid and whether a file is selected, without exposing values. If taskProgress.completionReport.observation is empty or invalid, keep its reported step as the next requirement and explain what remains. When it is present, use the original goal, guide and completed history to move to the next relevant unfilled field, material or review action. An unknown observation leaves completion attributed only to the user. Nonempty does not prove semantic correctness. fileSelected does not establish upload success; when files have been selected, check visible upload status or a required upload action before asking the user to review. Avoid re-requesting a value or material already provided in the goal.
-Inspect all current field states before choosing a step, including fields the user completed ahead of your instructions. For checked=true, invalid=false checkbox/radio fields, do not ask the user to select them again. Preserve them and choose the next unmet requirement unless the user explicitly requests a change. For nonempty text/select fields, retain the existing entry and request a comparison with the supplied value only when relevant; do not require re-entry. Read/locate requests about an existing entry remain valid. A selected file needs its visible upload result checked and does not imply a completed upload.\nBefore choosing a route, compare the actual menu branches. A collapsed header (ui.expanded:false) can contain ui.menuItems: navigation labels discovered by inspecting that header's own already-loaded panel without opening it. Use them to check which branch leads to the operation implied by the guide and goal, even when both labels or positions differ. Those children are clues, not currently clickable targets or proof of eligibility. Cite the visible header as the target. When ui.menuItems is nonempty, include nextStep.menuMatch with the exact child label supporting the business operation. If only the parent label is supported, use null. If two branches are plausible and nothing distinguishes them, report the gap. After expansion, use newly visible evidence for the next instruction. Never propose opening an already-selected tab or an already-expanded branch as progress. If the task only asks where to look, use uiAction:"locate".
+For a checkbox selection, set nextStep.checked to true for selecting it or false for clearing it, according to the stated goal or applicable guide. Compare this intended state with ui.fieldState.checked. The caption of a checkbox does not by itself require selecting it.\nInspect all current field states before choosing a step, including fields the user completed ahead of your instructions. For checked=true, invalid=false checkbox/radio fields, do not ask the user to select them again. Preserve them and choose the next unmet requirement unless the user explicitly requests a change. For nonempty text/select fields, retain the existing entry and request a comparison with the supplied value only when relevant; do not require re-entry. Read/locate requests about an existing entry remain valid. A selected file needs its visible upload result checked and does not imply a completed upload.\nBefore choosing a route, compare the actual menu branches. A collapsed header (ui.expanded:false) can contain ui.menuItems: navigation labels discovered by inspecting that header's own already-loaded panel without opening it. Use them to check which branch leads to the operation implied by the guide and goal, even when both labels or positions differ. Those children are clues, not currently clickable targets or proof of eligibility. Cite the visible header as the target. When ui.menuItems is nonempty, include nextStep.menuMatch with the exact child label supporting the business operation. If only the parent label is supported, use null. If two branches are plausible and nothing distinguishes them, report the gap. After expansion, use newly visible evidence for the next instruction. Never propose opening an already-selected tab or an already-expanded branch as progress. If the task only asks where to look, use uiAction:"locate".
 For preparing materials off-page use uiAction:"prepare", targetId:null, and supported materials. If a control cannot be matched or several interpretations remain, use nextStep:null, status:"insufficient_evidence", and uiGap:"unseen" or "ambiguous". Optionally include guideTerm, a short verbatim term from the supplied guide. Never infer that a feature has been removed from a partial observation. For a question about a rule or an explanation answer it in summary; do not manufacture a page action.`;
 
 const directions = /点击|点开|点选|寻找|查找|去找|打开|进入|定位到|选择|填写|填入|勾选|上传|左上|右上|左下|右下|左侧|右侧|\b(?:click|open|find|select|choose|fill|upload|look for|upper left|upper right)\b/i;
@@ -51,6 +51,7 @@ function claimsFormCompletion(text) {
 
 export function guardFormCompletion(guidance, {selection}) {
   if (!claimsFormCompletion(guidance.summary+' '+(guidance.nextStep?.instruction||''))) return guidance;
+  if (guidance.clarification) return {...guidance,summary:guidance.clarification.question,nextStep:null};
   const fields=(selection.page.evidence||[]).filter(entry=>entry.kind==='form-field' && entry.ui?.enabled && !entry.ui.readOnly);
   const actionTarget=fields.find(entry=>entry.id===guidance.nextStep?.targetId);
   if (actionTarget && !claimsFormCompletion(guidance.nextStep.instruction)) {
@@ -109,12 +110,20 @@ export function groundFormStep(guidance, raw, {selection, guide, knownText, task
   if (menuMatch && (expanded!==false || !target.ui.menuItems?.includes(menuMatch))) return formGap(guidance,'unseen',term);
   const field = target.kind === 'form-field';
   const fieldState=target.ui.fieldState;
-  const requestedChange=[...knownText,raw.nextStep?.instruction||''].some(text=>
-    /取消勾选|取消选择|取消选中|不要勾选|去掉勾选|更改|修改|改成|改为|换成|\buncheck\b|\bdeselect\b|\bchange\b/i.test(text));
+  const explicitClear=/取消勾选|取消选择|取消选中|不要勾选|去掉勾选|\buncheck\b|\bdeselect\b/i;
   const negativeChoice=/^(?:false|no|off|否|不勾选|取消勾选)$/i.test(raw.nextStep?.valueText||'');
-  if (action==='select' && ['checkbox','radio'].includes(widget) && fieldState?.checked===true &&
-      !fieldState.invalid && !requestedChange && !negativeChoice) {
-    return replan(guidance,'already_satisfied',[target],'「'+target.label+'」已经勾选，继续核对剩余项目。');
+  const requestedChange=[...knownText,raw.nextStep?.instruction||''].some(text=>
+    /更改|修改|改成|改为|换成|\bchange\b/i.test(text));
+  const requestedChecked=widget==='checkbox' && action==='select'
+    ? typeof raw.nextStep?.checked==='boolean' ? raw.nextStep.checked
+      : negativeChoice || explicitClear.test(raw.nextStep?.instruction||'') ? false : true
+    : undefined;
+  const matchesChoice=widget==='checkbox' ? fieldState?.checked===requestedChecked : widget==='radio' && fieldState?.checked===true;
+  // Explicit requested state is authoritative. Older responses with no state
+  // retain the user's opportunity to inspect or change an existing choice.
+  if (action==='select' && matchesChoice && !fieldState?.invalid &&
+      (typeof raw.nextStep?.checked==='boolean' || !requestedChange)) {
+    return replan(guidance,'already_satisfied',[target],'「'+target.label+'」已经'+(requestedChecked===false?'取消勾选':'勾选')+'，继续核对剩余项目。');
   }
   const choices = ['select-one','select-multiple','checkbox','radio','combobox'].includes(widget);
   if (widget === 'file' && ['fill','select'].includes(action)) action = 'upload';
@@ -127,9 +136,7 @@ export function groundFormStep(guidance, raw, {selection, guide, knownText, task
   };
   let verb = Object.hasOwn(actions,action || 'locate') ? actions[action || 'locate'] : null;
   const locateOnly = knownText.some(t=>/(?:只|先)(?:需|要|帮我|请)?定位|只(?:需|要)?指出|(?:不要|请勿)点击(?:网页|页面|控件)|\bonly (?:locate|point out)\b|\bdo not click\b/i.test(t));
-  if (action==='select' && widget==='checkbox' &&
-      (negativeChoice || /取消勾选|取消选择|取消选中|去掉勾选|\buncheck\b|\bdeselect\b/i.test(raw.nextStep?.instruction||'')) &&
-      knownText.some(text=>/取消勾选|取消选择|取消选中|不要勾选|去掉勾选|\buncheck\b|\bdeselect\b/i.test(text))) verb='取消勾选';
+  if (action==='select' && widget==='checkbox' && requestedChecked===false) verb='取消勾选';
   if (typeof verb==='string' && locateOnly) verb='找到';
   if (typeof verb !== 'string') return formGap(guidance,'unseen',term);
   const where = section ? '在「' + section + '」中，' : '';
@@ -174,6 +181,6 @@ export function groundFormStep(guidance, raw, {selection, guide, knownText, task
   }
   // Preserve a separate explanatory answer when it adds no competing directions.
   const keepAnswer=taskTurn==='follow_up' && !directions.test(guidance.summary);
-  return {...guidance,summary:keepAnswer?guidance.summary:instruction,nextStep:{...step,instruction,...(choiceMapping?{choiceMapping}:{}),
-    pageControl:{label:target.label,section,widget,naming,...(expanded!==undefined?{expanded}:{}),...(selected!==undefined?{selected}:{}),...(menuMatch?{menuMatch}:{})}}};
+  return {...guidance,summary:keepAnswer?guidance.summary:instruction,nextStep:{...step,instruction,...(requestedChecked!==undefined?{checked:requestedChecked}:{}),...(choiceMapping?{choiceMapping}:{}),
+    pageControl:{label:target.label,section,widget,naming,...(requestedChecked!==undefined?{desiredChecked:requestedChecked}:{}),...(expanded!==undefined?{expanded}:{}),...(selected!==undefined?{selected}:{}),...(menuMatch?{menuMatch}:{})}}};
 }

@@ -256,3 +256,28 @@ test('bare completion and material-completeness statements also retain unknown c
     assert.doesNotMatch(result.summary,/已齐全|填写完成/);
   }
 });
+
+test('explicit checkbox state distinguishes selecting from clearing and skips only the requested state',()=>{
+  const entry={...target,label:'Send copy',kind:'form-field',ui:{...target.ui,widget:'checkbox',
+    fieldState:{empty:false,invalid:false,checked:true,required:false}}};
+  const clear={...raw,nextStep:{...raw.nextStep,uiAction:'select',checked:false}};
+  const result=check(clear,entry,{formContext:{knownText:['请取消勾选发送副本。']}});
+  assert.match(result.nextStep.instruction,/取消勾选/);
+  assert.equal(result.nextStep.checked,false);
+  assert.equal(result.nextStep.pageControl.desiredChecked,false);
+  assert.equal(result.replan,undefined);
+  const unchecked={...entry,ui:{...entry.ui,fieldState:{empty:true,invalid:false,checked:false,required:false}}};
+  assert.equal(check(clear,unchecked).replan.reason,'already_satisfied');
+  const select={...raw,nextStep:{...raw.nextStep,uiAction:'select',checked:true}};
+  assert.equal(check(select,entry).replan.reason,'already_satisfied');
+  assert.equal(check(select,unchecked).nextStep.checked,true);
+});
+
+test('a necessary fact question survives removal of an unsupported completion statement',()=>{
+  const question={question:'项目应使用哪个名称？',neededFor:'填写项目名称',slot:'project_name',kind:'user_fact',options:[]};
+  const result=check({...raw,status:'clarification_needed',summary:'表单已经完成。',nextStep:null,clarification:question});
+  assert.equal(result.status,'clarification_needed');
+  assert.deepEqual(result.clarification,question);
+  assert.equal(result.summary,question.question);
+  assert.equal(result.replan,undefined);
+});
