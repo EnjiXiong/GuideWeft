@@ -103,3 +103,10 @@ test('file locating remains compatible with an explicit locate-only request',()=
   assert.match(g.nextStep.instruction,/找到「Supporting proof」/);
   assert.doesNotMatch(g.nextStep.instruction,/选择/);
 });
+
+test('a visible destination can redundantly cite its own name as a menu clue',()=>{
+ const entry={...target,kind:'link',ui:{...target.ui,widget:'a'}};
+ const decision={...raw,nextStep:{...raw.nextStep,menuMatch:entry.label}};
+ assert.equal(check(decision,entry).nextStep.targetId,'p0');
+ assert.equal(check({...decision,nextStep:{...decision.nextStep,menuMatch:'Unobserved branch'}},entry).nextStep,null);
+});
