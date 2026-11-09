@@ -1,0 +1,33 @@
+{
+  "checkedAt": "2026-11-09T23:01:16.433931+00:00",
+  "protocol": "review-progress-v2",
+  "freezeSha256": "2704cea9462f24348c964d7d41e811153376de4a2cc8db3ab68723ebbd192856",
+  "originalFreezeSha256": "ed9a6b5cbe973cef80f584b77f75dfde92cdd8586688a6a1018556cba0367722",
+  "originalFrozenFilesUnchanged": 13,
+  "originalScorerSha256": "a48d6eb8936ac7cd6075fa0070659c6c7c37c718708c1176dee001185b45f977",
+  "mechanicalRunnerDiffVerified": true,
+  "originalInitialGoalGuideAndCompletionUtteranceRetained": true,
+  "performThenSuccessfulReportThenFreshConfirmationOrderVerified": true,
+  "cancelOnActionOrReportFailure": true,
+  "pureTests": {
+    "passed": 32,
+    "failed": 0,
+    "includesConstructedOfflineReplay": true
+  },
+  "independentReview": {
+    "passed": 31,
+    "scope": "new generic tracker/DOM observer/grading adapter and generic tests only",
+    "originalCaseTraceAndRunnerReviewedByIndependentReviewer": false
+  },
+  "constructedReplay": {
+    "modelCalls": 0,
+    "browserStarts": 0,
+    "v2RecomputedOriginalAndV2Scores": true,
+    "expectedOldRepeatDisagreementObservation": 2,
+    "unmodifiedV1ReplayRejectsConstructedExtraRead": true,
+    "temporaryConstructedRecordsRemoved": true,
+    "notAnActualWorkflowOutcome": true
+  },
+  "modelRunsAtFreeze": 0,
+  "productionAndHiddenWorkflowUsed": false
+}

@@ -1,0 +1,24 @@
+{
+  "protocol": "review-progress-v2",
+  "frozenAt": "2026-11-09T23:00:27.497229+00:00",
+  "phase": "pre-model-run; prospective public-case protocol revision",
+  "originalFreezeSha256": "ed9a6b5cbe973cef80f584b77f75dfde92cdd8586688a6a1018556cba0367722",
+  "originalFilesCount": 13,
+  "originalScorerSha256": "a48d6eb8936ac7cd6075fa0070659c6c7c37c718708c1176dee001185b45f977",
+  "files": {
+    "review-progress.mjs": "0ef85ac40bf8b32b7234d46833e254b24fdd99f1310ef13a88a05018941dd378",
+    "review-progress.test.mjs": "14a0ecc593d5df23980a5b6a208217a1d18380b9f02453832b96ff7905bfa558",
+    "README.md": "41dc25df6c6295ca911fd84d2956c2acfaaa73e39835fca9ddf4d57170237343",
+    "review-observer.mjs": "a17ecc75211da003a9d567ba4f7a83e0973fe906a0305e0fa520a0bba7a93619",
+    "review-observer.test.mjs": "b2e89f289b6567cc63e2d41bc0ff4e6041250472e3bdd4b79df3c87945ed4401",
+    "review-actor.mjs": "222a05daf54ac3c73940323153602ae4ed772903e5bf080a2b404a2ba04a3791",
+    "review-actor.test.mjs": "7d3a835443dafabb1558932b438d4f59724ed7ea1f58ff9fcac5b7beb8d1b93f",
+    "run-v2.mjs": "29742225cc064e005b56e9e708e9ef6b3677e221f08daad0ad6f78a2bc2ec18a",
+    "replay-v2.mjs": "7ea426b3427f7f4f1d614350f477227e45d81d56e0c58c1c5345e823b084d064",
+    "protocol-integrity.mjs": "b9f64dff48efd8096a921fbc2830cacff46390c3a9ab437ae685cf50e641e55a",
+    "PROTOCOL-V2.md": "017bd40997e333d7cd6386dbd353c5e92abeaac1644de03bee429d7cdfea16ff",
+    "mechanical-replay.test.mjs": "71c2f18c693d0b7dec40aeb6d00e0df5f424ae2cca9cdc361e05724907ded39d",
+    "RUNNER-DIFF.patch": "2111fd450b01f705ea7b7d31d8b8bc3b62d0adddca198f86351a999cc3d21ce0"
+  },
+  "modelRuns": 0
+}
