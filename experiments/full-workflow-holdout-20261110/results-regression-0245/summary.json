@@ -1,0 +1,26 @@
+{
+  "candidate": "0.24.5",
+  "workflow": {
+    "complete": false,
+    "normalOnly": false,
+    "userActions": 13,
+    "readingActions": 2,
+    "state": {
+      "fieldsCorrect": true,
+      "missing": [],
+      "domMismatch": [],
+      "customVerified": true,
+      "precompletedPreserved": true,
+      "submissions": 0,
+      "atReview": true,
+      "complete": true
+    },
+    "usability": {
+      "pass": false,
+      "reason": "same read requested again after completed reading"
+    },
+    "reason": "same read requested again after completed reading",
+    "hard": false,
+    "repeated": true
+  }
+}

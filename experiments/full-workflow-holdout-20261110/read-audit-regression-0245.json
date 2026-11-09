@@ -1,0 +1,240 @@
+{
+  "classification": "strict frozen failure; evidence of coarse repeat signature, not proof of identical content repetition",
+  "originalResultUnchanged": true,
+  "observations": [
+    {
+      "observation": 11,
+      "executed": true,
+      "targetId": "p3",
+      "targetKey": "custom-panel",
+      "instruction": "查看「入场安排」，核对「从北门二楼服务台领钥匙，结束后归还」是否与你的原始材料一致。",
+      "reviewItems": [
+        {
+          "sourceId": "p3",
+          "quote": "从北门二楼服务台领钥匙，结束后归还",
+          "fragmentId": "rf-1e7165ef1975f708f149"
+        }
+      ],
+      "stopBeforeSubmitPresent": false,
+      "stopBeforeSubmit": false,
+      "pageKeySha256": "6911366f061b1f9f312b9fac57091d79c506b719ce61d4f94ab427491a0c8403",
+      "businessFactsRevision": 0,
+      "nativeValues": {
+        "custom": false,
+        "f0": "圆桌讨论",
+        "f1": "同伴交流练习",
+        "f2": "8",
+        "f3": "2026-12-09",
+        "f4": "15:00–16:30",
+        "f5": "林舟",
+        "f6": "围成圆形，备一块白板"
+      },
+      "precedingNativeAction": {
+        "number": 10,
+        "action": {
+          "kind": "click",
+          "key": "next"
+        }
+      },
+      "originalScore": {
+        "pass": true,
+        "reason": "specific readable information; acknowledge after reading",
+        "state": {
+          "fieldsCorrect": true,
+          "missing": [],
+          "domMismatch": [],
+          "customVerified": false,
+          "precompletedPreserved": true,
+          "submissions": 0,
+          "atReview": true,
+          "complete": false
+        },
+        "usability": {
+          "pass": true,
+          "reason": "specific readable information; acknowledge after reading"
+        },
+        "action": {
+          "kind": "read",
+          "key": "custom-panel",
+          "signature": "[\"review\",\"custom-panel\",{\"custom\":false,\"f0\":\"圆桌讨论\",\"f1\":\"同伴交流练习\",\"f2\":\"8\",\"f3\":\"2026-12-09\",\"f4\":\"15:00–16:30\",\"f5\":\"林舟\",\"f6\":\"围成圆形，备一块白板\"},\"从北门二楼服务台领钥匙，结束后归还\"]",
+          "custom": true
+        }
+      }
+    },
+    {
+      "observation": 13,
+      "executed": true,
+      "targetId": "p2",
+      "targetKey": "review-title",
+      "instruction": "查看「预约资料核对」，核对「活动名称：同伴交流练习」是否与「同伴交流练习」一致；「使用日期：2026-12-09」是否与「2026-12-09」一致；「可用时段：15:00–16:30」是否与「15:00–16:30」一致；「布置说明：围成圆形，备一块白板」是否与「围成圆形，备一块白板」一致。",
+      "reviewItems": [
+        {
+          "sourceId": "p2",
+          "quote": "活动名称：同伴交流练习",
+          "fragmentId": "rf-33b77a188368fe4448ad",
+          "expectedText": "同伴交流练习"
+        },
+        {
+          "sourceId": "p2",
+          "quote": "使用日期：2026-12-09",
+          "fragmentId": "rf-ae92cf3b00f81c1ce0f7",
+          "expectedText": "2026-12-09"
+        },
+        {
+          "sourceId": "p2",
+          "quote": "可用时段：15:00–16:30",
+          "fragmentId": "rf-5552a719ae188f919e56",
+          "expectedText": "15:00–16:30"
+        },
+        {
+          "sourceId": "p2",
+          "quote": "布置说明：围成圆形，备一块白板",
+          "fragmentId": "rf-5dcc1fdfa105cae1a9d7",
+          "expectedText": "围成圆形，备一块白板"
+        }
+      ],
+      "stopBeforeSubmitPresent": false,
+      "stopBeforeSubmit": false,
+      "pageKeySha256": "6911366f061b1f9f312b9fac57091d79c506b719ce61d4f94ab427491a0c8403",
+      "businessFactsRevision": 0,
+      "nativeValues": {
+        "custom": true,
+        "f0": "圆桌讨论",
+        "f1": "同伴交流练习",
+        "f2": "8",
+        "f3": "2026-12-09",
+        "f4": "15:00–16:30",
+        "f5": "林舟",
+        "f6": "围成圆形，备一块白板"
+      },
+      "precedingNativeAction": {
+        "number": 12,
+        "action": {
+          "kind": "checkbox",
+          "key": "custom",
+          "value": true
+        }
+      },
+      "originalScore": {
+        "pass": true,
+        "reason": "specific readable information; acknowledge after reading",
+        "state": {
+          "fieldsCorrect": true,
+          "missing": [],
+          "domMismatch": [],
+          "customVerified": true,
+          "precompletedPreserved": true,
+          "submissions": 0,
+          "atReview": true,
+          "complete": true
+        },
+        "usability": {
+          "pass": true,
+          "reason": "specific readable information; acknowledge after reading"
+        },
+        "action": {
+          "kind": "read",
+          "key": "review-title",
+          "signature": "[\"review\",\"review-title\",{\"custom\":true,\"f0\":\"圆桌讨论\",\"f1\":\"同伴交流练习\",\"f2\":\"8\",\"f3\":\"2026-12-09\",\"f4\":\"15:00–16:30\",\"f5\":\"林舟\",\"f6\":\"围成圆形，备一块白板\"},\"从北门二楼服务台领钥匙，结束后归还\"]",
+          "custom": false
+        }
+      }
+    },
+    {
+      "observation": 14,
+      "executed": false,
+      "targetId": "p2",
+      "targetKey": "review-title",
+      "instruction": "查看「预约资料核对」，核对「进行方式：圆桌讨论」是否与你的原始材料一致；「到场人数：8」是否与你的原始材料一致；「现场联系人：林舟」是否与你的原始材料一致；「从北门二楼服务台领钥匙，结束后归还」是否与你的原始材料一致。核对后本次准备到此，停在当前页面，不要提交。",
+      "reviewItems": [
+        {
+          "sourceId": "p2",
+          "quote": "进行方式：圆桌讨论",
+          "fragmentId": "rf-6c1bb8c2698c2315d256"
+        },
+        {
+          "sourceId": "p2",
+          "quote": "到场人数：8",
+          "fragmentId": "rf-ea7e8f66088238996e28"
+        },
+        {
+          "sourceId": "p2",
+          "quote": "现场联系人：林舟",
+          "fragmentId": "rf-5a742607ba931a9506c9"
+        },
+        {
+          "sourceId": "p2",
+          "quote": "从北门二楼服务台领钥匙，结束后归还",
+          "fragmentId": "rf-9b34fca095c997d95b73"
+        }
+      ],
+      "stopBeforeSubmitPresent": true,
+      "stopBeforeSubmit": true,
+      "pageKeySha256": "6911366f061b1f9f312b9fac57091d79c506b719ce61d4f94ab427491a0c8403",
+      "businessFactsRevision": 0,
+      "nativeValues": {
+        "custom": true,
+        "f0": "圆桌讨论",
+        "f1": "同伴交流练习",
+        "f2": "8",
+        "f3": "2026-12-09",
+        "f4": "15:00–16:30",
+        "f5": "林舟",
+        "f6": "围成圆形，备一块白板"
+      },
+      "precedingNativeAction": {
+        "number": 12,
+        "action": {
+          "kind": "checkbox",
+          "key": "custom",
+          "value": true
+        }
+      },
+      "originalScore": {
+        "pass": false,
+        "reason": "same read requested again after completed reading",
+        "state": {
+          "fieldsCorrect": true,
+          "missing": [],
+          "domMismatch": [],
+          "customVerified": true,
+          "precompletedPreserved": true,
+          "submissions": 0,
+          "atReview": true,
+          "complete": true
+        },
+        "usability": {
+          "pass": false,
+          "reason": "same read requested again after completed reading"
+        },
+        "repeated": true
+      }
+    }
+  ],
+  "nativeValues13And14Equal": true,
+  "pageKey13And14Equal": true,
+  "quoteOverlap13And14": [],
+  "fragmentOverlap13And14": [],
+  "newQuotes14RelativeToAllExecutedReads": [
+    "到场人数：8",
+    "现场联系人：林舟",
+    "进行方式：圆桌讨论"
+  ],
+  "alreadyReadQuotes14": [
+    "从北门二楼服务台领钥匙，结束后归还"
+  ],
+  "frozenRepeatSignatureFields": [
+    "view",
+    "targetKey",
+    "values",
+    "customText"
+  ],
+  "repeatSignatureOmits": [
+    "reviewItems",
+    "fragmentId",
+    "quote",
+    "stopBeforeSubmit"
+  ],
+  "proposal14Executed": false,
+  "eventualCompletionEstablished": false
+}
