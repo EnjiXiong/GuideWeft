@@ -6,10 +6,12 @@ import {validateGuidance} from '../lib/guidance.mjs';
 import {InputError} from '../lib/attention.mjs';
 const page={version:1,source:'manual',timestamp:Date.now(),confidence:1,dwellMs:0,page:{id:'page',title:'Synthetic portal',evidence:[{label:'Request purpose',kind:'form-field',text:'Describe your goal'}]},region:{id:'overview',label:'Overview',excerpt:'Request purpose'}};
 const guide={title:'Invented guide v1',text:'# Materials\n\nPrepare a fictional project summary.'};
-function fixture({reply,opening,pageControl,interpret}={}){
+function fixture({reply,opening,pageControl,interpret,guidanceFor}={}){
  let count=0,key='page-one',openings=0;
  const c=createController({cooldownMs:0,automatic:false,guide:async(a,q,signal,context)=>{
   count++;await reply?.(signal);
+  const custom=guidanceFor?.({count,attention:a,question:q,context});
+  if(custom)return {text:custom.summary,guidance:{...custom,pageId:'page',userStateRevision:context.decision.revision}};
   return {text:'Fill purpose',guidance:{status:'ready',summary:'Fill purpose',nextStep:{instruction:'Fill purpose',targetId:'p0',...(pageControl?{pageControl}:{}),materials:[],preconditions:[],expectedObservation:'Purpose entered',sourceIds:['p0']},missing:[],references:[{id:'p0',kind:'form-field',label:'Request purpose'}],pageId:'page',userStateRevision:context.decision.revision}};
  }});
  const browser={state:()=>({connected:true}),open:async(v,signal)=>{openings++;await opening?.(signal);},
@@ -466,5 +468,195 @@ test('Stop prevents a loading frame from resuming guidance when it becomes ready
   await f.flow.start({goal:'Prepare',url:'https://example.org',guide});
   ready=false;await f.flow.tick();f.flow.stop();
   ready=true;await f.flow.tick();assert.equal(f.calls(),1);
+ }finally{f.close();}
+});
+
+test('Stop while a page-change tick clears the cue prevents its late refresh',async()=>{
+ for(const change of ['navigation','disclosure','loading']){
+  const control={label:'Request purpose',section:'',widget:'button',expanded:false};
+  const f=fixture({pageControl:control});let release,clearing;
+  try{
+   await f.flow.start({goal:'Prepare',url:'https://example.org',guide});
+   f.browser.clearTaskCue=()=>clearing ||=new Promise(r=>release=r);
+   f.browser.taskPage=async()=>change==='navigation'?{key:'page-two'}:
+    change==='loading'?{key:'page-one',ready:false}:{key:'page-one',targetCurrent:false,disclosureOpened:true};
+   const pending=f.flow.tick();
+   while(!release)await new Promise(r=>setImmediate(r));
+   const stopped=f.flow.stop();release();await pending;
+   assert.equal(f.calls(),1,change);
+   assert.equal(f.flow.state().stopped,true,change);
+   assert.equal(f.flow.state().note,stopped.note,change);
+  }finally{f.close();}
+ }
+});
+test('a stale tick cannot refresh or overwrite a task started after Stop',async()=>{
+ const f=fixture();let release;
+ try{
+  await f.flow.start({goal:'Old request',url:'https://example.org',guide});
+  f.setKey('page-two');
+  f.browser.clearTaskCue=()=>release?Promise.resolve():new Promise(r=>release=r);
+  const oldTick=f.flow.tick();
+  while(!release)await new Promise(r=>setImmediate(r));
+  f.flow.stop();
+  const next=await f.flow.start({goal:'New request',url:'https://example.org',guide});
+  release();await oldTick;
+  assert.equal(f.calls(),2);
+  assert.equal(f.flow.state().current.id,next.current.id);
+  assert.equal(f.flow.state().goal,'New request');
+  assert.equal(f.flow.state().note,next.note);
+ }finally{f.close();}
+});
+test('Stop while refresh clears its cue prevents subsequent page observation',async()=>{
+ const f=fixture();let release,observations=0;
+ try{
+  await f.flow.start({goal:'Prepare',url:'https://example.org',guide});
+  f.browser.clearTaskCue=()=>release?Promise.resolve():new Promise(r=>release=r);
+  f.browser.overview=async()=>{observations++;};
+  const pending=f.flow.refresh();
+  while(!release)await new Promise(r=>setImmediate(r));
+  f.flow.stop();release();await pending;
+  assert.equal(observations,0);
+  assert.equal(f.calls(),1);
+  assert.equal(f.flow.state().stopped,true);
+ }finally{f.close();}
+});
+function replanGuidance(reason,targetIds=['p0']){
+ return {status:'insufficient_evidence',summary:'Current fields need another look',nextStep:null,
+  missing:[],references:[],replan:{reason,targetIds}};
+}
+test('a guarded suggestion re-observes and guides the remaining field without changing the goal',async()=>{
+ for(const reason of ['already_satisfied','unfinished_fields','incomplete_observation']){
+  let observations=0;const questions=[],states=[],modes=[];
+  const f=fixture({guidanceFor:({count,question,attention})=>{
+   questions.push(question);states.push(attention.page.evidence[0].text);
+   return count===1?replanGuidance(reason):null;
+  }});
+  f.browser.overview=async options=>{
+   observations++;modes.push(options.exploreMenus);
+   f.c.attention({...page,timestamp:Date.now(),page:{...page.page,
+    evidence:[{...page.page.evidence[0],text:observations===1?'Earlier state':'Fresh state'}]}});
+  };
+  try{
+   await f.flow.start({goal:'Prepare the whole request',url:'https://example.org',guide});
+   assert.equal(f.calls(),2,reason);assert.equal(observations,2,reason);
+   assert.deepEqual(states,['Earlier state','Fresh state']);
+   assert.deepEqual(modes,[true,false]);
+   assert.match(questions[1],/保留原目标/);
+   assert.ok(f.flow.state().current);
+   assert.equal(f.flow.state().goal,'Prepare the whole request');
+   assert.equal(f.flow.state().completed.length,0);
+  }finally{f.close();}
+ }
+});
+test('replanning preserves the user follow-up and does not discard original task facts',async()=>{
+ let enabled=false;const questions=[];
+ const f=fixture({guidanceFor:({count,question})=>{
+  questions.push(question);
+  return enabled&&count===2?replanGuidance('unfinished_fields'):null;
+ }});
+ try{
+  await f.flow.start({goal:'Prepare',url:'https://example.org',guide});enabled=true;
+  await f.flow.refresh('The supplied reference is R-72.');
+  assert.equal(f.calls(),3);
+  assert.match(questions[2],/The supplied reference is R-72\./);
+  assert.match(questions[2],/仍有必填或无效项/);
+  assert.equal(f.flow.state().completed.length,0);
+ }finally{f.close();}
+});
+test('an identical same-page replan stops at a visible gap instead of looping or completing',async()=>{
+ const f=fixture({guidanceFor:()=>replanGuidance('unfinished_fields',['p1','p0'])});
+ try{
+  await f.flow.start({goal:'Prepare',url:'https://example.org',guide});
+  assert.equal(f.calls(),2);
+  assert.equal(f.flow.state().current,null);
+  assert.equal(f.flow.state().completed.length,0);
+  assert.equal(f.flow.state().busy,false);
+  assert.equal(f.c.state().guidance.status,'insufficient_evidence');
+ }finally{f.close();}
+});
+test('changed replan targets or fresh field state can proceed beyond repeated-state protection',async()=>{
+ let observations=0;
+ const f=fixture({guidanceFor:({count})=>{
+  if(count<3)return replanGuidance('unfinished_fields',count===1?['p0']:['p1']);
+  if(count===3)return replanGuidance('unfinished_fields',['p1']);
+  return null;
+ }});
+ f.browser.overview=async()=>{
+  observations++;
+  f.c.attention({...page,timestamp:Date.now(),page:{...page.page,evidence:[{...page.page.evidence[0],
+   ui:{widget:'text',section:'',naming:'visible',enabled:true,readOnly:false,options:[],
+    fieldState:{empty:true,invalid:observations>=3,required:true}}}]}});
+ };
+ try{
+  await f.flow.start({goal:'Prepare',url:'https://example.org',guide});
+  assert.equal(f.calls(),4);
+  assert.ok(f.flow.state().current);
+  assert.equal(f.flow.state().completed.length,0);
+ }finally{f.close();}
+});
+test('unchanged incomplete coverage retries from observed controls once then retains its gap',async()=>{
+ const questions=[];
+ const f=fixture({guidanceFor:({question})=>{questions.push(question);return replanGuidance('incomplete_observation',[]);}});
+ try{
+  await f.flow.start({goal:'Prepare',url:'https://example.org',guide});
+  assert.equal(f.calls(),2);
+  assert.match(questions[1],/已经观察到的控件/);
+  assert.match(questions[1],/不要虚构目标/);
+  assert.equal(f.flow.state().current,null);
+  assert.equal(f.flow.state().completed.length,0);
+ }finally{f.close();}
+});
+test('new coverage is fresh evidence even when the observed fields and replan targets are unchanged',async()=>{
+ let observations=0;
+ const f=fixture({guidanceFor:({count})=>count<3?replanGuidance('incomplete_observation',[]):null});
+ f.browser.overview=async()=>{
+  observations++;
+  f.c.attention({...page,timestamp:Date.now(),page:{...page.page,
+   coverage:{scope:'visible_declared_fields',complete:false,truncated:false,visibleControls:1,
+    visibleFields:1,namedFields:1,unnamedFields:0,unsupportedFields:0,returnedFields:1,
+    unsupportedFrames:0,unsupportedGroups:observations===1?2:1,observedRequiredEmpty:0,observedInvalid:0}}});
+ };
+ try{
+  await f.flow.start({goal:'Prepare',url:'https://example.org',guide});
+  assert.equal(f.calls(),3);
+  assert.ok(f.flow.state().current);
+  assert.equal(f.flow.state().completed.length,0);
+ }finally{f.close();}
+});
+test('completion verifies the requested unchecked state instead of treating it as an empty field',async()=>{
+ for(const fieldState of [
+  {empty:true,checked:false,invalid:false,required:false},
+  {empty:false,checked:true,invalid:false,required:false},
+  {empty:true,checked:false,invalid:true,required:true}
+ ]){
+  let context;const control={label:'Request purpose',section:'Request',widget:'checkbox',naming:'visible',desiredChecked:false};
+  const f=fixture({pageControl:control,reply:()=>{context=f.flow.context().taskProgress;}});
+  f.browser.overview=async()=>f.c.attention({...page,timestamp:Date.now(),page:{...page.page,evidence:[
+   {...page.page.evidence[0],ui:{...control,enabled:true,readOnly:false,options:[],fieldState}}]}});
+  try{
+   await f.flow.start({goal:'Prepare without opting in',url:'https://example.org',guide});
+   const before=f.flow.state();
+   await f.flow.message({text:'我完成了',taskId:before.id,revision:before.revision,questionId:null});
+   const satisfied=!fieldState.checked&&!fieldState.invalid;
+   assert.equal(context.completionReport.observation,satisfied?'present':'invalid');
+   assert.equal(f.flow.state().completed.length,satisfied?1:0);
+  }finally{f.close();}
+ }
+});
+
+test('replanning a maximum-length user request retains its full text without exceeding the question boundary',async()=>{
+ const request='R'.repeat(600);let supplied;
+ const f=fixture({guidanceFor:({count,question})=>{
+  if(count===2)return replanGuidance('unfinished_fields');
+  if(count===3){supplied=f.flow.context().taskProgress.replan;assert.ok(question.length<=600);}
+  return null;
+ }});
+ try{
+  await f.flow.start({goal:'Prepare',url:'https://example.org',guide});
+  await f.flow.refresh(request);
+  assert.equal(f.calls(),3);
+  assert.equal(supplied.request,request);
+  assert.match(supplied.instruction,/保留原目标/);
+  assert.equal(f.flow.context().taskProgress.replan,undefined);
  }finally{f.close();}
 });
