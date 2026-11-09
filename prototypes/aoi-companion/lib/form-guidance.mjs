@@ -14,9 +14,19 @@ const directions = /点击|点开|点选|寻找|查找|去找|打开|进入|定�
 
 // A prohibition does not direct the user to operate an ungrounded control.
 function hasDirections(text) {
-  return text.split(/[。！!\n，,；;]|但是|然而|不过|但|并且|然后|同时|而且|接着|并|\b(?:but|however|and|then)\b/i).some(clause=>
-    directions.test(clause) && !/(?:不要|请勿|禁止|不得|不必|无需|勿|别|\b(?:do not|don't|never)\b).{0,12}(?:点击|点开|打开|进入|选择|填写|填入|勾选|上传|\b(?:click|open|select|choose|fill|upload)\b)/i.test(clause));
+  const prohibition=/(?:不要|请勿|禁止|不得|不必|无需|勿|别|\b(?:do not|don't|never)\b)(?:\s|再|自行|自动|替我|直接|马上|立即|先|去)*$/i;
+  return text.split(/[。！!\n，,；;]/).some(clause=>{
+    let previousEnd=0;
+    for(const match of clause.matchAll(new RegExp(directions.source,'gi'))){
+      const prefix=clause.slice(previousEnd,match.index);previousEnd=match.index+match[0].length;
+      // Negating one action never negates a later action, regardless of whether
+      // it is joined by a comma, 而是, or no explicit conjunction at all.
+      if(!prohibition.test(prefix))return true;
+    }
+    return false;
+  });
 }
+
 function noSubmitRequested(texts) {
   return texts.some(t=>/(?:不要|请勿|禁止|不得|勿|do not|never|stop before|without)[^。！\n]{0,30}(?:submit|提交|送审)|(?:submit|提交|送审)[^。！\n]{0,16}(?:不要点|勿点|禁止)|(?:停在|停留在)[^。！\n]{0,20}(?:submit|提交|送审)[^。！\n]{0,4}(?:前|之前)|(?:^|[，,。；;\s])(?:请)?(?:先|暂时|暂)?不(?:再|要)?(?:提交|送审|submit)|(?:暂时|暂)不(?:提交|送审|submit)/i.test(t));
 }

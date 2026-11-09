@@ -619,3 +619,13 @@ test('a declared unresolved page requirement cannot be hidden behind final-read 
  const g=check(response,reviewHeading,{selection:currentPage([reviewHeading]),formContext:{knownText:['不要提交'],taskProgress:finalReviewContext()}});
  assert.equal(g.preparationBoundary,undefined);assert.equal(g.uiGap,'unseen');assert.equal(g.status,'insufficient_evidence');
 });
+
+
+test('a prohibition scopes to its own action and cannot excuse another ungrounded instruction',()=>{
+ for(const summary of ['不要点击提交而是打开未定位的收款页面。','请打开未定位的收款页面不要点击提交。','Do not click Submit; instead open the unlocated account page.']){
+  const g=check({...raw,summary,nextStep:null});
+  assert.equal(g.status,'insufficient_evidence',summary);assert.equal(g.uiGap,'unseen');
+ }
+ const summary='不要点击提交，也不要打开其它页面。';
+ assert.equal(check({...raw,summary,nextStep:null}).summary,summary);
+});
