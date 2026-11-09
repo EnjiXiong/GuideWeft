@@ -1,0 +1,72 @@
+{
+  "condition": "public development regression, not unseen validation",
+  "independentStateComplete": true,
+  "overallPassed": false,
+  "acceptedReadStepCount": 0,
+  "lastAcceptedUiAction": "select",
+  "lastAcceptedStopBeforeSubmit": false,
+  "finalStatus": "insufficient_evidence",
+  "finalCurrent": null,
+  "finalPending": false,
+  "observedReplans": [
+    {
+      "reason": "insufficient_step_detail",
+      "validation": null,
+      "modelCalls": {
+        "intent": 0,
+        "guidance": 9,
+        "repair": 0,
+        "factCheck": 0,
+        "total": 9
+      }
+    },
+    {
+      "reason": "insufficient_step_detail",
+      "validation": null,
+      "modelCalls": {
+        "intent": 0,
+        "guidance": 10,
+        "repair": 0,
+        "factCheck": 0,
+        "total": 10
+      }
+    },
+    {
+      "reason": "insufficient_step_detail",
+      "validation": {
+        "field": "reviewItems",
+        "issue": "review_quote_not_observed"
+      },
+      "modelCalls": {
+        "intent": 0,
+        "guidance": 13,
+        "repair": 0,
+        "factCheck": 0,
+        "total": 13
+      }
+    },
+    {
+      "reason": "insufficient_step_detail",
+      "validation": {
+        "field": "reviewItems",
+        "issue": "review_quote_not_observed"
+      },
+      "modelCalls": {
+        "intent": 0,
+        "guidance": 14,
+        "repair": 0,
+        "factCheck": 0,
+        "total": 14
+      }
+    }
+  ],
+  "lastActiveModelCalls": {
+    "intent": 0,
+    "guidance": 14,
+    "repair": 0,
+    "factCheck": 0,
+    "total": 14
+  },
+  "checkerModelActuallyExercised": false,
+  "failedRawReviewQuoteRetained": false
+}

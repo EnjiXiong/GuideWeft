@@ -1,0 +1,18 @@
+{
+  "condition": "public repair regression with passive diagnostics",
+  "sourceMetadata": "/home/enjixiong/academics/AIAA3800-sage/runtime/pbms-followup-20261109/candidate-release-0243.json",
+  "releaseRoot": "/home/enjixiong/academics/AIAA3800-sage/runtime/continuation-0210-20261109/regression-release-0243",
+  "archiveSha256": "75c854f4e046591baebdf5d529f2f984b8aeae93194630d5e17e199baeb69678",
+  "packageJsonSha256": "6ee882682cdb41617a5f13b08535267636175a3e0dbd59f9c1a7f237f2ff55bd",
+  "hostSha256": "587d5292f7813b9074c757adef6e5b7f46221e4955475c19e27479d29881c63f",
+  "archiveMatchesInstalledManifestAndHost": true,
+  "frozenFilesUnchanged": true,
+  "sidecarSchema": "0.24.3 finalized",
+  "sidecarTestsPassed": 6,
+  "sidecarPreRunHashes": {
+    "diagnostic-sidecar.mjs": "8b2208f174ffbdeeca892d054eea48306183c29f08fa30c23a9c7a47bd4e0267",
+    "diagnostic-sidecar.test.mjs": "0f050a81beeab3665e34091ea04192797f72fe4b079e08f54102e7e1cea58ed0",
+    "DIAGNOSTIC-SIDECAR.md": "4cdb2f57274abafc67eeebe0d6a3813cff226fbf3b28db6abbb3769479329d47"
+  },
+  "preparedAt": "2026-11-09T21:26:34.285064+00:00"
+}

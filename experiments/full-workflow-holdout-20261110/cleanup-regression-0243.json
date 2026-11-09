@@ -1,0 +1,14 @@
+{
+  "completedAt": "2026-11-09T21:31:19.337239+00:00",
+  "condition": "public repair regression with passive diagnostics",
+  "candidateHarnessProcessesRemaining": 0,
+  "temporaryBrowserProcessesRemaining": 0,
+  "temporaryProfileRemoved": "/home/enjixiong/academics/AIAA3800-sage/runtime/continuation-0210-20261109/browser.7gdpa0",
+  "profileIdentifiedBy": "live isolated Harness SAGE_CHROME_CONFIG path",
+  "sidecarStopped": "bridge-removed",
+  "sidecarReadErrors": 0,
+  "sidecarMatchedFinalFrozenDecision": true,
+  "otherParallelExperimentProfilesTouched": false,
+  "productionBrowserConnections": 0,
+  "productionServicesChanged": false
+}
