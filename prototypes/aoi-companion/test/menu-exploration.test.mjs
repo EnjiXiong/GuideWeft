@@ -1,0 +1,73 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createChromeCarrier} from '../lib/chrome-carrier.mjs';
+import {PAGE_STATE, PAGE_OVERVIEW, pageEvidenceScript} from '../lib/chrome-observer.mjs';
+
+async function fixture(run) {
+  const previous = process.env.SAGE_BROWSER_ATTACHED;
+  delete process.env.SAGE_BROWSER_ATTACHED;
+  const page = {url:'https://example.org/tasks', epoch:1, title:'Tasks'};
+  const calls = [], observations = [];
+  const f = {calls, observations, count:0, onMenu:()=>{}};
+  const controller = {state:()=>({paused:false}),attention:value=>observations.push(value)};
+  const ctx = {
+    agentDefaultModel:{currentSelection:()=>({})},
+    agents:{create:async()=>({agent:{},dispose:async()=>{}})},
+    tools:{execute:async({calls:requests})=>{
+      const request=requests[0], name=request.name.split('__').at(-1), args=JSON.parse(request.arguments);
+      calls.push({name,args});
+      let text='OK';
+      if(name==='list_pages')text='1: Tasks ('+page.url+') [selected]';
+      if(name==='evaluate_script') {
+        let result = {cleared:true};
+        if(args.function===PAGE_STATE)result=page;
+        else if(args.function===PAGE_OVERVIEW)result={...page,label:'Overview',text:'Available services',outline:[]};
+        else if([pageEvidenceScript(false),pageEvidenceScript(true)].includes(args.function))result=[{label:'Observed entry'}];
+        else if(args.function.includes('function expandOne(')) {
+          f.count++;
+          f.onMenu();
+          result=f.count<=2?{key:'branch'+f.count,activated:true,expanded:true}:{done:true};
+        }
+        const fence=String.fromCharCode(96).repeat(3);
+        text=fence+'json\n'+JSON.stringify(result)+'\n'+fence;
+      }
+      return {results:[{result:{content:[{type:'text',text}]}}]};
+    }}
+  };
+  const browser=createChromeCarrier(ctx,'/tmp',controller,{NativeToolExecutor:class{}});
+  try {
+    await browser.open({url:page.url});
+    calls.length=0;
+    await run(browser,f);
+  } finally {
+    await browser.dispose();
+    if(previous===undefined)delete process.env.SAGE_BROWSER_ATTACHED;
+    else process.env.SAGE_BROWSER_ATTACHED=previous;
+  }
+}
+test('loaded-menu inspection without exploration dispatches no activation',()=>fixture(async(browser,f)=>{
+  await browser.overview({inspectMenus:true,exploreMenus:false});
+  assert.equal(f.count,0);
+  assert.equal(f.observations.length,1);
+  assert.ok(f.calls.some(call=>call.args.function===pageEvidenceScript(true)));
+}));
+test('exploration observes the final menu state before publishing guidance evidence',()=>fixture(async(browser,f)=>{
+  await browser.overview({exploreMenus:true,inspectMenus:false});
+  assert.equal(f.count,3);
+  assert.equal(f.observations.length,1);
+  const functions=f.calls.filter(call=>call.name==='evaluate_script').map(call=>call.args.function);
+  assert.equal(functions.at(-2),PAGE_OVERVIEW);
+  assert.equal(functions.at(-1),pageEvidenceScript(true));
+  assert.equal(f.observations[0].region.excerpt,'Available services\nObserved entry');
+}));
+test('stop before or during exploration prevents later menu activations',()=>fixture(async(browser,f)=>{
+  const stopped=new AbortController();
+  stopped.abort();
+  await assert.rejects(browser.overview({exploreMenus:true,signal:stopped.signal}),{name:'AbortError'});
+  assert.equal(f.calls.length,0);
+  const running=new AbortController();
+  f.onMenu=()=>running.abort();
+  await assert.rejects(browser.overview({exploreMenus:true,signal:running.signal}),{name:'AbortError'});
+  assert.equal(f.count,1);
+  assert.equal(f.observations.length,0);
+}));

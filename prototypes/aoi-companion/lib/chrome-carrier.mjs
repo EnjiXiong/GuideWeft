@@ -7,6 +7,7 @@ import { InputError } from './attention.mjs';
 import {GAZE_FRAME,frameIdentity,gazePointScript,calibrationTargetScript} from './gaze-observer.mjs';
 import {reviewSnapshotScript,reviewCueScript,heatmapScript} from './review-observer.mjs';
 import {chromeAttachArgs,matchingPage} from './chrome-attachment.mjs';
+import {menuExplorationScript} from './menu-exploration.mjs';
 
 const PREFIX='mcp__chrome-devtools-mcp__';
 const ALLOWED=new Set(['new_page','list_pages','select_page','navigate_page','take_snapshot','evaluate_script','click','fill','press_key']);
@@ -215,16 +216,30 @@ export function createChromeCarrier(ctx,root,controller,{NativeToolExecutor,McpC
    pageId=id;ownedPages.add(id);reconnectUrl=meta.url;
    status={connected:true,pageTitle:meta.title,url:meta.url,error:''};return this.state();
   },
-  async overview({exploreMenus=false}={}){
+  async overview({exploreMenus=false,inspectMenus=exploreMenus,signal}={}){
+   signal?.throwIfAborted();
    if(busy)throw new InputError('先停止网页任务，再查看页面。');
    if(!handle||!status.connected){
     if(!reconnectUrl)throw new InputError('请先打开工作浏览器。');
-    await this.open({url:reconnectUrl,reuseExisting:true,existingOnly:true,background:true});
+    await this.open({url:reconnectUrl,reuseExisting:true,existingOnly:true,background:true},signal);
    }
-   const id=await selected();
-   const meta=evaluation(await call('evaluate_script',{pageId:id,function:PAGE_OVERVIEW,waitForStableDom:false}));
+   const id=await selected(signal);
+   if(exploreMenus){
+    const before=evaluation(await call('evaluate_script',{pageId:id,function:PAGE_STATE,waitForStableDom:false},signal));
+    const visited=[];
+    for(;;){
+     signal?.throwIfAborted();
+     if(paused||controller.state().paused||busy)throw new InputError('网页探索已停止。','TASK_HELD',409);
+     const result=evaluation(await call('evaluate_script',{pageId:id,
+      function:menuExplorationScript({url:before.url,epoch:before.epoch,visited}),waitForStableDom:false},signal));
+     if(result.error)throw new InputError('菜单探索期间页面已变化，请重新指导。','STALE_TARGET',409);
+     if(result.done)break;
+     visited.push(result.key);
+    }
+   }
+   const meta=evaluation(await call('evaluate_script',{pageId:id,function:PAGE_OVERVIEW,waitForStableDom:false},signal));
    status={connected:true,pageTitle:meta.title,url:meta.url,error:''};reconnectUrl=meta.url;
-   meta.evidence=evaluation(await call('evaluate_script',{pageId:id,function:pageEvidenceScript(exploreMenus),waitForStableDom:false}));
+   meta.evidence=evaluation(await call('evaluate_script',{pageId:id,function:pageEvidenceScript(inspectMenus||exploreMenus),waitForStableDom:false},signal));
    taskSnapshot={id,meta,attention:attention(meta,'manual')};
    if(meta.evidence.length)meta.text += '\n'+meta.evidence.map(e=>e.label).join('\n');
    meta.text=meta.text.slice(0,2400);
@@ -313,6 +328,21 @@ export function createChromeCarrier(ctx,root,controller,{NativeToolExecutor,McpC
   async taskCue(value,signal){
    if(value.scroll)await call('select_page',{pageId:await selected(signal),bringToFront:true},signal);
    return this.taskTarget(value,{scroll:!!value.scroll},signal);
+  },
+  async expandTaskTarget(value,signal){
+   await this.taskTarget(value,{inspect:true},signal);
+   signal?.throwIfAborted();
+   const snapshot=taskSnapshot,index=Number(value.targetId.slice(1));
+   const target=snapshot?.meta.evidence[index];
+   if(snapshot?.attention.page.id!==value.pageId||target?.ui.expanded!==false)
+    throw new InputError('当前目标不是可展开的导航栏目。','STALE_TARGET',409);
+   const id=await selected(signal);
+   if(id!==snapshot.id)throw new InputError('任务标签页已变化。','STALE_TARGET',409);
+   const result=evaluation(await call('evaluate_script',{pageId:id,
+    function:menuExplorationScript({url:snapshot.meta.url,epoch:snapshot.meta.epoch,visited:[],target}),waitForStableDom:false},signal));
+   if(result.error||!result.activated||!result.expanded)throw new InputError('导航栏目已变化，请重新指导。','STALE_TARGET',409);
+   await this.clearTaskCue();
+   return {...result,expanded:true};
   },
   async openTaskTarget(value,signal){
    const meta=await this.taskTarget(value,{inspect:true},signal);
