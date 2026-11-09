@@ -40,11 +40,23 @@ function replan(guidance, reason, targets, summary) {
 // A complete observation of visible native fields still cannot certify task
 // completion, value correctness, hidden steps or uploads. Prevent such claims
 // from being presented as an observed result.
-function claimsFormCompletion(text) {
+function claimsFormCompletion(text, explanationOnly = false) {
+  if (explanationOnly) {
+    // A cited example is not a claim about this form. Remove only its quoted
+    // contents; an actual assertion before or after it is still checked.
+    text=text.replace(/[“「"][^”」"\n]*[”」"]/g,(quote,offset,whole)=>{
+      const before=whole.slice(Math.max(0,offset-40),offset),after=whole.slice(offset+quote.length,offset+quote.length+24);
+      const reported=/(?:示例(?:写着|中|为)?|例句(?:写着|中|为)?|(?:你|用户)(?:说|提到|报告)(?:了|的是)?|你的想法是)[：:\s]*$/.test(before);
+      const explained=/^(?:只是|仅是|仅为|是)?(?:示例|例子|例句|措辞|说法|字样|术语|引用)|^(?:是指|表示|的意思是)/.test(after);
+      const endorsed=/^\s*(?:这个说法|该说法)?(?:是|为)?(?:正确|对的|属实|准确|事实|已被证实)/.test(after);
+      return !endorsed&&(reported||explained)?'':quote;
+    });
+  }
   // Negation belongs to its clause. An unfinished item must not hide a later
   // positive assertion such as 'but you can submit'.
   const clauses = text.split(/[。！!\n，,；;]|但是|然而|不过|但|\b(?:but|however)\b/i);
   return clauses.some(sentence => {
+    if (explanationOnly && /^\s*(?:如果|假如|假设|若)/.test(sentence)) return false;
     if (/(?:尚未|还未|无法|不能|是否|能否|尚不|并未|没有|并非|不是|不一定|未必)(?:.{0,14})(?:完成|填完|齐全|就绪|提交)/i.test(sentence) ||
         /\b(?:not|never|cannot|can't|isn't|aren't|hasn't|haven't)\b.{0,60}\b(?:complete|completed|filled|ready|submit|submission)\b/i.test(sentence)) return false;
     if (/^\s*(?:done|finished|complete|completed|已完成|完成了|填好了|填完了)\s*[.!！]?\s*$/i.test(sentence)) return true;
@@ -53,8 +65,8 @@ function claimsFormCompletion(text) {
   });
 }
 
-export function guardFormCompletion(guidance, {selection}) {
-  if (!claimsFormCompletion(guidance.summary+' '+(guidance.nextStep?.instruction||''))) return guidance;
+export function guardFormCompletion(guidance, {selection,explanationOnly=false}) {
+  if (!claimsFormCompletion(guidance.summary+' '+(guidance.nextStep?.instruction||''),explanationOnly)) return guidance;
   if (guidance.clarification) return {...guidance,summary:guidance.clarification.question,nextStep:null};
   const fields=(selection.page.evidence||[]).filter(entry=>entry.kind==='form-field' && entry.ui?.enabled && !entry.ui.readOnly);
   const actionTarget=fields.find(entry=>entry.id===guidance.nextStep?.targetId);
@@ -118,8 +130,15 @@ export function groundFormStep(guidance, raw, {selection, guide, knownText, task
   const locateOnly = knownText.some(t=>/(?:只|先)(?:需|要|帮我|请)?定位|只(?:需|要)?指出|(?:不要|请勿)点击(?:网页|页面|控件)|\bonly (?:locate|point out)\b|\bdo not click\b/i.test(t));
   const explicitClear=/取消勾选|取消选择|取消选中|不要勾选|去掉勾选|\buncheck\b|\bdeselect\b/i;
   const negativeChoice=/^(?:false|no|off|否|不勾选|取消勾选)$/i.test(raw.nextStep?.valueText||'');
-  const requestedChange=[...knownText,raw.nextStep?.instruction||''].some(text=>
-    /更改|修改|改成|改为|换成|\bchange\b/i.test(text));
+  // A change to another field (or the model's own wording) is not a request
+  // to revisit this checked choice. Bind the user's change to this exact label.
+  const targetName=target.label.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const named='[「“"]?'+targetName+'[」”"]?';
+  const beforeName=new RegExp('(?:更改|修改|改成|改为|换成|\\bchange\\b)\\s*'+named,'i');
+  const afterName=new RegExp(named+'(?:的)?(?:(?:勾选|选中|选择)?状态)?\\s*(?:需要|要|请)?\\s*(?:更改|修改|改成|改为|换成|\\bchange\\b)','i');
+  const requestedChange=knownText.some(text=>text.split(/[，,。；;！？\n]/).some(clause=>
+    !/(?:不要|请勿|禁止|不得|无需|不需|别|\b(?:do not|don't|never)\b)/i.test(clause) &&
+    (beforeName.test(clause)||afterName.test(clause))));
   const requestedChecked=widget==='checkbox' && action==='select' && !locateOnly
     ? typeof raw.nextStep?.checked==='boolean' ? raw.nextStep.checked
       : negativeChoice || explicitClear.test(raw.nextStep?.instruction||'') ? false : true

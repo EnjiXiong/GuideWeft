@@ -67,7 +67,10 @@ export function validateGuidance(raw,{selection,decision,extraEvidence=[],taskTu
  const guidance={status:value.status,summary:value.summary.trim(),mode:value.mode,sourceIds,nextStep,clarification,missing:value.missing.map(({field,blocking,handling})=>({field,blocking,handling})),
   references:allIds.map(id=>{const e=byId.get(id);return {id,label:e.label,url:e.url||'',anchor:e.anchor||'',kind:e.kind||'page',excerpt:(e.text||'').slice(0,280)};}),
   pageId:selection.page.id,regionId:selection.region.id,userStateRevision:decision.revision};
- if (!formContext || taskTurn==='answer_only') return guidance;
+ if (!formContext) return guidance;
+ // Explanation turns keep their no-action boundary, but not a licence to certify
+ // an incomplete form. Scoped examples and user ideas remain explanations.
+ if (taskTurn==='answer_only') return guardFormCompletion(guidance,{selection,explanationOnly:true});
  if (!guidance.nextStep) {
   const checked=guardFormCompletion(guidance,{selection});
   if (checked!==guidance) return checked;

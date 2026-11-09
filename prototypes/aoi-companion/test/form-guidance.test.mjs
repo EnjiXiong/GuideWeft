@@ -334,3 +334,117 @@ test('locate-only intent overrides an already selected checkbox or radio action'
     }
   }
 });
+
+test('answer-only responses cannot certify empty required fields or restore a page action',()=>{
+  for(const label of ['总描述','收款方']){
+    const empty={...target,label,kind:'form-field',ui:{...target.ui,widget:'text',
+      fieldState:{empty:true,invalid:false,required:true}}};
+    for(const nextStep of [null,raw.nextStep]){
+      const result=check({...raw,summary:'所有信息已填写完成，可以提交。',nextStep},empty,{taskTurn:'answer_only'});
+      assert.equal(result.nextStep,null,label);
+      assert.equal(result.status,'insufficient_evidence',label);
+      assert.ok(result.summary.includes(label),label);
+      assert.match(result.summary,/仍需填写或修正/);
+      assert.doesNotMatch(result.summary,/已填写完成|可以提交/);
+    }
+  }
+});
+
+test('answer-only responses retain the gap for an unchecked custom data group',()=>{
+  const filled={...target,label:'总描述',kind:'form-field',ui:{...target.ui,widget:'text',
+    fieldState:{empty:false,invalid:false,required:true}}};
+  const selection={page:{id:'page',evidence:[filled],coverage:{
+    complete:false,observedRequiredEmpty:0,observedInvalid:0,unsupportedGroups:1,
+  }},region:{id:'area',label:'当前页面'}};
+  const result=check({...raw,summary:'所有信息已填写完成，可以提交。',nextStep:null},filled,
+    {selection,taskTurn:'answer_only'});
+  assert.equal(result.nextStep,null);
+  assert.equal(result.status,'insufficient_evidence');
+  assert.match(result.summary,/1个资料区.*尚未核对/);
+  assert.doesNotMatch(result.summary,/已填写完成|可以提交/);
+});
+
+test('answer-only explanations, quotations and hypothetical user ideas remain answers',()=>{
+  const empty={...target,label:'总描述',kind:'form-field',ui:{...target.ui,widget:'text',
+    fieldState:{empty:true,invalid:false,required:true}}};
+  for(const summary of [
+    '总描述用于概括本次申请的用途。',
+    '总描述尚未填写，表单还不能提交。',
+    '指南中的“所有信息已填写完成，可以提交”只是示例，当前总描述仍需填写。',
+    '你提出的想法是先修改总描述，再核对收款方。',
+    '如果所有信息已填写完成，也仍需检查收款方。',
+  ]){
+    const result=check({...raw,summary},empty,{taskTurn:'answer_only'});
+    assert.equal(result.summary,summary);
+    assert.equal(result.nextStep,null,summary);
+    assert.equal(result.replan,undefined,summary);
+  }
+});
+
+test('a quotation cannot hide a later actual completion claim in an answer-only response',()=>{
+  const empty={...target,label:'总描述',kind:'form-field',ui:{...target.ui,widget:'text',
+    fieldState:{empty:true,invalid:false,required:true}}};
+  const result=check({...raw,summary:'指南示例写着“所有信息已填写完成”。现在这张表单已经填写完成，可以提交。',nextStep:null},
+    empty,{taskTurn:'answer_only'});
+  assert.equal(result.nextStep,null);
+  assert.equal(result.status,'insufficient_evidence');
+  assert.match(result.summary,/总描述.*仍需填写或修正/);
+  assert.doesNotMatch(result.summary,/已经填写完成|可以提交/);
+});
+
+test('an unrelated edit request does not permit reselecting an already checked control',()=>{
+  const entry={...target,label:'接收通知',kind:'form-field',ui:{...target.ui,widget:'checkbox',
+    fieldState:{empty:false,invalid:false,checked:true,required:false}}};
+  const select={...raw,nextStep:{...raw.nextStep,uiAction:'select'}};
+  assert.equal(select.nextStep.checked,undefined);
+  for(const text of [
+    '修改总描述，保留已勾选项。',
+    '请修改总描述，接收通知保留已勾选。',
+    '接收通知保持已勾选。修改收款方。',
+    'Change the total description; keep existing selections.',
+    '不要修改接收通知，保持已勾选。',
+  ]){
+    const result=check(select,entry,{formContext:{knownText:[text]}});
+    assert.equal(result.nextStep,null,text);
+    assert.deepEqual(result.replan,{reason:'already_satisfied',targetIds:['p0']},text);
+  }
+});
+
+test('model wording alone cannot authorize changing an already checked control',()=>{
+  const entry={...target,label:'接收通知',kind:'form-field',ui:{...target.ui,widget:'checkbox',
+    fieldState:{empty:false,invalid:false,checked:true,required:false}}};
+  const select={...raw,nextStep:{...raw.nextStep,uiAction:'select',instruction:'修改接收通知的选择。'}};
+  const result=check(select,entry,{formContext:{knownText:['保留已勾选项。']}});
+  assert.equal(result.nextStep,null);
+  assert.deepEqual(result.replan,{reason:'already_satisfied',targetIds:['p0']});
+});
+
+test('a change associated with the suggested checkbox and an explicit clearing remain available',()=>{
+  const entry={...target,label:'接收通知',kind:'form-field',ui:{...target.ui,widget:'checkbox',
+    fieldState:{empty:false,invalid:false,checked:true,required:false}}};
+  const select={...raw,nextStep:{...raw.nextStep,uiAction:'select'}};
+  const change=check(select,entry,{formContext:{knownText:['请修改接收通知的选择。']}});
+  assert.equal(change.replan,undefined);
+  assert.equal(change.nextStep.targetId,'p0');
+  const clear=check({...select,nextStep:{...select.nextStep,instruction:'取消勾选接收通知。',valueText:'否'}},
+    entry,{formContext:{knownText:['请取消勾选接收通知。']}});
+  assert.equal(clear.replan,undefined);
+  assert.equal(clear.nextStep.checked,false);
+  assert.equal(clear.nextStep.pageControl.desiredChecked,false);
+  assert.match(clear.nextStep.instruction,/取消勾选/);
+});
+
+
+test('answer-only attribution does not excuse endorsing an actual completion claim',()=>{
+  const empty={...target,label:'总描述',kind:'form-field',ui:{...target.ui,widget:'text',
+    fieldState:{empty:true,invalid:false,required:true}}};
+  for(const summary of [
+    '你认为所有内容已填完是正确的。',
+    '你说“所有信息已经填写完成”是正确的。',
+  ]){
+    const result=check({...raw,summary,nextStep:null},empty,{taskTurn:'answer_only'});
+    assert.equal(result.nextStep,null);
+    assert.equal(result.status,'insufficient_evidence',summary);
+    assert.match(result.summary,/总描述.*仍需填写或修正/);
+  }
+});
