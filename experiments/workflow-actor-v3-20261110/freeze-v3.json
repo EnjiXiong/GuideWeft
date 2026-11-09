@@ -1,0 +1,29 @@
+{
+  "protocol": "review-progress-v3",
+  "frozenAt": "2026-11-09T23:44:20.866633+00:00",
+  "phase": "pre-model; source frozen before zero-model DOM wiring acceptance",
+  "genericCommit": "8d7dce549ace04c4b8e18d0ff5bd332d0b0368f6",
+  "genericIndependentTestsPassed": 45,
+  "originalFreezeSha256": "ed9a6b5cbe973cef80f584b77f75dfde92cdd8586688a6a1018556cba0367722",
+  "previousActorFreezeSha256": "2704cea9462f24348c964d7d41e811153376de4a2cc8db3ab68723ebbd192856",
+  "originalScorerSha256": "a48d6eb8936ac7cd6075fa0070659c6c7c37c718708c1176dee001185b45f977",
+  "originalFilesCount": 13,
+  "previousActorFilesCount": 13,
+  "files": {
+    "review-progress.mjs": "0ef85ac40bf8b32b7234d46833e254b24fdd99f1310ef13a88a05018941dd378",
+    "review-progress.test.mjs": "14a0ecc593d5df23980a5b6a208217a1d18380b9f02453832b96ff7905bfa558",
+    "README.md": "7923379d65cae8c61e41c5a763c5c9906c96d3cf72fdb172c713e8f31c7825f8",
+    "review-observer.mjs": "d0f738d96e48b43f95d06779ac4bf9414bc30ec48bb1bc2887fe44a1cb8d4414",
+    "review-observer.test.mjs": "e3fe818faf41111961cba805fd312d08113e54850525459353137957531ca792",
+    "review-actor.mjs": "ae707480065c5214eb92a5e8ba76b798e6bc4ab1cf08a88312995a4947cc52c4",
+    "review-actor.test.mjs": "7d3a835443dafabb1558932b438d4f59724ed7ea1f58ff9fcac5b7beb8d1b93f",
+    "run-v3.mjs": "f1e123b77f93323578229325f6ee69f77f352b0d29f8f7b81e6641bb0af08303",
+    "replay-v3.mjs": "08f467968a07c5c95dceebeaf88b9a001739b3eb20f0336fe049777f314b1146",
+    "protocol-integrity.mjs": "124146987507fb596d0a0b74aae85fcae79ea4ff29ed46d8c78655005e894127",
+    "PROTOCOL-V3.md": "2796e0fe12413541dc0f51d8f5c367d1b3177f444ee7c9008c195e66109d9a90",
+    "mechanical-replay.test.mjs": "4301fc43d8f2ba76b7f8bbe8dd870f765620b9765cee8da7d69fad390de079ad",
+    "RUNNER-DIFF.patch": "673def77bb124f94182e15bb07eb50cec75273319f7b12aa1acc436ca4c3d597",
+    "dom-wiring-check.mjs": "b609654baeccc78239add668d6f8d6000ca2b2f367915927fa81a37f76cf7cb1"
+  },
+  "modelRuns": 0
+}
