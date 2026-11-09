@@ -103,11 +103,34 @@ export function describePageTarget(node) {
       if (!row?.matches('tr') || !table || !singleControl(cell) ||
           cell.colSpan !== 1 || cell.rowSpan !== 1) return '';
       const rows = [...table.rows].filter(part => part.closest('table') === table);
-      // DOM cell indices are not visual columns when any row has merged cells.
-      // Leave complex spans unknown rather than assign a neighbour's header.
-      if (rows.some(part => [...part.cells].some(item => item.colSpan !== 1 || item.rowSpan !== 1))) return '';
       const header = rows[0], cells = header && [...header.cells];
-      if (!header || header === row || !cells.length || cells.some(part => part.rowSpan !== 1 || part.colSpan !== 1)) return '';
+      if (!header || header === row || !cells.length) return '';
+      // Merged cells in these row groups can invalidate DOM column indices.
+      // Row spans cannot cross TBODY/THEAD/TFOOT boundaries: an unrelated
+      // footer or summary group must not suppress a rectangular input grid.
+      const related = rows.filter(part => part.parentElement === header.parentElement || part.parentElement === row.parentElement);
+      if (related.some(part => [...part.cells].some(item => item.colSpan !== 1 || item.rowSpan !== 1))) return '';
+      function headerCaption(head) {
+        const excluded = controls+',a,output,script,style,[contenteditable],[role=note],[role=tooltip],[aria-live],[role=spinbutton],[role=slider],[role=switch],[role=listbox],[role=option]';
+        if (!visible(head) || head.matches(excluded) || head.closest('[contenteditable]:not([contenteditable=false])') || head.querySelector(excluded)) return '';
+        const role = (head.getAttribute('role') || '').trim().toLowerCase();
+        if (role && !['columnheader','presentation','none'].includes(role)) return '';
+        // Word/document exports wrap genuine column headings in paragraphs.
+        // Permit inert formatting only here, after proving the header relation;
+        // keep the ordinary adjacent-caption reader deliberately narrower.
+        function headerText(part) {
+          if (part.nodeType === 3) return part.textContent;
+          if (part.nodeType !== 1 || !visible(part)) return '';
+          if (!part.matches(inline+',p,div,br')) return null;
+          const role = (part.getAttribute('role') || '').trim().toLowerCase();
+          if (role && !['presentation','none'].includes(role)) return null;
+          const pieces = [...part.childNodes].map(headerText);
+          if (pieces.includes(null)) return null;
+          return pieces.join('')+(part.matches('p,div,br')?' ':'');
+        }
+        const parts = [...head.childNodes].map(headerText);
+        return parts.includes(null) ? '' : shortCaption(parts.join(''));
+      }
       const index = [...row.cells].indexOf(cell);
       if (cells.length !== row.cells.length || index < 0) return '';
       const semantic = header.parentElement.tagName === 'THEAD' ||
@@ -129,13 +152,10 @@ export function describePageTarget(node) {
           const peers = [...part.querySelectorAll(controls)].filter(visible);
           const position = [...row.cells].indexOf(part), head = cells[position];
           return peers.length !== 1 || !peers[0].matches('input:not([type=hidden],[type=button],[type=submit],[type=reset],[type=checkbox],[type=radio]),textarea,select') ||
-            head.querySelector(controls+',a,[contenteditable]') || !shortCaption(caption(head));
+            !headerCaption(head);
         })) return '';
       }
-      const head = cells[index];
-      if (!visible(head) || head.querySelector(controls+',a,[contenteditable]')) return '';
-      const parts = [...head.childNodes].map(staticText);
-      return parts.includes(null) ? '' : shortCaption(parts.join(''));
+      return headerCaption(cells[index]);
     }
     const column = columnCaption();
     if (column) return column;

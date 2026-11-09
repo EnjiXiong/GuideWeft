@@ -77,7 +77,7 @@ async function browserFixture(readSource,overviewSource,cueSource) {
 }
 before(async()=>{
   if(!chrome)return;
-  const grid='<table><tbody><tr class="entry-columnHeader"><td><button>Add row</button>No.</td><td>Item</td><td>Period</td><td>Price</td><td>Quantity</td><td>Total</td><td>Remarks</td></tr></tbody><tbody><tr><td>1</td><td><input required value="PRIVATE_ITEM"></td><td><input required></td><td><input></td><td><input></td><td><input readonly></td><td><input></td></tr></tbody></table>';
+  const grid='<table><tbody><tr class="entry-columnHeader"><td><button>Add row</button>No.</td><td>Item</td><td>Period</td><td>Price</td><td>Quantity</td><td>Total</td><td>Remarks</td></tr></tbody><tbody><tr><td>1</td><td><input required value="PRIVATE_ITEM"></td><td><input required></td><td><input></td><td><input></td><td><input readonly></td><td><input></td></tr></tbody></table>'.replace(/<td>(Item|Period|Price|Quantity|Total|Remarks)<\/td>/g,'<td><p class="DocNormal"><b><span>$1</span></b></p></td>').replace('</tbody></table>','</tbody><tbody><tr><td colspan="7">PRIVATE_FOOTER</td></tr></tbody></table>');
   const frame='<!doctype html><label>Frame input<input value="PRIVATE_FRAME"></label><div id="childModal" role="dialog" aria-modal="true" hidden style="position:fixed;inset:0;background:white;z-index:10"><label>Child detail<input required></label><button>Save child</button></div>';
   const html='<!doctype html><style>[hidden]{display:none!important}.window-mask{position:fixed;inset:0;background:#0003;z-index:9000}.panel.window{position:absolute;left:20px;top:20px;width:650px;height:400px;background:white;z-index:9002}</style>'+
     '<main><h2>Background work</h2><button>Background opener</button><label>Background required<input required></label>'+

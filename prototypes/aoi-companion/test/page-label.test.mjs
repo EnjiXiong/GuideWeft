@@ -56,6 +56,11 @@ before(async () => {
     <table><thead><tr><th>A</th><th>B</th><th>C</th></tr></thead><tbody><tr><td colspan="2"><input aria-label="Explicit merged field"></td><td><input id="bodySpanA"></td><td><input id="bodySpanB"></td></tr></tbody></table>
     <table><thead><tr><th>A</th><th>B</th><th>C</th></tr></thead><tbody><tr><td rowspan="2"><input aria-label="Explicit tall field"></td><td><input></td><td><input></td></tr><tr><td><input id="priorSpanA"></td><td><input id="priorSpanB"></td><td><input id="priorSpanC"></td></tr></tbody></table>
     <table><thead><tr><th><output>PRIVATE_OUTPUT_HEADER</output></th><th>Mixed controls</th></tr></thead><tbody><tr><td><input id="outputHeader"></td><td><input id="mixedColumnA"><input id="mixedColumnB"></td></tr></tbody></table>
+    <table><tbody><tr class="lineTitle"><td><p><b><span><a href="#add">Add row</a> No.</span></b></p></td><td><p class="DocNormal"><b><span>Wrapped item</span></b></p></td><td><div><span>Wrapped period</span></div></td><td><p><b>Unit<br>price</b></p></td></tr></tbody><tbody><tr><td>1</td><td><input id="wrappedGridItem" value="PRIVATE_WRAPPED_INPUT"></td><td><input id="wrappedGridPeriod"></td><td><input id="wrappedGridPrice"></td></tr></tbody></table>
+    <table><thead><tr><th>Footer-safe item</th><th>Footer-safe count</th><th>Footer-safe total</th></tr></thead><tbody><tr><td><input id="footerGridItem"></td><td><input id="footerGridCount"></td><td><input id="footerGridTotal"></td></tr></tbody><tbody><tr><td colspan="3">PRIVATE_UNRELATED_FOOTER</td></tr></tbody></table>
+    <table><thead><tr><th><p role="note">PRIVATE_HEADER_HELP</p></th><th><div><span role="tooltip">PRIVATE_HEADER_TOOLTIP</span></div></th><th><div contenteditable="true">PRIVATE_EDITABLE_HEADER</div></th><th><div><output>PRIVATE_HEADER_OUTPUT</output></div></th><th><div><script type="text/plain">PRIVATE_HEADER_SCRIPT</script>Ordinary text</div></th></tr></thead><tbody><tr><td><input id="helpHeader"></td><td><input id="tooltipHeader"></td><td><input id="editableHeader"></td><td><input id="dynamicHeader"></td><td><input id="scriptHeader"></td></tr></tbody></table>
+    <table><thead><tr><th contenteditable="true">PRIVATE_EDITABLE_TH</th><th role="textbox">PRIVATE_CUSTOM_TH</th><th><div role="listbox">PRIVATE_CUSTOM_LISTBOX</div></th><th>Ordinary column</th></tr></thead><tbody><tr><td><input id="editableHeaderSelf"></td><td><input id="customHeaderSelf"></td><td><input id="customListHeader"></td><td><input id="normalNextToEditableHeader"></td></tr></tbody></table>
+    <table><thead><tr><th><div role="status">PRIVATE_STATUS</div></th><th><span role="progressbar">PRIVATE_PROGRESS</span></th><th role="meter">PRIVATE_METER</th><th role="columnheader"><div role="presentation"><span role="none">Presentational header</span></div></th></tr></thead><tbody><tr><td><input id="statusHeader"></td><td><input id="progressHeader"></td><td><input id="meterHeader"></td><td><input id="presentationalHeader"></td></tr></tbody></table>
     <iframe src="/embedded"></iframe>
     <pre id="result"></pre>
   `;
@@ -79,10 +84,13 @@ before(async () => {
         const guard = document.getElementById('valueGetter');
         Object.defineProperty(guard, 'value', {get(){throw Error('Caption reader accessed input value');}});
         const guardedCaption = describe(guard);
+        const gridGuard = document.getElementById('wrappedGridItem');
+        Object.defineProperty(gridGuard, 'value', {get(){throw Error('Grid header reader accessed input value');}});
+        const guardedGridCaption = describe(gridGuard);
         document.getElementById('result').textContent = JSON.stringify({
           values, embeddedEvidence:entry && {
             label:entry.label,kind:entry.kind,naming:entry.ui.naming,widget:entry.ui.widget
-          }, cue, guardedCaption,
+          }, cue, guardedCaption, guardedGridCaption,
           captionContainsOptionOrHelp:/Option text|请选择相应|Help after|报销/.test(JSON.stringify(values)),
           evidenceContainsPrivateValue:/PRIVATE_(INPUT|CHOICE|OUTPUT|GETTER)_VALUE/.test(JSON.stringify(evidence))
         });
@@ -158,4 +166,20 @@ check('structured grid headers name aligned fields across separate bodies withou
     assert.equal(results.values[id],null,id);
   }
   assert.doesNotMatch(JSON.stringify(results.values),/PRIVATE_/);
+});
+
+check('verified column headers accept plain document block wrappers without treating help or editable content as captions', () => {
+  assert.equal(results.values.wrappedGridItem?.label,'Wrapped item');
+  assert.equal(results.guardedGridCaption?.label,'Wrapped item');
+  assert.equal(results.values.presentationalHeader?.label,'Presentational header');
+  assert.equal(results.values.wrappedGridPeriod?.label,'Wrapped period');
+  assert.equal(results.values.wrappedGridPrice?.label,'Unit price');
+  for (const id of ['helpHeader','tooltipHeader','editableHeader','dynamicHeader','scriptHeader','editableHeaderSelf','customHeaderSelf','customListHeader','statusHeader','progressHeader','meterHeader']) assert.equal(results.values[id],null,id);
+  assert.doesNotMatch(JSON.stringify(results.values),/PRIVATE_/);
+});
+check('merged cells in an unrelated row group do not invalidate a rectangular field grid', () => {
+  assert.equal(results.values.footerGridItem?.label,'Footer-safe item');
+  assert.equal(results.values.footerGridCount?.label,'Footer-safe count');
+  assert.equal(results.values.footerGridTotal?.label,'Footer-safe total');
+  for (const id of ['bodySpanA','bodySpanB','priorSpanA','priorSpanB','priorSpanC']) assert.equal(results.values[id],null,id);
 });
