@@ -1,4 +1,6 @@
-# SAGE implementation contract — Ubuntu 0.21.1
+# SAGE implementation contract — Ubuntu 0.22.0
+
+Task evidence prioritizes active content and grouped navigation over the outer shell. Observation coverage counts unknown/missing fields and unsupported custom data groups; complete visible coverage is not task completion or value verification. Already-satisfied choices trigger fresh guidance under the original goal, with repeated identical states detected instead of an arbitrary turn limit. Checkbox intent includes the desired checked state. Stop invalidates continuations waiting on cue cleanup. Preserve user-entered values and never announce whole-form completion from a partial read.
 
 Legacy fields may use a short, unambiguous adjacent caption; observation and cue revalidation share that reader. Embedded task-page identity includes visible same-origin iframe documents. Wait through their loading, and never treat field typing or ordinary text edits as navigation. Choice translations can cite an exact source phrase and a current option; the model interprets their equivalence, which is not independent verification of eligibility.
 
