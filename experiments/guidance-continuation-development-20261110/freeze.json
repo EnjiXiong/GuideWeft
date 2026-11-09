@@ -1,11 +1,11 @@
 {
   "purpose": "published-case development regression, not unseen generalization",
-  "sourceCommit": "b9c3014",
-  "productCommit": "8961a90",
-  "version": "0.24.0-dev.1",
-  "hostFile": "host-runtime-5ce451a0d4f5.mjs",
-  "hostSha256": "5ce451a0d4f5d4cdf4ad7fdfa31e5710b4bcad3b279d74734f6b3188acdb1b94",
-  "packageSha256": "1f0533c0bbc6c54e88943f008b38267f121b9605e5ea6c49d7e3dee0c651c50d",
+  "sourceCommit": "31507ff132786b6eed6592f8f6dd082a8403a3d3",
+  "productCommit": "31507ff132786b6eed6592f8f6dd082a8403a3d3",
+  "version": "0.24.0-dev.3",
+  "hostFile": "host-runtime-d4b7222f3337.mjs",
+  "hostSha256": "d4b7222f3337e7ea7a46a1f1629df8e44e4bd021709b50451f8b7ff4a816cffc",
+  "packageSha256": "6ea0955cc42bc334476a339e4e0dbb75c0d1dd1bd369381b3a7277bd406a320f",
   "files": {
     "run.mjs": "048eae46f6884bb8d5b2832f419be4ea90942c748dae40e39d08c4828e2fda34",
     "score.mjs": "92aafe2262556645610824b55c341b499e520c481b7996e9531f592e1349936a",
