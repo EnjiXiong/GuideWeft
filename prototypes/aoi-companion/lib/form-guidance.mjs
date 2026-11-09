@@ -41,11 +41,14 @@ function replan(guidance, reason, targets, summary) {
 // completion, value correctness, hidden steps or uploads. Prevent such claims
 // from being presented as an observed result.
 function claimsFormCompletion(text) {
-  const sentences = text.split(/[。！!\n]/);
-  return sentences.some(sentence => {
+  // Negation belongs to its clause. An unfinished item must not hide a later
+  // positive assertion such as 'but you can submit'.
+  const clauses = text.split(/[。！!\n，,；;]|但是|然而|不过|但|\b(?:but|however)\b/i);
+  return clauses.some(sentence => {
+    if (/(?:尚未|还未|无法|不能|是否|能否|尚不|并未|没有|并非|不是|不一定|未必)(?:.{0,14})(?:完成|填完|齐全|就绪|提交)/i.test(sentence) ||
+        /\b(?:not|never|cannot|can't|isn't|aren't|hasn't|haven't)\b.{0,60}\b(?:complete|completed|filled|ready|submit|submission)\b/i.test(sentence)) return false;
     if (/^\s*(?:done|finished|complete|completed|已完成|完成了|填好了|填完了)\s*[.!！]?\s*$/i.test(sentence)) return true;
     if (/(?:^|[，,；;])\s*(?:所需)?(?:信息|内容|材料|必填项)(?:已经|已|都|均|全部)*(?:准备)?(?:齐全|就绪|填写完成|填写完毕|填好|填完|完成)/.test(sentence)) return true;
-    if (/(?:尚未|还未|无法|不能|是否|能否|尚不|并未|没有)(?:[^，,；;]{0,14})(?:完成|填完|齐全|就绪|提交)/i.test(sentence)) return false;
     return /(?:全部|所有|整个|整张)[^。！？\n]{0,16}(?:填写完成|填写完毕|已填|填完|填好|完成|齐全|准备好|就绪)|(?:表单|表格|申请|草稿)[^。！？\n]{0,8}(?:已|均|都)[^。！？\n]{0,6}(?:完成|填完|填好|齐全|就绪)|(?:已经|已)(?:经|全部|都)?(?:填完|填好|填写完毕)(?=[，,。！？!\s]|$)|(?:可以|能够|可直接|可立即)(?:直接|立即|现在)?(?:提交|送审)|\b(?:all|everything|entire form|whole form)\b.{0,45}\b(?:complete|completed|filled|ready)\b|\b(?:form|application|draft)\s+(?:is|has been)\s+(?:fully\s+)?(?:complete|completed|ready)\b|\b(?:ready for submission|you can (?:now )?submit)\b/i.test(sentence);
   });
 }
@@ -112,18 +115,19 @@ export function groundFormStep(guidance, raw, {selection, guide, knownText, task
   if (menuMatch && (expanded!==false || !target.ui.menuItems?.includes(menuMatch))) return formGap(guidance,'unseen',term);
   const field = target.kind === 'form-field';
   const fieldState=target.ui.fieldState;
+  const locateOnly = knownText.some(t=>/(?:只|先)(?:需|要|帮我|请)?定位|只(?:需|要)?指出|(?:不要|请勿)点击(?:网页|页面|控件)|\bonly (?:locate|point out)\b|\bdo not click\b/i.test(t));
   const explicitClear=/取消勾选|取消选择|取消选中|不要勾选|去掉勾选|\buncheck\b|\bdeselect\b/i;
   const negativeChoice=/^(?:false|no|off|否|不勾选|取消勾选)$/i.test(raw.nextStep?.valueText||'');
   const requestedChange=[...knownText,raw.nextStep?.instruction||''].some(text=>
     /更改|修改|改成|改为|换成|\bchange\b/i.test(text));
-  const requestedChecked=widget==='checkbox' && action==='select'
+  const requestedChecked=widget==='checkbox' && action==='select' && !locateOnly
     ? typeof raw.nextStep?.checked==='boolean' ? raw.nextStep.checked
       : negativeChoice || explicitClear.test(raw.nextStep?.instruction||'') ? false : true
     : undefined;
   const matchesChoice=widget==='checkbox' ? fieldState?.checked===requestedChecked : widget==='radio' && fieldState?.checked===true;
   // Explicit requested state is authoritative. Older responses with no state
   // retain the user's opportunity to inspect or change an existing choice.
-  if (action==='select' && matchesChoice && !fieldState?.invalid &&
+  if (action==='select' && !locateOnly && matchesChoice && !fieldState?.invalid &&
       (typeof raw.nextStep?.checked==='boolean' || !requestedChange)) {
     return replan(guidance,'already_satisfied',[target],'「'+target.label+'」已经'+(requestedChecked===false?'取消勾选':'勾选')+'，继续核对剩余项目。');
   }
@@ -137,7 +141,6 @@ export function groundFormStep(guidance, raw, {selection, guide, knownText, task
     read:'查看',locate:'找到',
   };
   let verb = Object.hasOwn(actions,action || 'locate') ? actions[action || 'locate'] : null;
-  const locateOnly = knownText.some(t=>/(?:只|先)(?:需|要|帮我|请)?定位|只(?:需|要)?指出|(?:不要|请勿)点击(?:网页|页面|控件)|\bonly (?:locate|point out)\b|\bdo not click\b/i.test(t));
   if (action==='select' && widget==='checkbox' && requestedChecked===false) verb='取消勾选';
   if (typeof verb==='string' && locateOnly) verb='找到';
   if (typeof verb !== 'string') return formGap(guidance,'unseen',term);

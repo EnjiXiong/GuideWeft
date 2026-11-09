@@ -292,3 +292,45 @@ test('custom data groups cannot be certified by native-field coverage',()=>{
   assert.match(result.summary,/1个资料区.*尚未核对/);
   assert.doesNotMatch(result.summary,/已填完/);
 });
+
+
+test('a negative clause cannot conceal a later positive completion or submission claim',()=>{
+  const empty={...target,label:'Project name',kind:'form-field',ui:{...target.ui,widget:'text',
+    fieldState:{empty:true,invalid:false,required:true}}};
+  for(const summary of [
+    '项目名称尚未完成，但表单可以提交。',
+    '项目名称尚未完成，但是表单已填写完成。',
+    '资料尚未齐全；可以直接提交。',
+    'The form is not complete, but you can now submit.',
+    'Not everything is complete but the form is ready.',
+    'The form is not complete; however, you can submit.',
+  ]){
+    const result=check({...raw,summary,nextStep:null},empty);
+    assert.equal(result.replan?.reason,'unfinished_fields',summary);
+    assert.match(result.summary,/Project name.*仍需填写或修正/);
+  }
+  for(const summary of [
+    '项目名称尚未填完。', '表单尚未完成，也不能提交。',
+    'Not everything is complete.', 'The form is not complete.',
+    'The form is not ready for submission.',
+  ]){
+    const result=check({...raw,summary,nextStep:null},empty);
+    assert.equal(result.summary,summary);
+    assert.equal(result.replan,undefined);
+  }
+});
+
+test('locate-only intent overrides an already selected checkbox or radio action',()=>{
+  for(const widget of ['checkbox','radio']){
+    const entry={...target,label:'Send copy',kind:'form-field',ui:{...target.ui,widget,
+      fieldState:{empty:false,invalid:false,checked:true,required:false}}};
+    const select={...raw,nextStep:{...raw.nextStep,uiAction:'select',checked:true}};
+    for(const text of ['只定位这个勾选框，不要点击。','Only locate this choice; do not click.']){
+      const result=check(select,entry,{formContext:{knownText:[text]}});
+      assert.equal(result.replan,undefined);
+      assert.match(result.nextStep.instruction,/找到「Send copy」/);
+      assert.equal(result.nextStep.checked,undefined);
+      assert.equal(result.nextStep.pageControl.desiredChecked,undefined);
+    }
+  }
+});
