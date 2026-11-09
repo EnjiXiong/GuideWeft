@@ -1,0 +1,4 @@
+{"domain":"visit","condition":"stale","complete":true,"userActions":6,"extraTurns":1,"firstLoss":{"action":3,"reason":"required input description missing"}}
+{"domain":"scan","condition":"aligned","complete":true,"userActions":6,"extraTurns":0,"firstLoss":null}
+{"domain":"visit","condition":"aligned","complete":true,"userActions":6,"extraTurns":1,"firstLoss":{"action":3,"reason":"required input description missing"}}
+{"domain":"scan","condition":"stale","complete":true,"userActions":6,"extraTurns":0,"firstLoss":null}
