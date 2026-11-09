@@ -1,6 +1,8 @@
-# SAGE implementation contract — Ubuntu 0.24.1
+# SAGE implementation contract — Ubuntu 0.24.2
 
 The creation flow has already been tested and its result is retained. Current PBMS acceptance starts from the existing BR detail and covers subsequent independent, non-upload branches. Never call creation skipped or untested. Real end-to-end acceptance remains separate from disclosed development regressions, held-out workflows and software tests; never save, submit or sign in the real validation. Do not reuse fictional exercise facts for an existing record without the user's explicit choice.
+
+Unsupported automatic menu expansion can retain a manual cue only after fresh page/target checks explicitly establish that no click was dispatched. Do not downgrade stale, inert, covered, stopped or uncertain dispatched actions to manual success. Automatic discovery, targeted expansion and cue revalidation share the active modal boundary and reject inert nodes and frames.
 
 Sequential guidance retains the original goal and unresolved business facts across steps. Fresh native field evidence can skip already-satisfied choices and contradict a completion report. Ordinary continuation restores a retryable completion report after transient failure; Stop cancels late results and rolls back incomplete continuation state. Questions injected for protocol repair are not user facts. Concrete final review can finish locally only after fresh, same-page, user-confirmed evidence satisfies the normal validation rules, with no unresolved native, coverage or business gaps. This ending remains user-attributed and records its local provenance rather than claiming another model inference.
 
