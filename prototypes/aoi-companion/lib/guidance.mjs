@@ -1,3 +1,4 @@
+import {userFactSources} from './user-facts.mjs';
 import {groundFormStep,guardFormCompletion} from './form-guidance.mjs';
 import {InputError} from './attention.mjs';
 export function evidenceFor(selection,extraEvidence=[]){
@@ -84,7 +85,7 @@ export function validateGuidance(raw,{selection,decision,extraEvidence=[],taskTu
 // validation-repair instructions are requests to the model, never user facts.
 export function taskFormContext(taskProgress,context) {
   if(!taskProgress || context.view!=='live')return null;
-  const userFacts=[{id:'task',text:context.goal||''},...(context.userState?.facts||[]),
+  const userFacts=[{id:'task',text:context.goal||''},...userFactSources(context.userState?.facts||[]),
     ...(taskProgress.userMessage?[{id:'message',text:taskProgress.userMessage}]:[])];
   return {taskProgress,userFacts,knownText:userFacts.map(f=>f.text)};
 }

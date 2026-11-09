@@ -1,3 +1,4 @@
+import {userFactSources} from './user-facts.mjs';
 import {randomUUID,createHash} from 'node:crypto';
 import {InputError,validateQuestion} from './attention.mjs';
 import {validateTaskIntent,isExplicitStop} from './task-intent.mjs';
@@ -29,12 +30,12 @@ export function parseGuide(value={}) {
 // Task guidance has no form-writing capability. Step completion is always attributed.
 export function createTaskFlow({controller,browser,executor,interpret,intervalMs=1500,intentTimeoutMs=25000,
   localRouting=true,refreshReuseMs=30000,now=Date.now,modelStats=()=>null,speechState=()=>({})}) {
-  let active=false, id='', revision=0, guide=parseGuide(), current=null, completed=[], materials=[], busy=false, note='', error='';
+  let active=false, id='', revision=0, guide=parseGuide(), current=null, completed=[], materials=[], busy=false, note='', error='', clarificationChecks=[];
   const businessGaps=new Map(),businessResolutions=new Map();let businessFactsRevision=0;
   const factHash=text=>createHash('sha256').update(text).digest('hex');
-  const userFacts=()=>[{id:'task',text:controller.state().goal||''},...(controller.state().userState.facts||[]),...(guidanceUserMessage?[{id:'message',text:guidanceUserMessage}]:[])];
+  const userFacts=()=>[{id:'task',text:controller.state().goal||''},...userFactSources(controller.state().userState.facts||[]),...(guidanceUserMessage?[{id:'message',text:guidanceUserMessage}]:[])];
   const isRuleGap=field=>/规则|政策|资格|适用条件|审批要求|eligibility|policy|rule/i.test(field);
-  function clearBusinessGaps(){businessGaps.clear();businessResolutions.clear();businessFactsRevision=0;}
+  function clearBusinessGaps(){businessGaps.clear();businessResolutions.clear();businessFactsRevision=0;clarificationChecks=[];}
   function resolveBusinessGap(field,basis,extra={}){
     const gap=businessGaps.get(field);if(!gap)return;
     businessGaps.delete(field);businessResolutions.set(field,{gap,basis,...extra});businessFactsRevision++;
@@ -54,7 +55,7 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
   const turnHeld=()=>['interpreting','needs_clarification','error'].includes(turn.phase);
   const review=createTaskReview({now});let reviewWork=null;
   let generation=0, seen=null, pageKey='', pendingPage='', timer, cancelled=false, dismissed=false;
-  const state=()=>{sync();return structuredClone({active,id,revision,busy,stopped:cancelled,turn,current,completed,materials,note,error,businessGaps:[...businessGaps.values()],businessFactsRevision,
+  const state=()=>{sync();return structuredClone({active,id,revision,busy,stopped:cancelled,turn,current,completed,materials,note,error,clarificationChecks,businessGaps:[...businessGaps.values()],businessFactsRevision,
     guideTitle:guide.title,guideText:guide.text,goal:active?controller.state().goal:'',dismissed,modelCalls:modelStats(),
     review:active&&!cancelled&&!turnHeld()&&!controller.state().paused&&!controller.state().userState.pending?review.state():null});};
   function fingerprint() {
@@ -69,6 +70,7 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
     if(cancelled||turnHeld())return;
     if(g===seen)return; seen=g;
     if(!g)return;
+    if(g.factCheck)clarificationChecks=[...clarificationChecks,{...g.factCheck,documentKeyHash:factHash(pageKey)}].slice(-12);
     if(current)void clearCue();
     for(const item of (guidanceTurn==='answer_only'?[]:g.missing||[]).filter(item=>item.blocking)){
       if(businessGaps.has(item.field))continue;
@@ -217,13 +219,21 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
         if(after.key!==pageKey){current=null;seen=controller.state().guidance;pendingPage=after.key;note='页面已变化，正在等待新页面就绪。';return state();}
         sync();
         const c=controller.state(),replan=c.guidance?.replan;
-        if(userTurn!=='answer_only'&&['already_satisfied','unfinished_fields','incomplete_observation','insufficient_step_detail','unconfirmed_review','unresolved_facts'].includes(replan?.reason)){
+        if(userTurn!=='answer_only'&&['already_satisfied','unfinished_fields','incomplete_observation','insufficient_step_detail','unconfirmed_review','unresolved_facts','clarification_fact_check'].includes(replan?.reason)){
           // Retry a rejected suggestion against fresh evidence; an identical rejection is a gap,
           // not task completion. Changed evidence or remaining targets may legitimately need another pass.
-          const rejection=JSON.stringify([pageKey,replan.reason,replan.validation?.issue||null,[...(replan.targetIds||[])].sort(),c.attention?.page?.evidence,c.attention?.page?.coverage]);
+          const checkedTargets=(c.attention?.page?.evidence||[]).filter(entry=>replan.targetIds?.includes(entry.id)).map(entry=>
+            [entry.kind,entry.label,entry.ui?.section,entry.ui?.widget,entry.ui?.enabled,entry.ui?.ambiguous,entry.ui?.fieldState]);
+          // A clock or unrelated field changing is not progress on this factual
+          // question. Only its own target, document and source version can retry.
+          const rejection=JSON.stringify(replan.reason==='clarification_fact_check'
+            ?[pageKey,replan.reason,replan.validation?.issue,replan.validation?.matchKey,checkedTargets]
+            :[pageKey,replan.reason,replan.validation?.issue||null,[...(replan.targetIds||[])].sort(),c.attention?.page?.evidence,c.attention?.page?.coverage]);
           if(!replans.has(rejection)){
             replans.add(rejection);reusable=null;
-            replanQuestion=replan.reason==='already_satisfied'
+            replanQuestion=replan.reason==='clarification_fact_check'
+              ?(replan.validation?.issue==='review_existing_entry'?'保留原目标。拟提出的问题索取的是当前已有字段内容，值未提供给SAGE且无需再次透露。请对该具体字段给出与原始材料核对的read，不能把非空当语义正确或规则资格证明。':'保留原目标。问前核对发现已提供的用户原话可回答刚才的问题。请使用taskProgress.providedFactMatches中的当前有效来源，重新给出有页面依据的一步，不要再次索取该事实；若确有不同对象或实际歧义，应明确区分，不能猜值。')
+              :replan.reason==='already_satisfied'
               ?'刚才建议的选项已经符合当前页面状态。保留原目标，重新核对当前页面并选择下一项仍需填写、上传或核对的要求；不要再操作已满足的选项。'
               :replan.reason==='unfinished_fields'
               ?'当前页面仍有必填或无效项。保留原目标，根据刚刚读取的页面，直接定位下一项并说明需要填写或上传什么；不要宣告任务完成。'
@@ -427,11 +437,11 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
         const updated=user.facts.flatMap(f=>{
           if(f.id!==plan.factId)return [f.text];
           if(plan.action==='delete_fact')return [];
-          const parts=f.text.split(' → ');
-          return [parts.length>1?parts.slice(0,-1).join(' → ')+' → '+plan.factQuote:plan.factQuote];
+          return [f.origin==='clarification-answer'&&typeof f.question==='string'
+            ?{id:f.id,answer:plan.factQuote}:plan.factQuote];
         });
         controller.progress({action:'update',revision:user.revision,facts:updated,topics:[]});
-        invalidateFactResolutions();
+        invalidateFactResolutions();clarificationChecks=[];
         completed=[];materials=[];current=null;seen=null;reusable=null;pendingCompletion=null;pendingPage='';revision++;
         turn.notice=plan.action==='delete_fact'?'已删除这条任务信息，并清除旧对话和相关进度。':'已更新这条任务信息，并清除旧对话和相关进度。';
         // Do not send deleted text back to guidance as a new user message.
@@ -504,7 +514,7 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
     async observeGaze(target,point,radius,capturedAt){const ticket=generation;const frame=await browser.reviewGaze?.(target);if(ticket!==generation||!frame||cancelled)return false;return review.gaze({...frame,point,radius,capturedAt});},
     reviewSignalLost:()=>review.signalLost(),
     stop(){void browser.clearHeatmap?.();review.invalidate();review.signalLost();reusable=null;guidanceTurn=null;guidanceUserMessage='';guidancePrevious=null;completionReport=null;pendingCompletion=null;guidanceReplan=null;operationAbort?.abort();generation++;busy=false;cancelled=true;pendingChange=null;turn={phase:'cancelled',action:null,question:'',notice:''};note='已停止提示；任务和指南仍保留，可主动刷新继续。';controller.cancelGuidance?.();void clearCue();return state();},
-    invalidate(){this.stop();invalidateFactResolutions();current=null;completed=[];materials=[];seen=controller.state().guidance;revision++;return state();},
+    invalidate(){this.stop();invalidateFactResolutions();clarificationChecks=[];current=null;completed=[];materials=[];seen=controller.state().guidance;revision++;return state();},
     reset(){this.stop();review.reset();clearBusinessGaps();active=false;guide=parseGuide();current=null;completed=[];materials=[];seen=null;pageKey='';pendingPage='';error='';note='';controller.taskMode?.(false);revision++;return state();},
     close(){clearInterval(timer);this.reset();},
     tick,

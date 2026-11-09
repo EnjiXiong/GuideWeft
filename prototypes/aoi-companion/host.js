@@ -1,4 +1,6 @@
 import {createModelMetrics} from './lib/model-metrics.mjs';
+import {checkClarification,currentFactMatches} from './lib/fact-check.mjs';
+import {factCheckModel} from './lib/fact-check-model.mjs';
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -30,12 +32,14 @@ const root = dirname(fileURLToPath(import.meta.url));
 
 export async function apply(ctx) {
   let desktop, bridge, control, browser, executor, vision, taskFlow, speech;
-  const modelMetrics=createModelMetrics();
+  const modelMetrics=createModelMetrics(),checkFacts=factCheckModel(ctx,modelMetrics);
   const controller = createController({
     async guide(attention, question, signal, context) {
       const taskContext=taskFlow?.context()||{evidence:[],taskProgress:null};
       context={...context,extraEvidence:taskContext.evidence,taskProgress:taskContext.taskProgress};
       const formContext=taskFormContext(taskContext.taskProgress,context);
+      const matches=formContext?currentFactMatches(taskContext.taskProgress?.replan?.validation,formContext.userFacts):[];
+      if(matches.length)context={...context,taskProgress:{...context.taskProgress,providedFactMatches:matches}};
       signal.throwIfAborted();
       const completed=completePreparedReview({selection:attention,decision:context.decision,
         extraEvidence:taskContext.evidence,taskTurn:taskContext.taskProgress?.userTurn,formContext});
@@ -88,6 +92,7 @@ export async function apply(ctx) {
           await ctx.sessions.flush(session);
         },
       });
+      guidance=await checkClarification(guidance,{formContext,selection:attention,check:checkFacts,signal});
       if (guidance.nextStep?.pageControl) {
         const step=guidance.nextStep;
         try {
