@@ -1,0 +1,14 @@
+{
+  "productionBrowserTouched": false,
+  "modelCalls": 0,
+  "brokerProcessSurvivedClients": true,
+  "clientSessions": 3,
+  "upstreamBrowserConnections": 1,
+  "upstreamDisconnectsBeforeCleanup": 0,
+  "abandonedSyntheticActionExecutions": 1,
+  "submitted": 0,
+  "socketMode": "0600",
+  "version": "0.23.0",
+  "host": "host-runtime-3a6cb93af2aa.mjs",
+  "phase": "isolated real Chrome engineering check"
+}
