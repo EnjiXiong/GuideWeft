@@ -1,0 +1,4 @@
+{"domain":"analysis","condition":"stale","kind":"completion","text":"我完成了"}
+{"domain":"analysis","condition":"stale","kind":"neutral re-observation","text":"请继续根据原目标和当前页面指导我。"}
+{"domain":"analysis","condition":"aligned","kind":"completion","text":"我完成了"}
+{"domain":"analysis","condition":"aligned","kind":"neutral re-observation","text":"请继续根据原目标和当前页面指导我。"}
