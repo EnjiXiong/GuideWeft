@@ -9,11 +9,13 @@
     "newRecordCreatedInThisIteration": false
   },
   "captureState": {
-    "productionDiagnosticVersion": "0.23.7",
-    "guidanceBase": "0.23 stable",
-    "candidate024GuidanceInstalled": false,
+    "productionDiagnosticVersion": "0.24.0",
+    "guidanceBase": "0.24.0",
+    "candidate024GuidanceInstalled": true,
     "taskContextBackedUp": true,
-    "taskDataBasisAwaitingUserDecision": true
+    "taskDataBasisAwaitingUserDecision": true,
+    "sourceCommit": "e05c5c2",
+    "candidate0241Tested": false
   },
   "attempts": [
     {
@@ -95,6 +97,46 @@
       "retainedSurfaceStructures": 10,
       "compactUtf8Bytes": 47814,
       "maxCompactUtf8Bytes": 48000
+    },
+    {
+      "version": "0.24.0",
+      "sourceCommit": "e05c5c2",
+      "check": "fresh ordinary observation with active-modal scope",
+      "activeModal": true,
+      "backgroundFieldsExcluded": 3,
+      "backgroundContentExcluded": 25,
+      "reportedVisibleFields": 10,
+      "namedFields": 1,
+      "unnamedFields": 9,
+      "acceptedAsCompletePostcreationWorkflow": false
+    },
+    {
+      "version": "0.24.0",
+      "check": "fixed serialized read-only column-guard diagnosis",
+      "activeModal": true,
+      "truncated": false,
+      "fieldsFailingSameGuard": 6,
+      "reason": "header_format_tag",
+      "rejectedElementTag": "o:p",
+      "headerCellCount": 7,
+      "rowCellCount": 7,
+      "bodyGroupCount": 3,
+      "alignedFieldColumns": 6,
+      "allStructuralGuardsPassed": true
+    },
+    {
+      "version": "0.24.0",
+      "check": "read-only metadata of rejected formatting markers",
+      "count": 2,
+      "allWhitespaceOnly": true,
+      "allWithoutChildElements": true,
+      "anyRole": false,
+      "anyEditableAttribute": false,
+      "anyEditableState": false,
+      "anyAriaLive": false,
+      "anyTabindex": false,
+      "anyEventAttribute": false,
+      "allInTableHeader": true
     }
   ],
   "compatibility": {
@@ -127,7 +169,29 @@
     "headerPrivacyRegression": "TH/TD label-value rows excluded from column headers; structured legacy heading/field alignment retained",
     "nativeFieldValuesRead": false,
     "earlierHeaderDiagnosticIncludedStaticDetailCell": true,
-    "correctedHeaderDiagnosticExcludesLabelValueRows": true
+    "correctedHeaderDiagnosticExcludesLabelValueRows": true,
+    "ordinaryObserverCoverage0240": {
+      "scope": "visible_declared_fields",
+      "visibleControls": 42,
+      "visibleFields": 10,
+      "namedFields": 1,
+      "unnamedFields": 9,
+      "unsupportedFields": 0,
+      "returnedFields": 1,
+      "unsupportedFrames": 0,
+      "unsupportedGroups": 0,
+      "observedRequiredEmpty": 3,
+      "observedInvalid": 3,
+      "truncated": true,
+      "omittedFields": 0,
+      "omittedContent": 25,
+      "omittedShellNavigation": 0,
+      "evidenceTruncated": true,
+      "activeModal": true,
+      "backgroundFields": 3,
+      "backgroundContent": 25,
+      "complete": false
+    }
   },
   "actions": {
     "financialValuesWritten": false,
@@ -186,7 +250,21 @@
         "applicationHostIdentityChanged": true
       }
     ],
-    "scope": "Observed restarts only; does not establish consent-free first setup or arbitrary-device attachment."
+    "scope": "Observed restarts only; does not establish consent-free first setup or arbitrary-device attachment.",
+    "serialReadOnlyDiagnostics0240": [
+      {
+        "check": "column_guard",
+        "brokerIdentityRetained": true,
+        "providerIdentityRetained": true,
+        "browserSocketSetRetained": true
+      },
+      {
+        "check": "empty_marker_metadata",
+        "brokerIdentityRetained": true,
+        "providerIdentityRetained": true,
+        "browserSocketSetRetained": true
+      }
+    ]
   },
   "verification": {
     "compatibilityTargetedTests": {
@@ -203,8 +281,8 @@
     "productionBrowserUsedByIsolatedTests": false
   },
   "pending": [
-    "legacy field naming and active-modal evidence fix",
-    "fresh real-page guidance and cue validation after reader fix",
+    "resolve the demonstrated empty-formatting-marker column guard and verify the next candidate",
+    "fresh real-page field guidance and cue validation after naming repair",
     "remaining authorized postcreation fields and review path",
     "independent new complete-workflow holdout after stabilization",
     "formal user study after stabilization"
@@ -214,5 +292,14 @@
     "independentFullWorkflowHoldoutReported": false,
     "formalUserStudyConducted": false,
     "efficiencyOrSatisfactionBenefitEstablished": false
-  }
+  },
+  "captureHistory": [
+    {
+      "productionDiagnosticVersion": "0.23.7",
+      "guidanceBase": "0.23 stable",
+      "candidate024GuidanceInstalled": false,
+      "taskContextBackedUp": true,
+      "taskDataBasisAwaitingUserDecision": true
+    }
+  ]
 }

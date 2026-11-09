@@ -36,6 +36,18 @@ The initial diagnostic had independent source and structure budgets but no combi
 
 An intermediate table diagnostic also treated a static detail value in a TH/TD label-value row as a column header. That privacy defect was retained in the development record and corrected: label-value rows are excluded; a legacy all-TD heading row requires corresponding fields across the following row. Synthetic private-value sentinels verify that those detail cells no longer appear in output. No actual detail value or private diagnostic output is published here. Relevant changes are `e91acab` (combined budget and field structure) and `f25ab06` (header correction and modal structure).
 
+## 0.24.0 follow-up: modal scope passes, field naming still fails
+
+The subsequent installed **0.24.0 build at `e05c5c2`** reported `activeModal: true`. Its evidence selection excluded three background fields and 25 background content items. This is an observed improvement in modal scope. The coverage record still reported one named field and nine unknown fields across ten visible fields, including the background fields counted separately by coverage. It does not establish successful continuation or a complete postcreation workflow.
+
+A fixed, serialized read-only diagnostic then recorded the shared column reader's exact guard result. All six active table fields failed at `header_format_tag`, with `o:p` as the rejected element. The structural checks passed: seven header and row cells, six aligned field columns, a distinct header body, supported relevant spans, an explicit header marker and a column action. The first column was not treated as a field column. This locates the observed failure in formatting-element validation rather than inferring another table-layout exception.
+
+A separate metadata-only read inspected the two rejected markers. Both contained only whitespace, had no child elements, and had no role, editable attribute/state, live-region attribute, tabindex or event attribute. Neither raw HTML nor cell contents are published. These observations establish the current rejection and the markers' recorded properties; they do not establish that a subsequent candidate recognizes the fields.
+
+The two serialized diagnostic sessions released and reacquired the existing broker lease. Their before/after receipts retained the same broker identity, provider identity and browser-socket set. Only those comparison booleans are exported. No record creation, financial entry, upload, Save, Submit or signing action was added by these read-only diagnostics.
+
+**0.24.1 has not been tested in this receipt.** The earlier failures remain in the table above, creation remains previously verified, and verification of the remaining postcreation workflow is ongoing.
+
 ## Checks and connection retention
 
 The compatibility run passed 28 targeted tests, including the packaged inspection/target scripts and isolated real Chrome. The latest inspection run passed 21 targeted tests with no failures or skips. The suites overlap and must not be summed. They cover positive native modal/tab activation, changed targets and iframe documents, Stop before activation, refusal cases, value exclusion, table-header privacy and combined-output pressure. Isolated tests use temporary Chrome profiles and invented forms, not the production profile.
@@ -52,8 +64,8 @@ Six before/after connection-receipt pairs, covering diagnostic overlays 0.23.2 t
 
 ## Current boundary and remaining acceptance
 
-At this receipt, production is the **0.23.7 diagnostic overlay on the stable 0.23 guidance base**. The candidate 0.24 guidance is not installed. The task context is backed up while the factual basis for subsequent entry is resolved. The legacy field reader and active-modal scope corrections are still pending real-page verification.
+The initial capture used the **0.23.7 diagnostic overlay on the stable 0.23 guidance base**; the receipt retains that capture state. The latest actual follow-up is **0.24.0 at `e05c5c2`**, with modal-background exclusion observed but field naming still incomplete. The task context remains backed up while the factual basis for subsequent entry is resolved. The next candidate, 0.24.1, has no reported test result here.
 
-The next acceptance must show that fresh guidance stays inside the active modal, names the previously unknown fields, and supplies the relevant information to fill or check. It must then continue through the remaining authorized postcreation fields and review steps without treating omitted uploads as permission to omit financial fields. Existing no-Submit boundaries remain. Add matter still requires an actual native-opening check; successful classification alone does not satisfy it.
+The next acceptance must preserve the observed modal scope, resolve the demonstrated formatting guard, name the previously unknown fields, and supply the relevant information to fill or check. It must then continue through the remaining authorized postcreation fields and review steps without treating omitted uploads as permission to omit financial fields. Existing no-Submit boundaries remain. Add matter still requires an actual native-opening check; successful classification alone does not satisfy it.
 
 After stabilization, run a new independently prepared complete workflow and the planned short user study. No new independent complete-flow result or formal study is reported here. The current evidence supports a repaired navigation substep and improved diagnostics, not whole-system efficiency, task completion or user satisfaction.
