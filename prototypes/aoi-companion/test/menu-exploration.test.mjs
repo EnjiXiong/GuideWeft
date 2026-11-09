@@ -26,12 +26,12 @@ async function fixture(run) {
           result={...page,frameDocuments:f.frameDocuments,ready:f.ready};
         }
         else if(args.function===PAGE_OVERVIEW)result={...page,label:'Overview',text:'Available services',outline:[]};
-        else if([pageObservationScript(false),pageObservationScript(true)].includes(args.function))result={evidence:[{label:'Observed entry'}],coverage:{complete:false,unnamedFields:1}};
+        else if([pageObservationScript(false),pageObservationScript(true)].includes(args.function))result={evidence:f.evidence||[{label:'Observed entry'}],coverage:{complete:false,unnamedFields:1}};
         else if(args.function.includes('function highlight(')&&f.onTarget) result=f.onTarget(args.function);
         else if(args.function.includes('function expandOne(')) {
           f.count++;
-          f.onMenu();
-          result=f.count<=2?{key:'branch'+f.count,activated:true,expanded:true}:{done:true};
+          const custom=f.onMenu();
+          result=custom??(f.count<=2?{key:'branch'+f.count,activated:true,expanded:true}:{done:true});
         }
         const fence=String.fromCharCode(96).repeat(3);
         text=fence+'json\n'+JSON.stringify(result)+'\n'+fence;
@@ -126,4 +126,28 @@ test('unknown task entry remains manual; an already activated loading modal is n
   f.onTarget=script=>script.includes('"activateNavigation":')?(activations++,{activated:true,ready:false,kind:'get-form'}):({navigation:{kind:'get-form',proof:'fixture-proof'}});
   await assert.rejects(browser.openTaskTarget(value),error=>error.code==='PAGE_LOADING');
   assert.equal(activations,1);
+}));
+
+
+test('unsupported no-dispatch disclosure is revalidated and returned for manual guidance',()=>fixture(async(browser,f)=>{
+ f.evidence=[{label:'Manual group',kind:'control',ui:{expanded:false}}];await browser.overview();
+ const value={pageId:f.observations.at(-1).page.id,targetId:'p0'};let inspections=0;
+ f.onTarget=()=>{inspections++;return {label:'Manual group'};};
+ f.onMenu=()=>({unsupported:true,activated:false,expanded:false});
+ assert.deepEqual(await browser.expandTaskTarget(value),{manual:true,activated:false,expanded:false});
+ assert.equal(f.count,1);assert.equal(inspections,2);
+ // A second fresh inspection must fail closed if the target changes during the round trip.
+ inspections=0;f.onTarget=()=>++inspections===1?{label:'Manual group'}:{error:'ambiguous_or_missing'};
+ await assert.rejects(browser.expandTaskTarget(value),error=>error.code==='STALE_TARGET');
+}));
+test('stale, dispatched, malformed and cancelled expansion results never become a manual fallback',()=>fixture(async(browser,f)=>{
+ f.evidence=[{label:'Manual group',kind:'control',ui:{expanded:false}}];await browser.overview();
+ const value={pageId:f.observations.at(-1).page.id,targetId:'p0'};f.onTarget=()=>({label:'Manual group'});
+ for(const result of [{error:'stale_menu'},{unsupported:true},{unsupported:true,activated:true,expanded:false},
+   {activated:true,expanded:false,ready:false},{error:'page_changed_after_disclosure',activated:true}]){
+  const before=f.count;f.onMenu=()=>result;
+  await assert.rejects(browser.expandTaskTarget(value),error=>error.code==='STALE_TARGET');assert.equal(f.count,before+1);
+ }
+ const stop=new AbortController();f.onMenu=()=>{stop.abort();return {unsupported:true,activated:false,expanded:false};};
+ await assert.rejects(browser.expandTaskTarget(value,stop.signal),{name:'AbortError'});
 }));

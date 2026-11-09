@@ -14,11 +14,11 @@ function highlight({url, epoch, target, scroll, inspect, clear, owner, requireUn
   function liveDocument(doc) {
     if (doc === document) return true;
     const frame = doc.defaultView?.frameElement;
-    return frame?.ownerDocument === document && frame.isConnected && frame.contentDocument === doc && frame.checkVisibility({visibilityProperty:true,opacityProperty:true});
+    return frame?.ownerDocument === document && frame.isConnected && frame.contentDocument === doc && !frame.closest('[inert]') && frame.checkVisibility({visibilityProperty:true,opacityProperty:true});
   }
   function matches(node, checkNavigation = true) {
     if (!node || !node.isConnected || !liveDocument(node.ownerDocument) || !node.checkVisibility({visibilityProperty: true, opacityProperty: true})
-        || node.matches(':disabled,[aria-disabled="true"]') || node.closest('[data-sage-task-cue]')) return false;
+        || node.matches(':disabled,[aria-disabled="true"]') || node.closest('[inert],[data-sage-task-cue]')) return false;
     if (!activeSurface().allows(node)) return false;
     if (target.reviewNode && window.__sageReviewV1?.nodes.get(target.reviewNode) !== node) return false;
     if (target.ui) {

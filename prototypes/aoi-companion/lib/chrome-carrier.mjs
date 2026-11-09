@@ -406,6 +406,12 @@ export function createChromeCarrier(ctx,root,controller,{NativeToolExecutor,McpC
    if(id!==snapshot.id)throw new InputError('任务标签页已变化。','STALE_TARGET',409);
    const result=evaluation(await call('evaluate_script',{pageId:id,
     function:menuExplorationScript({url:snapshot.meta.url,epoch:snapshot.meta.epoch,visited:[],target}),waitForStableDom:false},signal));
+   if(result.unsupported===true && result.activated===false && result.expanded===false && !result.error){
+    // Only an explicit no-dispatch capability result may keep manual guidance.
+    // Revalidate again after the provider round trip, including modal scope.
+    await this.taskTarget(value,{inspect:true},signal);signal?.throwIfAborted();
+    return {manual:true,activated:false,expanded:false};
+   }
    if(result.error||!result.activated||!result.expanded)throw new InputError('导航栏目已变化，请重新指导。','STALE_TARGET',409);
    await this.clearTaskCue();
    return {...result,expanded:true};

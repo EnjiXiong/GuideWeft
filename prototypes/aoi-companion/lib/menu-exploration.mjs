@@ -1,22 +1,32 @@
-import {describePageTarget} from './page-label.mjs';
+import {describePageTarget,navigationEvidence} from './page-label.mjs';
+import {activePageSurface} from './page-surface.mjs';
 
 // Each evaluation can activate one navigation disclosure. The carrier checks
 // cancellation between activations and reacquires the page before guidance.
-function expandOne({url, epoch, visited, target}, describe) {
+function expandOne({url, epoch, visited, target}, describe, navigationState, activeSurface) {
   if (location.href !== url || performance.timeOrigin !== epoch) return {error:'stale_page'};
   const visible = node => node?.isConnected && node.checkVisibility({visibilityProperty:true, opacityProperty:true});
   const navigation = 'nav,ul,ol,[role="navigation"],[role="menu"],[role="tree"]';
   const documents = [document];
   for (const frame of document.querySelectorAll('iframe')) {
     try {
-      if (visible(frame) && frame.contentDocument?.body) documents.push(frame.contentDocument);
+      if (visible(frame) && !frame.closest('[inert]') && frame.contentDocument?.body) documents.push(frame.contentDocument);
     } catch {}
+  }
+  const surface=activeSurface();
+  if (target) {
+    const node=window.__sagePageEvidenceV1?.nodes.get(target.nodeId);
+    const info=node && documents.includes(node.ownerDocument) && visible(node) && !node.closest('[inert]') && surface.allows(node) ? describe(node) : null;
+    if (!info?.enabled || !target.ui || info.label!==target.label || info.kind!==target.kind ||
+        ['section','widget','naming','readOnly'].some(key=>info[key]!==target.ui[key]) ||
+        target.ui.expanded!==false || navigationState(node).expanded!==false)
+      return {error:'stale_menu'};
   }
   for (const [documentIndex, doc] of documents.entries()) {
     const nodes = doc.querySelectorAll('summary,[aria-expanded][aria-controls],.accordion .accordion-header');
     for (const [index, node] of [...nodes].entries()) {
       if (target && window.__sagePageEvidenceV1?.nodes.get(target.nodeId) !== node) continue;
-      if (!visible(node) || node.closest('form,[data-sage-task-cue],[inert]') ||
+      if (!visible(node) || !surface.allows(node) || node.closest('form,[data-sage-task-cue],[inert]') ||
           node.matches(':disabled,[aria-disabled="true"],input,select,textarea,[role="combobox"],[role="tab"]')) continue;
       let panel, expanded;
       if (node.matches('details > summary') && node.parentElement.querySelector('summary') === node) {
@@ -72,9 +82,12 @@ function expandOne({url, epoch, visited, target}, describe) {
       });
     }
   }
-  return target ? {error:'stale_menu'} : {done:true};
+  // A freshly revalidated target can be a legitimate manual disclosure even
+  // when its structure is outside the automatic-navigation allowlist. No click
+  // occurred on this path; dispatched or uncertain outcomes never reach it.
+  return target ? {unsupported:true,activated:false,expanded:false} : {done:true};
 }
 
 export function menuExplorationScript(value) {
-  return '() => (' + expandOne.toString() + ')(' + JSON.stringify(value) + ', ' + describePageTarget.toString() + ')';
+  return '() => (' + expandOne.toString() + ')(' + JSON.stringify(value) + ', ' + describePageTarget.toString() + ', ' + navigationEvidence.toString() + ', ' + activePageSurface.toString() + ')';
 }

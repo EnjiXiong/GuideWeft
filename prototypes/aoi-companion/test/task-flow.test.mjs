@@ -944,3 +944,35 @@ test('Stop after an observed user completion retains the completion and attribut
   assert.equal(f.flow.state().completed[0].origin,'user-confirmed');assert.equal(f.flow.state().businessGaps.length,0);
  }finally{f.close();}
 });
+
+
+test('an unsupported no-dispatch disclosure keeps the current manual step and normal cue without another model call',async()=>{
+ const control={label:'Manual group',section:'',widget:'button',naming:'visible',expanded:false};
+ const f=fixture({pageControl:control});let expansions=0,cues=0;
+ f.browser.expandTaskTarget=async()=>{expansions++;return {manual:true,activated:false,expanded:false};};
+ f.browser.taskCue=async value=>{cues++;assert.deepEqual(value.pageControl,control);return {shown:true};};
+ try{
+  await f.flow.start({goal:'Prepare the request',url:'https://example.org',guide});
+  assert.equal(expansions,1);assert.equal(f.calls(),1);assert.equal(cues,1);
+  assert.notEqual(f.flow.state().current.status,'completed');assert.equal(f.flow.state().current.origin,'suggested');
+  assert.equal(f.flow.state().current.pageControl.expanded,false);assert.equal(f.flow.state().completed.length,0);
+  assert.equal(f.flow.state().goal,'Prepare the request');assert.equal(f.flow.state().error,'');
+ }finally{f.close();}
+});
+test('stale or uncertain disclosure expansion still fails and does not publish a manual cue',async()=>{
+ for(const uncertain of [false,true]){
+  const f=fixture({pageControl:{label:'Manual group',section:'',widget:'button',naming:'visible',expanded:false}});let cues=0;
+  f.browser.expandTaskTarget=async()=>{if(uncertain)return {activated:true,expanded:false};throw new InputError('Changed target','STALE_TARGET',409);};
+  f.browser.taskCue=async()=>{cues++;};
+  try{await assert.rejects(f.flow.start({goal:'Prepare',url:'https://example.org'}),error=>error.code==='STALE_TARGET');assert.equal(cues,0);assert.equal(f.calls(),1);assert.ok(f.flow.state().error);assert.equal(f.flow.state().completed.length,0);}finally{f.close();}
+ }
+});
+test('Stop during a manual-disclosure capability check discards late results and shows no cue',async()=>{
+ const f=fixture({pageControl:{label:'Manual group',section:'',widget:'button',naming:'visible',expanded:false}});let release,cues=0;
+ f.browser.expandTaskTarget=async()=>new Promise(resolve=>release=resolve);f.browser.taskCue=async()=>{cues++;};
+ try{
+  const work=f.flow.start({goal:'Prepare',url:'https://example.org'});while(!release)await new Promise(resolve=>setImmediate(resolve));
+  f.flow.stop();release({manual:true,activated:false,expanded:false});await work;
+  assert.equal(cues,0);assert.equal(f.flow.state().stopped,true);assert.equal(f.flow.state().completed.length,0);
+ }finally{f.close();}
+});

@@ -244,10 +244,15 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
           const branch=JSON.stringify([current.pageId,current.pageControl.label,current.pageControl.section]);
           if(!expanded.has(branch)){
             expanded.add(branch);
-            await browser.expandTaskTarget({pageId:current.pageId,targetId:current.targetId,pageControl:current.pageControl},operationAbort.signal);
+            const expansion=await browser.expandTaskTarget({pageId:current.pageId,targetId:current.targetId,pageControl:current.pageControl},operationAbort.signal);
             if(ticket!==generation)return state();
-            current=null;seen=controller.state().guidance;
-            continue;
+            if(!(expansion?.manual===true && expansion.activated===false && expansion.expanded===false)){
+              if(expansion?.expanded!==true)throw new InputError('栏目展开结果尚未确认，请重新查看页面。','STALE_TARGET',409);
+              current=null;seen=controller.state().guidance;
+              continue;
+            }
+            // Keep the grounded visible step and its ordinary cue when this
+            // disclosure is supported only for the user to open manually.
           }
         }
         if(reportToCheck)pendingCompletion=null;
