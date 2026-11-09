@@ -75,6 +75,6 @@ export function validateGuidance(raw,{selection,decision,extraEvidence=[],taskTu
   const checked=guardFormCompletion(guidance,{selection});
   if (checked!==guidance) return checked;
  }
- const grounded=groundFormStep(guidance,value,{selection,guide:extraEvidence,knownText:formContext.knownText,taskTurn});
+ const grounded=groundFormStep(guidance,value,{selection,guide:extraEvidence,knownText:formContext.knownText,taskProgress:formContext.taskProgress,taskTurn});
  return guardFormCompletion(grounded,{selection});
 }

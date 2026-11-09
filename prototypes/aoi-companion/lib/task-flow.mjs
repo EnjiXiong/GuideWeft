@@ -63,7 +63,7 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
     current=g.nextStep&&guidanceTurn!=='answer_only'?{id:randomUUID(),status:'needs_review',origin:'suggested',
       instruction:g.nextStep.instruction,expectedObservation:g.nextStep.expectedObservation,
       preconditions:g.nextStep.preconditions,materials:structuredClone(materials),
-      missing:g.missing,targetId:g.nextStep.targetId||null,pageId:g.pageId,
+      missing:g.missing,targetId:g.nextStep.targetId||null,pageId:g.pageId,pageKey,
       ...(g.nextStep.uiAction?{uiAction:g.nextStep.uiAction}:{}),
       ...(g.nextStep.reviewItems?{reviewItems:g.nextStep.reviewItems}:{}),
       ...(g.nextStep.stopBeforeSubmit?{stopBeforeSubmit:true}:{}),
@@ -172,7 +172,7 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
         if(after.key!==pageKey){current=null;seen=controller.state().guidance;pendingPage=after.key;note='页面已变化，正在等待新页面就绪。';return state();}
         sync();
         const c=controller.state(),replan=c.guidance?.replan;
-        if(userTurn!=='answer_only'&&['already_satisfied','unfinished_fields','incomplete_observation','insufficient_step_detail'].includes(replan?.reason)){
+        if(userTurn!=='answer_only'&&['already_satisfied','unfinished_fields','incomplete_observation','insufficient_step_detail','unconfirmed_review','unresolved_facts'].includes(replan?.reason)){
           // Retry a rejected suggestion against fresh evidence; an identical rejection is a gap,
           // not task completion. Changed evidence or remaining targets may legitimately need another pass.
           const rejection=JSON.stringify([pageKey,replan.reason,[...(replan.targetIds||[])].sort(),c.attention?.page?.evidence,c.attention?.page?.coverage]);
@@ -182,6 +182,10 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
               ?'刚才建议的选项已经符合当前页面状态。保留原目标，重新核对当前页面并选择下一项仍需填写、上传或核对的要求；不要再操作已满足的选项。'
               :replan.reason==='unfinished_fields'
               ?'当前页面仍有必填或无效项。保留原目标，根据刚刚读取的页面，直接定位下一项并说明需要填写或上传什么；不要宣告任务完成。'
+              :replan.reason==='unconfirmed_review'
+              ?'保留原目标。当前还没有用户确认的最终核对；零输入框的摘要页不代表准备完成。先继续其它可达的未完成要求；确已到最终核对页时，给出有当前页面依据的read、具体reviewItems和stopBeforeSubmit，让用户核对后确认，之后才能结束本次准备。'
+              :replan.reason==='unresolved_facts'
+              ?'保留原目标。仍有已知必要业务事实未确认，请针对该事实给出具体核对动作或只问一个必要问题；最终read确认不能替代这些缺口，不要结束准备。'
               :replan.reason==='insufficient_step_detail'
               ?'保留原目标。上一项缺少可执行的具体内容：填写时给出已有来源的值，描述类字段可用 valueParts 引用用户原话组成待确认建议；核对时用 reviewItems 指明当前资料及对照依据。未知必要值只追问一个问题。不要重复裸字段名或使用“上述文字”。'
               :'当前页面的观察范围仍不完整。保留原目标，结合 coverage 和已经观察到的控件，从有证据的资料区入口继续核对并说明需要填写或上传什么；若缺少必要事实，只追问一个问题。不要虚构目标或宣告任务完成。';
@@ -256,7 +260,7 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
   if(intervalMs){timer=setInterval(()=>void tick(),intervalMs);timer.unref?.();}
   return {
     state,
-    context:()=>({evidence:active?guide.evidence:[],taskProgress:active?{current:current||guidancePrevious,completed,materials,userTurn:guidanceTurn,completionReport,...(guidanceReplan?{replan:guidanceReplan}:{})}:null}),
+    context:()=>({evidence:active?guide.evidence:[],taskProgress:active?{pageKey,current:current||guidancePrevious,completed,materials,userTurn:guidanceTurn,completionReport,...(guidanceReplan?{replan:guidanceReplan}:{})}:null}),
     async start(value={}) {
       available();
       const goal=typeof value.goal==='string'?value.goal.trim():'';

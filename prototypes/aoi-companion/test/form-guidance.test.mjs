@@ -455,6 +455,7 @@ const completeCoverage={complete:true,observedRequiredEmpty:0,observedInvalid:0,
 function currentPage(entries,coverage=completeCoverage){return {page:{id:'page',evidence:entries,coverage},region:{id:'area',label:'当前页面'}};}
 const description={...target,label:'总描述',kind:'form-field',ui:{...target.ui,section:'',widget:'textarea',fieldState:{empty:true,required:true,invalid:false}}};
 const reviewHeading={...target,label:'资料核对',text:'资料核对\n批次标记\n取件约定',kind:'heading',ui:{...target.ui,section:'',widget:'h2'}};
+function finalReviewContext(){return {pageKey:'review-document',current:null,completed:[{id:'final-read',pageId:'page',pageKey:'review-document',status:'completed',origin:'user-confirmed',uiAction:'read',stopBeforeSubmit:true,reviewItems:[{sourceId:'p0',quote:'批次标记'}],missing:[]}]};}
 test('description suggestions quote user facts and synchronize the visible observation',()=>{
  const response={...raw,nextStep:{...raw.nextStep,uiAction:'fill',valueText:'unsourced paraphrase',valueParts:['扫描馆藏','保留页码'],expectedObservation:'出现上述文字'}};
  const g=check(response,description,{formContext:{knownText:['用途是扫描馆藏','请保留页码']}});
@@ -519,7 +520,7 @@ test('a custom reviewed checkbox requires concrete comparison before suggesting 
 });
 test('limited preparation end needs the requested boundary and leaves accuracy with the user',()=>{
  const response={...raw,sourceIds:['p0'],summary:'本次准备先到这里，尚未提交。',nextStep:null,preparationBoundary:true};
- const g=check(response,reviewHeading,{selection:currentPage([reviewHeading]),formContext:{knownText:['核对后不要提交']}});
+ const g=check(response,reviewHeading,{selection:currentPage([reviewHeading]),formContext:{knownText:['核对后不要提交'],taskProgress:finalReviewContext()}});
  assert.equal(g.nextStep,null);assert.equal(g.status,'ready');assert.equal(g.preparationBoundary,true);
  assert.match(g.summary,/本次准备先到这里.*尚未提交/);
  assert.match(g.summary,/仍需你本人/);
@@ -552,7 +553,7 @@ test('negative submit instructions survive without disguising a separate ungroun
 test('ordinary Chinese no-submit goals preserve the same bounded final review as English guides',()=>{
  const response={...raw,sourceIds:['p0'],summary:'本次准备先到这里，尚未提交。',nextStep:null,preparationBoundary:true};
  for(const goal of ['到核对页停下，不提交。','停在 Submit 前。','核对后暂不提交。','Stop at review without submitting.']){
-  const g=check(response,reviewHeading,{selection:currentPage([reviewHeading]),extraEvidence:[],formContext:{knownText:[goal]}});
+  const g=check(response,reviewHeading,{selection:currentPage([reviewHeading]),extraEvidence:[],formContext:{knownText:[goal],taskProgress:finalReviewContext()}});
   assert.equal(g.preparationBoundary,true,goal);assert.match(g.summary,/尚未提交/);
  }
 });
@@ -570,4 +571,51 @@ test('description parts preserve an already supplied contiguous phrase including
  const response={...raw,nextStep:{...raw.nextStep,uiAction:'fill',valueParts:['识别(A+B)','保留页码']}};
  const g=check(response,description,{formContext:{knownText:['识别(A+B)，保留页码']}});
  assert.equal(g.nextStep.valueSuggestion.value,'识别(A+B)，保留页码');
+});
+
+
+test('a zero-field summary with a reachable business action cannot end without an actual final read',()=>{
+ const response={...raw,sourceIds:['p0'],summary:'本次准备先到这里，尚未提交。',nextStep:null,preparationBoundary:true};
+ const add={...target,label:'Add matter',text:'Add matter'};
+ const coverage={scope:'visible_declared_fields',complete:false,visibleFields:0,returnedFields:0,unnamedFields:0,unsupportedFields:0,unsupportedFrames:0,unsupportedGroups:0,truncated:false,observedRequiredEmpty:0,observedInvalid:0};
+ const g=check(response,add,{selection:currentPage([add],coverage),formContext:{knownText:['继续完成所有费用明细；不要提交']}});
+ assert.equal(g.preparationBoundary,undefined);assert.equal(g.nextStep,null);
+ assert.equal(g.replan.reason,'unconfirmed_review');
+ assert.doesNotMatch(g.summary,/本次准备先到这里/);
+});
+test('final read evidence must be user-confirmed, concrete, latest and on the same document',()=>{
+ const response={...raw,summary:'本次准备先到这里，尚未提交。',nextStep:null,preparationBoundary:true};
+ const invalid=[
+  p=>p.completed=[],p=>p.completed[0].origin='suggested',p=>p.completed[0].status='needs_review',
+  p=>p.completed[0].uiAction='select',p=>p.completed[0].stopBeforeSubmit=false,p=>p.completed[0].reviewItems=[],
+  p=>p.completed[0].pageId='other',p=>p.completed[0].pageKey='previous-iframe-document',
+  p=>p.completed.push({...p.completed[0],uiAction:'fill'}),p=>p.current={id:'new-unfinished-step'},
+  p=>p.completed[0].reviewItems=[{quote:'absent current section'}],p=>p.completionReport={pageChanged:true,observation:'unknown'},
+ ];
+ for(const mutate of invalid){
+  const taskProgress=finalReviewContext();mutate(taskProgress);
+  const g=check(response,reviewHeading,{selection:currentPage([reviewHeading]),formContext:{knownText:['不要提交'],taskProgress}});
+  assert.equal(g.preparationBoundary,undefined);assert.equal(g.replan.reason,'unconfirmed_review');
+ }
+});
+test('a confirmed final read cannot hide fresh required gaps or a known unresolved business fact',()=>{
+ const response={...raw,summary:'本次准备先到这里，尚未提交。',nextStep:null,preparationBoundary:true};
+ const context={knownText:['不要提交'],taskProgress:finalReviewContext()};
+ const empty=check(response,reviewHeading,{selection:currentPage([reviewHeading,description]),formContext:context});
+ assert.equal(empty.replan.reason,'unfinished_fields');
+ for(const from of ['response','review']){
+  const pending={field:'收款方依据',blocking:true,handling:'leave_unchanged'},taskProgress=finalReviewContext();
+  if(from==='review')taskProgress.completed[0].missing=[pending];
+  const g=check({...response,missing:from==='response'?[pending]:[]},reviewHeading,
+   {selection:currentPage([reviewHeading]),formContext:{knownText:['不要提交'],taskProgress}});
+  assert.equal(g.preparationBoundary,undefined);assert.equal(g.replan.reason,'unresolved_facts');
+  assert.match(g.summary,/收款方依据/);
+ }
+});
+
+
+test('a declared unresolved page requirement cannot be hidden behind final-read history',()=>{
+ const response={...raw,summary:'本次准备先到这里，尚未提交。',nextStep:null,preparationBoundary:true,uiGap:'unseen'};
+ const g=check(response,reviewHeading,{selection:currentPage([reviewHeading]),formContext:{knownText:['不要提交'],taskProgress:finalReviewContext()}});
+ assert.equal(g.preparationBoundary,undefined);assert.equal(g.uiGap,'unseen');assert.equal(g.status,'insufficient_evidence');
 });

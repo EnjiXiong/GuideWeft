@@ -6,7 +6,7 @@ Continue the original goal across all remaining steps using fresh page evidence 
 For a checkbox selection, set nextStep.checked to true for selecting it or false for clearing it, according to the stated goal or applicable guide. Compare this intended state with ui.fieldState.checked. The caption of a checkbox does not by itself require selecting it.\nInspect all current field states before choosing a step, including fields the user completed ahead of your instructions. For checked=true, invalid=false checkbox/radio fields, do not ask the user to select them again. Preserve them and choose the next unmet requirement unless the user explicitly requests a change. For nonempty text/select fields, retain the existing entry and request a comparison with the supplied value only when relevant; do not require re-entry. Read/locate requests about an existing entry remain valid. A selected file needs its visible upload result checked and does not imply a completed upload.\nBefore choosing a route, compare the actual menu branches. A collapsed header (ui.expanded:false) can contain ui.menuItems: navigation labels discovered by inspecting that header's own already-loaded panel without opening it. Use them to check which branch leads to the operation implied by the guide and goal, even when both labels or positions differ. Those children are clues, not currently clickable targets or proof of eligibility. Cite the visible header as the target. When ui.menuItems is nonempty, include nextStep.menuMatch with the exact child label supporting the business operation. If only the parent label is supported, use null. If two branches are plausible and nothing distinguishes them, report the gap. After expansion, use newly visible evidence for the next instruction. Never propose opening an already-selected tab or an already-expanded branch as progress. If the task only asks where to look, use uiAction:"locate".
 The page coverage describes visible declared fields only, never the whole business process. Missing coverage, unnamed fields, truncation, unsupported fields or frames, and unsupportedGroups (custom data sections whose contents cannot yet be checked) leave completion unknown. Use a specific observed field or section control to continue checking, or ask the single missing fact needed for that step. Never conclude the entire form, information or materials are complete merely because the guide ended, observed fields are nonempty, a choice is selected, or a file was selected. Even complete visible coverage cannot prove entered values are correct or hidden business sections are finished.
 For a read/review action, specify nextStep.reviewItems: [{"sourceId":"cited current p evidence ID","quote":"short exact label or text from that evidence","expectedText":"optional exact supplied task fact or cited guide phrase"}]. Each item states what the user should compare; cite its sourceId in nextStep.sourceIds. Use 1-4 items, especially for custom sections and final review. If expectedText is unknown, omit it and ask the user to compare the quoted item with their original materials. A checkbox labelled reviewed is not proof its contents were compared: include the relevant reviewItems before suggesting that confirmation checkbox. expectedObservation must be self-contained, never refer to absent text as 上述文字/that text.
-When the requested boundary is before submission, continue all other supported preparatory fields and reviews first. Do not truncate other requirements merely because one signature/upload is excluded. At the actual final review, use uiAction:"read", concrete reviewItems and nextStep.stopBeforeSubmit:true. After the user confirms this read and fresh evidence shows no remaining required field or observation gap, return nextStep:null with preparationBoundary:true and explain the limited end: preparation stops here, the user remains responsible for accuracy, nothing has been submitted. Do not repeat the same final read or emit uiGap merely because no further control should be clicked. Do not claim the whole business process or semantic correctness has been verified.
+When the requested boundary is before submission, continue all other supported preparatory fields and reviews first. Do not truncate other requirements merely because one signature/upload is excluded. At the actual final review, use uiAction:"read", concrete reviewItems and nextStep.stopBeforeSubmit:true. A zero-input summary page may still have independent actions such as adding details: it is not evidence of a finished preparation. Only after taskProgress contains the user-confirmed concrete final read on this same page, and fresh evidence shows no remaining required field or observation gap, return nextStep:null with preparationBoundary:true and explain the limited end: preparation stops here, the user remains responsible for accuracy, nothing has been submitted. Do not repeat the same final read or emit uiGap merely because no further control should be clicked. Do not claim the whole business process or semantic correctness has been verified.
 For preparing materials off-page use uiAction:"prepare", targetId:null, and supported materials. If a control cannot be matched or several interpretations remain, use nextStep:null, status:"insufficient_evidence", and uiGap:"unseen" or "ambiguous". Optionally include guideTerm, a short verbatim term from the supplied guide. Never infer that a feature has been removed from a partial observation. For a question about a rule or an explanation answer it in summary; do not manufacture a page action.`;
 
 const directions = /点击|点开|点选|寻找|查找|去找|打开|进入|定位到|选择|填写|填入|勾选|上传|左上|右上|左下|右下|左侧|右侧|\b(?:click|open|find|select|choose|fill|upload|look for|upper left|upper right)\b/i;
@@ -50,6 +50,24 @@ function reviewDetails(items,{selection,sources,knownText,guide}) {
   return valid;
 }
 const describeReviews=items=>items.map(item=>'「'+item.quote+'」'+(item.expectedText?'是否与「'+item.expectedText+'」一致':'是否与你的原始材料一致')).join('；');
+function businessGap(guidance,priorRead=null) {
+  const gaps=[...(guidance.missing||[]),...(priorRead?.missing||[])].filter(item=>item.blocking);
+  return gaps.length ? replan(guidance,'unresolved_facts',[],[...new Set(gaps.map(item=>'「'+item.field+'」'))].join('、')+'的必要资料仍未确认，需要继续核对。') : null;
+}
+function confirmedFinalRead(taskProgress,selection) {
+  const read=taskProgress?.completed?.at(-1);
+  if(!read || read.origin!=='user-confirmed' || read.status!=='completed' || read.uiAction!=='read' ||
+    read.stopBeforeSubmit!==true || !read.reviewItems?.length || !read.pageKey ||
+    read.pageKey!==taskProgress.pageKey || read.pageId!==selection.page.id ||
+    taskProgress.current && taskProgress.current.id!==read.id ||
+    taskProgress.completionReport?.pageChanged || taskProgress.completionReport?.observation==='invalid' ||
+    taskProgress.completionReport?.observation==='empty') return null;
+  // The last confirmation must still refer to observed review content. Stable
+  // browser page identity alone does not mean its displayed section is unchanged.
+  if(!read.reviewItems.every(item=>selection.page.evidence.some(entry=>
+    [entry.label,entry.text].some(text=>text?.includes(item.quote))))) return null;
+  return read;
+}
 const boundarySummary='本次准备先到这里，尚未提交。请停在当前页面，不要点击提交；内容是否准确仍需你本人对照原始材料确认。';
 
 export function formGap(guidance, reason, term = '') {
@@ -149,14 +167,16 @@ function completionGap(guidance,selection,{limitedBoundary=false}={}) {
   return null;
 }
 
-export function groundFormStep(guidance, raw, {selection, guide, knownText, taskTurn}) {
+export function groundFormStep(guidance, raw, {selection, guide, knownText, taskProgress, taskTurn}) {
   const step = guidance.nextStep;
   const term = typeof raw.guideTerm === 'string' && raw.guideTerm.length <= 60 && guide.some(e=>e.text.includes(raw.guideTerm)) ? raw.guideTerm : '';
   const stopRequested=noSubmitRequested([...knownText,...guide.map(e=>e.text)]);
-  if (!step && raw.preparationBoundary===true && guidance.status==='ready' && stopRequested) {
+  if (!step && raw.preparationBoundary===true && guidance.status==='ready' && stopRequested && !['unseen','ambiguous'].includes(raw.uiGap)) {
     const gap=completionGap(guidance,selection,{limitedBoundary:true});
     if(gap)return gap;
-    if(guidance.missing.some(item=>item.blocking))return replan(guidance,'insufficient_step_detail',[],'仍有必要资料未确认，需要继续核对。');
+    const read=confirmedFinalRead(taskProgress,selection);
+    const facts=businessGap(guidance,read);if(facts)return facts;
+    if(!read)return replan(guidance,'unconfirmed_review',[],'还没有确认本页的最终核对。请先完成剩余要求，并按具体项目对照原始材料核对。');
     return {...guidance,summary:boundarySummary,preparationBoundary:true};
   }
   if (['unseen','ambiguous'].includes(raw.uiGap)) return formGap(guidance,raw.uiGap,term);
@@ -285,6 +305,7 @@ export function groundFormStep(guidance, raw, {selection, guide, knownText, task
   if(stopAfterReview) {
     const gap=completionGap(guidance,selection,{limitedBoundary:true});
     if(gap)return gap;
+    const facts=businessGap(guidance);if(facts)return facts;
     instruction+='核对后本次准备到此，停在当前页面，不要提交。';
   }
   // Keep the observation coupled to the rendered instruction, including rejected

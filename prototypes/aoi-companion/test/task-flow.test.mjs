@@ -525,7 +525,7 @@ function replanGuidance(reason,targetIds=['p0']){
   missing:[],references:[],replan:{reason,targetIds}};
 }
 test('a guarded suggestion re-observes and guides the remaining field without changing the goal',async()=>{
- for(const reason of ['already_satisfied','unfinished_fields','incomplete_observation','insufficient_step_detail']){
+ for(const reason of ['already_satisfied','unfinished_fields','incomplete_observation','insufficient_step_detail','unconfirmed_review','unresolved_facts']){
   let observations=0;const questions=[],states=[],modes=[];
   const f=fixture({guidanceFor:({count,question,attention})=>{
    questions.push(question);states.push(attention.page.evidence[0].text);
@@ -734,7 +734,7 @@ test('a concrete final read followed by normal done reaches a bounded end withou
   const response={status:'ready',mode:context.decision.mode,summary:'本次准备先到这里，尚未提交。',sourceIds:['p0'],clarification:null,missing:[],
    ...(contexts.length===1?{nextStep:{instruction:'核对批次标记。',expectedObservation:'批次标记符合原始资料',preconditions:[],sourceIds:['p0'],targetId:'p0',materials:[],uiAction:'read',
     reviewItems:[{sourceId:'p0',quote:'批次标记',expectedText:'A73'}],stopBeforeSubmit:true}}:{nextStep:null,preparationBoundary:true})};
-  const g=validateGuidance(response,{selection:a,decision:context.decision,taskTurn:flow.context().taskProgress.userTurn,formContext:{knownText:[context.goal]}});
+  const g=validateGuidance(response,{selection:a,decision:context.decision,taskTurn:flow.context().taskProgress.userTurn,formContext:{knownText:[context.goal],taskProgress:flow.context().taskProgress}});
   return {text:g.summary,guidance:g};
  }});
  const browser={state:()=>({connected:true}),open:async()=>{},overview:async()=>{
