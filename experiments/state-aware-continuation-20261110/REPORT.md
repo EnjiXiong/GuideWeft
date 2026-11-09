@@ -50,3 +50,9 @@ The records retain post-validation public guidance, the full current step, opera
 Run node replay.mjs from this directory to verify all frozen file hashes and recompute the 20 observations in the completed panel. Run node audit-results.mjs to additionally verify the six saved observations from the interrupted attempt and compute terminal-state readiness separately from the frozen strict score. Neither command calls a model or touches a browser. results/audit-summary.json contains that second command's output.
 
 PROTOCOL.md, freeze.json, cases.mjs and score.mjs retain the pre-run rules. results contains both completed trajectories; attempt-01-infrastructure contains the interrupted raw records. All fixtures and values are synthetic. Bridge tokens, private host logs, production browser information and real financial data are excluded.
+
+## Read-only diagnosis and cleanup
+
+ROOT_CAUSE.md documents source-only findings and their limits. The obsolete-guide heading instruction is canonicalized by the form-grounding renderer; the current-guide reply is a generic control-mapping gap. The saved post-validation records do not isolate its exact branch or establish that coverage protection caused it. No further model calls or product changes were made for this diagnosis.
+
+Both isolated launchers exited. Their private bridge files were removed by cleanup, and checks using each unique overlay, Chrome profile and inherited browser-configuration identifier found zero remaining owned processes. No production process was stopped or modified. cleanup.json records those checks without tokens, private logs or production identifiers.
