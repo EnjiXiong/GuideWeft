@@ -629,3 +629,22 @@ test('a prohibition scopes to its own action and cannot excuse another ungrounde
  const summary='不要点击提交，也不要打开其它页面。';
  assert.equal(check({...raw,summary,nextStep:null}).summary,summary);
 });
+
+
+test('every proposed final read needs concrete review items, including a populated native field',()=>{
+ const entry={...description,ui:{...description.ui,fieldState:{empty:false,required:true,invalid:false}}};
+ const response={...raw,nextStep:{...raw.nextStep,uiAction:'read',stopBeforeSubmit:true}};
+ const g=check(response,entry,{selection:currentPage([entry]),formContext:{knownText:['核对后不要提交']}});
+ assert.equal(g.nextStep,null);assert.equal(g.replan.validation.issue,'missing_review_items');
+});
+test('review validation distinguishes omitted metadata, uncited text and unsupported expected facts',()=>{
+ for(const [items,issue] of [
+  [undefined,'missing_review_items'],
+  [[{sourceId:'d0',quote:'Orbit'}],'uncited_review_source'],
+  [[{sourceId:'p0',quote:'invented label'}],'review_quote_not_observed'],
+  [[{sourceId:'p0',quote:'批次标记',expectedText:'invented value'}],'review_expected_not_supplied']
+ ]){
+  const g=check({...raw,nextStep:{...raw.nextStep,uiAction:'read',reviewItems:items}},reviewHeading);
+  assert.equal(g.replan.validation.issue,issue);assert.equal(g.nextStep,null);
+ }
+});

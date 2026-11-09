@@ -189,7 +189,9 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
               :replan.reason==='insufficient_step_detail'
               ?'保留原目标。上一项缺少可执行的具体内容：填写时给出已有来源的值，描述类字段可用 valueParts 引用用户原话组成待确认建议；核对时用 reviewItems 指明当前资料及对照依据。未知必要值只追问一个问题。不要重复裸字段名或使用“上述文字”。'
               :'当前页面的观察范围仍不完整。保留原目标，结合 coverage 和已经观察到的控件，从有证据的资料区入口继续核对并说明需要填写或上传什么；若缺少必要事实，只追问一个问题。不要虚构目标或宣告任务完成。';
-            guidanceReplan={request:question,instruction:replanQuestion};
+            const reviewRepairs={missing_review_items:'请提供具体reviewItems，逐项引用当前p证据中的短原文；最终read也必须有这些核对项。',too_many_review_items:'一次核对最多4项，每项必须有当前页面依据。',uncited_review_source:'reviewItems的sourceId必须是当前p证据且列入nextStep.sourceIds。',review_quote_not_observed:'reviewItems.quote必须逐字出现于对应当前p证据的label或text中，不要改写标点或拼接另一条证据。',review_expected_not_supplied:'reviewItems.expectedText必须逐字来自用户已提供事实或已引用指南；未知时省略它，明确请用户对照原始材料，不能猜值。'};
+            const repair=reviewRepairs[replan.validation?.issue];if(repair)replanQuestion+=' '+repair;
+            guidanceReplan={request:question,instruction:replanQuestion,...(replan.validation?{validation:replan.validation}:{})};
             continue;
           }
         }
