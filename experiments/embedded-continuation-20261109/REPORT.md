@@ -30,3 +30,11 @@ The two prior 0.21.0 workflows demonstrated continuation on their direct-page fo
 ## Records
 
 Results retain all six scored observations and four user follow-up messages. Each observation includes SAGE's original goal, instruction or gap response, actual outer/inner paths, cue hit, field values and independent fixture events. All submission counters were zero. Run node replay.mjs to verify the frozen file hashes and recompute the outcomes without model inference.
+
+## Subsequent model-free reader diagnosis
+
+After both primary runs ended, we executed PAGE_EVIDENCE from the frozen product commit directly on a fresh copy of the failed inner page. The select had the adjacent paragraph caption 检测项目：, including the colon, inside a container holding that one control. The frozen reader returned the outer and inner headings but omitted the form field.
+
+For a controlled comparison, we replaced only the paragraph wrapper with its unchanged text node. The same frozen reader then returned 检测项目 as a form-field with the live options. The field, option contents and caption text stayed identical. The evidence extraction rule accepted inline prefix elements but rejected a standalone paragraph. This locates an observation-layer omission at the first blocked step. Later-stage behavior remains unobserved in the primary runs.
+
+The synthetic DOM and both actual reader outputs are preserved in diagnostics/reader-comparison.json. This comparison made zero model calls and does not change either primary outcome.
