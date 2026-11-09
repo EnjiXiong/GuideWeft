@@ -18,7 +18,7 @@ function hasDirections(text) {
     directions.test(clause) && !/(?:不要|请勿|禁止|不得|不必|无需|勿|别|\b(?:do not|don't|never)\b).{0,12}(?:点击|点开|打开|进入|选择|填写|填入|勾选|上传|\b(?:click|open|select|choose|fill|upload)\b)/i.test(clause));
 }
 function noSubmitRequested(texts) {
-  return texts.some(t=>/(?:不要|请勿|禁止|不得|勿|do not|never|stop before|without)[^。！\n]{0,30}(?:submit|提交|送审)|(?:submit|提交|送审)[^。！\n]{0,16}(?:不要点|勿点|禁止)|(?:停在|停留在)[^。！\n]{0,20}(?:提交|送审)[^。！\n]{0,4}(?:前|之前)/i.test(t));
+  return texts.some(t=>/(?:不要|请勿|禁止|不得|勿|do not|never|stop before|without)[^。！\n]{0,30}(?:submit|提交|送审)|(?:submit|提交|送审)[^。！\n]{0,16}(?:不要点|勿点|禁止)|(?:停在|停留在)[^。！\n]{0,20}(?:submit|提交|送审)[^。！\n]{0,4}(?:前|之前)|(?:^|[，,。；;\s])(?:请)?(?:先|暂时|暂)?不(?:再|要)?(?:提交|送审|submit)/i.test(t));
 }
 function suggestedDescription(parts,target,knownText) {
   const label=target.label;

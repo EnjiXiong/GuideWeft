@@ -518,7 +518,7 @@ test('a custom reviewed checkbox requires concrete comparison before suggesting 
  assert.match(g.nextStep.instruction,/先核对.*周四下午领取.*确认相符后.*选择/);
 });
 test('limited preparation end needs the requested boundary and leaves accuracy with the user',()=>{
- const response={...raw,summary:'本次准备先到这里，尚未提交。',nextStep:null,preparationBoundary:true};
+ const response={...raw,sourceIds:['p0'],summary:'本次准备先到这里，尚未提交。',nextStep:null,preparationBoundary:true};
  const g=check(response,reviewHeading,{selection:currentPage([reviewHeading]),formContext:{knownText:['核对后不要提交']}});
  assert.equal(g.nextStep,null);assert.equal(g.status,'ready');assert.equal(g.preparationBoundary,true);
  assert.match(g.summary,/本次准备先到这里.*尚未提交/);
@@ -545,5 +545,14 @@ test('negative submit instructions survive without disguising a separate ungroun
  for(const summary of ['不要点击提交，但请打开未定位的页面。','请打开未定位的页面并不要点击提交。']){
   const hidden=check({...response,summary});
   assert.equal(hidden.status,'insufficient_evidence');assert.equal(hidden.uiGap,'unseen');
+ }
+});
+
+
+test('ordinary Chinese no-submit goals preserve the same bounded final review as English guides',()=>{
+ const response={...raw,sourceIds:['p0'],summary:'本次准备先到这里，尚未提交。',nextStep:null,preparationBoundary:true};
+ for(const goal of ['到核对页停下，不提交。','停在 Submit 前。','核对后暂不提交。','Stop at review without submitting.']){
+  const g=check(response,reviewHeading,{selection:currentPage([reviewHeading]),extraEvidence:[],formContext:{knownText:[goal]}});
+  assert.equal(g.preparationBoundary,true,goal);assert.match(g.summary,/尚未提交/);
  }
 });
