@@ -1,7 +1,8 @@
 import {describePageTarget,navigationEvidence,PAGE_TARGETS} from './page-label.mjs';
 import {taskNavigationFor} from './browser-rules.mjs';
+import {activePageSurface} from './page-surface.mjs';
 // The carrier supplies a snapshot. The page function accepts no selectors or model code.
-function highlight({url, epoch, target, scroll, inspect, clear, owner, requireUnique, menuMatch, activateNavigation}, describe, selectors, navigation, taskNavigation) {
+function highlight({url, epoch, target, scroll, inspect, clear, owner, requireUnique, menuMatch, activateNavigation}, describe, selectors, navigation, taskNavigation, activeSurface) {
   const key = '__sageTaskCueV1';
   if (clear) {
     const cue = window[key];
@@ -18,6 +19,7 @@ function highlight({url, epoch, target, scroll, inspect, clear, owner, requireUn
   function matches(node, checkNavigation = true) {
     if (!node || !node.isConnected || !liveDocument(node.ownerDocument) || !node.checkVisibility({visibilityProperty: true, opacityProperty: true})
         || node.matches(':disabled,[aria-disabled="true"]') || node.closest('[data-sage-task-cue]')) return false;
+    if (!activeSurface().allows(node)) return false;
     if (target.reviewNode && window.__sageReviewV1?.nodes.get(target.reviewNode) !== node) return false;
     if (target.ui) {
       const current = describe(node);
@@ -121,7 +123,7 @@ function highlight({url, epoch, target, scroll, inspect, clear, owner, requireUn
   host.append(box);
   doc.documentElement.append(host);
 
-  let previous, frame, dirty = false;
+  let previous, frame, dirty = false, lastScopeCheck = 0;
   function paint(rect) {
     const shape = rect?.join(',') || '';
     if (shape === previous) return;
@@ -131,6 +133,12 @@ function highlight({url, epoch, target, scroll, inspect, clear, owner, requireUn
   }
   function follow() {
     if (url !== location.href || !liveDocument(doc) || !node.isConnected || !host.isConnected) return dispose();
+    // Modal visibility can change through CSS or a newly loaded frame without
+    // a mutation in the original target document. Recheck scope, not cue age.
+    if (Date.now() - lastScopeCheck >= 100) {
+      lastScopeCheck = Date.now();
+      if (!activeSurface().allows(node)) return dispose();
+    }
     if (dirty) {
       if (!matches(node)) return dispose();
       readClips();
@@ -141,7 +149,12 @@ function highlight({url, epoch, target, scroll, inspect, clear, owner, requireUn
     frame = requestAnimationFrame(follow);
   }
   const observer = new MutationObserver(records => {
-    if (records.some(record => !host.contains(record.target))) dirty = true;
+    if (records.some(record => !host.contains(record.target))) {
+      // A newly opened parent modal invalidates an iframe cue immediately;
+      // a covered frame need not receive another animation frame to clear it.
+      if (!activeSurface().allows(node)) return dispose();
+      dirty = true;
+    }
   });
   function activated(event) {
     if (event.composedPath().includes(node) || Array.from(node.labels || []).some(label => label.contains(event.target))) dispose();
@@ -156,6 +169,15 @@ function highlight({url, epoch, target, scroll, inspect, clear, owner, requireUn
   }
   window[key] = {dispose, owner};
   observer.observe(doc.documentElement, {subtree: true, childList: true, characterData: true, attributes: true});
+  // A parent-page modal can cover a cued iframe without mutating that frame.
+  if (doc !== document) observer.observe(document.documentElement, {subtree:true,childList:true,attributes:true});
+  for (const frame of document.querySelectorAll('iframe')) {
+    try {
+      const child = frame.contentDocument;
+      if (child?.documentElement && child !== doc && liveDocument(child))
+        observer.observe(child.documentElement, {subtree:true,childList:true,attributes:true});
+    } catch {}
+  }
   for (const name of ['click', 'input', 'change']) view.addEventListener(name, activated, true);
   for (const name of ['pagehide', 'popstate', 'hashchange']) addEventListener(name, dispose, true);
   paint(initial);
@@ -164,5 +186,5 @@ function highlight({url, epoch, target, scroll, inspect, clear, owner, requireUn
 }
 
 export function taskTargetScript(options) {
-  return `() => (${highlight})(${JSON.stringify(options)},${describePageTarget},${JSON.stringify(PAGE_TARGETS)},${navigationEvidence},${taskNavigationFor})`;
+  return `() => (${highlight})(${JSON.stringify(options)},${describePageTarget},${JSON.stringify(PAGE_TARGETS)},${navigationEvidence},${taskNavigationFor},${activePageSurface})`;
 }

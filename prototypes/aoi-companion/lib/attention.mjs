@@ -37,6 +37,15 @@ function boundedCoverage(value) {
         value.evidenceTruncated!==(value.omittedFields>0||value.omittedContent>0||value.omittedShellNavigation>0)) return null;
     Object.assign(result,Object.fromEntries(omissionKeys.map(key=>[key,value[key]])),{evidenceTruncated:value.evidenceTruncated});
   }
+  const modalKeys=['backgroundFields','backgroundContent'];
+  if (Object.hasOwn(value,'activeModal') || modalKeys.some(key=>Object.hasOwn(value,key))) {
+    if (typeof value.activeModal!=='boolean' || modalKeys.some(key=>!Number.isInteger(value[key])||value[key]<0||value[key]>100000) ||
+        (!value.activeModal && modalKeys.some(key=>value[key]!==0)) ||
+        value.backgroundFields>value.visibleFields-value.returnedFields ||
+        !omissionKeys.every(key=>Object.hasOwn(result,key)) ||
+        value.backgroundContent>value.omittedContent+value.omittedShellNavigation) return null;
+    Object.assign(result,{activeModal:value.activeModal},Object.fromEntries(modalKeys.map(key=>[key,value[key]])));
+  }
   result.complete = value.complete === true && result.visibleFields > 0 && !result.unnamedFields && !result.unsupportedFields &&
     !result.unsupportedFrames && !result.unsupportedGroups && !result.truncated && result.returnedFields === result.visibleFields;
   return result;

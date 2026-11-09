@@ -1,4 +1,5 @@
 import {describePageTarget,navigationEvidence,PAGE_TARGETS} from './page-label.mjs';
+import {activePageSurface} from './page-surface.mjs';
 // Fixed code only: page content and model arguments are never evaluated as JavaScript.
 export const PAGE_STATE = `() => ({url:location.href,title:document.title,epoch:performance.timeOrigin,focused:document.hasFocus(),visible:document.visibilityState==='visible'})`;
 // Track document replacement without observing field values or ordinary DOM edits.
@@ -87,10 +88,10 @@ function containsBareLabel(node) {
 }
 
 export const PAGE_OVERVIEW = `() => {
- const docs=(${visiblePageDocuments})(), bareLabel=(${containsBareLabel});
+ const docs=(${visiblePageDocuments})(), bareLabel=(${containsBareLabel}), surface=(${activePageSurface})();
  const excluded='input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="textbox"],[role="combobox"]';
  // Embedded summaries contain only UI captions, not arbitrary detail tables.
- const nodes=[...docs.slice(1),document].flatMap(d=>[...d.querySelectorAll(d===document?'h1,h2,h3,p,nav a,button,label':'h1,h2,h3,h4,button,label,[role=button],[role=tab]')]).filter(e=>e.checkVisibility({visibilityProperty:true,opacityProperty:true})&&!e.closest(excluded)&&!e.querySelector(excluded)&&!bareLabel(e));
+ const nodes=[...docs.slice(1),document].flatMap(d=>[...d.querySelectorAll(d===document?'h1,h2,h3,p,nav a,button,label':'h1,h2,h3,h4,button,label,[role=button],[role=tab]')]).filter(e=>surface.allows(e)&&e.checkVisibility({visibilityProperty:true,opacityProperty:true})&&!e.closest(excluded)&&!e.querySelector(excluded)&&!bareLabel(e));
  const outline=nodes.filter(e=>e.matches('h1,h2,h3,nav a,button')).slice(0,12).map(e=>(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,120)).filter(Boolean);
  return {url:location.href,epoch:performance.timeOrigin,title:document.title.slice(0,200),label:'当前页面概览',text:nodes.map(e=>(e.innerText||e.getAttribute('aria-label')||'').trim()).filter(Boolean).join('\\n').slice(0,2400),outline};
 }`;
@@ -127,7 +128,7 @@ export function fieldStateFor(node) {
 // No input values are included in guidance evidence. Same-origin embedded form text is allowed.
 export function pageEvidenceScript(exploreMenus = false) {
  return `() => {
- const docs=(${visiblePageDocuments})();
+ const docs=(${visiblePageDocuments})(), surface=(${activePageSurface})();
  const bareLabel=(${containsBareLabel});
  const describe=(${describePageTarget}), navigation=(${navigationEvidence}), fieldState=(${fieldStateFor});
  const result=[],counts=new Map(),fields=new Map(),controls=new Set(),customGroups=new Set();
@@ -167,7 +168,7 @@ export function pageEvidenceScript(exploreMenus = false) {
    const state=kind==='form-field'?(fields.get(e)?.state||fieldState(e)):null;
    const field=kind==='form-field',heading=kind==='heading',anchor=(e.id||e.closest('[id]')?.id||'').slice(0,200);
    const identity=JSON.stringify([kind,label,group]);
-   if(enabled)counts.set(identity,(counts.get(identity)||0)+1);
+   if(enabled&&surface.allows(e))counts.set(identity,(counts.get(identity)||0)+1);
    // Script-backed menu anchors are readable/locatable controls, never URLs
    // the agent may open. Their JavaScript is neither returned nor executed.
    let url=link?e.href:d.location.protocol==='about:'&&d!==document?document.location.href:d.location.href;
@@ -185,7 +186,7 @@ export function pageEvidenceScript(exploreMenus = false) {
  // This changes sampling only; it neither infers selection nor permits actions.
  const groupedEntry=e=>e.node.matches('a,button,input[type=button],[role=link],[role=button]')&&e.node.closest('nav,ul,ol,[role=navigation]');
  const rank=e=>['form-field','heading','code'].includes(e.kind)?2:(typeof e.ui.selected==='boolean'||groupedEntry(e))?1:0;
- const ranked=result.sort((a,b)=>rank(b)-rank(a));
+ const ranked=result.filter(entry=>surface.allows(entry.node)).sort((a,b)=>rank(b)-rank(a));
  const contentSelector='main,article,[role=main],[role=dialog],[role=tabpanel]';
  const shellSelector='nav,header,aside,[role=navigation],[role=banner],[role=complementary]';
  const embeddedContent=ranked.some(e=>e.node.ownerDocument!==document&&!e.node.closest(shellSelector));
@@ -249,6 +250,9 @@ export function pageEvidenceScript(exploreMenus = false) {
   observedRequiredEmpty:fieldEntries.filter(([node,entry])=>!node.matches(':disabled,[aria-disabled=true]')&&!node.readOnly&&entry.state?.required&&entry.state.empty).length,
   observedInvalid:fieldEntries.filter(([node,entry])=>!node.matches(':disabled,[aria-disabled=true]')&&entry.state?.invalid).length,
   omittedFields,omittedContent,omittedShellNavigation,
+  ...(surface.active?{activeModal:true,
+    backgroundFields:fieldEntries.filter(([node])=>!surface.allows(node)).length,
+    backgroundContent:result.filter(entry=>entry.kind!=='form-field'&&!surface.allows(entry.node)).length}:{}),
   evidenceTruncated:omittedFields>0||omittedContent>0||omittedShellNavigation>0,
   truncated:omittedFields>0||omittedContent>0
  };

@@ -45,6 +45,17 @@ before(async () => {
     <div><p>Category:</p><span>Read the instructions</span><input id="separatedBlock"></div>
     <div><p>Shared caption:</p><input id="blockMultipleA"><input id="blockMultipleB"></div>
     <table><tr><th>Request summary:</th><td colspan="3"><input id="primaryText"><em>*</em><select id="auxiliaryChoice"><option>Choose document status</option></select><em>*</em><select id="auxiliaryChoice2"><option>Choose paper status</option></select></td></tr></table>
+    <table><tbody><tr class="entry-columnHeader"><td><button>Add row</button>No.</td><td>Item</td><td>Period</td><td>Unit price</td><td>Quantity</td><td>Total</td><td>Remarks</td></tr></tbody><tbody><tr><td>1</td><td><input id="gridItem" value="PRIVATE_GRID_VALUE"></td><td><input id="gridPeriod"></td><td><input id="gridPrice"></td><td><input id="gridQuantity"></td><td><input id="gridTotal" readonly></td><td><input id="gridRemarks"></td></tr></tbody></table>
+    <table><thead><tr><th>Reference</th><th>Description</th></tr></thead><tbody><tr><td><input id="semanticRef"></td><td><input id="semanticDescription"></td></tr></tbody></table>
+    <table><tr><td>PRIVATE_DATA_ROW_A</td><td>PRIVATE_DATA_ROW_B</td><td>PRIVATE_DATA_ROW_C</td></tr><tr><td><input id="dataRowA"></td><td><input id="dataRowB"></td><td><input id="dataRowC"></td></tr></table>
+    <table><tbody><tr><td>PRIVATE_SPLIT_DATA_A</td><td>PRIVATE_SPLIT_DATA_B</td><td>PRIVATE_SPLIT_DATA_C</td></tr></tbody><tbody><tr><td><input id="splitDataA"></td><td><input id="splitDataB"></td><td><input id="splitDataC"></td></tr></tbody></table>
+    <table><tbody><tr><td><button>Edit stored row</button></td><td>PRIVATE_NO_MARKER_A</td><td>PRIVATE_NO_MARKER_B</td><td>PRIVATE_NO_MARKER_C</td></tr></tbody><tbody><tr><td>1</td><td><input id="noMarkerA"></td><td><input id="noMarkerB"></td><td><input id="noMarkerC"></td></tr></tbody></table>
+    <table><tbody><tr class="recordHeader"><td>No.</td><td>PRIVATE_NO_TOOLBAR_A</td><td>PRIVATE_NO_TOOLBAR_B</td><td>PRIVATE_NO_TOOLBAR_C</td></tr></tbody><tbody><tr><td>1</td><td><input id="noToolbarA"></td><td><input id="noToolbarB"></td><td><input id="noToolbarC"></td></tr></tbody></table>
+    <table><tbody><tr><td>PRIVATE_SMALL_TABLE_A</td><td>PRIVATE_SMALL_TABLE_B</td></tr></tbody><tbody><tr><td><input id="smallGridA"></td><td><input id="smallGridB"></td></tr></tbody></table>
+    <table><thead><tr><th colspan="2">Ambiguous shared heading</th></tr></thead><tbody><tr><td><input id="spanA"></td><td><input id="spanB"></td></tr></tbody></table>
+    <table><thead><tr><th>A</th><th>B</th><th>C</th></tr></thead><tbody><tr><td colspan="2"><input aria-label="Explicit merged field"></td><td><input id="bodySpanA"></td><td><input id="bodySpanB"></td></tr></tbody></table>
+    <table><thead><tr><th>A</th><th>B</th><th>C</th></tr></thead><tbody><tr><td rowspan="2"><input aria-label="Explicit tall field"></td><td><input></td><td><input></td></tr><tr><td><input id="priorSpanA"></td><td><input id="priorSpanB"></td><td><input id="priorSpanC"></td></tr></tbody></table>
+    <table><thead><tr><th><output>PRIVATE_OUTPUT_HEADER</output></th><th>Mixed controls</th></tr></thead><tbody><tr><td><input id="outputHeader"></td><td><input id="mixedColumnA"><input id="mixedColumnB"></td></tr></tbody></table>
     <iframe src="/embedded"></iframe>
     <pre id="result"></pre>
   `;
@@ -135,4 +146,16 @@ check('embedded field observation and cue revalidation share the same adjacent c
   assert.equal(results.cue.label,'BR 类型');
   assert.equal(results.cue.tag,'SELECT');
   assert.equal(results.cue.error,undefined);
+});
+
+check('structured grid headers name aligned fields across separate bodies without reading data rows', () => {
+  for (const [id,label] of Object.entries({gridItem:'Item',gridPeriod:'Period',gridPrice:'Unit price',
+    gridQuantity:'Quantity',gridTotal:'Total',gridRemarks:'Remarks',semanticRef:'Reference',semanticDescription:'Description'})) {
+    assert.equal(results.values[id]?.label,label,id);
+  }
+  assert.equal(results.values.gridTotal.readOnly,true);
+  for (const id of ['dataRowA','dataRowB','dataRowC','splitDataA','splitDataB','splitDataC','noMarkerA','noMarkerB','noMarkerC','noToolbarA','noToolbarB','noToolbarC','smallGridA','smallGridB','spanA','spanB','bodySpanA','bodySpanB','priorSpanA','priorSpanB','priorSpanC','outputHeader','mixedColumnA','mixedColumnB']) {
+    assert.equal(results.values[id],null,id);
+  }
+  assert.doesNotMatch(JSON.stringify(results.values),/PRIVATE_/);
 });

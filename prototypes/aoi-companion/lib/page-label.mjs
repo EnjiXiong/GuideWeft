@@ -84,7 +84,7 @@ export function describePageTarget(node) {
     }
     function shortCaption(text, requireColon = false) {
       text = (text || '').replace(/\s+/g, ' ').trim().replace(/[＊*]\s*$/, '').trim();
-      if (!text || text.length > 80 || text.split(/\s+/).length > 10 ||
+      if (!text || /^[\d\s.,()/+-]+$/.test(text) || text.length > 80 || text.split(/\s+/).length > 10 ||
           /[。！？?!;；\n]/.test(text) || (requireColon && !/[:：]$/.test(text))) return '';
       return text.replace(/[:：]\s*$/, '').replace(/[＊*]\s*$/, '').trim();
     }
@@ -93,6 +93,52 @@ export function describePageTarget(node) {
       return candidates.length === 1 && candidates[0] === el;
     };
     const cell = el.closest('td,th');
+    // Grid labels must be backed by a real column-header structure. Legacy
+    // grids may use an isolated first TBODY instead of THEAD; require a
+    // separate aligned input body, an author-declared header marker and a
+    // column action. Three short data cells alone are never header evidence.
+    // Never promote a general table's first data row to a header.
+    function columnCaption() {
+      const row = cell?.parentElement, table = cell?.closest('table');
+      if (!row?.matches('tr') || !table || !singleControl(cell) ||
+          cell.colSpan !== 1 || cell.rowSpan !== 1) return '';
+      const rows = [...table.rows].filter(part => part.closest('table') === table);
+      // DOM cell indices are not visual columns when any row has merged cells.
+      // Leave complex spans unknown rather than assign a neighbour's header.
+      if (rows.some(part => [...part.cells].some(item => item.colSpan !== 1 || item.rowSpan !== 1))) return '';
+      const header = rows[0], cells = header && [...header.cells];
+      if (!header || header === row || !cells.length || cells.some(part => part.rowSpan !== 1 || part.colSpan !== 1)) return '';
+      const index = [...row.cells].indexOf(cell);
+      if (cells.length !== row.cells.length || index < 0) return '';
+      const semantic = header.parentElement.tagName === 'THEAD' ||
+        cells.every(part => part.matches('th,[role=columnheader]'));
+      if (!semantic) {
+        const headBody = header.parentElement, body = row.parentElement;
+        if (!headBody.matches('tbody') || !body.matches('tbody') || headBody === body ||
+            headBody.rows.length !== 1 || headBody.nextElementSibling !== body ||
+            cells.some(part => part.tagName !== 'TD')) return '';
+        const authorTokens = [header.id,header.className,headBody.id,headBody.className].join(' ')
+          .replace(/([a-z0-9])([A-Z])/g,'$1 $2').toLowerCase().split(/[^a-z]+/);
+        const declaredHeader = authorTokens.some(token => ['head','header','heading','title','column','columns'].includes(token));
+        const columnAction = [...cells[0].querySelectorAll('button,input[type=button],[role=button],a[href],a[onclick]')].some(visible);
+        if (!declaredHeader || !columnAction) return '';
+        // An index/action cell may accompany the grid. Every actual field
+        // column must have exactly one native field and one static caption.
+        const aligned = [...row.cells].filter(part => part.querySelector('input:not([type=hidden],[type=button],[type=submit],[type=reset],[type=checkbox],[type=radio]),textarea,select'));
+        if (aligned.length < 3 || aligned.includes(row.cells[0]) || aligned.some(part => {
+          const peers = [...part.querySelectorAll(controls)].filter(visible);
+          const position = [...row.cells].indexOf(part), head = cells[position];
+          return peers.length !== 1 || !peers[0].matches('input:not([type=hidden],[type=button],[type=submit],[type=reset],[type=checkbox],[type=radio]),textarea,select') ||
+            head.querySelector(controls+',a,[contenteditable]') || !shortCaption(caption(head));
+        })) return '';
+      }
+      const head = cells[index];
+      if (!visible(head) || head.querySelector(controls+',a,[contenteditable]')) return '';
+      const parts = [...head.childNodes].map(staticText);
+      return parts.includes(null) ? '' : shortCaption(parts.join(''));
+    }
+    const column = columnCaption();
+    if (column) return column;
     const previous = cell?.previousElementSibling;
     const firstTextField = previous?.matches('th') &&
       el.matches('input:not([type=hidden],[type=checkbox],[type=radio],[type=file],[type=button],[type=submit],[type=reset],[type=image]),textarea') &&
