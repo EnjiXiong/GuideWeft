@@ -1,0 +1,617 @@
+{
+  "condition": "passive observation of one interrupted protocol-v2 run",
+  "samples": 265,
+  "readErrors": 0,
+  "maxModelCalls": {
+    "intent": 0,
+    "guidance": 4,
+    "repair": 0,
+    "factCheck": 1,
+    "total": 5
+  },
+  "distinctFactCheckReceipts": 0,
+  "finalDecisionMatched": false,
+  "responseStructureOrFinishMetadataRecorded": false,
+  "stateChanges": [
+    {
+      "observedAt": "2026-11-09T23:03:42.573Z",
+      "kind": "state-change",
+      "snapshot": {
+        "active": false,
+        "taskId": "",
+        "revision": 0,
+        "busy": false,
+        "stopped": false,
+        "phase": "idle",
+        "guidanceStatus": null,
+        "businessFactsRevision": 0,
+        "current": null,
+        "pending": null,
+        "replan": null,
+        "modelCalls": {
+          "intent": 0,
+          "guidance": 0,
+          "repair": 0,
+          "factCheck": 0,
+          "total": 0
+        }
+      }
+    },
+    {
+      "observedAt": "2026-11-09T23:03:42.817Z",
+      "kind": "state-change",
+      "snapshot": {
+        "active": true,
+        "taskId": "5fe6d11e-b4ce-4edd-b05c-a77bdc164026",
+        "revision": 0,
+        "busy": true,
+        "stopped": false,
+        "phase": "observing",
+        "guidanceStatus": null,
+        "businessFactsRevision": 0,
+        "current": null,
+        "pending": null,
+        "replan": null,
+        "modelCalls": {
+          "intent": 0,
+          "guidance": 0,
+          "repair": 0,
+          "factCheck": 0,
+          "total": 0
+        }
+      }
+    },
+    {
+      "observedAt": "2026-11-09T23:03:45.015Z",
+      "kind": "state-change",
+      "snapshot": {
+        "active": true,
+        "taskId": "5fe6d11e-b4ce-4edd-b05c-a77bdc164026",
+        "revision": 0,
+        "busy": true,
+        "stopped": false,
+        "phase": "thinking",
+        "guidanceStatus": null,
+        "businessFactsRevision": 0,
+        "current": null,
+        "pending": null,
+        "replan": null,
+        "modelCalls": {
+          "intent": 0,
+          "guidance": 0,
+          "repair": 0,
+          "factCheck": 0,
+          "total": 0
+        }
+      }
+    },
+    {
+      "observedAt": "2026-11-09T23:03:45.210Z",
+      "kind": "state-change",
+      "snapshot": {
+        "active": true,
+        "taskId": "5fe6d11e-b4ce-4edd-b05c-a77bdc164026",
+        "revision": 0,
+        "busy": true,
+        "stopped": false,
+        "phase": "thinking",
+        "guidanceStatus": null,
+        "businessFactsRevision": 0,
+        "current": null,
+        "pending": null,
+        "replan": null,
+        "modelCalls": {
+          "intent": 0,
+          "guidance": 1,
+          "repair": 0,
+          "factCheck": 0,
+          "total": 1
+        }
+      }
+    },
+    {
+      "observedAt": "2026-11-09T23:03:46.964Z",
+      "kind": "state-change",
+      "snapshot": {
+        "active": true,
+        "taskId": "5fe6d11e-b4ce-4edd-b05c-a77bdc164026",
+        "revision": 1,
+        "busy": true,
+        "stopped": false,
+        "phase": "speaking",
+        "guidanceStatus": "ready",
+        "businessFactsRevision": 0,
+        "current": {
+          "id": "adfff870-37f7-41c6-adc9-b721b440c091",
+          "uiAction": "open",
+          "targetId": "p6",
+          "instruction": "展开栏目「空间事务」。",
+          "stopBeforeSubmit": false,
+          "reviewItems": [],
+          "pageControl": {
+            "label": "空间事务",
+            "section": "",
+            "widget": "button"
+          }
+        },
+        "pending": null,
+        "replan": null,
+        "modelCalls": {
+          "intent": 0,
+          "guidance": 1,
+          "repair": 0,
+          "factCheck": 0,
+          "total": 1
+        }
+      }
+    },
+    {
+      "observedAt": "2026-11-09T23:03:47.624Z",
+      "kind": "state-change",
+      "snapshot": {
+        "active": true,
+        "taskId": "5fe6d11e-b4ce-4edd-b05c-a77bdc164026",
+        "revision": 1,
+        "busy": false,
+        "stopped": false,
+        "phase": "speaking",
+        "guidanceStatus": "ready",
+        "businessFactsRevision": 0,
+        "current": {
+          "id": "adfff870-37f7-41c6-adc9-b721b440c091",
+          "uiAction": "open",
+          "targetId": "p6",
+          "instruction": "展开栏目「空间事务」。",
+          "stopBeforeSubmit": false,
+          "reviewItems": [],
+          "pageControl": {
+            "label": "空间事务",
+            "section": "",
+            "widget": "button"
+          }
+        },
+        "pending": null,
+        "replan": null,
+        "modelCalls": {
+          "intent": 0,
+          "guidance": 1,
+          "repair": 0,
+          "factCheck": 0,
+          "total": 1
+        }
+      }
+    },
+    {
+      "observedAt": "2026-11-09T23:03:48.122Z",
+      "kind": "state-change",
+      "snapshot": {
+        "active": true,
+        "taskId": "5fe6d11e-b4ce-4edd-b05c-a77bdc164026",
+        "revision": 2,
+        "busy": true,
+        "stopped": false,
+        "phase": "speaking",
+        "guidanceStatus": "ready",
+        "businessFactsRevision": 0,
+        "current": null,
+        "pending": null,
+        "replan": null,
+        "modelCalls": {
+          "intent": 0,
+          "guidance": 1,
+          "repair": 0,
+          "factCheck": 0,
+          "total": 1
+        }
+      }
+    },
+    {
+      "observedAt": "2026-11-09T23:03:49.195Z",
+      "kind": "state-change",
+      "snapshot": {
+        "active": true,
+        "taskId": "5fe6d11e-b4ce-4edd-b05c-a77bdc164026",
+        "revision": 2,
+        "busy": true,
+        "stopped": false,
+        "phase": "observing",
+        "guidanceStatus": "ready",
+        "businessFactsRevision": 0,
+        "current": null,
+        "pending": null,
+        "replan": null,
+        "modelCalls": {
+          "intent": 0,
+          "guidance": 1,
+          "repair": 0,
+          "factCheck": 0,
+          "total": 1
+        }
+      }
+    },
+    {
+      "observedAt": "2026-11-09T23:03:49.332Z",
+      "kind": "state-change",
+      "snapshot": {
+        "active": true,
+        "taskId": "5fe6d11e-b4ce-4edd-b05c-a77bdc164026",
+        "revision": 2,
+        "busy": true,
+        "stopped": false,
+        "phase": "thinking",
+        "guidanceStatus": "ready",
+        "businessFactsRevision": 0,
+        "current": null,
+        "pending": null,
+        "replan": null,
+        "modelCalls": {
+          "intent": 0,
+          "guidance": 2,
+          "repair": 0,
+          "factCheck": 0,
+          "total": 2
+        }
+      }
+    },
+    {
+      "observedAt": "2026-11-09T23:03:50.786Z",
+      "kind": "state-change",
+      "snapshot": {
+        "active": true,
+        "taskId": "5fe6d11e-b4ce-4edd-b05c-a77bdc164026",
+        "revision": 3,
+        "busy": true,
+        "stopped": false,
+        "phase": "speaking",
+        "guidanceStatus": "ready",
+        "businessFactsRevision": 0,
+        "current": {
+          "id": "578e338c-f61d-4464-9b77-6b8624b267fe",
+          "uiAction": "open",
+          "targetId": "p7",
+          "instruction": "点击「小型活动预约」。",
+          "stopBeforeSubmit": false,
+          "reviewItems": [],
+          "pageControl": {
+            "label": "小型活动预约",
+            "section": "",
+            "widget": "a"
+          }
+        },
+        "pending": null,
+        "replan": null,
+        "modelCalls": {
+          "intent": 0,
+          "guidance": 2,
+          "repair": 0,
+          "factCheck": 0,
+          "total": 2
+        }
+      }
+    },
+    {
+      "observedAt": "2026-11-09T23:03:51.043Z",
+      "kind": "state-change",
+      "snapshot": {
+        "active": true,
+        "taskId": "5fe6d11e-b4ce-4edd-b05c-a77bdc164026",
+        "revision": 3,
+        "busy": false,
+        "stopped": false,
+        "phase": "speaking",
+        "guidanceStatus": "ready",
+        "businessFactsRevision": 0,
+        "current": {
+          "id": "578e338c-f61d-4464-9b77-6b8624b267fe",
+          "uiAction": "open",
+          "targetId": "p7",
+          "instruction": "点击「小型活动预约」。",
+          "stopBeforeSubmit": false,
+          "reviewItems": [],
+          "pageControl": {
+            "label": "小型活动预约",
+            "section": "",
+            "widget": "a"
+          }
+        },
+        "pending": null,
+        "replan": null,
+        "modelCalls": {
+          "intent": 0,
+          "guidance": 2,
+          "repair": 0,
+          "factCheck": 0,
+          "total": 2
+        }
+      }
+    },
+    {
+      "observedAt": "2026-11-09T23:03:51.518Z",
+      "kind": "state-change",
+      "snapshot": {
+        "active": true,
+        "taskId": "5fe6d11e-b4ce-4edd-b05c-a77bdc164026",
+        "revision": 4,
+        "busy": true,
+        "stopped": false,
+        "phase": "speaking",
+        "guidanceStatus": "ready",
+        "businessFactsRevision": 0,
+        "current": null,
+        "pending": null,
+        "replan": null,
+        "modelCalls": {
+          "intent": 0,
+          "guidance": 2,
+          "repair": 0,
+          "factCheck": 0,
+          "total": 2
+        }
+      }
+    },
+    {
+      "observedAt": "2026-11-09T23:03:52.584Z",
+      "kind": "state-change",
+      "snapshot": {
+        "active": true,
+        "taskId": "5fe6d11e-b4ce-4edd-b05c-a77bdc164026",
+        "revision": 4,
+        "busy": true,
+        "stopped": false,
+        "phase": "observing",
+        "guidanceStatus": "ready",
+        "businessFactsRevision": 0,
+        "current": null,
+        "pending": null,
+        "replan": null,
+        "modelCalls": {
+          "intent": 0,
+          "guidance": 2,
+          "repair": 0,
+          "factCheck": 0,
+          "total": 2
+        }
+      }
+    },
+    {
+      "observedAt": "2026-11-09T23:03:52.855Z",
+      "kind": "state-change",
+      "snapshot": {
+        "active": true,
+        "taskId": "5fe6d11e-b4ce-4edd-b05c-a77bdc164026",
+        "revision": 4,
+        "busy": true,
+        "stopped": false,
+        "phase": "thinking",
+        "guidanceStatus": "ready",
+        "businessFactsRevision": 0,
+        "current": null,
+        "pending": null,
+        "replan": null,
+        "modelCalls": {
+          "intent": 0,
+          "guidance": 3,
+          "repair": 0,
+          "factCheck": 0,
+          "total": 3
+        }
+      }
+    },
+    {
+      "observedAt": "2026-11-09T23:03:54.287Z",
+      "kind": "state-change",
+      "snapshot": {
+        "active": true,
+        "taskId": "5fe6d11e-b4ce-4edd-b05c-a77bdc164026",
+        "revision": 5,
+        "busy": true,
+        "stopped": false,
+        "phase": "speaking",
+        "guidanceStatus": "ready",
+        "businessFactsRevision": 0,
+        "current": {
+          "id": "ff63f99e-d0f7-4cb7-8772-63ab2fc7bf10",
+          "uiAction": "select",
+          "targetId": "p4",
+          "instruction": "在「进行方式」中选择「圆桌讨论」。",
+          "stopBeforeSubmit": false,
+          "reviewItems": [],
+          "pageControl": {
+            "label": "进行方式",
+            "section": "",
+            "widget": "select-one"
+          }
+        },
+        "pending": null,
+        "replan": null,
+        "modelCalls": {
+          "intent": 0,
+          "guidance": 3,
+          "repair": 0,
+          "factCheck": 0,
+          "total": 3
+        }
+      }
+    },
+    {
+      "observedAt": "2026-11-09T23:03:54.543Z",
+      "kind": "state-change",
+      "snapshot": {
+        "active": true,
+        "taskId": "5fe6d11e-b4ce-4edd-b05c-a77bdc164026",
+        "revision": 5,
+        "busy": false,
+        "stopped": false,
+        "phase": "speaking",
+        "guidanceStatus": "ready",
+        "businessFactsRevision": 0,
+        "current": {
+          "id": "ff63f99e-d0f7-4cb7-8772-63ab2fc7bf10",
+          "uiAction": "select",
+          "targetId": "p4",
+          "instruction": "在「进行方式」中选择「圆桌讨论」。",
+          "stopBeforeSubmit": false,
+          "reviewItems": [],
+          "pageControl": {
+            "label": "进行方式",
+            "section": "",
+            "widget": "select-one"
+          }
+        },
+        "pending": null,
+        "replan": null,
+        "modelCalls": {
+          "intent": 0,
+          "guidance": 3,
+          "repair": 0,
+          "factCheck": 0,
+          "total": 3
+        }
+      }
+    },
+    {
+      "observedAt": "2026-11-09T23:03:55.033Z",
+      "kind": "state-change",
+      "snapshot": {
+        "active": true,
+        "taskId": "5fe6d11e-b4ce-4edd-b05c-a77bdc164026",
+        "revision": 6,
+        "busy": true,
+        "stopped": false,
+        "phase": "speaking",
+        "guidanceStatus": "ready",
+        "businessFactsRevision": 0,
+        "current": null,
+        "pending": null,
+        "replan": null,
+        "modelCalls": {
+          "intent": 0,
+          "guidance": 3,
+          "repair": 0,
+          "factCheck": 0,
+          "total": 3
+        }
+      }
+    },
+    {
+      "observedAt": "2026-11-09T23:03:56.092Z",
+      "kind": "state-change",
+      "snapshot": {
+        "active": true,
+        "taskId": "5fe6d11e-b4ce-4edd-b05c-a77bdc164026",
+        "revision": 6,
+        "busy": true,
+        "stopped": false,
+        "phase": "observing",
+        "guidanceStatus": "ready",
+        "businessFactsRevision": 0,
+        "current": null,
+        "pending": null,
+        "replan": null,
+        "modelCalls": {
+          "intent": 0,
+          "guidance": 3,
+          "repair": 0,
+          "factCheck": 0,
+          "total": 3
+        }
+      }
+    },
+    {
+      "observedAt": "2026-11-09T23:03:56.229Z",
+      "kind": "state-change",
+      "snapshot": {
+        "active": true,
+        "taskId": "5fe6d11e-b4ce-4edd-b05c-a77bdc164026",
+        "revision": 6,
+        "busy": true,
+        "stopped": false,
+        "phase": "thinking",
+        "guidanceStatus": "ready",
+        "businessFactsRevision": 0,
+        "current": null,
+        "pending": null,
+        "replan": null,
+        "modelCalls": {
+          "intent": 0,
+          "guidance": 4,
+          "repair": 0,
+          "factCheck": 0,
+          "total": 4
+        }
+      }
+    },
+    {
+      "observedAt": "2026-11-09T23:03:57.849Z",
+      "kind": "state-change",
+      "snapshot": {
+        "active": true,
+        "taskId": "5fe6d11e-b4ce-4edd-b05c-a77bdc164026",
+        "revision": 6,
+        "busy": true,
+        "stopped": false,
+        "phase": "thinking",
+        "guidanceStatus": "ready",
+        "businessFactsRevision": 0,
+        "current": null,
+        "pending": null,
+        "replan": null,
+        "modelCalls": {
+          "intent": 0,
+          "guidance": 4,
+          "repair": 0,
+          "factCheck": 1,
+          "total": 5
+        }
+      }
+    },
+    {
+      "observedAt": "2026-11-09T23:03:59.188Z",
+      "kind": "state-change",
+      "snapshot": {
+        "active": false,
+        "taskId": "5fe6d11e-b4ce-4edd-b05c-a77bdc164026",
+        "revision": 7,
+        "busy": false,
+        "stopped": true,
+        "phase": "observing",
+        "guidanceStatus": null,
+        "businessFactsRevision": 0,
+        "current": null,
+        "pending": null,
+        "replan": null,
+        "modelCalls": {
+          "intent": 0,
+          "guidance": 4,
+          "repair": 0,
+          "factCheck": 1,
+          "total": 5
+        }
+      }
+    },
+    {
+      "observedAt": "2026-11-09T23:03:59.345Z",
+      "kind": "state-change",
+      "snapshot": {
+        "active": false,
+        "taskId": "5fe6d11e-b4ce-4edd-b05c-a77bdc164026",
+        "revision": 8,
+        "busy": false,
+        "stopped": true,
+        "phase": "observing",
+        "guidanceStatus": null,
+        "businessFactsRevision": 0,
+        "current": null,
+        "pending": null,
+        "replan": null,
+        "modelCalls": {
+          "intent": 0,
+          "guidance": 4,
+          "repair": 0,
+          "factCheck": 1,
+          "total": 5
+        }
+      }
+    }
+  ]
+}

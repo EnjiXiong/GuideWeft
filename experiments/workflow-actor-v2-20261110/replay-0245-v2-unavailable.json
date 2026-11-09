@@ -1,0 +1,8 @@
+{
+  "originalFrozenV2ReplayAttempted": true,
+  "exitCode": 1,
+  "errorCode": "ENOENT",
+  "missingArtifact": "summary.json",
+  "fullReplayAvailable": false,
+  "reason": "Product API exception occurred before runner could write a terminal summary; none fabricated."
+}

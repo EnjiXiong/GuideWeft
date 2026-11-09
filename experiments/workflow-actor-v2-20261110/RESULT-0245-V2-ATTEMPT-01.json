@@ -1,0 +1,84 @@
+{
+  "condition": "one public development workflow with prospectively frozen actor protocol v2",
+  "attempt": 1,
+  "actualWorkflowRuns": 1,
+  "status": "product-api-exception",
+  "productVersion": "0.24.5",
+  "productCommit": "b5eec87741d3e3a995b8c6817a7ead1ff07bdd4d",
+  "archiveSha256": "73bd8fdffcb598238fb279857b1db44d7047115ef4000a00cd56ee450f9febed",
+  "hostSha256": "cfa0d103bac19c1c992ab9892339e69981cce63419567efbf345dd74ab31ce8a",
+  "packageJsonSha256": "c05bb35d4b68959b09835b13c5294101b568de9769fa07d97290ab5c8c106cd6",
+  "actorProtocol": "review-progress-v2",
+  "actorFreezeSha256": "2704cea9462f24348c964d7d41e811153376de4a2cc8db3ab68723ebbd192856",
+  "originalFreezeSha256": "ed9a6b5cbe973cef80f584b77f75dfde92cdd8586688a6a1018556cba0367722",
+  "originalFrozenFilesUnchanged": 13,
+  "error": {
+    "classification": "product API",
+    "code": "FACT_CHECK_SCHEMA",
+    "httpStatus": 502,
+    "route": "POST /api/task/message",
+    "during": "completion message after activity-format selection",
+    "specificSchemaConstraintEstablished": false,
+    "providerTransportFailureEstablished": false
+  },
+  "modelCalls": {
+    "intent": 0,
+    "guidance": 4,
+    "repair": 0,
+    "factCheck": 1,
+    "total": 5
+  },
+  "partialObservations": 3,
+  "performedSyntheticActions": 3,
+  "completedReadingActions": 0,
+  "completionMessageAttempts": 3,
+  "successfulCompletionReportsBeforeException": 2,
+  "terminalScorerResult": null,
+  "taskCompletionEstablished": false,
+  "originalAndV2RecordedScoresEqual": true,
+  "readProgressBranchEntered": false,
+  "syntheticSelectionPerformed": true,
+  "postSelectionIndependentStateRecorded": false,
+  "recordedSubmitActions": 0,
+  "realUserDataWrites": 0,
+  "fullReplay": {
+    "originalFrozenV2ReplayAttempted": true,
+    "exitCode": 1,
+    "errorCode": "ENOENT",
+    "missingArtifact": "summary.json",
+    "fullReplayAvailable": false,
+    "reason": "Product API exception occurred before runner could write a terminal summary; none fabricated."
+  },
+  "publicEvidence": {
+    "decisions.jsonl": {
+      "sha256": "a2e78412c5437bf6035bcdfdc360aa6d6e7aeddb6853330cf6d43dd1b4de06b2",
+      "bytes": 12438
+    },
+    "actions.jsonl": {
+      "sha256": "2d3d536da606d41c35900bead14a2db6f0afd14bbde517e60411e3cdc4c75559",
+      "bytes": 179
+    },
+    "turns.jsonl": {
+      "sha256": "f396c2f3c1ce5c338033777dad01385128b1bad6b8cfb243fa19af9aca28d9c8",
+      "bytes": 1262
+    },
+    "infrastructure-errors.jsonl": {
+      "sha256": "91f64e0f750443cbe1817db911399df17f6d1ba86cec95b0a283eb187fcc546c",
+      "bytes": 74
+    }
+  },
+  "cleanup": {
+    "ownProcessesStopped": true,
+    "ownTemporaryProfileRemoved": true,
+    "ownBridgeAbsent": true,
+    "productionTouched": false,
+    "hiddenWorkflowReadOrRun": false
+  },
+  "afterFailure": {
+    "modelRerun": false,
+    "freezeChanged": false,
+    "extraHint": false,
+    "summaryFabricated": false
+  },
+  "rawModelOrProviderConfigurationPublished": false
+}

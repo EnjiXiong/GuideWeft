@@ -1,0 +1,3 @@
+# Preserve private machine metadata locally; publish explicit sanitized receipts.
+/results-0245-v2/provenance.json
+/diagnostics-0245-v2/
