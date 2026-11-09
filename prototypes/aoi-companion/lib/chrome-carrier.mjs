@@ -6,7 +6,7 @@ import {actionPolicy} from './browser-rules.mjs';
 import { InputError } from './attention.mjs';
 import {GAZE_FRAME,frameIdentity,gazePointScript,calibrationTargetScript} from './gaze-observer.mjs';
 import {reviewSnapshotScript,reviewCueScript,heatmapScript} from './review-observer.mjs';
-import {chromeAttachArgs,matchingPage} from './chrome-attachment.mjs';
+import {chromeTransportArgs,matchingPage} from './chrome-attachment.mjs';
 import {menuExplorationScript} from './menu-exploration.mjs';
 
 const PREFIX='mcp__chrome-devtools-mcp__';
@@ -40,6 +40,12 @@ export function createChromeCarrier(ctx,root,controller,{NativeToolExecutor,McpC
  const permits=new Set(),ownedPages=new Set();
  let reconnectUrl='';
  const attached=process.env.SAGE_BROWSER_ATTACHED==='1';
+ let brokerTransport=false;
+ function brokerError(detail='') {
+  if(/SAGE_CHROME_BROKER_BUSY/.test(detail))return new InputError('浏览器连接服务正被另一任务使用。请等待该任务结束后重新指导。','BROWSER_BROKER_BUSY',409);
+  if(/SAGE_CHROME_BROKER_UNCERTAIN/.test(detail))return new InputError('浏览器连接服务中断，刚才操作的结果尚未确认。请先核对当前页面，不要重复操作。','BROWSER_BROKER_UNCERTAIN',503);
+  return new InputError('浏览器连接服务暂不可用，请检查本机连接服务后重新指导。','BROWSER_BROKER_UNAVAILABLE',503);
+ }
  const initialUrl=process.env.SAGE_BROWSER_START_URL||'https://www.bing.com/';
  let cue=null;
  let beforeActionPages=new Set(),taskSnapshot=null,reviewSnapshot=null;
@@ -48,28 +54,35 @@ export function createChromeCarrier(ctx,root,controller,{NativeToolExecutor,McpC
   if(handle)return;
   if(opening)return opening;
   abort=new AbortController();
-  opening=ctx.agents.create({sessionId:'sage-browser-'+randomUUID(),meta:{cwd:root},signal:abort.signal,
+  opening=(async()=>{
+   let transportArgs;
+   if(attached){
+    const config=JSON.parse(await readFile(process.env.SAGE_CHROME_CONFIG,'utf8'));
+    brokerTransport=config.brokerSocket!==undefined;
+    transportArgs=chromeTransportArgs(config,root);
+   }
+   const h=await ctx.agents.create({sessionId:'sage-browser-'+randomUUID(),meta:{cwd:root},signal:abort.signal,
    agentOptions:ctx.agentDefaultModel.currentSelection(),
    setup(agentCtx,agent){
     agentCtx.tools.restrict({allow:[]});
     agentCtx.tools.setExecutor(new NativeToolExecutor(agentCtx,()=>1));
     agentCtx.tools.guard(exec=>exec.agent!==agent||!permits.has(exec.callId)||!ALLOWED.has(exec.name.slice(PREFIX.length))||!exec.name.startsWith(PREFIX)?'SAGE browser carrier accepts only its own fixed adapter calls.':undefined);
    },
-  }).then(async h=>{
+   });
    try{if(attached){
-    const config=JSON.parse(await readFile(process.env.SAGE_CHROME_CONFIG,'utf8'));
     mcpScope=createScope(ctx,h.agent);
-    await mcpScope.ctx.plugin(McpClient,McpClient.Config({transport:'stdio',serverName:'chrome-devtools-mcp',command:process.execPath,args:chromeAttachArgs(config),cwd:root,toolCallTimeoutMs:30000,failOnStartupError:true,reconnect:{enabled:false}}));
+    await mcpScope.ctx.plugin(McpClient,McpClient.Config({transport:'stdio',serverName:'chrome-devtools-mcp',command:process.execPath,args:transportArgs,cwd:root,toolCallTimeoutMs:30000,failOnStartupError:true,reconnect:{enabled:false}}));
    }handle=h;}
    catch(e){await mcpScope?.dispose();mcpScope=undefined;await h.dispose();throw e;}
-  }).finally(()=>{opening=undefined;});
+  })().finally(()=>{opening=undefined;});
   return opening;
  }
  async function dispatch(name,args,signal,release=false) {
   try{if(!release)await ensure();}catch(e){
    if(signal?.aborted||abort?.signal.aborted)throw e;
-   status={...status,connected:false,error:'无法连接 Chrome。请确认浏览器已打开；若有远程调试提示，请允许后重新指导。'};
-   throw e instanceof InputError?e:new InputError(status.error,'BROWSER_UNAVAILABLE',503);
+   const error=e instanceof InputError?e:brokerTransport?brokerError(e?.message):new InputError('无法连接 Chrome。请确认浏览器已打开；若有远程调试提示，请允许后重新指导。','BROWSER_UNAVAILABLE',503);
+   status={...status,connected:false,error:error.message};
+   throw error;
   }
   const combined=release?AbortSignal.timeout(3000):signal?AbortSignal.any([signal,abort.signal]):abort.signal;
   combined.throwIfAborted();
@@ -80,15 +93,16 @@ export function createChromeCarrier(ctx,root,controller,{NativeToolExecutor,McpC
    const result=batch.results[0]?.result;
    if(!result||result.isError){
     const detail=result?.content?.filter(b=>b.type==='text').map(b=>b.text).join('\n')||'';
-    const connection=!status.connected||/connect|socket|closed|timeout|timed out|ECONN|target.*not found/i.test(detail);
+    const connection=!status.connected||/connect|socket|closed|timeout|timed out|ECONN|target.*not found/i.test(detail)||brokerTransport&&/SAGE_CHROME_BROKER_/.test(detail);
+    if(connection&&brokerTransport)throw brokerError(detail);
     throw new InputError(connection?'无法连接 Chrome。请解锁电脑；若有远程调试提示，请允许后重新指导。':'网页读取未完成，请重新指导；若页面已关闭，请重新选择任务页面。',connection?'BROWSER_UNAVAILABLE':'BROWSER_OPERATION',503);
    }
    combined.throwIfAborted();
    return result.content.filter(b=>b.type==='text').map(b=>b.text).join('\n');
   } catch(e){
    if(combined.aborted)throw e;
-   const error=e instanceof InputError?e:new InputError('网页连接已中断，请确认 Chrome 可用后重新指导。','BROWSER_UNAVAILABLE',503);
-   status={...status,...(error.code==='BROWSER_UNAVAILABLE'?{connected:false}:{}),error:error.message};
+   const error=e instanceof InputError?e:brokerTransport?brokerError(e?.message):new InputError('网页连接已中断，请确认 Chrome 可用后重新指导。','BROWSER_UNAVAILABLE',503);
+   status={...status,...(error.code==='BROWSER_UNAVAILABLE'||error.code.startsWith('BROWSER_BROKER_')?{connected:false}:{}),error:error.message};
    throw error;
   } finally {permits.delete(id);}
  }
