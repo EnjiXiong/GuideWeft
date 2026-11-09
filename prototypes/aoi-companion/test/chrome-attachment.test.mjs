@@ -7,6 +7,7 @@ import {tmpdir} from 'node:os';
 import {join,dirname} from 'node:path';
 import {chromeAttachArgs,chromeTransportArgs,matchingPage} from '../lib/chrome-attachment.mjs';
 import {createChromeCarrier,pagesIn} from '../lib/chrome-carrier.mjs';
+import {BROWSER_INSPECTION} from '../lib/browser-inspection.mjs';
 import {PAGE_STATE,TASK_PAGE_STATE,PAGE_OVERVIEW,PAGE_EVIDENCE,pageObservationScript} from '../lib/chrome-observer.mjs';
 
 test('attachment resolves the configured live profile through the official provider, retaining endpoint compatibility',()=>{
@@ -33,7 +34,7 @@ async function fixture(run,{attachment={}}={}){
  await writeFile(config,JSON.stringify({cli:'/official/mcp.js',userDataDir:'/profile',...attachment}));
  const old=[process.env.SAGE_BROWSER_ATTACHED,process.env.SAGE_CHROME_CONFIG];
  process.env.SAGE_BROWSER_ATTACHED='1';process.env.SAGE_CHROME_CONFIG=config;
- const f={pages:[{id:1,url:'https://personal.example/',selected:true},{id:2,url:'https://portal.example/task'}],calls:[],starts:0,disposed:0,fail:false,race:false,observations:[],transports:[],startupError:null,toolError:null};
+ const f={pages:[{id:1,url:'https://personal.example/',selected:true},{id:2,url:'https://portal.example/task'}],calls:[],starts:0,disposed:0,fail:false,race:false,observations:[],transports:[],startupError:null,toolError:null,hidden:false,frameDocuments:[],onInspection:()=>{}};
  const encoded=value=>'```json\n'+JSON.stringify(value)+'\n```';
  const ctx={agentDefaultModel:{currentSelection:()=>({})},agents:{create:async()=>{f.starts++;return {agent:{},dispose:async()=>{f.disposed++;}};}},tools:{execute:async input=>{
   const c=input.calls[0],name=c.name.split('__').at(-1),args=JSON.parse(c.arguments);f.calls.push({name,args});
@@ -43,8 +44,10 @@ async function fixture(run,{attachment={}}={}){
   if(name==='list_pages')text=f.pages.map(p=>`${p.id}: Portal (${p.url})${p.selected?' [selected]':''}`).join('\n');
   if(name==='new_page'||name==='navigate_page')throw new Error('Unexpected navigation');
   if(name==='evaluate_script'){
-   const page=f.pages.find(p=>p.id===args.pageId),meta={url:f.race?'https://unrelated.example/':page.url,title:'Portal',epoch:1,focused:page.focused??true,visible:true};
-   text=encoded((args.function===PAGE_STATE||args.function===TASK_PAGE_STATE)?{...meta,frameDocuments:[],ready:true}:args.function===PAGE_OVERVIEW?{...meta,label:'Overview',text:'Task portal',outline:[]}:args.function===pageObservationScript()?{evidence:[],coverage:{complete:true}}:args.function===PAGE_EVIDENCE?[]:null);
+   const page=f.pages.find(p=>p.id===args.pageId),meta={url:f.race?'https://unrelated.example/':page.url,title:'Portal',epoch:1,focused:page.focused??true,visible:!f.hidden};
+   if(args.function===BROWSER_INSPECTION){
+    text=encoded({pageURL:meta.url,epoch:meta.epoch,route:'/task',controls:[{label:'Add matter',tag:'button'}],handlers:[]});f.onInspection();
+   }else text=encoded((args.function===PAGE_STATE||args.function===TASK_PAGE_STATE)?{...meta,frameDocuments:f.frameDocuments,ready:true}:args.function===PAGE_OVERVIEW?{...meta,label:'Overview',text:'Task portal',outline:[]}:args.function===pageObservationScript()?{evidence:[],coverage:{complete:true}}:args.function===PAGE_EVIDENCE?[]:null);
   }
   return {results:[{result:{content:[{type:'text',text}]}}]};
  }}};
@@ -194,3 +197,37 @@ test('invalid explicit broker configuration cannot create a direct Chrome connec
  assert.equal(browser.state().connected,false);assert.match(browser.state().error,/Unix socket/);
  assert.doesNotMatch(browser.state().error,/允许|Allow/);
 },{attachment:{brokerSocket:'relative.sock'}}));
+
+
+test('inspection reads only its already-bound task with fixed code and does not publish model evidence',()=>fixture(async(browser,f)=>{
+ await assert.rejects(browser.inspection(),e=>e.code==='BROWSER_INSPECTION_UNAVAILABLE');
+ assert.equal(f.starts,0);assert.equal(f.calls.length,0);
+ await browser.open({url:'https://portal.example/task',reuseExisting:true});f.calls.length=0;
+ const result=await browser.inspection();
+ assert.equal(result.route,'/task');assert.equal(result.controls[0].label,'Add matter');
+ assert.equal(f.starts,1);assert.equal(f.observations.length,0);
+ assert.deepEqual(f.calls.map(call=>call.name),['list_pages','evaluate_script','evaluate_script','evaluate_script']);
+ assert.deepEqual(f.calls.slice(1).map(call=>call.args.function),[TASK_PAGE_STATE,BROWSER_INSPECTION,TASK_PAGE_STATE]);
+ assert.ok(f.calls.slice(1).every(call=>call.args.pageId===2));
+}));
+
+test('inspection does not reconnect, follow another tab, or inspect hidden or changing pages',()=>fixture(async(browser,f)=>{
+ await browser.open({url:'https://portal.example/task',reuseExisting:true});f.calls.length=0;
+ f.hidden=true;await assert.rejects(browser.inspection(),e=>e.code==='BROWSER_INSPECTION_HIDDEN');
+ assert.ok(!f.calls.some(call=>call.args.function===BROWSER_INSPECTION));
+ f.hidden=false;f.calls.length=0;
+ f.onInspection=()=>{f.frameDocuments=[[1,2,'https://portal.example/other-document',2]];};
+ await assert.rejects(browser.inspection(),e=>e.code==='PAGE_LOADING');
+ f.onInspection=()=>{};f.calls.length=0;
+ browser.setBusy(true);await assert.rejects(browser.inspection(),e=>e.code==='EXECUTION_BUSY');assert.equal(f.calls.length,0);browser.setBusy(false);
+ const abort=new AbortController();abort.abort();await assert.rejects(browser.inspection({signal:abort.signal}),{name:'AbortError'});assert.equal(f.calls.length,0);
+ f.fail=true;await assert.rejects(browser.taskPage(),e=>e.code==='BROWSER_UNAVAILABLE');f.calls.length=0;
+ await assert.rejects(browser.inspection(),e=>e.code==='BROWSER_INSPECTION_UNAVAILABLE');assert.equal(f.starts,1);assert.equal(f.calls.length,0);
+}));
+
+test('inspection refuses a closed bound tab rather than adopting a personal page',()=>fixture(async(browser,f)=>{
+ await browser.open({url:'https://portal.example/task',reuseExisting:true});f.calls.length=0;
+ f.pages=f.pages.filter(page=>page.id!==2);
+ await assert.rejects(browser.inspection(),e=>e.code==='BROWSER_PAGE_MISSING');
+ assert.deepEqual(f.calls.map(call=>call.name),['list_pages']);assert.equal(f.starts,1);
+}));

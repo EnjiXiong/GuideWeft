@@ -1,0 +1,90 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {spawn} from 'node:child_process';
+import {access,mkdtemp,readFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {BROWSER_INSPECTION} from '../lib/browser-inspection.mjs';
+
+// Isolated fixture Chrome only: never attach to a running user profile or broker.
+test('fixed inspection reads visible direct-frame controls without executing handlers or reading private fields',{timeout:20000},async t=>{
+ try{await access('/usr/bin/google-chrome');}catch{t.skip('isolated Chrome binary unavailable');return;}
+ const embedded='<main><h2>Line items</h2><button onclick="addMatter()">Add matter</button><iframe srcdoc="<button>Nested secret action</button>"></iframe></main><script>window.executed=0;function addMatter(){window.executed++;}</script>';
+ const escape=value=>value.replaceAll('&','&amp;').replaceAll('"','&quot;');
+ const body='<!doctype html><title>Inspection fixture</title><main><section><h2>Services</h2>'+
+  '<a href="/service" onclick="return openService(1, \'literal\');" aria-selected="true">Purchase Confirmation</a>'+
+  '<button onclick="getterHandler()">Getter route</button><button onclick="nested.run()">Object route</button>'+
+  '<button onclick="openService(makeValue())">Nested call</button><button onclick="openService(); other()">Multiple calls</button>'+
+  '<button onclick="openService()" aria-expanded="false" disabled>Disabled route</button>'+
+  '<button hidden onclick="openService()">Hidden route</button><button style="opacity:0">Transparent route</button>'+
+  '<input type="button" value="Static button caption"><input aria-label="PRIVATE_FIELD_LABEL" value="PRIVATE_ACCOUNT_VALUE">'+
+  '<textarea>PRIVATE_TEXTAREA_VALUE</textarea><select><option>PRIVATE_OPTION_VALUE</option></select>'+
+  '<table><tr><th>Payee</th><td><span>PRIVATE_ACCOUNT_TEXT</span><button>Select</button></td></tr></table>'+
+  '<a href="/account">1234 5678 9012</a></section>'+
+  '<iframe srcdoc="'+escape(embedded)+'"></iframe>'+
+  '<iframe hidden srcdoc="<button>Hidden iframe route</button>"></iframe>'+
+  '<iframe sandbox srcdoc="<button>Opaque-origin route</button>"></iframe>'+
+  '<div id="many"></div></main><script>window.executed=0;window.getterReads=0;window.storageReads=0;function openService(){window.executed++;}'+
+  'Object.defineProperty(window,"getterHandler",{get(){window.getterReads++;return openService;}});'+
+  'Object.defineProperty(window,"nested",{get(){window.getterReads++;return {run:openService};}});'+
+  'Object.defineProperty(document,"cookie",{get(){window.storageReads++;return "PRIVATE_COOKIE";}});'+
+  'Object.defineProperty(window,"localStorage",{get(){window.storageReads++;throw Error("storage must not be read");}});</script>';
+ const server=createServer((_req,res)=>res.writeHead(200,{'Content-Type':'text/html'}).end(body));
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const origin='http://127.0.0.1:'+server.address().port;
+ const profile=await mkdtemp(join(tmpdir(),'sage-inspection-test-'));
+ const chrome=spawn('/usr/bin/google-chrome',['--headless','--no-first-run','--no-default-browser-check','--disable-dev-shm-usage','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{stdio:'ignore'});
+ let socket;
+ try{
+  let marker;const deadline=Date.now()+10000;
+  while(!marker){
+   if(chrome.exitCode!==null||Date.now()>deadline)throw Error('Isolated fixture Chrome did not start');
+   marker=await readFile(join(profile,'DevToolsActivePort'),'utf8').catch(()=>'');
+   if(!marker)await new Promise(resolve=>setTimeout(resolve,30));
+  }
+  const [port,path]=marker.trim().split('\n');socket=new WebSocket('ws://127.0.0.1:'+port+path);
+  await new Promise((resolve,reject)=>{socket.onopen=resolve;socket.onerror=reject;});
+  let sequence=0;const pending=new Map();
+  socket.onmessage=event=>{
+   const message=JSON.parse(event.data),request=pending.get(message.id);if(!request)return;
+   pending.delete(message.id);if(message.error)request.reject(Error(message.error.message));else request.resolve(message.result);
+  };
+  const call=(method,params={},sessionId)=>new Promise((resolve,reject)=>{
+   const id=++sequence;pending.set(id,{resolve,reject});socket.send(JSON.stringify({id,method,params,sessionId}));
+  });
+  const {targetId}=await call('Target.createTarget',{url:origin+'/inspection?fixture=1'});
+  const {sessionId}=await call('Target.attachToTarget',{targetId,flatten:true});
+  const evaluate=async expression=>{
+   const result=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true},sessionId);
+   if(result.exceptionDetails)throw Error(result.exceptionDetails.exception?.description);
+   return result.result.value;
+  };
+  while(!await evaluate('document.readyState==="complete" && location.origin==='+JSON.stringify(origin)))await new Promise(resolve=>setTimeout(resolve,30));
+  const before=await evaluate('({executed,getterReads,storageReads,child:document.querySelector("iframe").contentWindow.executed})');
+  const result=await evaluate(BROWSER_INSPECTION+'()');
+  assert.equal(result.pageURL,origin+'/inspection?fixture=1');assert.equal(result.route,'/inspection');
+  assert.equal(result.truncated,false);assert.equal(result.unsupportedFrames,2);
+  const labels=result.controls.map(control=>control.label);
+  assert.ok(labels.includes('Add matter'));assert.ok(labels.includes('Purchase Confirmation'));assert.ok(labels.includes('Static button caption'));
+  for(const forbidden of ['Nested secret action','Opaque-origin route','Hidden iframe route','Hidden route','Transparent route','1234 5678 9012'])assert.ok(!labels.includes(forbidden),forbidden);
+  const route=result.controls.find(control=>control.label==='Purchase Confirmation');
+  assert.equal(route.group,'Services');assert.equal(route.href,'/service');assert.equal(route.selected,true);
+  assert.equal(result.handlers[route.handlerIndex].name,'openService');assert.match(result.handlers[route.handlerIndex].source,/window.executed\+\+/);
+  const embeddedControl=result.controls.find(control=>control.label==='Add matter');assert.equal(embeddedControl.frame,'iframe:0');
+  assert.equal(result.handlers[embeddedControl.handlerIndex].name,'addMatter');
+  const select=result.controls.find(control=>control.label==='Select');assert.equal(select.group,'Payee');
+  for(const name of ['Getter route','Object route','Nested call','Multiple calls'])assert.equal(result.controls.find(control=>control.label===name).handlerIndex,undefined,name);
+  const disabled=result.controls.find(control=>control.label==='Disabled route');assert.equal(disabled.disabled,true);assert.equal(disabled.expanded,false);
+  assert.doesNotMatch(JSON.stringify(result),/PRIVATE_|1234 5678 9012/);
+  assert.deepEqual(await evaluate('({executed,getterReads,storageReads,child:document.querySelector("iframe").contentWindow.executed})'),before);
+  await evaluate('for(let i=0;i<140;i++){const b=document.createElement("button");b.textContent="Fixture action "+i;document.getElementById("many").append(b)}');
+  const bounded=await evaluate(BROWSER_INSPECTION+'()');assert.equal(bounded.controls.length,100);assert.equal(bounded.truncated,true);
+  assert.deepEqual(await evaluate('({executed,getterReads,storageReads})'),{executed:0,getterReads:0,storageReads:0});
+  await evaluate('Object.defineProperty(document,"visibilityState",{value:"hidden"})');
+  const hidden=await evaluate(BROWSER_INSPECTION+'()');assert.equal(hidden.error,'hidden_page');assert.deepEqual(hidden.controls,[]);assert.deepEqual(hidden.handlers,[]);
+ }finally{
+  socket?.close();chrome.kill();await new Promise(resolve=>chrome.exitCode!==null?resolve():chrome.once('exit',resolve));
+  server.closeAllConnections();await new Promise(resolve=>server.close(resolve));await rm(profile,{recursive:true,force:true,maxRetries:5,retryDelay:100});
+ }
+});

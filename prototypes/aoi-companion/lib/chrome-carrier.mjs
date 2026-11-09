@@ -8,6 +8,7 @@ import {GAZE_FRAME,frameIdentity,gazePointScript,calibrationTargetScript} from '
 import {reviewSnapshotScript,reviewCueScript,heatmapScript} from './review-observer.mjs';
 import {chromeTransportArgs,matchingPage} from './chrome-attachment.mjs';
 import {menuExplorationScript} from './menu-exploration.mjs';
+import {BROWSER_INSPECTION} from './browser-inspection.mjs';
 
 const PREFIX='mcp__chrome-devtools-mcp__';
 const ALLOWED=new Set(['new_page','list_pages','select_page','navigate_page','take_snapshot','evaluate_script','click','fill','press_key']);
@@ -240,6 +241,34 @@ export function createChromeCarrier(ctx,root,controller,{NativeToolExecutor,McpC
    if(adopted&&meta.url!==url.href)throw new InputError('页面地址已变化，请重新选择当前任务页面。','BROWSER_PAGE_CHANGED',409);
    pageId=id;ownedPages.add(id);reconnectUrl=meta.url;
    status={connected:true,pageTitle:meta.title,url:meta.url,error:''};return this.state();
+  },
+  async inspection({signal}={}){
+   signal?.throwIfAborted();
+   const owner=handle,id=pageId;
+   const guard=()=>{
+    signal?.throwIfAborted();
+    if(!owner||handle!==owner||!status.connected||pageId!==id||!ownedPages.has(id)||closing)
+     throw new InputError('只读检查需要已连接的当前任务页，不会自动重新连接。','BROWSER_INSPECTION_UNAVAILABLE',409);
+    if(busy)throw new InputError('正在操作网页，请稍后再检查。','EXECUTION_BUSY',409);
+   };
+   guard();
+   const work=queue.then(async()=>{
+    const read=async(name,args={})=>{guard();const text=await dispatch(name,args,signal);guard();return text;};
+    const pages=pagesIn(await read('list_pages'));
+    if(!pages.some(page=>page.id===id))throw new InputError('已绑定的任务标签页已关闭。','BROWSER_PAGE_MISSING',409);
+    const state=()=>read('evaluate_script',{pageId:id,function:TASK_PAGE_STATE,waitForStableDom:false}).then(evaluation);
+    const before=await state();
+    if(before.ready===false)throw new InputError('任务页面正在载入，请稳定后再检查。','PAGE_LOADING',409);
+    if(before.visible===false)throw new InputError('任务页当前不可见；只读检查不会切换页面。','BROWSER_INSPECTION_HIDDEN',409);
+    const result=evaluation(await read('evaluate_script',{pageId:id,function:BROWSER_INSPECTION,waitForStableDom:false}));
+    const after=await state();
+    const key=page=>JSON.stringify([page.url,page.epoch,page.frameDocuments||[]]);
+    if(after.ready===false||key(before)!==key(after)||result.pageURL!==before.url||result.epoch!==before.epoch)
+     throw new InputError('检查期间任务页面已变化，请稳定后再检查。','PAGE_LOADING',409);
+    if(after.visible===false||result.error==='hidden_page')throw new InputError('任务页当前不可见；只读检查不会切换页面。','BROWSER_INSPECTION_HIDDEN',409);
+    return result;
+   });
+   queue=work.catch(()=>{});return work;
   },
   async overview({exploreMenus=false,inspectMenus=exploreMenus,signal}={}){
    signal?.throwIfAborted();

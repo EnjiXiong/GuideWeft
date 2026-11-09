@@ -106,6 +106,14 @@ export async function startServer({ controller, executor, browser, vision, taskF
       if(path==='/api/vision/sample' && vision)return send(200,await vision.sample(body));
       if (path === "/api/browser/open" && browser) return send(200, await browser.open(body));
       if (path === "/api/browser/overview" && browser) return send(200, await browser.overview());
+      if(path==='/api/browser/inspection'&&browser){
+        if(Object.keys(body).length||new URL(req.url,origin).search)throw new InputError('只读检查不接受页面、脚本或操作参数。');
+        const abort=new AbortController();
+        const disconnected=()=>{if(!res.writableEnded)abort.abort();};
+        res.once('close',disconnected);
+        try{return send(200,await browser.inspection({signal:abort.signal}));}
+        finally{res.off('close',disconnected);}
+      }
       if (path === "/api/execution/start" && executor) return send(200, executor.start(body));
       if (path === "/api/execution/resume" && executor) return send(200, executor.resume(body));
       if (path === "/api/execution/stop" && executor) {taskFlow?.stop();return send(200, executor.stop());}
