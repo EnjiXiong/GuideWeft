@@ -1,0 +1,15 @@
+{
+  "candidate": {
+    "version": "0.24.1",
+    "productCommit": "95136e497b9439c6c9d2d19017431c994735ad82",
+    "hostFile": "host-runtime-0abca9ce64cf.mjs",
+    "hostSha256": "0abca9ce64cf08a8814b2409c48fe9554ed4f3eded3ac19aba72f7e809b4c501",
+    "packageSha256": "daeea7606533700b97ab2ac7e0066f65801233f8f0a20a36e2c8b789da652675",
+    "releaseRoot": "/home/enjixiong/academics/AIAA3800-sage/runtime/continuation-0210-20261109/candidate-release-0241",
+    "packagePath": "/home/enjixiong/academics/AIAA3800-sage/runtime/pbms-followup-20261109/sage-web-aoi-companion-0.24.1.tgz",
+    "sourceOverlayCommits": [],
+    "packageArchiveSha256": "8f41985b64ab963c8c5710578536c960d3d8b590260fcec1b88662d0c8369cda",
+    "metadataSource": "/home/enjixiong/academics/AIAA3800-sage/runtime/pbms-followup-20261109/candidate-release-0241.json"
+  },
+  "fixtureFreezeSha256": "ed9a6b5cbe973cef80f584b77f75dfde92cdd8586688a6a1018556cba0367722"
+}

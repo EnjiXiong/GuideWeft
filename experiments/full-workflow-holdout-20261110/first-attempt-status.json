@@ -1,0 +1,21 @@
+{
+  "candidate": "0.24.1",
+  "firstAttempt": "failed-before-first-user-action",
+  "response": {
+    "route": "task/start",
+    "status": 409,
+    "code": "STALE_TARGET"
+  },
+  "initialTasksSent": 1,
+  "completionMessages": 0,
+  "operatorActions": 0,
+  "decisionRecords": 0,
+  "modelRequestCount": null,
+  "independentFinalState": null,
+  "stateScore": "not-observed",
+  "usabilityScore": "workflow-start-failed",
+  "fullWorkflowPassed": false,
+  "originalRunnerReplay": "unavailable-no-decisions",
+  "frozenFilesUnchanged": true,
+  "novelty": "This is the retained first held-out attempt. Subsequent uses after diagnosis or repair are regressions, not a new unseen validation."
+}

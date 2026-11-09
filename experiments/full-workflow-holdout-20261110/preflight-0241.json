@@ -1,0 +1,10 @@
+{
+  "status": "pre-inference manifest semantics normalized",
+  "modelCalls": 0,
+  "originalPackageSha256Meaning": "release tgz",
+  "packageArchiveSha256": "8f41985b64ab963c8c5710578536c960d3d8b590260fcec1b88662d0c8369cda",
+  "packageJsonSha256": "daeea7606533700b97ab2ac7e0066f65801233f8f0a20a36e2c8b789da652675",
+  "hostSha256": "0abca9ce64cf08a8814b2409c48fe9554ed4f3eded3ac19aba72f7e809b4c501",
+  "archiveMatchesInstalledManifestAndHost": true,
+  "runnerChanged": false
+}

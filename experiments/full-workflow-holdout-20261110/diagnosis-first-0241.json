@@ -1,0 +1,28 @@
+{
+  "kind": "separate model-free diagnosis after failed first run",
+  "sourceCommit": "95136e497b9439c6c9d2d19017431c994735ad82",
+  "sourceHashes": {
+    "chrome-observer.mjs": "b4c70f887e4e89af36600defcb08062b1e4448eda4609dab704706e6d3db15b0",
+    "menu-exploration.mjs": "3f521010be6f54e588e54798aed9b56bcaa03cc18860963e360fcfcfe2c0c673",
+    "page-label.mjs": "7532b91cfe2f902a09f91d5350a2709608de7debd51ddb8e21c6d08691a87b1d",
+    "page-surface.mjs": "ef6c5dfee7ec00303580b054394fa2866d4a38941a8157256cbe1f0549d90281"
+  },
+  "modelCalls": 0,
+  "automaticExploration": {
+    "done": true
+  },
+  "targetedExploration": {
+    "error": "stale_menu"
+  },
+  "observedTarget": {
+    "kind": "control",
+    "widget": "button",
+    "expanded": false,
+    "enabled": true
+  },
+  "sameTopDocument": true,
+  "menuRemainsClosed": true,
+  "serverChangeEvents": 0,
+  "submissions": 0,
+  "inference": "A stable disclosure was exposed as an expandable target but rejected by the navigation-only expansion script. The initial HTTP error alone does not retain enough information to prove the exact original branch or count model requests."
+}

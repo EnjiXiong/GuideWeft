@@ -1,0 +1,24 @@
+{
+  "name": "full-workflow-holdout-20261110",
+  "frozenAt": "2026-11-09T18:22:20.513616+00:00",
+  "phase": "pre-inference; candidate supplied separately after evaluation freeze",
+  "schedule": [
+    "one-new-complete-workflow-with-stale-guide"
+  ],
+  "targetModelCalls": 0,
+  "files": {
+    "PREFLIGHT.json": "528d210a8e2ff83cf3d849c57b1863c422e649522b46dd736c8e4b597df65028",
+    "PROTOCOL.md": "d45a70717441577f5525cfdd3537af08d70d8552bd52b4674e98a8130418343d",
+    "bridge.mjs": "deb37ada4e12cfbf5176e80e1180577165a7aa1d20af3b85ff7785846b9a2ad5",
+    "case.mjs": "41eb2966187212b46518898fee37d4e7e51822b39650b42ab11d8bb7ad883b3c",
+    "fixture.mjs": "7250d8031f6d5ba613c6898aedb4623c3c6ca1682a22c7d58e506c24dc6e5c1b",
+    "launch.sh": "aebe7aeb032a2a0832314bfd5e14849f7964a7aea1e12a82fda5a461ff948fb2",
+    "observer.mjs": "1b2449d0b19d0f13cabb03b10a84f4491588841b07376fad92cf0ed7e3e76e47",
+    "page.mjs": "81168041276c381c1ad8afa5b2fd45b47c0ab396b25e75a54ef5ad0fc9ba6852",
+    "replay.mjs": "8f633e43751f90caac1c0ddd58067d69ace726a479ad31ed5333a77e9e8d4686",
+    "run.mjs": "b3bec98fb5176505f557db5da60bdc0b98bbb75527990c372978492d39e22005",
+    "score.mjs": "a48d6eb8936ac7cd6075fa0070659c6c7c37c718708c1176dee001185b45f977",
+    "score.test.mjs": "a665be19950eeaaed9970f5263a6e940c70268b680f05e1b3888fa2bd0bcf5a9",
+    "validate.mjs": "5067ad489c00418b83d4fc59dda26c89355fd17d2a210cc45ffadcc7a1a859ca"
+  }
+}
