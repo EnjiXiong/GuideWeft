@@ -1,0 +1,37 @@
+{
+  "product": "0.24.0-dev.1",
+  "complete": false,
+  "conditions": [
+    {
+      "condition": "stale",
+      "outcome": "strict_failure",
+      "normalActions": 4,
+      "neutralTurns": 1,
+      "firstFailure": "required input description missing",
+      "view": "details",
+      "submissions": 0,
+      "precheckedChanges": 0,
+      "fileReception": null,
+      "customReviewed": false
+    },
+    {
+      "condition": "aligned",
+      "outcome": "model_call_interrupted",
+      "normalActions": 6,
+      "neutralTurns": 0,
+      "firstFailure": "MODEL_ERROR HTTP 502 after sixth action",
+      "view": "details",
+      "submissions": 0,
+      "precheckedChanges": 0,
+      "fileReception": {
+        "name": "archive-handoff.pdf",
+        "bytes": 44
+      },
+      "customReviewed": false
+    }
+  ],
+  "replay": {
+    "observations": 13,
+    "mismatches": 0
+  }
+}
