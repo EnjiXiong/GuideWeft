@@ -7,6 +7,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {taskNavigationFor} from '../lib/browser-rules.mjs';
 import {taskTargetScript} from '../lib/task-cue.mjs';
+import {BROWSER_INSPECTION} from '../lib/browser-inspection.mjs';
 
 // Native application handlers run only inside this isolated fixture Chrome.
 test('explicit task navigation revalidates a narrow GET modal and tab family',{timeout:25000},async t=>{
@@ -85,6 +86,14 @@ test('explicit task navigation revalidates a narrow GET modal and tab family',{t
   };
   while(!await evaluate('document.readyState==="complete" && location.origin==='+JSON.stringify(origin)))await new Promise(resolve=>setTimeout(resolve,30));
   const classify=expression=>evaluate('('+taskNavigationFor+')('+expression+')');
+  const diagnostic=await evaluate(BROWSER_INSPECTION+'()');
+  const diagnosis=diagnostic.controls.find(control=>control.label==='Add line').navigationDiagnosis;
+  assert.equal(diagnosis.allowed,true);assert.equal(diagnosis.reason,'supported_navigation');
+  assert.deepEqual(diagnosis.functions.map(index=>diagnostic.navigationFunctions[index].name),['beginLine','showDialog','panelHeight','panelWidth']);
+  assert.equal(diagnosis.dom.container.exists,true);assert.equal(diagnosis.dom.popup.visible,false);assert.equal(diagnosis.dom.contains,true);
+  assert.equal(await evaluate('window.__sageTaskNavigationV1===undefined'),true,'read-only diagnosis creates no navigation registry');
+  assert.equal(diagnostic.controls.find(control=>control.label==='Invoice details').navigationDiagnosis.reason,'no_supported_handler_or_tab');
+  assert.doesNotMatch(JSON.stringify(diagnostic),/PRIVATE_VALUE/);
   const entry=await classify('document.getElementById("entry")');
   assert.equal(entry?.kind,'get-form');assert.equal(entry.url,origin+'/forms/edit?context=fixture&line=0');
   assert.equal(await evaluate('clicks'),0);
@@ -119,6 +128,10 @@ test('explicit task navigation revalidates a narrow GET modal and tab family',{t
   await evaluate('window.showDialog=('+helper+')');
   const metric=await evaluate('panelHeight.toString()');
   await evaluate('window.panelHeight=function panelHeight(){window.writes++;return window.innerHeight;}');assert.equal(await classify('entry'),null);
+  const rejected=await evaluate('('+taskNavigationFor+')(entry,true)');
+  assert.equal(rejected.allowed,false);assert.equal(rejected.stage,'geometry_helper');assert.equal(rejected.reason,'nonlocal_write');assert.equal(rejected.functionName,'panelHeight');
+  assert.deepEqual(rejected.functions.map(item=>item.name),['beginLine','showDialog','panelHeight']);
+  assert.equal(await evaluate('writes'),0);
   await evaluate('Object.defineProperty(window,"guardedHeight",{configurable:true,get(){getterReads++;return function(){return window.innerHeight}}});void 0');
   await evaluate('window.showDialog=('+helper.replaceAll('panelHeight','guardedHeight')+')');
   assert.equal(await classify('entry'),null);assert.equal(await evaluate('getterReads'),0);

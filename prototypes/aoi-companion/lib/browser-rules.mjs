@@ -32,28 +32,42 @@ export function actionPolicy(kind, meta, pageUrl) {
 // Contextual navigation evidence, not a general JavaScript executor or a claim
 // that every server GET is side-effect free. Unknown syntax stays manual.
 // Self-contained because the fixed cue reader uses the same rule before click.
-export function taskNavigationFor(node) {
+export function taskNavigationFor(node, diagnostic = false) {
+ // The optional result is used only by the fixed private inspection reader.
+ // Ordinary callers receive exactly the original plan/null contract.
+ const diagnosis={allowed:false,stage:'eligibility',reason:'',functions:[],sourcesTruncated:false};
+ let sourceRemaining=24000;
+ const finish=(reason,plan=null)=>diagnostic?{...diagnosis,allowed:!!plan,reason,...(plan?{kind:plan.kind}:{} )}:plan;
  try {
   const doc=node.ownerDocument,view=doc.defaultView;
   const own=(object,key)=>{const d=Object.getOwnPropertyDescriptor(object,key);return d&&Object.hasOwn(d,'value')?d.value:undefined;};
   const functions=[],objects=[node];
   const functionSource=name=>{
+   if(diagnostic)diagnosis.functionName=name.slice(0,100);
    const fn=own(view,name);if(typeof fn!=='function')throw Error('unknown_function');
-   const source=Function.prototype.toString.call(fn);if(source.length>16000)throw Error('large_function');
+   const source=Function.prototype.toString.call(fn);
+   if(diagnostic&&!diagnosis.functions.some(entry=>entry.name===name)){
+    const limit=Math.min(12000,sourceRemaining);
+    if(diagnosis.functions.length<12&&limit>0){const text=source.slice(0,limit);sourceRemaining-=text.length;diagnosis.functions.push({name:name.slice(0,100),source:text,truncated:text.length<source.length});}
+    if(diagnosis.functions.length>=12||source.length>limit)diagnosis.sourcesTruncated=true;
+   }
+   if(source.length>16000)throw Error('large_function');
    functions.push(fn);return source;
   };
   const label=(node.textContent||node.getAttribute('aria-label')||node.getAttribute('value')||'').trim();
   if(node.matches(':disabled,[aria-disabled=true],input:not([type=button])')||node.readOnly||node.hasAttribute('download')||
     /提交|保存|签署|签名|删除|移除|批准|付款确认|支付确认|退出登录|注销|\b(?:save|submit|sign(?:ature)?|delete|remove|approve|logout|pay now)\b/i.test(label)||
-    node.tagName==='BUTTON'&&node.type!=='button'&&node.form)return null;
+    node.tagName==='BUTTON'&&node.type!=='button'&&node.form)return finish('ineligible_control');
   const href=node.getAttribute('href')||'',inline=node.getAttribute('onclick')||'';
   const harmlessHref=!href||href==='#'||/^javascript:\s*void\s*\(\s*0\s*\)\s*;?$/i.test(href);
   const visible=element=>element?.isConnected&&element.checkVisibility({visibilityProperty:true,opacityProperty:true});
   function proof(plan) {
+   if(diagnostic)return finish('supported_navigation',plan);
    const registry=window.__sageTaskNavigationV1||={ids:new WeakMap(),sequence:0};
    const id=value=>{if(!registry.ids.has(value))registry.ids.set(value,++registry.sequence);return registry.ids.get(value);};
    return {...plan,proof:JSON.stringify([plan,inline,href,...objects.map(id),...functions.map(id)])};
   }
+  diagnosis.stage='tab_relationship';
   // A real same-document tab/panel relationship, not an arbitrary list link.
   if(!inline && (harmlessHref||href.startsWith('#'))){
    let panel;
@@ -61,14 +75,14 @@ export function taskNavigationFor(node) {
     const ids=(node.getAttribute('aria-controls')||href.slice(1)).trim().split(/\s+/);
     if(ids.length===1&&ids[0])panel=doc.getElementById(ids[0]);
     if(panel?.getAttribute('role')!=='tabpanel')panel=null;
-    if(node.getAttribute('aria-selected')!=='false')return null;
+    if(node.getAttribute('aria-selected')!=='false')return finish('tab_not_inactive');
    }else if(node.matches('li > a.tabs-inner')){
     const li=node.parentElement,list=li.parentElement,container=list.closest('.tabs-container');
     const header=list.closest('.tabs-header');
     const panels=container&&[...container.children].find(child=>child.classList.contains('tabs-panels'));
     const items=list.matches('ul.tabs')?[...list.children].filter(child=>child.tagName==='LI'):[];
     if(container&&header&&container.contains(header)&&panels&&items.length===panels.children.length){
-     if(li.classList.contains('tabs-selected'))return null;
+     if(li.classList.contains('tabs-selected'))return finish('tab_already_selected');
      panel=panels.children[items.indexOf(li)];objects.push(container,list);
     }
    }
@@ -76,7 +90,7 @@ export function taskNavigationFor(node) {
     objects.push(panel);return proof({kind:'tab',panelId:panel.id||'',panelIndex:panel.parentElement?[...panel.parentElement.children].indexOf(panel):0});
    }
   }
-  if(!harmlessHref||!inline||inline.length>1000)return null;
+  if(!harmlessHref||!inline||inline.length>1000)return finish('no_supported_handler_or_tab');
   // Small complete grammar: strings/numbers, local concatenation, one optional
   // parameter assignment, jQuery empty/append/load, and one display helper.
   function tokens(source){
@@ -110,7 +124,9 @@ export function taskNavigationFor(node) {
   }
   function argumentsOf(r,env){r.need('(');const args=[];if(!r.take(')')){do{args.push(concat(r,env));}while(r.take(','));r.need(')');}return args;}
   function until(r,ends){const start=r.i;let paren=0,brace=0;while(r.i<r.list.length){const v=r.peek(),punct=r.list[r.i].t==='p';if(punct&&!paren&&!brace&&ends.includes(v))break;if(punct&&v==='(')paren++;if(punct&&v===')')paren--;if(punct&&v==='{')brace++;if(punct&&v==='}')brace--;if(paren<0||brace<0)throw Error('expression');r.i++;}return r.list.slice(start,r.i);}
+  diagnosis.stage='inline_handler';
   const call=reader(tokens(inline));call.take('return');const handler=call.id(),args=argumentsOf(call,new Map());call.take(';');if(call.i!==call.list.length)throw Error('inline_tail');
+  diagnosis.stage='handler_body';
   const main=parts(functionSource(handler)),env=new Map(main.params.map((name,i)=>[name,args[i]]));
   const reads=[],cleanups=[],dollars=new Set(),jqueryMethods=new Set(['load','window']);let display;
   function jquery(r){const name=r.id();if(!['$','jQuery'].includes(name))throw Error('jquery');dollars.add(name);const a=argumentsOf(r,env);if(a.length!==1||typeof a[0]!=='string'||!/^#[A-Za-z_][\w:-]*$/.test(a[0]))throw Error('selector');r.need('.');return {id:a[0].slice(1),method:r.id()};}
@@ -141,11 +157,13 @@ export function taskNavigationFor(node) {
    }
    const name=r.id(),values=argumentsOf(r,env);r.need(';');display={name,args:values};
   }
-  if(reads.length!==1||!display||cleanups.some(entry=>entry.id!==reads[0].id))return null;
+  if(reads.length!==1||!display||cleanups.some(entry=>entry.id!==reads[0].id))return finish('load_display_contract');
+  diagnosis.stage='load_route';
   const load=reads[0],url=new URL(load.url,doc.location.href);
-  const route=decodeURIComponent(url.pathname+url.search);if(/%[a-f0-9]{2}/i.test(route))return null;
+  const route=decodeURIComponent(url.pathname+url.search);if(/%[a-f0-9]{2}/i.test(route))return finish('nested_route_encoding');
   if(url.origin!==doc.location.origin||!/^https?:$/.test(url.protocol)||url.username||url.password||/\s/.test(load.url)||
-    /save|submit|delete|remove|sign(?:ature)?|approve|logout|token|password|commit|payment/i.test(route))return null;
+    /save|submit|delete|remove|sign(?:ature)?|approve|logout|token|password|commit|payment/i.test(route))return finish('route_not_read_navigation');
+  diagnosis.stage='display_helper';
   const helper=parts(functionSource(display.name)),params=new Map(helper.params.map((name,i)=>[name,display.args[i]])),locals=new Set(helper.params),assigned=new Set();
   let windowId='',windowLocal='',opened=0,configured=0,callbackName='';
   const metricCache=new Set();
@@ -159,7 +177,7 @@ export function taskNavigationFor(node) {
     }
     if(token.t==='i'&&q.list[q.i+1]?.v==='('){
      if(metric)throw Error('nested_metric');const name=q.id();q.need('(');q.need(')');
-     if(!metricCache.has(name)){metricCache.add(name);const fn=parts(functionSource(name));if(fn.params.length||!fn.body.some(token=>token.t==='i'&&token.v==='return'))throw Error('metric_parameters');localBody(reader(fn.body),new Set(),true);}
+     if(!metricCache.has(name)){metricCache.add(name);const previous=diagnosis.stage;diagnosis.stage='geometry_helper';const fn=parts(functionSource(name));if(fn.params.length||!fn.body.some(token=>token.t==='i'&&token.v==='return'))throw Error('metric_parameters');localBody(reader(fn.body),new Set(),true);diagnosis.stage=previous;}
      continue;
     }
     if(metric&&['window','document','self'].includes(token.v)){
@@ -201,11 +219,17 @@ export function taskNavigationFor(node) {
   }
   localBody(reader(helper.body),locals);
   if(configured!==1||opened!==1||callbackName&&assigned.has(callbackName)||
-    helper.params.some(name=>typeof params.get(name)==='string'&&assigned.has(name)))return null;
+    helper.params.some(name=>typeof params.get(name)==='string'&&assigned.has(name)))return finish('display_contract');
+  diagnosis.stage='popup_structure';
   const container=doc.getElementById(load.id),popup=doc.getElementById(windowId);
-  if(!container||!popup||container===popup||!popup.contains(container)||!popup.matches('.window-body,.easyui-window')||visible(popup))return null;
-  for(const name of dollars){const jq=own(view,name),fn=typeof jq==='function'&&own(jq,'fn');if(!fn||typeof own(fn,'jquery')!=='string')return null;functions.push(jq);for(const method of jqueryMethods){const implementation=own(fn,method);if(typeof implementation!=='function')return null;functions.push(implementation);}}
+  if(diagnostic){
+   const structure=element=>element?{exists:true,id:element.id.slice(0,160),tag:element.tagName.toLowerCase(),classes:[...element.classList].slice(0,12).map(name=>name.slice(0,80)),visible:!!visible(element)}:{exists:false};
+   diagnosis.dom={container:structure(container),popup:structure(popup),contains:!!popup?.contains(container),sameElement:!!container&&container===popup};
+  }
+  if(!container||!popup||container===popup||!popup.contains(container)||!popup.matches('.window-body,.easyui-window')||visible(popup))return finish('popup_contract');
+  diagnosis.stage='jquery_methods';
+  for(const name of dollars){const jq=own(view,name),fn=typeof jq==='function'&&own(jq,'fn');if(!fn||typeof own(fn,'jquery')!=='string')return finish('jquery_contract');functions.push(jq);for(const method of jqueryMethods){const implementation=own(fn,method);if(typeof implementation!=='function')return finish('jquery_method_contract');functions.push(implementation);}}
   objects.push(container,popup);
   return proof({kind:'get-form',url:url.href,containerId:load.id,popupId:windowId});
- }catch{return null;}
+ }catch(error){return finish(/^[a-z_]{1,50}$/.test(error.message||'')?error.message:'inspection_error');}
 }

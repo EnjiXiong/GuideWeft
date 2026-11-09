@@ -84,6 +84,9 @@ test('fixed inspection reads visible direct-frame controls without executing han
   assert.ok(tab.ancestors.some(ancestor=>ancestor.classes.includes('tabs-container')&&ancestor.panels[0].classes.includes('tabs-panels')));
   const select=result.controls.find(control=>control.label==='Select');assert.equal(select.group,'Payee');
   for(const name of ['Getter route','Object route','Nested call','Multiple calls'])assert.equal(result.controls.find(control=>control.label===name).handlerIndex,undefined,name);
+  assert.equal(result.controls.find(control=>control.label==='Getter route').navigationDiagnosis.reason,'unknown_function');
+  assert.ok(!result.navigationFunctions.some(fn=>fn.name==='getterHandler'));
+  assert.ok(result.navigationFunctions.reduce((sum,fn)=>sum+fn.source.length,0)<=24000);
   const disabled=result.controls.find(control=>control.label==='Disabled route');assert.equal(disabled.disabled,true);assert.equal(disabled.expanded,false);
   assert.doesNotMatch(JSON.stringify(result),/PRIVATE_|1234 5678 9012/);
   assert.deepEqual(await evaluate('({executed,getterReads,storageReads,child:document.querySelector("iframe").contentWindow.executed})'),before);

@@ -1,8 +1,9 @@
+import {taskNavigationFor} from './browser-rules.mjs';
 // Private diagnostics only. This fixed reader is never a model-facing tool.
 // Read button/link metadata, not field values or arbitrary page text.
-function inspectBrowserControls() {
+function inspectBrowserControls(classifyNavigation) {
  const pageURL=location.href,epoch=performance.timeOrigin;
- const result={pageURL,epoch,route:location.pathname,controls:[],handlers:[],helpers:[],truncated:false,unsupportedFrames:0};
+ const result={pageURL,epoch,route:location.pathname,controls:[],handlers:[],helpers:[],navigationFunctions:[],truncated:false,unsupportedFrames:0};
  if(document.visibilityState!=='visible')return {...result,error:'hidden_page'};
  const excluded='input:not([type=button],[type=submit],[type=reset]),textarea,select,[contenteditable]:not([contenteditable=false]),[role=textbox],[role=combobox],script,style,pre,code,[data-sage-task-cue]';
  const visible=node=>!!node && !node.closest('[hidden],[inert],[aria-hidden=true]') && node.checkVisibility({visibilityProperty:true,opacityProperty:true}) && node.getBoundingClientRect().width>0 && node.getBoundingClientRect().height>0;
@@ -107,6 +108,19 @@ function inspectBrowserControls() {
    }else result.unsupportedFrames++;
   }catch{result.unsupportedFrames++;}
  }
+ const navigationCache=new Map();let navigationRemaining=24000;
+ function navigationDiagnosis(node,frame){
+  const diagnosis=classifyNavigation(node,true),indices=[];
+  for(const entry of diagnosis.functions||[]){
+   const key=frame+':'+entry.name+':'+entry.source;
+   if(navigationCache.has(key)){indices.push(navigationCache.get(key));continue;}
+   if(result.navigationFunctions.length>=24||navigationRemaining<=0){diagnosis.sourcesTruncated=true;continue;}
+   const source=entry.source.slice(0,navigationRemaining);navigationRemaining-=source.length;
+   const index=result.navigationFunctions.length;navigationCache.set(key,index);indices.push(index);
+   result.navigationFunctions.push({frame,name:entry.name,source,truncated:entry.truncated||source.length<entry.source.length});
+  }
+  return {...diagnosis,functions:indices};
+ }
  const handlerCache=new Map();let sourceRemaining=32000;
  function handlerIndex(doc,frame,inline) {
   if(!inline||inline.length>2000)return null;
@@ -146,10 +160,11 @@ function inspectBrowserControls() {
    if(expanded==='true'||expanded==='false')control.expanded=expanded==='true';
    const handler=handlerIndex(d,entry.frame,rawHandler);
    if(handler!==null)control.handlerIndex=handler;
+   control.navigationDiagnosis=navigationDiagnosis(node,entry.frame);
    result.controls.push(control);
   }
   if(result.truncated)break;
  }
  return result;
 }
-export const BROWSER_INSPECTION='('+inspectBrowserControls.toString()+')';
+export const BROWSER_INSPECTION='(() => ('+inspectBrowserControls.toString()+')('+taskNavigationFor.toString()+'))';
