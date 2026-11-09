@@ -413,9 +413,16 @@ export function createChromeCarrier(ctx,root,controller,{NativeToolExecutor,McpC
   async openTaskTarget(value,signal){
    const meta=await this.taskTarget(value,{inspect:true},signal);
    signal?.throwIfAborted();
-   const policy=actionPolicy('click',meta,meta.pageUrl);
+   if(meta.navigation){
+    await this.clearTaskCue();signal?.throwIfAborted();
+    const result=await this.taskTarget(value,{inspect:true,activateNavigation:meta.navigation},signal);
+    signal?.throwIfAborted();
+    if(!result.activated||!result.ready)throw new InputError('入口已打开，内容仍未稳定；请稍后重新指导，不要重复打开。','PAGE_LOADING',409);
+    return result;
+   }
+   let policy;try{policy=actionPolicy('click',meta,meta.pageUrl);}catch{throw new InputError('当前入口的导航方式尚未确认。请按定位框在网页中打开，再继续指导。','NAVIGATION_MANUAL',409);}
    if(policy.operation!=='navigate'||policy.approval||/save|submit|delete|create|logout|token|password/i.test(new URL(policy.url).pathname+new URL(policy.url).search))
-    throw new InputError('该目标不是可直接打开的普通页面链接，请在网页中自行处理。');
+    throw new InputError('当前入口尚不能确认是普通页面、页签或只读表单导航。请按定位框在网页中打开，再继续指导。','NAVIGATION_MANUAL',409);
    await this.clearTaskCue();
    signal?.throwIfAborted();
    return this.open({url:policy.url,newTab:true},signal);

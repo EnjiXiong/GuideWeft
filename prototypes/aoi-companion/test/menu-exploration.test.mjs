@@ -27,6 +27,7 @@ async function fixture(run) {
         }
         else if(args.function===PAGE_OVERVIEW)result={...page,label:'Overview',text:'Available services',outline:[]};
         else if([pageObservationScript(false),pageObservationScript(true)].includes(args.function))result={evidence:[{label:'Observed entry'}],coverage:{complete:false,unnamedFields:1}};
+        else if(args.function.includes('function highlight(')&&f.onTarget) result=f.onTarget(args.function);
         else if(args.function.includes('function expandOne(')) {
           f.count++;
           f.onMenu();
@@ -95,4 +96,34 @@ test('iframe document identities change task keys and reject a read racing navig
   f.onDocumentRead=()=>{if(++reads===2)f.frameDocuments=[[1,4,'https://example.org/embedded',102]];};
   await assert.rejects(browser.overview(),error=>error.code==='PAGE_LOADING');
   assert.equal(f.observations.length,0);
+}));
+
+test('explicit task open dispatches verified navigation and aborts before activation after Stop',()=>fixture(async(browser,f)=>{
+  await browser.overview();
+  const value={pageId:f.observations.at(-1).page.id,targetId:'p0'};
+  const activations=[];
+  f.onTarget=script=>{
+    const activate=script.includes('"activateNavigation":');
+    if(activate){activations.push(script);return {activated:true,ready:true,kind:'get-form'};}
+    return {navigation:{kind:'get-form',proof:'fixture-proof'}};
+  };
+  assert.deepEqual(await browser.openTaskTarget(value),{activated:true,ready:true,kind:'get-form'});
+  assert.equal(activations.length,1);
+  const stopped=new AbortController();stopped.abort();
+  await assert.rejects(browser.openTaskTarget(value,stopped.signal),{name:'AbortError'});
+  assert.equal(activations.length,1);
+  const interrupted=new AbortController();
+  browser.clearTaskCue=async()=>interrupted.abort();
+  await assert.rejects(browser.openTaskTarget(value,interrupted.signal),{name:'AbortError'});
+  assert.equal(activations.length,1);
+}));
+test('unknown task entry remains manual; an already activated loading modal is not replayed',()=>fixture(async(browser,f)=>{
+  await browser.overview();
+  const value={pageId:f.observations.at(-1).page.id,targetId:'p0'};
+  f.onTarget=()=>({tag:'A',href:'javascript:void(0)',label:'Unknown entry',pageUrl:'https://example.org/tasks'});
+  await assert.rejects(browser.openTaskTarget(value),error=>error.code==='NAVIGATION_MANUAL');
+  let activations=0;
+  f.onTarget=script=>script.includes('"activateNavigation":')?(activations++,{activated:true,ready:false,kind:'get-form'}):({navigation:{kind:'get-form',proof:'fixture-proof'}});
+  await assert.rejects(browser.openTaskTarget(value),error=>error.code==='PAGE_LOADING');
+  assert.equal(activations,1);
 }));

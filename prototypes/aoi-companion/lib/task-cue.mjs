@@ -1,6 +1,7 @@
 import {describePageTarget,navigationEvidence,PAGE_TARGETS} from './page-label.mjs';
+import {taskNavigationFor} from './browser-rules.mjs';
 // The carrier supplies a snapshot. The page function accepts no selectors or model code.
-function highlight({url, epoch, target, scroll, inspect, clear, owner, requireUnique, menuMatch}, describe, selectors, navigation) {
+function highlight({url, epoch, target, scroll, inspect, clear, owner, requireUnique, menuMatch, activateNavigation}, describe, selectors, navigation, taskNavigation) {
   const key = '__sageTaskCueV1';
   if (clear) {
     const cue = window[key];
@@ -57,8 +58,33 @@ function highlight({url, epoch, target, scroll, inspect, clear, owner, requireUn
     }
     if (count!==1) return {error:'ambiguous_or_missing'};
   }
+  if(activateNavigation){
+    const current=taskNavigation(node);
+    if(!current||current.proof!==activateNavigation.proof)return {error:'navigation_changed'};
+    node.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+    if(!matches(node)||taskNavigation(node)?.proof!==current.proof)return {error:'navigation_changed'};
+    const rect=node.getBoundingClientRect(),x=rect.left+rect.width/2,y=rect.top+rect.height/2;
+    const hit=doc.elementFromPoint(x,y);
+    if(!hit||!node.contains(hit))return {error:'obscured_target'};
+    if(doc!==document){const frame=view.frameElement,r=frame.getBoundingClientRect();if(document.elementFromPoint(r.left+x,r.top+y)!==frame)return {error:'obscured_target'};}
+    const container=current.kind==='get-form'?doc.getElementById(current.containerId):null;
+    const popup=current.kind==='get-form'?doc.getElementById(current.popupId):null;
+    const panel=current.kind==='tab'?(current.panelId?doc.getElementById(current.panelId):[...node.closest('.tabs-container').children].find(child=>child.classList.contains('tabs-panels')).children[current.panelIndex]):null;
+    node.click(); // Genuine application activation; never reconstruct its modal.
+    const initial=container?[...container.childNodes]:[],start=Date.now();
+    const shown=el=>el?.isConnected&&el.checkVisibility({visibilityProperty:true,opacityProperty:true});
+    return new Promise(resolve=>{
+      const check=()=>{
+        if(!liveDocument(doc)||!node.isConnected)return resolve({activated:true,ready:false,kind:current.kind});
+        const changed=container&&([...container.childNodes].length!==initial.length||[...container.childNodes].some((child,i)=>child!==initial[i]));
+        const ready=current.kind==='get-form'?shown(popup)&&changed:shown(panel);
+        if(ready||Date.now()-start>=15000)return resolve({activated:true,ready:!!ready,kind:current.kind});
+        setTimeout(check,50);
+      };check();
+    });
+  }
   if (inspect) return {tag: node.tagName, href: node.tagName === 'A' ? node.href : '', label: target.label,
-    download: node.hasAttribute('download'), disabled: !!node.disabled, pageUrl: location.href};
+    download: node.hasAttribute('download'), disabled: !!node.disabled, pageUrl: location.href,navigation:taskNavigation(node)};
 
   if (scroll) node.scrollIntoView({block: 'center', inline: 'nearest', behavior: 'instant'});
   let clips = [];
@@ -138,5 +164,5 @@ function highlight({url, epoch, target, scroll, inspect, clear, owner, requireUn
 }
 
 export function taskTargetScript(options) {
-  return `() => (${highlight})(${JSON.stringify(options)},${describePageTarget},${JSON.stringify(PAGE_TARGETS)},${navigationEvidence})`;
+  return `() => (${highlight})(${JSON.stringify(options)},${describePageTarget},${JSON.stringify(PAGE_TARGETS)},${navigationEvidence},${taskNavigationFor})`;
 }
