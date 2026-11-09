@@ -38,6 +38,12 @@ before(async () => {
     <div><span>Wrapped caption:</span><span><input id="wrapped"></span></div>
     <p>Private value:<input id="valueGetter" value="PRIVATE_GETTER_VALUE"></p>
     <p>Required name *:<input id="required"></p>
+    <div><p>检测项目：</p><select id="blockP"><option>Displayed option</option></select></div>
+    <div><div><strong>Document category:</strong></div><input id="blockDiv"></div>
+    <div><p>Please complete the form:</p><input id="blockInstruction"></div>
+    <div><p role="note">Helpful note:</p><input id="blockNote"></div>
+    <div><p>Category:</p><span>Read the instructions</span><input id="separatedBlock"></div>
+    <div><p>Shared caption:</p><input id="blockMultipleA"><input id="blockMultipleB"></div>
     <iframe src="/embedded"></iframe>
     <pre id="result"></pre>
   `;
@@ -102,7 +108,7 @@ before(async () => {
 check('single-control prefixes and adjacent table cells supply the actual visible caption', () => {
   for (const [id,label] of Object.entries({
     embedded:'BR 类型',prefix:'Account type',table:'Origin',table2:'Destination',
-    wrapped:'Wrapped caption',required:'Required name'
+    wrapped:'Wrapped caption',required:'Required name',blockP:'检测项目',blockDiv:'Document category'
   })) {
     assert.equal(results.values[id]?.label,label,id);
     assert.equal(results.values[id]?.naming,'visible',id);
@@ -114,7 +120,7 @@ check('explicit visible and accessible names take priority over inferred adjacen
   assert.equal(results.values.aria.naming,'accessible');
 });
 check('ambiguous controls, hidden captions and surrounding help do not become field names', () => {
-  for (const id of ['multipleA','multipleB','explanation','after','hidden','noColon','output','previousControl','cellA','cellB','tableNote','smallHelp']) {
+  for (const id of ['multipleA','multipleB','explanation','after','hidden','noColon','output','previousControl','cellA','cellB','tableNote','smallHelp','blockInstruction','blockNote','separatedBlock','blockMultipleA','blockMultipleB']) {
     assert.equal(results.values[id],null,id);
   }
 });

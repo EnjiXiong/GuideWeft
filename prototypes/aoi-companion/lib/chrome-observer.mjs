@@ -57,9 +57,23 @@ export const POINTER_OBSERVER = `() => {
  return {url:location.href,epoch:performance.timeOrigin,title:document.title.slice(0,200),label:(e.getAttribute('aria-label')||text).slice(0,120),text,outline,dwellMs:Math.min(3600000,Date.now()-s.since),rect:{x:x/innerWidth,y:y/innerHeight,width:(right-x)/innerWidth,height:(bottom-y)/innerHeight}};
 }`;
 
+// Share the same visible document boundary between summaries and target evidence.
+// A zero-size or hidden embedded page must not consume the task's evidence budget.
+function visiblePageDocuments() {
+  const docs = [document];
+  for (const frame of document.querySelectorAll('iframe')) {
+    const rect = frame.getBoundingClientRect();
+    if (!frame.checkVisibility({visibilityProperty:true,opacityProperty:true}) || !rect.width || !rect.height) continue;
+    try { if (frame.contentDocument?.body) docs.push(frame.contentDocument); } catch {}
+  }
+  return docs;
+}
+
 export const PAGE_OVERVIEW = `() => {
+ const docs=(${visiblePageDocuments})();
  const excluded='input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="textbox"],[role="combobox"]';
- const nodes=[...document.querySelectorAll('h1,h2,h3,p,nav a,button,label')].filter(e=>e.checkVisibility()&&!e.closest(excluded)&&!e.querySelector(excluded));
+ // Embedded summaries contain only UI captions, not arbitrary detail tables.
+ const nodes=[...docs.slice(1),document].flatMap(d=>[...d.querySelectorAll(d===document?'h1,h2,h3,p,nav a,button,label':'h1,h2,h3,h4,button,label,[role=button],[role=tab]')]).filter(e=>e.checkVisibility({visibilityProperty:true,opacityProperty:true})&&!e.closest(excluded)&&!e.querySelector(excluded));
  const outline=nodes.filter(e=>e.matches('h1,h2,h3,nav a,button')).slice(0,12).map(e=>(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,120)).filter(Boolean);
  return {url:location.href,epoch:performance.timeOrigin,title:document.title.slice(0,200),label:'当前页面概览',text:nodes.map(e=>(e.innerText||e.getAttribute('aria-label')||'').trim()).filter(Boolean).join('\\n').slice(0,2400),outline};
 }`;
@@ -90,7 +104,7 @@ export function fieldStateFor(node) {
 // No input values are included in guidance evidence. Same-origin embedded form text is allowed.
 export function pageEvidenceScript(exploreMenus = false) {
  return `() => {
- const docs=[document];for(const f of document.querySelectorAll('iframe')){try{if(f.checkVisibility({visibilityProperty:true,opacityProperty:true})&&f.contentDocument?.body)docs.push(f.contentDocument);}catch{}}
+ const docs=(${visiblePageDocuments})();
  const describe=(${describePageTarget}), navigation=(${navigationEvidence}), fieldState=(${fieldStateFor});
  const result=[],counts=new Map();
  for(const d of docs){
@@ -116,10 +130,40 @@ export function pageEvidenceScript(exploreMenus = false) {
 
   }
  }
- // Prioritize form fields and document headings over site-wide navigation.
- const ranked=result.sort((a,b)=>(['form-field','heading','code'].includes(b.kind)?1:0)-(['form-field','heading','code'].includes(a.kind)?1:0));
- const branches=ranked.length>24 ? ranked.filter(e=>e.ui.expanded===false).slice(0,6) : [];
- const selected=[...new Set([...branches,...ranked])].slice(0,24);
+ // Keep a bounded view of each task document/content region. Site-wide shell
+ // navigation must not exhaust the budget before an embedded detail toolbar.
+ const rank=e=>['form-field','heading','code'].includes(e.kind)?1:0;
+ const ranked=result.sort((a,b)=>rank(b)-rank(a));
+ const contentSelector='main,article,[role=main],[role=dialog],[role=tabpanel]';
+ const shellSelector='nav,header,aside,[role=navigation],[role=banner],[role=complementary]';
+ const embeddedContent=ranked.some(e=>e.node.ownerDocument!==document&&!e.node.closest(shellSelector));
+ const shell=[],groups=new Map();
+ for(const entry of ranked){
+  const node=entry.node, region=node.closest(contentSelector), doc=node.ownerDocument;
+  const inShell=!!node.closest(shellSelector)||(embeddedContent&&doc===document&&!region&&entry.kind!=='form-field');
+  if(inShell){shell.push(entry);continue;}
+  const key=region||doc;
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push(entry);
+ }
+ let selected;
+ if(ranked.length<=24||!groups.size){
+  const branches=ranked.length>24?ranked.filter(e=>e.ui.expanded===false).slice(0,6):[];
+  selected=[...new Set([...branches,...ranked])].slice(0,24);
+ }else{
+  const queues=[...groups.values()].sort((a,b)=>(b[0].node.ownerDocument!==document?1:0)-(a[0].node.ownerDocument!==document?1:0));
+  const shellBudget=Math.min(6,shell.length), chosen=[];
+  // Round-robin prevents a large first frame or region from hiding every peer.
+  for(let index=0;chosen.length<24-shellBudget;index++){
+   let added=false;
+   for(const queue of queues){
+    if(queue[index]&&chosen.length<24-shellBudget){chosen.push(queue[index]);added=true;}
+   }
+   if(!added)break;
+  }
+  const branches=shell.filter(e=>e.ui.expanded===false);
+  selected=[...chosen,...new Set([...branches,...shell])].slice(0,chosen.length+shellBudget);
+ }
  // Keep DOM identity only in the fixed carrier snapshot, not model evidence or
  // attributes on the site. Identical labels must not make a fresh target ambiguous.
  const registry=window.__sagePageEvidenceV1||={ids:new WeakMap(),nodes:new Map(),sequence:0};

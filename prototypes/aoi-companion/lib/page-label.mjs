@@ -108,6 +108,20 @@ export function describePageTarget(node) {
          container && depth < 3 && container.matches('p,div,span,li,td,th,label');
          branch = container, container = container.parentElement, depth++) {
       if (!singleControl(container)) break;
+      // A caption can be its own short block immediately before the field.
+      // Keep paragraph instructions and separated explanatory blocks unknown.
+      let previous = branch.previousSibling;
+      while (previous && (previous.nodeType === 8 || (previous.nodeType === 3 && !previous.textContent.trim()))) previous = previous.previousSibling;
+      if (previous?.nodeType === 1 && previous.matches('p,div') && visible(previous) &&
+          !previous.matches('[role=note],[role=tooltip],[aria-live]') && !previous.querySelector(controls)) {
+        const pieces = [...previous.childNodes].map(staticText);
+        const text = pieces.includes(null) ? '' : pieces.join('').replace(/\s+/g, ' ').trim();
+        if (text.length <= 40 && text.split(/\s+/).length <= 6 && !/[，,。.]/.test(text) &&
+            !/^(?:please\b|note\b|tip\b|instructions?\b|说明|提示|请)/i.test(text)) {
+          const blockLabel = shortCaption(text, true);
+          if (blockLabel) return blockLabel;
+        }
+      }
       const parts = [];
       for (const part of container.childNodes) {
         if (part === branch) break;
