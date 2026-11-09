@@ -1,4 +1,4 @@
-# State-aware continuation on embedded forms — 0.22.1
+# State-aware continuation on embedded forms — 0.22.2
 
 ## User-reported failures
 
@@ -29,7 +29,7 @@ The reader does not inspect hidden account values or infer completed custom paym
 
 ## Version and software checks
 
-Final product freeze: commit 98787651223cb262578935b12061c1bd5a5a73fd, version 0.22.1.
+The independent-workflow product freeze was commit 98787651223cb262578935b12061c1bd5a5a73fd, version 0.22.1.
 
 - Host: host-runtime-213dafae6b06.mjs
 - Host SHA256: 213dafae6b064c8c5678a23334d93f7838200f81d6f40a8e014beb6e05b28bbb
@@ -48,8 +48,23 @@ On 0.22.1, both guide conditions reached the intended review page through eight 
 
 These runs establish neither general reliability across websites nor user satisfaction. The terminal interaction and actual human continuation remain open.
 
+## Additional completion-answer audit and 0.22.2
+
+Read-only code review found two further bypasses, reproduced without model calls: answer-only responses skipped completion validation, and an unrelated request containing “modify” could bypass protection for a checked choice when the optional explicit checked state was omitted. Commit 36eb67f fixes both. Answer-only requests already read the current page; they now also constrain unsupported completion assertions while preserving ordinary explanations. Change intent must identify the actual choice, and cannot be supplied by the model's own wording or a negated user request.
+
+All 244 companion tests passed, including 106 tests in the affected suites. The 0.22.2 build is b6d06c3, host-runtime-8679b4077cb1.mjs.
+
+- Host SHA256: 8679b4077cb1de19d737b8f6b10d55524dc3408d930375c95131693759deccf6
+- Package SHA256: 3087e3a460a379a91e89613da064d355e11dc536da0cbbb7ec8c952a67b87722
+
+The independent 0.22.1 results above are not relabelled as a fresh experiment on 0.22.2. Its already-disclosed task is now regression material.
+
 ## Desktop deployment and real-page acceptance
 
-0.22.1 was installed on the Ubuntu desktop and the SAGE window opened. The original Word-derived guide/task facts were restored. The user explicitly authorized query/open of the screenshot's existing BR for read-only inspection. No Save or Submit action was taken.
+The user explicitly authorized query/open of the screenshot's existing BR for read-only inspection. Following unlock and attachment, 0.22.1 automatically instructed 点击「境内 发票信息」。 The independent cue hit was that exact tab inside the visible iframe; no manual Locate was used.
 
-The final runtime's real-page continuation check is pending desktop unlock/Chrome attachment. Installation and software tests are not counted as successful live guidance. This section will be updated from the actual automatic instruction and cue, including any failure.
+Switching back to the user's existing, partially filled new-form view triggered fresh guidance under the original goal. Already-checked declarations were preserved. SAGE instructed 填写「总描述」。 The automatic rectangle hit the text input adjacent to 总描述:. The developer left it empty and sent 我完成了; SAGE retained that field and the completed-step count remained zero. Read coverage still reported two unnamed fields and one unsupported custom group. Payee details were not verified. No form value was written, and no Save or Submit action was taken. See the [sanitized observations](embedded-forms-live-20261110.json).
+
+The description step did not retain a suggested value and its expected observation referred to “上述文字”; this remains an instruction-quality issue, separate from correct target location and rejecting false completion. The whole real financial workflow and collaborator usability were not tested.
+
+0.22.2 is installed and the original Word-derived guide/task facts are restored. Its final live follow-up is pending a fresh unlock/Chrome attachment after the automatic screen lock recurred. A temporary, process-held idle inhibitor was started solely for the final check; it does not unlock the session or change persistent settings and will be released at cleanup.
