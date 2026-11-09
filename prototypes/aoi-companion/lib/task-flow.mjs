@@ -130,13 +130,15 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
     review.invalidate();const previous=current,wasStopped=cancelled;
     current=null;seen=controller.state().guidance;busy=true; error='';cancelled=false;operationAbort=new AbortController();const ticket=++generation;
     try{
-      const allowMenus=canExploreMenus(question), expanded=new Set();
+      const allowMenus=userTurn!=='answer_only'&&canExploreMenus(question), expanded=new Set();
       let report=reportedStep;
       for (;;) {
         await clearCue();
         await browser.overview({inspectMenus:guide.evidence.length>0||allowMenus,exploreMenus:allowMenus&&expanded.size===0,signal:operationAbort.signal});
         if(ticket!==generation)return state();
-        const before=await browser.taskPage();pageKey=before.key;pendingPage='';
+        const before=await browser.taskPage();
+        if(ticket!==generation)return state();
+        pageKey=before.key;pendingPage='';
         const key=fingerprint();
         if(!expanded.size&&!question&&!userTurn&&!wasStopped&&previous&&reusable?.key===key&&reusable.guidance===controller.state().guidance
             &&now()-reusable.at<refreshReuseMs) {
@@ -152,6 +154,7 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
         await controller.ask({question:question||'请按当前网页实际显示的名称指导下一步，结合指南核对办理意图、事实和材料。',pin:true,currentPage:true,preserveQuestion:userTurn==='answer_only'});
         if(ticket!==generation)return state();
         const after=await browser.taskPage();
+        if(ticket!==generation)return state();
         if(after.key!==pageKey){current=null;seen=controller.state().guidance;pendingPage=after.key;note='页面已变化，正在等待新页面就绪。';return state();}
         sync();
         if(allowMenus&&current?.pageControl?.expanded===false&&browser.expandTaskTarget){

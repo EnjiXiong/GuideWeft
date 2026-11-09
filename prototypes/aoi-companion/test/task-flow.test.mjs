@@ -327,3 +327,30 @@ test('guidance opens a selected disclosure then observes again without confirmin
   assert.equal(f.flow.state().completed.length,0);
  }finally{f.close();}
 });
+
+test('Stop during page identity reading cannot append completion or call guidance',async()=>{
+ const f=fixture();let release;
+ try{
+  await f.flow.start({goal:'Prepare',url:'https://example.org',guide});
+  const before=f.flow.state();
+  f.browser.taskPage=()=>new Promise(r=>release=r);
+  const work=f.flow.message({text:'我完成了',taskId:before.id,revision:before.revision,questionId:null});
+  while(!release)await new Promise(r=>setImmediate(r));
+  f.flow.stop();release({key:'page-one'});await work;
+  assert.equal(f.calls(),1);
+  assert.equal(f.flow.state().completed.length,0);
+  assert.equal(f.flow.state().stopped,true);
+ }finally{f.close();}
+});
+
+test('an explanation request reads the current page without opening menus',async()=>{
+ const f=fixture();let mode;
+ f.browser.overview=async options=>{mode=options.exploreMenus;f.c.attention({...page,timestamp:Date.now()});};
+ try{
+  await f.flow.start({goal:'Prepare',url:'https://example.org',guide});
+  const before=f.flow.state();
+  await f.flow.message({text:'解释一下这个字段',taskId:before.id,revision:before.revision,questionId:null});
+  assert.equal(mode,false);
+  assert.equal(f.flow.state().completed.length,0);
+ }finally{f.close();}
+});
