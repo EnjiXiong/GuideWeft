@@ -1,0 +1,17 @@
+[Unit]
+Description=SAGE persistent local Chrome connection
+After=graphical-session.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/academics/AIAA3800-sage/sage/prototypes/aoi-companion
+ExecStart=%h/.nvm/versions/node/v24.22.1/bin/node %h/academics/AIAA3800-sage/sage/prototypes/aoi-companion/scripts/chrome-broker.mjs --socket %t/sage-chrome-broker/server.sock --config %h/academics/AIAA3800-sage/runtime/sage-chrome-private.json
+RuntimeDirectory=sage-chrome-broker
+RuntimeDirectoryMode=0700
+UMask=0077
+Restart=no
+KillMode=control-group
+TimeoutStopSec=60
+
+[Install]
+WantedBy=default.target
