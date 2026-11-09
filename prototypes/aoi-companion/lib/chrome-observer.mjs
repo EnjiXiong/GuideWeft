@@ -61,10 +61,21 @@ export const POINTER_OBSERVER = `() => {
 // A zero-size or hidden embedded page must not consume the task's evidence budget.
 function visiblePageDocuments() {
   const docs = [document];
+  docs.unsupportedFrames = 0;
+  const visibleFrame = frame => {
+    const rect = frame.getBoundingClientRect();
+    return frame.checkVisibility({visibilityProperty:true,opacityProperty:true}) && rect.width > 0 && rect.height > 0;
+  };
   for (const frame of document.querySelectorAll('iframe')) {
     const rect = frame.getBoundingClientRect();
     if (!frame.checkVisibility({visibilityProperty:true,opacityProperty:true}) || !rect.width || !rect.height) continue;
-    try { if (frame.contentDocument?.body) docs.push(frame.contentDocument); } catch {}
+    try {
+      if (frame.contentDocument?.body) {
+        docs.push(frame.contentDocument);
+        // Nested frames are outside the reader/cue boundary, even if same-origin.
+        docs.unsupportedFrames += [...frame.contentDocument.querySelectorAll('iframe')].filter(visibleFrame).length;
+      } else docs.unsupportedFrames++;
+    } catch { docs.unsupportedFrames++; }
   }
   return docs;
 }
@@ -95,7 +106,13 @@ export function fieldStateFor(node) {
   return {
     empty,
     invalid: members.some(other => other.getAttribute('aria-invalid') === 'true' || (other.willValidate && !other.validity.valid)),
-    required: members.some(other => other.required || other.getAttribute('aria-required') === 'true'),
+    required: members.some(other => {
+      if (other.required || other.getAttribute('aria-required') === 'true' ||
+          (other.getAttribute('data-val') === 'true' && other.hasAttribute('data-val-required'))) return true;
+      const mark = other.nextElementSibling;
+      return !!(mark?.matches('em,span,abbr') && mark.checkVisibility({visibilityProperty:true,opacityProperty:true}) &&
+        /^[＊*]$/.test((mark.textContent || '').trim()));
+    }),
     ...(type === 'file' ? {fileSelected: !empty} : {}),
     ...(choice ? {checked: node.checked} : {}),
   };
@@ -106,16 +123,41 @@ export function pageEvidenceScript(exploreMenus = false) {
  return `() => {
  const docs=(${visiblePageDocuments})();
  const describe=(${describePageTarget}), navigation=(${navigationEvidence}), fieldState=(${fieldStateFor});
- const result=[],counts=new Map();
+ const result=[],counts=new Map(),fields=new Map(),controls=new Set(),customGroups=new Set();
+ const visible=e=>e.checkVisibility({visibilityProperty:true,opacityProperty:true})&&!e.closest('[data-sage-task-cue]');
+ const fieldSelector='input:not([type=hidden],[type=button],[type=submit],[type=reset],[type=image]),textarea,select,[role=combobox],[role=textbox],[role=checkbox],[role=radio],[role=spinbutton],[role=slider],[role=switch],[role=listbox],[contenteditable]:not([contenteditable=false])';
+ const knownField='input,textarea,select,[role=combobox],[role=textbox],[role=checkbox],[role=radio]';
+ const controlSelector='a,button,input[type=button],input[type=submit],input[type=reset],summary,[role=button],[role=tab],[role=menuitem],[role=link],[aria-expanded][aria-controls],.accordion .accordion-header';
+ for(const d of docs){
+  for(const node of d.querySelectorAll(fieldSelector)){
+   if(!visible(node)||[...node.querySelectorAll(fieldSelector)].some(visible))continue;
+   // Unsupported widgets are counted without reading editable text or values.
+   fields.set(node,{info:node.matches(knownField)?describe(node):null,state:fieldState(node)});
+   controls.add(node);
+  }
+ }
+ // Custom picker rows expose their existence, never backing or displayed values.
+ const pickerSelector='button,input[type=button],[role=button]';
+ for(const d of docs){
+  for(const row of d.querySelectorAll('tr')){
+   if(!visible(row)||[...fields.keys()].some(node=>row.contains(node)))continue;
+   const own=node=>node.closest('tr')===row;
+   const backing=[...row.querySelectorAll('input[type=hidden]')].some(own);
+   const picker=[...row.querySelectorAll(pickerSelector)].some(node=>own(node)&&visible(node));
+   const display=[...row.querySelectorAll('span,output,[role=status]')].some(node=>own(node)&&visible(node)&&!node.closest(pickerSelector));
+   if(backing&&picker&&display)customGroups.add(row);
+  }
+ }
  for(const d of docs){
   if(!d.body)continue;
   const nodes=d.body.querySelectorAll(${JSON.stringify(PAGE_TARGETS)});
   for(const e of nodes){
-   if(!e.checkVisibility({visibilityProperty:true,opacityProperty:true})||e.closest('[data-sage-task-cue]'))continue;
+   if(!visible(e))continue;
+   if(e.matches(controlSelector))controls.add(e);
    if(e.tagName==='LABEL'&&e.control)continue; // The named field owns this caption.
-   const info=describe(e);if(!info)continue;
+   const info=fields.has(e)?fields.get(e).info:describe(e);if(!info)continue;
    const {label,kind,link,naming,section:group,widget,enabled,readOnly}=info;
-   const state=kind==='form-field'?fieldState(e):null;
+   const state=kind==='form-field'?(fields.get(e)?.state||fieldState(e)):null;
    const field=kind==='form-field',heading=kind==='heading',anchor=(e.id||e.closest('[id]')?.id||'').slice(0,200);
    const identity=JSON.stringify([kind,label,group]);
    if(enabled)counts.set(identity,(counts.get(identity)||0)+1);
@@ -168,6 +210,22 @@ export function pageEvidenceScript(exploreMenus = false) {
  // attributes on the site. Identical labels must not make a fresh target ambiguous.
  const registry=window.__sagePageEvidenceV1||={ids:new WeakMap(),nodes:new Map(),sequence:0};
  registry.nodes=new Map();
+ const fieldEntries=[...fields], selectedNodes=new Set(selected.map(entry=>entry.node));
+ const namedFields=fieldEntries.filter(([,entry])=>entry.info?.label).length;
+ const returnedFields=fieldEntries.filter(([node,entry])=>entry.info?.label&&selectedNodes.has(node)).length;
+ const coverage={
+  scope:'visible_declared_fields',visibleControls:controls.size,visibleFields:fields.size,
+  namedFields,unnamedFields:fields.size-namedFields,
+  unsupportedFields:fieldEntries.filter(([,entry])=>!entry.state).length,returnedFields,
+  unsupportedFrames:docs.unsupportedFrames,unsupportedGroups:customGroups.size,
+  observedRequiredEmpty:fieldEntries.filter(([node,entry])=>!node.matches(':disabled,[aria-disabled=true]')&&!node.readOnly&&entry.state?.required&&entry.state.empty).length,
+  observedInvalid:fieldEntries.filter(([node,entry])=>!node.matches(':disabled,[aria-disabled=true]')&&entry.state?.invalid).length,
+  truncated:selected.length<result.length
+ };
+ // Completeness is limited to declared visible fields, never business completion.
+ coverage.complete=coverage.visibleFields>0&&!coverage.unnamedFields&&!coverage.unsupportedFields&&
+  !coverage.unsupportedFrames&&!coverage.unsupportedGroups&&!coverage.truncated&&coverage.returnedFields===coverage.visibleFields;
+ registry.coverage=coverage;
  return selected.map(({node,identity,...entry})=>{
   entry.ui.ambiguous=counts.get(identity)>1;
   if(!registry.ids.has(node))registry.ids.set(node,'n'+(++registry.sequence));
@@ -175,6 +233,13 @@ export function pageEvidenceScript(exploreMenus = false) {
   return entry;
  });
 }`;
+}
+// Return coverage in the same synchronous read, including when no field is named.
+export function pageObservationScript(exploreMenus = false) {
+  return `() => {
+    const evidence=(${pageEvidenceScript(exploreMenus)})();
+    return {evidence,coverage:window.__sagePageEvidenceV1.coverage};
+  }`;
 }
 export const PAGE_EVIDENCE = pageEvidenceScript();
 // Local preview deliberately dispatches no input/change/click/blur events.

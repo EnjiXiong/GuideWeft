@@ -44,6 +44,7 @@ before(async () => {
     <div><p role="note">Helpful note:</p><input id="blockNote"></div>
     <div><p>Category:</p><span>Read the instructions</span><input id="separatedBlock"></div>
     <div><p>Shared caption:</p><input id="blockMultipleA"><input id="blockMultipleB"></div>
+    <table><tr><th>Request summary:</th><td colspan="3"><input id="primaryText"><em>*</em><select id="auxiliaryChoice"><option>Choose document status</option></select><em>*</em><select id="auxiliaryChoice2"><option>Choose paper status</option></select></td></tr></table>
     <iframe src="/embedded"></iframe>
     <pre id="result"></pre>
   `;
@@ -108,7 +109,7 @@ before(async () => {
 check('single-control prefixes and adjacent table cells supply the actual visible caption', () => {
   for (const [id,label] of Object.entries({
     embedded:'BR 类型',prefix:'Account type',table:'Origin',table2:'Destination',
-    wrapped:'Wrapped caption',required:'Required name',blockP:'检测项目',blockDiv:'Document category'
+    wrapped:'Wrapped caption',required:'Required name',blockP:'检测项目',blockDiv:'Document category',primaryText:'Request summary'
   })) {
     assert.equal(results.values[id]?.label,label,id);
     assert.equal(results.values[id]?.naming,'visible',id);
@@ -120,7 +121,7 @@ check('explicit visible and accessible names take priority over inferred adjacen
   assert.equal(results.values.aria.naming,'accessible');
 });
 check('ambiguous controls, hidden captions and surrounding help do not become field names', () => {
-  for (const id of ['multipleA','multipleB','explanation','after','hidden','noColon','output','previousControl','cellA','cellB','tableNote','smallHelp','blockInstruction','blockNote','separatedBlock','blockMultipleA','blockMultipleB']) {
+  for (const id of ['multipleA','multipleB','explanation','after','hidden','noColon','output','previousControl','cellA','cellB','tableNote','smallHelp','blockInstruction','blockNote','separatedBlock','blockMultipleA','blockMultipleB','auxiliaryChoice','auxiliaryChoice2']) {
     assert.equal(results.values[id],null,id);
   }
 });

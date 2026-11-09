@@ -93,8 +93,12 @@ export function describePageTarget(node) {
       return candidates.length === 1 && candidates[0] === el;
     };
     const cell = el.closest('td,th');
-    if (cell && singleControl(cell)) {
-      const previous = cell.previousElementSibling;
+    const previous = cell?.previousElementSibling;
+    const firstTextField = previous?.matches('th') &&
+      el.matches('input:not([type=hidden],[type=checkbox],[type=radio],[type=file],[type=button],[type=submit],[type=reset],[type=image]),textarea') &&
+      [...cell.querySelectorAll(controls)].filter(visible)[0] === el;
+    if (cell && (singleControl(cell) || firstTextField)) {
+      // A row header may name the first text field, but never later auxiliaries.
       if (previous?.matches('td,th') && visible(previous) && previous.colSpan === 1 && previous.rowSpan === 1 &&
           !previous.querySelector(controls)) {
         const parts = [...previous.childNodes].map(staticText);
@@ -151,7 +155,11 @@ export function describePageTarget(node) {
   const link = node.tagName === 'A' && /^https?:$/.test(node.protocol) && node.hasAttribute('href');
   const kind = field ? 'form-field' : /^H[1-4]$/.test(node.tagName) ? 'heading' : link ? 'link' : node.tagName === 'PRE' ? 'code' : 'control';
   const groupSelector = 'fieldset,section,form,nav,article,[role=group],[role=region],[role=dialog]';
-  let section = '';
+  const rowHeader = node.closest('td')?.previousElementSibling;
+  const rowText = rowHeader?.matches('th') && !rowHeader.querySelector('input,textarea,select,button,a,[contenteditable],[role=button]')
+    ? caption(rowHeader).replace(/[:：]\s*$/, '').trim() : '';
+  // A short row header scopes repeated picker buttons without reading data cells.
+  let section = rowText.length <= 80 && rowText.split(/\s+/).length <= 10 ? rowText : '';
   for (let group = node.closest(groupSelector); group && !section; group = group.parentElement?.closest(groupSelector)) {
     const heading = group.querySelector(':scope > legend,:scope > h1,:scope > h2,:scope > h3,:scope > h4,:scope > header > :is(h1,h2,h3,h4)');
     section = labelledBy(group) || caption(heading);

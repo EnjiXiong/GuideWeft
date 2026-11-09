@@ -51,3 +51,18 @@ test('attention admits only booleans from field state and drops supplied values 
   assert.deepEqual(result.ui.fieldState,{empty:false,invalid:false,required:true,fileSelected:true});
   assert.doesNotMatch(JSON.stringify(result),/secret|private.pdf|ignored|yes/);
 });
+
+test('declared MVC required metadata and adjacent stars are booleans without validation messages', () => {
+  const mvc=input({
+    getAttribute:name => {if(name==='data-val-required')throw Error('Must not read validation messages');return name==='data-val'?'true':null;},
+    hasAttribute:name => name==='data-val-required',
+  });
+  assert.equal(fieldStateFor(mvc).required,true);
+  const star=input({nextElementSibling:{matches:()=>true,checkVisibility:()=>true,textContent:' * '}});
+  assert.equal(fieldStateFor(star).required,true);
+  star.nextElementSibling.textContent='* Explanation';
+  assert.equal(fieldStateFor(star).required,false);
+  star.nextElementSibling.textContent='*';
+  star.nextElementSibling.checkVisibility=()=>false;
+  assert.equal(fieldStateFor(star).required,false);
+});

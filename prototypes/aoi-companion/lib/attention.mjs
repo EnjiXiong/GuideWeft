@@ -19,6 +19,19 @@ function text(value, name, limit, required = false) {
   return value.trim();
 }
 
+function boundedCoverage(value) {
+  if (!value || value.scope !== 'visible_declared_fields' || typeof value.truncated !== 'boolean') return null;
+  const keys = ['visibleControls','visibleFields','namedFields','unnamedFields','unsupportedFields','returnedFields',
+    'unsupportedFrames','unsupportedGroups','observedRequiredEmpty','observedInvalid'];
+  if (keys.some(key => !Number.isInteger(value[key]) || value[key] < 0 || value[key] > 100000)) return null;
+  if (value.namedFields + value.unnamedFields !== value.visibleFields || value.returnedFields > value.namedFields ||
+      value.visibleControls < value.visibleFields || ['unsupportedFields','observedRequiredEmpty','observedInvalid'].some(key => value[key] > value.visibleFields)) return null;
+  const result = {scope:value.scope,...Object.fromEntries(keys.map(key => [key,value[key]])),truncated:value.truncated};
+  result.complete = value.complete === true && result.visibleFields > 0 && !result.unnamedFields && !result.unsupportedFields &&
+    !result.unsupportedFrames && !result.unsupportedGroups && !result.truncated && result.returnedFields === result.visibleFields;
+  return result;
+}
+
 export function validateAttention(value, now = Date.now()) {
   if (!value || value.version !== 1) throw new InputError("需要 version: 1 的 AOI 事件。");
   if (!Object.hasOwn(SOURCE_LABELS, value.source)) throw new InputError("未知的关注来源。");
@@ -37,6 +50,7 @@ export function validateAttention(value, now = Date.now()) {
     throw new InputError("未知的网页读取适配器。");
   const rect = value.region?.rect;
   const outline = value.page?.outline;
+  const coverage = boundedCoverage(value.page?.coverage);
   if (outline !== undefined && (!Array.isArray(outline) || outline.length > 12)) throw new InputError("页面结构摘要无效。");
   if (rect && (!["x", "y", "width", "height"].every(k => Number.isFinite(rect[k]) && rect[k] >= 0 && rect[k] <= 1)
       || rect.width === 0 || rect.height === 0 || rect.x + rect.width > 1.000001 || rect.y + rect.height > 1.000001))
@@ -48,6 +62,7 @@ export function validateAttention(value, now = Date.now()) {
     page: {
       id: text(value.page?.id, "页面 ID", 100),
       title: text(value.page?.title, "页面标题", 200),
+      ...(coverage ? {coverage} : {}),
       outline: (outline || []).map(label => text(label, "可见页面标签", 120)),
       evidence: Array.isArray(value.page?.evidence) ? value.page.evidence.slice(0,24).map((e,index) => {
         let url=''; try {const u=new URL(e.url); if(['http:','https:'].includes(u.protocol)&&!u.username&&!u.password){u.search='';url=u.href.slice(0,800);}} catch {}
@@ -82,7 +97,7 @@ export function validateGoal(value) { return text(value, "当前目标", 200); }
 
 // Identity includes the content, so a changed document cannot inherit an old answer.
 export function attentionKey(a) {
-  return a ? JSON.stringify([a.source, a.adapter, a.page.id, a.page.title, a.page.outline, a.page.evidence, a.region.id, a.region.label, a.region.excerpt]) : "";
+  return a ? JSON.stringify([a.source, a.adapter, a.page.id, a.page.title, a.page.outline, a.page.evidence, a.page.coverage, a.region.id, a.region.label, a.region.excerpt]) : "";
 }
 
 export function attentionReady(a, now = Date.now()) {
@@ -128,6 +143,7 @@ export function buildInput(a, question, context = {}) {
       ...(a.quality?{gazeQuality:a.quality}:{}),
       pageTitle: a.page.title, regionLabel: a.region.label,
       visiblePageOutline: a.page.outline || [],
+      pageCoverage: a.page.coverage || null,
       regionText: a.region.excerpt || "未提供区域文字，不能推断屏幕内容。",
     },
   }, null, 2);
