@@ -72,3 +72,34 @@ test('unsupported or redundant navigation yields no actionable step',()=>{
   assert.equal(check(raw,{...target,ui:{...target.ui,selected:true}}).nextStep,null);
   assert.equal(check(raw,{...target,ui:{...target.ui,expanded:true}}).nextStep,null);
 });
+
+test('file instructions carry the supplied material and bind to the actual file input',()=>{
+  const file={...target,label:'Supporting proof',kind:'form-field',ui:{...target.ui,widget:'file'}};
+  const nextStep={...raw.nextStep,uiAction:'upload',valueText:'receipt.pdf',materials:[{label:'发票',sourceIds:['d0']}]};
+  const g=check({...raw,nextStep},file,{formContext:{knownText:['已备好 receipt.pdf']}});
+  assert.equal(g.nextStep.targetId,'p0');
+  assert.match(g.nextStep.instruction,/Supporting proof.*receipt.pdf/);
+  assert.match(g.nextStep.instruction,/核对页面的上传状态/);
+  assert.doesNotMatch(g.nextStep.instruction,/已上传|上传成功/);
+  for(const action of ['fill','select']){
+    assert.match(check({...raw,nextStep:{...nextStep,uiAction:action}},file).nextStep.instruction,/选择「发票」/);
+  }
+});
+test('file instruction ignores invented filenames and cannot act on another control type',()=>{
+  const file={...target,label:'Supporting proof',kind:'form-field',ui:{...target.ui,widget:'file'}};
+  const nextStep={...raw.nextStep,uiAction:'upload',valueText:'invented.pdf',materials:[{label:'发票',sourceIds:['d0']}]};
+  const result=check({...raw,nextStep},file);
+  assert.match(result.nextStep.instruction,/发票/);
+  assert.doesNotMatch(result.nextStep.instruction,/invented.pdf/);
+  const fabricated=check({...raw,nextStep:{...nextStep,materials:[{label:'invented.pdf',sourceIds:['d0']}]}},file);
+  assert.doesNotMatch(fabricated.nextStep.instruction,/invented.pdf/);
+  assert.match(fabricated.nextStep.instruction,/本步骤要求的文件/);
+  assert.equal(check({...raw,nextStep},target).nextStep,null);
+  assert.equal(check({...raw,nextStep}, {...file,ui:{...file.ui,readOnly:true}}).nextStep,null);
+});
+test('file locating remains compatible with an explicit locate-only request',()=>{
+  const file={...target,label:'Supporting proof',kind:'form-field',ui:{...target.ui,widget:'file'}};
+  const g=check({...raw,nextStep:{...raw.nextStep,uiAction:'upload'}},file,{formContext:{knownText:['只定位']}});
+  assert.match(g.nextStep.instruction,/找到「Supporting proof」/);
+  assert.doesNotMatch(g.nextStep.instruction,/选择/);
+});

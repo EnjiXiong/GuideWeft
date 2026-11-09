@@ -56,6 +56,9 @@ export function validateAttention(value, now = Date.now()) {
           widget:text(e.ui.widget||'','控件类型',60), enabled:e.ui.enabled===true, readOnly:e.ui.readOnly===true, ambiguous:e.ui.ambiguous===true,
           ...(typeof e.ui.selected==='boolean'?{selected:e.ui.selected}:{}),
           ...(typeof e.ui.expanded==='boolean'?{expanded:e.ui.expanded}:{}),
+          ...(e.kind==='form-field' && typeof e.ui.fieldState?.empty==='boolean' && typeof e.ui.fieldState?.invalid==='boolean'
+            ? {fieldState:Object.fromEntries(['empty','invalid','required','fileSelected','checked']
+                .filter(key=>typeof e.ui.fieldState[key]==='boolean').map(key=>[key,e.ui.fieldState[key]]))} : {}),
           ...(Array.isArray(e.ui.menuItems)?{menuItems:e.ui.menuItems.slice(0,12).map(label=>text(label,'菜单入口',80))}:{}),
           options:Array.isArray(e.ui.options)?e.ui.options.slice(0,32).map(v=>text(v,'页面选项',120)):[],
         } : null;

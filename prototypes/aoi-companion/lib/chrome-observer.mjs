@@ -35,11 +35,34 @@ export const PAGE_OVERVIEW = `() => {
  return {url:location.href,epoch:performance.timeOrigin,title:document.title.slice(0,200),label:'当前页面概览',text:nodes.map(e=>(e.innerText||e.getAttribute('aria-label')||'').trim()).filter(Boolean).join('\\n').slice(0,2400),outline};
 }`;
 
+// Return only native field state. Never export entered text, file names, or validation messages.
+export function fieldStateFor(node) {
+  if (!node.matches('input,textarea,select')) return null;
+  const type = (node.type || node.tagName).toLowerCase();
+  if (['hidden','button','submit','reset','image'].includes(type)) return null;
+  const identity = [type,node.id,node.name,node.autocomplete,node.getAttribute('aria-label')].join(' ');
+  if (/password|passwd|secret|token|api[\s_-]*key|cc-number|cc-csc|one-time-code|密码|口令|验证码|密钥|卡号/i.test(identity)) return null;
+  let members = [node];
+  if (type === 'radio' && node.name) {
+    const peers = node.form ? [...node.form.elements] : [...node.getRootNode().querySelectorAll('input[type=radio]')];
+    members = peers.filter(other => other.type === 'radio' && other.name === node.name && other.form === node.form && !other.disabled);
+  }
+  const choice = type === 'checkbox' || type === 'radio';
+  const empty = type === 'file' ? node.files.length === 0 : choice ? !members.some(other => other.checked) : !node.value.trim();
+  return {
+    empty,
+    invalid: members.some(other => other.getAttribute('aria-invalid') === 'true' || (other.willValidate && !other.validity.valid)),
+    required: members.some(other => other.required || other.getAttribute('aria-required') === 'true'),
+    ...(type === 'file' ? {fileSelected: !empty} : {}),
+    ...(choice ? {checked: node.checked} : {}),
+  };
+}
+
 // No input values are included in guidance evidence. Same-origin embedded form text is allowed.
 export function pageEvidenceScript(exploreMenus = false) {
  return `() => {
  const docs=[document];for(const f of document.querySelectorAll('iframe')){try{if(f.checkVisibility({visibilityProperty:true,opacityProperty:true})&&f.contentDocument?.body)docs.push(f.contentDocument);}catch{}}
- const describe=(${describePageTarget}), navigation=(${navigationEvidence});
+ const describe=(${describePageTarget}), navigation=(${navigationEvidence}), fieldState=(${fieldStateFor});
  const result=[],counts=new Map();
  for(const d of docs){
   if(!d.body)continue;
@@ -49,6 +72,7 @@ export function pageEvidenceScript(exploreMenus = false) {
    if(e.tagName==='LABEL'&&e.control)continue; // The named field owns this caption.
    const info=describe(e);if(!info)continue;
    const {label,kind,link,naming,section:group,widget,enabled,readOnly}=info;
+   const state=kind==='form-field'?fieldState(e):null;
    const field=kind==='form-field',heading=kind==='heading',anchor=(e.id||e.closest('[id]')?.id||'').slice(0,200);
    const identity=JSON.stringify([kind,label,group]);
    if(enabled)counts.set(identity,(counts.get(identity)||0)+1);
@@ -59,7 +83,7 @@ export function pageEvidenceScript(exploreMenus = false) {
    let section=label;if(heading){let n=e.nextElementSibling;for(let i=0;n&&i<8&&!/^H[1-4]$/.test(n.tagName)&&section.length<700;i++,n=n.nextElementSibling)section+='\\n'+(n.innerText||'');}
    const options=e.tagName==='SELECT'?[...e.options].filter(o=>!o.disabled&&!o.hidden&&!o.closest('optgroup[disabled],optgroup[hidden]')).slice(0,32).map(o=>o.label.trim().slice(0,120)).filter(Boolean):[];
    result.push({node:e,identity,label,kind,url,anchor,text:(field?'Form field: '+label:heading?section:label).slice(0,700),
-     ui:{naming,section:group,widget,enabled,readOnly,options,...navigation(e,${exploreMenus})}});
+     ui:{naming,section:group,widget,enabled,readOnly,options,...(state?{fieldState:state}:{}),...navigation(e,${exploreMenus})}});
 
   }
  }
