@@ -312,3 +312,18 @@ test('Stop aborts the completion observation without recording progress or reviv
   assert.equal(f.calls(),1);
  }finally{f.close();}
 });
+
+test('guidance opens a selected disclosure then observes again without confirming task completion',async()=>{
+ const f=fixture({pageControl:{label:'Service menu',section:'',widget:'button',naming:'visible',expanded:false}});
+ let expansions=0;
+ const modes=[];
+ f.browser.overview=async options=>{modes.push(options.exploreMenus);f.c.attention({...page,timestamp:Date.now()});};
+ f.browser.expandTaskTarget=async()=>{expansions++;return {expanded:true};};
+ try{
+  await f.flow.start({goal:'Prepare the request',url:'https://example.org',guide});
+  assert.equal(expansions,1);
+  assert.equal(f.calls(),2);
+  assert.deepEqual(modes,[true,false]);
+  assert.equal(f.flow.state().completed.length,0);
+ }finally{f.close();}
+});

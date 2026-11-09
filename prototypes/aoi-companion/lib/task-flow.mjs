@@ -130,31 +130,45 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
     review.invalidate();const previous=current,wasStopped=cancelled;
     current=null;seen=controller.state().guidance;busy=true; error='';cancelled=false;operationAbort=new AbortController();const ticket=++generation;
     try{
-      await clearCue();
-      await browser.overview({inspectMenus:guide.evidence.length>0,exploreMenus:canExploreMenus(question),signal:operationAbort.signal});
-      if(ticket!==generation)return state();
-      const before=await browser.taskPage();pageKey=before.key;pendingPage='';
-      const key=fingerprint();
-      if(!question&&!userTurn&&!wasStopped&&previous&&reusable?.key===key&&reusable.guidance===controller.state().guidance
-          &&now()-reusable.at<refreshReuseMs) {
-        current={...previous,id:randomUUID()};revision++;dismissed=false;
-        turn={phase:'resolved',action:'follow_up',question:'',notice:'页面和任务信息未变化，沿用当前指导。',route:'fresh_evidence_reuse'};
-        if(current.targetId&&!controller.state().composing)
+      const allowMenus=canExploreMenus(question), expanded=new Set();
+      let report=reportedStep;
+      for (;;) {
+        await clearCue();
+        await browser.overview({inspectMenus:guide.evidence.length>0||allowMenus,exploreMenus:allowMenus&&expanded.size===0,signal:operationAbort.signal});
+        if(ticket!==generation)return state();
+        const before=await browser.taskPage();pageKey=before.key;pendingPage='';
+        const key=fingerprint();
+        if(!expanded.size&&!question&&!userTurn&&!wasStopped&&previous&&reusable?.key===key&&reusable.guidance===controller.state().guidance
+            &&now()-reusable.at<refreshReuseMs) {
+          current={...previous,id:randomUUID()};revision++;dismissed=false;
+          turn={phase:'resolved',action:'follow_up',question:'',notice:'页面和任务信息未变化，沿用当前指导。',route:'fresh_evidence_reuse'};
+          if(current.targetId&&!controller.state().composing)
+            await browser.taskCue({pageId:current.pageId,targetId:current.targetId,pageControl:current.pageControl,scroll:false},operationAbort.signal).catch(()=>{});
+          return state();
+        }
+        guidanceTurn=userTurn;
+        guidancePrevious=previous||reportedStep;
+        if(report){recordCompletion(report);report=null;}
+        await controller.ask({question:question||'请按当前网页实际显示的名称指导下一步，结合指南核对办理意图、事实和材料。',pin:true,currentPage:true,preserveQuestion:userTurn==='answer_only'});
+        if(ticket!==generation)return state();
+        const after=await browser.taskPage();
+        if(after.key!==pageKey){current=null;seen=controller.state().guidance;pendingPage=after.key;note='页面已变化，正在等待新页面就绪。';return state();}
+        sync();
+        if(allowMenus&&current?.pageControl?.expanded===false&&browser.expandTaskTarget){
+          const branch=JSON.stringify([current.pageId,current.pageControl.label,current.pageControl.section]);
+          if(!expanded.has(branch)){
+            expanded.add(branch);
+            await browser.expandTaskTarget({pageId:current.pageId,targetId:current.targetId,pageControl:current.pageControl},operationAbort.signal);
+            if(ticket!==generation)return state();
+            current=null;seen=controller.state().guidance;
+            continue;
+          }
+        }
+        reusable=current?{key:fingerprint(),at:now(),guidance:controller.state().guidance}:null;
+        if(current?.targetId&&!dismissed&&!controller.state().composing)
           await browser.taskCue({pageId:current.pageId,targetId:current.targetId,pageControl:current.pageControl,scroll:false},operationAbort.signal).catch(()=>{});
         return state();
       }
-      guidanceTurn=userTurn;
-      guidancePrevious=previous||reportedStep;
-      if(reportedStep)recordCompletion(reportedStep);
-      await controller.ask({question:question||'请按当前网页实际显示的名称指导下一步，结合指南核对办理意图、事实和材料。',pin:true,currentPage:true,preserveQuestion:userTurn==='answer_only'});
-      if(ticket!==generation)return state();
-      const after=await browser.taskPage();
-      if(after.key!==pageKey){current=null;seen=controller.state().guidance;pendingPage=after.key;note='页面已变化，正在等待新页面就绪。';return state();}
-      sync();
-      reusable=current?{key:fingerprint(),at:now(),guidance:controller.state().guidance}:null;
-      if(current?.targetId&&!dismissed&&!controller.state().composing)
-        await browser.taskCue({pageId:current.pageId,targetId:current.targetId,pageControl:current.pageControl,scroll:false},operationAbort.signal).catch(()=>{});
-      return state();
     }catch(e){
       if(ticket===generation){error=e instanceof InputError?e.message:'当前页面暂不可用，请重新查看。';}
       throw e;
