@@ -25,6 +25,7 @@ test('fixed inspection reads visible direct-frame controls without executing han
   '<table><tr><th>Description</th><td>PRIVATE_STATIC_DESCRIPTION</td></tr><tr><th>Service</th><td><input id="detailField" value="PRIVATE_DETAIL_VALUE"></td></tr></table>'+
   '<table><tr><td>Summary</td><td>PRIVATE_STATIC_SUMMARY</td></tr><tr><th>Amount</th><td><input id="summaryField"></td></tr></table>'+
   '<div class="window-mask" style="position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:50"></div><div id="modal-shell" class="window" style="position:fixed;left:100px;top:80px;width:300px;height:200px;z-index:51"><div id="modal-body" class="window-body" role="dialog" aria-modal="true">PRIVATE_MODAL_BODY</div></div>'+
+  '<table><tbody><tr><td class="heading" style="font-weight:bold;text-align:center" role="columnheader">Index</td><td class="heading">Item</td></tr></tbody><tbody><tr><td>1</td><td><input id="indexedField" value="PRIVATE_INDEXED_VALUE"></td></tr></tbody></table>'+
   '<a href="/account">1234 5678 9012</a></section>'+
   '<div class="tabs-container"><div class="tabs-header"><ul class="tabs"><li><a class="tabs-inner" role="tab" aria-controls="invoice-panel">Invoice tab</a></li></ul></div><div class="tabs-panels"><div id="invoice-panel" role="tabpanel"><input value="PRIVATE_PANEL_VALUE"></div></div></div>'+
   '<iframe srcdoc="'+escape(embedded)+'"></iframe>'+
@@ -73,6 +74,8 @@ test('fixed inspection reads visible direct-frame controls without executing han
   assert.equal(result.pageURL,origin+'/inspection?fixture=1');assert.equal(result.route,'/inspection');
   assert.equal(result.truncated,false);
   for(const id of ['detailField','summaryField'])assert.deepEqual(result.fields.find(field=>field.id===id).columnHeaders,[]);
+  const indexed=result.fields.find(field=>field.id==='indexedField'),table=result.tableStructures[indexed.tableIndex];assert.equal(table.bodyGroupCount,2);assert.equal(table.candidateRows[0].groupRowCount,1);assert.equal(table.candidateRows[0].cells[0].role,'columnheader');assert.equal(table.candidateRows[0].cells[0].style.fontWeight,'bold');assert.ok(Number(table.candidateRows[0].cells[0].fontWeight)>=600);
+  assert.deepEqual(table.candidateRows.find(row=>row.isFirstFieldRow).firstCell,{pureNumericRowIndex:true,controlCount:0});assert.doesNotMatch(JSON.stringify(result.tableStructures),/PRIVATE_|"text"|"value"/);
   const mask=result.surfaces.find(surface=>surface.kind==='mask');assert.equal(mask.zIndex,50);assert.ok(mask.rect.width>300);
   const modal=result.surfaces.find(surface=>surface.id==='modal-body');assert.equal(modal.ariaModal,'true');assert.equal(modal.parent.id,'modal-shell');assert.equal(modal.enclosing.id,'modal-shell');assert.equal(modal.visible,true);assert.ok(result.surfaces.every(surface=>!Object.hasOwn(surface,'text')));
   assert.ok(result.fields.find(field=>field.id==='wrapped').candidates.some(candidate=>candidate.text==='Reference name'));

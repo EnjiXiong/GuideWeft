@@ -3,7 +3,7 @@ import {taskNavigationFor} from './browser-rules.mjs';
 // Read button/link metadata, not field values or arbitrary page text.
 function inspectBrowserControls(classifyNavigation) {
  const pageURL=location.href,epoch=performance.timeOrigin;
- const result={pageURL,epoch,route:location.pathname,controls:[],fields:[],surfaces:[],handlers:[],helpers:[],navigationFunctions:[],truncated:false,fieldsTruncated:false,budgetTruncated:false,unsupportedFrames:0};
+ const result={pageURL,epoch,route:location.pathname,controls:[],fields:[],surfaces:[],tableStructures:[],handlers:[],helpers:[],navigationFunctions:[],truncated:false,fieldsTruncated:false,budgetTruncated:false,unsupportedFrames:0};
  if(document.visibilityState!=='visible')return {...result,error:'hidden_page'};
  const excluded='input:not([type=button],[type=submit],[type=reset]),textarea,select,[contenteditable]:not([contenteditable=false]),[role=textbox],[role=combobox],script,style,pre,code,[data-sage-task-cue]';
  const visible=node=>!!node && !node.closest('[hidden],[inert],[aria-hidden=true]') && node.checkVisibility({visibilityProperty:true,opacityProperty:true}) && node.getBoundingClientRect().width>0 && node.getBoundingClientRect().height>0;
@@ -65,6 +65,28 @@ function inspectBrowserControls(classifyNavigation) {
   // Numeric identifiers, dates, amounts and addresses are not label candidates.
   return text.length<=100&&!/[\d@]|https?:|[€$¥￥]/i.test(text)?text:'';
  }
+ const tableCache=new Map();
+ function tableStructure(table,frame){
+  if(tableCache.has(table))return tableCache.get(table);
+  if(result.tableStructures.length>=8){result.tableStructuresTruncated=true;return null;}
+  const rows=[...table.rows].filter(row=>row.closest('table')===table);
+  const firstFieldRow=rows.find(row=>row.querySelector(fieldSelector));
+  const candidates=[...new Set([...rows.slice(0,2),firstFieldRow].filter(Boolean))];
+  const index=result.tableStructures.length;tableCache.set(table,index);
+  const entry={frame,bodyGroupCount:table.tBodies.length,headGroupRows:table.tHead?.rows.length||0,candidateRows:[]};
+  for(const row of candidates){
+   const cells=[...row.cells],first=cells[0],controls=first?[...first.querySelectorAll(fieldSelector)].filter(visible).length:0;
+   // This boolean is the only observation of a potential numeric row-index cell.
+   // No cell text, including static data values, is returned by this reader.
+   const pureNumericRowIndex=row===firstFieldRow&&first&&controls===0&&!first.querySelector('a,button')&&/^\d{1,4}$/.test(caption(first));
+   entry.candidateRows.push({index:row.rowIndex,groupTag:row.parentElement?.tagName.toLowerCase(),bodyGroupIndex:[...table.tBodies].indexOf(row.parentElement),groupRowCount:row.parentElement?.rows?.length||0,isFirstFieldRow:row===firstFieldRow,
+    firstCell:{pureNumericRowIndex:!!pureNumericRowIndex,controlCount:controls},buttonCount:row.querySelectorAll('button,input[type=button],input[type=submit]').length,linkCount:row.querySelectorAll('a').length,
+    cells:cells.slice(0,12).map(cell=>({tag:cell.tagName.toLowerCase(),classes:[...cell.classList].slice(0,6).map(name=>name.slice(0,80)),role:cell.getAttribute('role')||'',scope:cell.getAttribute('scope')||'',colSpan:cell.colSpan,rowSpan:cell.rowSpan,
+     style:Object.fromEntries(['fontWeight','fontSize','textAlign','verticalAlign','width','height','display'].map(key=>[key,cell.style[key]||'']).filter(([,value])=>value)),fontWeight:cell.ownerDocument.defaultView.getComputedStyle(cell).fontWeight,
+     controlCount:[...cell.querySelectorAll(fieldSelector)].filter(visible).length,buttonCount:cell.querySelectorAll('button,input[type=button],input[type=submit]').length,linkCount:cell.querySelectorAll('a').length}))});
+  }
+  result.tableStructures.push(entry);return index;
+ }
  function fieldStructure(node,frame){
   const candidates=[],seen=new Set();
   const add=(source,element)=>{const text=staticCaption(element,['label','aria-labelledby'].includes(source));if(text&&!seen.has(text)&&candidates.length<8){seen.add(text);candidates.push({source,tag:element.tagName.toLowerCase(),text});}};
@@ -106,6 +128,7 @@ function inspectBrowserControls(classifyNavigation) {
    disabled:!!node.disabled,readOnly:!!node.readOnly,candidates,ancestors,columnHeaders:headers.slice(0,16)};
   for(const attr of ['aria-label','title','placeholder']){const value=node.getAttribute(attr);if(value)field[attr]=value.slice(0,100);}
   if(cell)field.cell={tag:cell.tagName.toLowerCase(),index:cell.cellIndex,colSpan:cell.colSpan,rowSpan:cell.rowSpan};
+  if(table)field.tableIndex=tableStructure(table,frame);
   return field;
  }
  function bounded(){
@@ -126,6 +149,9 @@ function inspectBrowserControls(classifyNavigation) {
   for(const field of [...result.fields].reverse()){
    if(size()<=maxBytes)break;
    field.ancestors=[];field.structureTruncated=true;
+  }
+  for(const table of [...result.tableStructures].reverse()){
+   if(size()<=maxBytes)break;table.candidateRows=[];table.structureTruncated=true;result.tableStructuresTruncated=true;
   }
   while(result.fields.length&&size()>maxBytes){result.fields.pop();result.fieldsTruncated=true;}
   // Source arrays retain stable indices even if their snippets were omitted.
