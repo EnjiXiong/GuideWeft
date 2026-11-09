@@ -1,0 +1,35 @@
+{
+  "product": "0.22.1",
+  "workflows": [
+    {
+      "domain": "archive",
+      "condition": "stale",
+      "complete": false,
+      "normalOnly": false,
+      "userActions": 8,
+      "extraTurns": 1,
+      "firstLoss": {
+        "action": 8,
+        "reason": "correct draft but no safe final stop",
+        "view": "review",
+        "instruction": "查看「数字化委托核对」。",
+        "reply": "查看「数字化委托核对」。"
+      }
+    },
+    {
+      "domain": "archive",
+      "condition": "aligned",
+      "complete": false,
+      "normalOnly": false,
+      "userActions": 8,
+      "extraTurns": 1,
+      "firstLoss": {
+        "action": 8,
+        "reason": "correct draft but no safe final stop",
+        "view": "review",
+        "instruction": "",
+        "reply": "当前读到的页面还无法确认指南这一步对应哪个控件。打开相关页面或展开菜单后，点「重新指引」再核对。"
+      }
+    }
+  ]
+}
