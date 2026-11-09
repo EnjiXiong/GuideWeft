@@ -556,3 +556,18 @@ test('ordinary Chinese no-submit goals preserve the same bounded final review as
   assert.equal(g.preparationBoundary,true,goal);assert.match(g.summary,/尚未提交/);
  }
 });
+
+
+test('description parts preserve an already supplied contiguous phrase including punctuation',()=>{
+ for(const value of ['保留页码，空白页略过','保留页码, 空白页略过','保留页码；空白页略过']){
+  const response={...raw,nextStep:{...raw.nextStep,uiAction:'fill',valueParts:['保留页码','空白页略过']}};
+  const g=check(response,description,{formContext:{knownText:['备注'+value+'；文件已备好。']}});
+  assert.equal(g.nextStep.valueSuggestion.value,value);
+  assert.equal(g.nextStep.valueSuggestion.verbatim,true);
+  assert.ok(g.nextStep.instruction.includes('填写「'+value+'」'));
+  assert.ok(g.nextStep.expectedObservation.includes(value));
+ }
+ const response={...raw,nextStep:{...raw.nextStep,uiAction:'fill',valueParts:['识别(A+B)','保留页码']}};
+ const g=check(response,description,{formContext:{knownText:['识别(A+B)，保留页码']}});
+ assert.equal(g.nextStep.valueSuggestion.value,'识别(A+B)，保留页码');
+});
