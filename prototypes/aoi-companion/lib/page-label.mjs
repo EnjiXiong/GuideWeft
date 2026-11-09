@@ -67,6 +67,58 @@ export function describePageTarget(node) {
     const ids = (el.getAttribute('aria-labelledby') || '').trim().split(/\s+/).filter(Boolean);
     return clean(ids.map(id => caption(el.ownerDocument.getElementById(id))).filter(Boolean).join(' '));
   }
+  // Some server-rendered forms use an adjacent caption instead of a label.
+  // Only accept a short static prefix in a single-control container or the
+  // immediately preceding table cell. Never use options, values or help after
+  // the control as its name. Keep this reader self-contained for cue checks.
+  function adjacentCaption(el) {
+    const controls = 'input:not([type=hidden]),textarea,select,button,[contenteditable]:not([contenteditable=false]),[role=combobox],[role=textbox],[role=checkbox],[role=radio]';
+    const inline = 'span,b,strong,em,i,abbr,sup';
+    function staticText(part) {
+      if (part.nodeType === 3) return part.textContent;
+      if (part.nodeType !== 1 || !visible(part)) return '';
+      if (!part.matches(inline) || part.matches('[role=note],[role=tooltip],[aria-live]') ||
+          part.querySelector(controls) || [...part.querySelectorAll('*')].some(child => !child.matches(inline))) return null;
+      const pieces = [...part.childNodes].map(staticText);
+      return pieces.includes(null) ? null : pieces.join('');
+    }
+    function shortCaption(text, requireColon = false) {
+      text = (text || '').replace(/\s+/g, ' ').trim().replace(/[＊*]\s*$/, '').trim();
+      if (!text || text.length > 80 || text.split(/\s+/).length > 10 ||
+          /[。！？?!;；\n]/.test(text) || (requireColon && !/[:：]$/.test(text))) return '';
+      return text.replace(/[:：]\s*$/, '').replace(/[＊*]\s*$/, '').trim();
+    }
+    const singleControl = container => {
+      const candidates = [...container.querySelectorAll(controls)].filter(visible);
+      return candidates.length === 1 && candidates[0] === el;
+    };
+    const cell = el.closest('td,th');
+    if (cell && singleControl(cell)) {
+      const previous = cell.previousElementSibling;
+      if (previous?.matches('td,th') && visible(previous) && previous.colSpan === 1 && previous.rowSpan === 1 &&
+          !previous.querySelector(controls)) {
+        const parts = [...previous.childNodes].map(staticText);
+        if (!parts.includes(null)) {
+          const label = shortCaption(parts.join(''));
+          if (label) return label;
+        }
+      }
+    }
+    for (let branch = el, container = el.parentElement, depth = 0;
+         container && depth < 3 && container.matches('p,div,span,li,td,th,label');
+         branch = container, container = container.parentElement, depth++) {
+      if (!singleControl(container)) break;
+      const parts = [];
+      for (const part of container.childNodes) {
+        if (part === branch) break;
+        parts.push(staticText(part));
+      }
+      if (parts.includes(null)) break;
+      const prefix = parts.join('');
+      if (prefix.trim()) return shortCaption(prefix, true);
+    }
+    return '';
+  }
   const field = node.matches('input:not([type=button],[type=submit],[type=reset]),textarea,select,[role=combobox],[role=textbox],[role=checkbox],[role=radio]');
   const nativeButton = node.matches('input[type=button],input[type=submit],input[type=reset]');
   let label = field ? Array.from(node.labels || []).map(caption).find(Boolean) : nativeButton ? clean(node.getAttribute('value')) : caption(node);
@@ -76,6 +128,10 @@ export function describePageTarget(node) {
   if (!label) {
     label = clean(node.getAttribute('aria-label') || node.getAttribute('title'));
     naming = 'accessible';
+  }
+  if (!label && field) {
+    label = adjacentCaption(node);
+    naming = 'visible';
   }
   if (!label) return null; // HTML name/id are implementation details.
   const link = node.tagName === 'A' && /^https?:$/.test(node.protocol) && node.hasAttribute('href');

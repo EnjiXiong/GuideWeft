@@ -1,0 +1,131 @@
+import test, {before} from 'node:test';
+import assert from 'node:assert/strict';
+import {access, mkdtemp, rm, writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {createServer} from 'node:http';
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import {describePageTarget} from '../lib/page-label.mjs';
+import {pageEvidenceScript} from '../lib/chrome-observer.mjs';
+import {taskTargetScript} from '../lib/task-cue.mjs';
+
+const candidates = [process.env.SAGE_TEST_CHROME, '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].filter(Boolean);
+let chrome;
+for (const path of candidates) {
+  try { await access(path); chrome = path; break; } catch {}
+}
+const check = (name, fn) => test(name, {skip:!chrome}, fn);
+let results;
+before(async () => {
+  if (!chrome) return;
+  const embedded = '<!doctype html><p> BR 类型：<select id="embedded"><option value="">选择</option><option value="PRIVATE_CHOICE_VALUE">报销/冲账BR</option></select><em>*</em><span>请选择相应的BR类型</span></p>';
+  const markup = `
+    <p><strong>Account type:</strong><span><select id="prefix"><option>Option text is not a caption</option></select></span><span>Help after the field</span></p>
+    <table><tr><td>Origin</td><td><input id="table" value="PRIVATE_INPUT_VALUE"></td><td>Destination:</td><td><input id="table2"></td></tr></table>
+    <p>Adjacent name:<input id="aria" aria-label="Explicit accessible name"></p>
+    <label for="labelled">Explicit visible name</label><p>Adjacent name:<input id="labelled"></p>
+    <p>Shared name:<input id="multipleA"><input id="multipleB"></p>
+    <div><p>Please check the document and use the complete title provided there:</p><input id="explanation"></div>
+    <p><input id="after"><span>Post-control help is not a caption</span></p>
+    <p><span hidden>Hidden name:</span><input id="hidden"></p>
+    <p>Use the name supplied in your document<input id="noColon"></p>
+    <p><output>PRIVATE_OUTPUT_VALUE:</output><input id="output"></p>
+    <table><tr><td><input aria-label="Other field"></td><td><input id="previousControl"></td></tr>
+      <tr><td>Shared cell</td><td><input id="cellA"><select id="cellB"><option>x</option></select></td></tr>
+      <tr><td><span role="note">A short help note</span></td><td><input id="tableNote"></td></tr></table>
+    <p><small>Help before:</small><input id="smallHelp"></p>
+    <div><span>Wrapped caption:</span><span><input id="wrapped"></span></div>
+    <p>Private value:<input id="valueGetter" value="PRIVATE_GETTER_VALUE"></p>
+    <p>Required name *:<input id="required"></p>
+    <iframe src="/embedded"></iframe>
+    <pre id="result"></pre>
+  `;
+  const script = `
+    addEventListener('load', () => {
+      try {
+        const describe = (${describePageTarget});
+        const values = {};
+        for (const node of document.querySelectorAll('[id]')) {
+          if (node.matches('input,select')) values[node.id] = describe(node);
+        }
+        const embedded = document.querySelector('iframe').contentDocument.querySelector('select');
+        values.embedded = describe(embedded);
+        const evidence = (${pageEvidenceScript()})();
+        const entry = evidence.find(item => item.label === 'BR 类型');
+        const cueCode = ${JSON.stringify(taskTargetScript({testPlaceholder:true}))}
+          .replace('{"testPlaceholder":true}', JSON.stringify({
+            url:location.href, epoch:performance.timeOrigin, target:entry, inspect:true, requireUnique:true
+          }));
+        const cue = (0, eval)('(' + cueCode + ')')();
+        const guard = document.getElementById('valueGetter');
+        Object.defineProperty(guard, 'value', {get(){throw Error('Caption reader accessed input value');}});
+        const guardedCaption = describe(guard);
+        document.getElementById('result').textContent = JSON.stringify({
+          values, embeddedEvidence:entry && {
+            label:entry.label,kind:entry.kind,naming:entry.ui.naming,widget:entry.ui.widget
+          }, cue, guardedCaption,
+          captionContainsOptionOrHelp:/Option text|请选择相应|Help after|报销/.test(JSON.stringify(values)),
+          evidenceContainsPrivateValue:/PRIVATE_(INPUT|CHOICE|OUTPUT|GETTER)_VALUE/.test(JSON.stringify(evidence))
+        });
+      } catch (error) {
+        document.getElementById('result').textContent = JSON.stringify({error:error.stack});
+      }
+    });
+  `;
+  const server = createServer((request, response) => {
+    response.setHeader('Content-Type','text/html; charset=utf-8');
+    response.end(request.url === '/embedded' ? embedded : '<!doctype html><meta charset="utf-8">' + markup + '<script>' + script + '</script>');
+  });
+  const profile = await mkdtemp(join(tmpdir(),'sage-page-label-'));
+  try {
+    await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
+    const {stdout} = await promisify(execFile)(chrome, [
+      '--headless=new','--disable-gpu','--disable-dev-shm-usage','--no-first-run',
+      '--no-default-browser-check','--user-data-dir='+profile,
+      '--dump-dom','http://127.0.0.1:'+server.address().port
+    ], {timeout:20000,maxBuffer:2*1024*1024});
+    const raw = stdout.match(/<pre id="result">([\s\S]*?)<\/pre>/)?.[1];
+    assert.ok(raw, 'Chrome did not return the fixture result');
+    results = JSON.parse(raw.replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&'));
+    assert.equal(results.error,undefined,results.error);
+    if (process.env.SAGE_PAGE_LABEL_RESULT_PATH) await writeFile(process.env.SAGE_PAGE_LABEL_RESULT_PATH, JSON.stringify({
+      test:'isolated real Chrome; synthetic DOM including observed unlabeled select structure',
+      chrome, ...results
+    },null,2)+'\n');
+  } finally {
+    await new Promise(resolve => server.close(resolve));
+    await rm(profile,{recursive:true,force:true});
+  }
+});
+
+check('single-control prefixes and adjacent table cells supply the actual visible caption', () => {
+  for (const [id,label] of Object.entries({
+    embedded:'BR 类型',prefix:'Account type',table:'Origin',table2:'Destination',
+    wrapped:'Wrapped caption',required:'Required name'
+  })) {
+    assert.equal(results.values[id]?.label,label,id);
+    assert.equal(results.values[id]?.naming,'visible',id);
+  }
+});
+check('explicit visible and accessible names take priority over inferred adjacency', () => {
+  assert.equal(results.values.labelled.label,'Explicit visible name');
+  assert.equal(results.values.aria.label,'Explicit accessible name');
+  assert.equal(results.values.aria.naming,'accessible');
+});
+check('ambiguous controls, hidden captions and surrounding help do not become field names', () => {
+  for (const id of ['multipleA','multipleB','explanation','after','hidden','noColon','output','previousControl','cellA','cellB','tableNote','smallHelp']) {
+    assert.equal(results.values[id],null,id);
+  }
+});
+check('caption extraction never uses options, helper text or entered values', () => {
+  assert.equal(results.captionContainsOptionOrHelp,false);
+  assert.equal(results.evidenceContainsPrivateValue,false);
+  assert.equal(results.guardedCaption.label,'Private value');
+});
+check('embedded field observation and cue revalidation share the same adjacent caption', () => {
+  assert.deepEqual(results.embeddedEvidence,{label:'BR 类型',kind:'form-field',naming:'visible',widget:'select-one'});
+  assert.equal(results.cue.label,'BR 类型');
+  assert.equal(results.cue.tag,'SELECT');
+  assert.equal(results.cue.error,undefined);
+});
