@@ -18,9 +18,10 @@ test('fixed inspection reads visible direct-frame controls without executing han
   '<button onclick="openService(makeValue())">Nested call</button><button onclick="openService(); other()">Multiple calls</button>'+
   '<button onclick="openService()" aria-expanded="false" disabled>Disabled route</button>'+
   '<button hidden onclick="openService()">Hidden route</button><button style="opacity:0">Transparent route</button>'+
-  '<input type="button" value="Static button caption"><input aria-label="PRIVATE_FIELD_LABEL" value="PRIVATE_ACCOUNT_VALUE">'+
+  '<input type="button" value="Static button caption"><label>Reference name<input id="wrapped" value="PRIVATE_WRAPPED"></label><input aria-label="Account" value="PRIVATE_ACCOUNT_VALUE">'+
   '<textarea>PRIVATE_TEXTAREA_VALUE</textarea><select><option>PRIVATE_OPTION_VALUE</option></select>'+
   '<table><tr><th>Payee</th><td><span>PRIVATE_ACCOUNT_TEXT</span><button>Select</button></td></tr></table>'+
+  '<table id="legacy"><tr><td>Item name</td><td>Service dates</td></tr><tr><td><input id="item" name="itemName" value="PRIVATE_ITEM"></td><td><span>Start date:</span><input name="startDate" value="PRIVATE_DATE"></td></tr></table><div contenteditable="true">PRIVATE_EDITABLE_TEXT</div>'+
   '<a href="/account">1234 5678 9012</a></section>'+
   '<div class="tabs-container"><div class="tabs-header"><ul class="tabs"><li><a class="tabs-inner" role="tab" aria-controls="invoice-panel">Invoice tab</a></li></ul></div><div class="tabs-panels"><div id="invoice-panel" role="tabpanel"><input value="PRIVATE_PANEL_VALUE"></div></div></div>'+
   '<iframe srcdoc="'+escape(embedded)+'"></iframe>'+
@@ -67,7 +68,12 @@ test('fixed inspection reads visible direct-frame controls without executing han
   const before=await evaluate('({executed,getterReads,storageReads,child:document.querySelector("iframe").contentWindow.executed})');
   const result=await evaluate(BROWSER_INSPECTION+'()');
   assert.equal(result.pageURL,origin+'/inspection?fixture=1');assert.equal(result.route,'/inspection');
-  assert.equal(result.truncated,false);assert.equal(result.unsupportedFrames,2);
+  assert.equal(result.truncated,false);
+  assert.ok(result.fields.find(field=>field.id==='wrapped').candidates.some(candidate=>candidate.text==='Reference name'));
+  const item=result.fields.find(field=>field.id==='item');assert.equal(item.name,'itemName');assert.equal(item.cell.index,0);assert.ok(item.columnHeaders.some(header=>header.text==='Item name'&&header.column===0));
+  const date=result.fields.find(field=>field.name==='startDate');assert.ok(date.candidates.some(candidate=>candidate.text==='Start date:'));
+  assert.ok(result.fields.some(field=>field.tag==='textarea'));assert.ok(result.fields.some(field=>field.tag==='div'));
+  assert.ok(result.fields.every(field=>!Object.hasOwn(field,'value')&&!Object.hasOwn(field,'text')));assert.equal(result.unsupportedFrames,2);
   const labels=result.controls.map(control=>control.label);
   assert.ok(labels.includes('Add matter'));assert.ok(labels.includes('Purchase Confirmation'));assert.ok(labels.includes('Static button caption'));
   for(const forbidden of ['Nested secret action','Opaque-origin route','Hidden iframe route','Hidden route','Transparent route','1234 5678 9012'])assert.ok(!labels.includes(forbidden),forbidden);
@@ -91,8 +97,10 @@ test('fixed inspection reads visible direct-frame controls without executing han
   assert.doesNotMatch(JSON.stringify(result),/PRIVATE_|1234 5678 9012/);
   assert.deepEqual(await evaluate('({executed,getterReads,storageReads,child:document.querySelector("iframe").contentWindow.executed})'),before);
   await evaluate('for(let i=0;i<140;i++){const b=document.createElement("button");b.textContent="Fixture action "+i;document.getElementById("many").append(b)}');
-  const bounded=await evaluate(BROWSER_INSPECTION+'()');assert.equal(bounded.controls.length,100);assert.equal(bounded.truncated,true);
+  const bounded=await evaluate(BROWSER_INSPECTION+'()');assert.ok(bounded.controls.length<=100);assert.equal(bounded.truncated,true);assert.ok(Buffer.byteLength(JSON.stringify(bounded))<=48000);assert.ok(bounded.fields.some(field=>field.id==='item'));
   assert.deepEqual(await evaluate('({executed,getterReads,storageReads})'),{executed:0,getterReads:0,storageReads:0});
+  await evaluate('for(let i=0;i<80;i++){const f=document.createElement("input");f.name="syntheticField"+i;f.value="PRIVATE_STRESS_VALUE";document.body.append(f)}');
+  const stressed=await evaluate(BROWSER_INSPECTION+'()');assert.equal(stressed.fieldsTruncated,true);assert.ok(stressed.fields.length<=60);assert.ok(Buffer.byteLength(JSON.stringify(stressed))<=48000);assert.doesNotMatch(JSON.stringify(stressed),/PRIVATE_/);
   await evaluate('Object.defineProperty(document,"visibilityState",{value:"hidden"})');
   const hidden=await evaluate(BROWSER_INSPECTION+'()');assert.equal(hidden.error,'hidden_page');assert.deepEqual(hidden.controls,[]);assert.deepEqual(hidden.handlers,[]);assert.deepEqual(hidden.helpers,[]);
  }finally{

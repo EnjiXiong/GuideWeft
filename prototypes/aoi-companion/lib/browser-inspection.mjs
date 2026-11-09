@@ -3,7 +3,7 @@ import {taskNavigationFor} from './browser-rules.mjs';
 // Read button/link metadata, not field values or arbitrary page text.
 function inspectBrowserControls(classifyNavigation) {
  const pageURL=location.href,epoch=performance.timeOrigin;
- const result={pageURL,epoch,route:location.pathname,controls:[],handlers:[],helpers:[],navigationFunctions:[],truncated:false,unsupportedFrames:0};
+ const result={pageURL,epoch,route:location.pathname,controls:[],fields:[],handlers:[],helpers:[],navigationFunctions:[],truncated:false,fieldsTruncated:false,budgetTruncated:false,unsupportedFrames:0};
  if(document.visibilityState!=='visible')return {...result,error:'hidden_page'};
  const excluded='input:not([type=button],[type=submit],[type=reset]),textarea,select,[contenteditable]:not([contenteditable=false]),[role=textbox],[role=combobox],script,style,pre,code,[data-sage-task-cue]';
  const visible=node=>!!node && !node.closest('[hidden],[inert],[aria-hidden=true]') && node.checkVisibility({visibilityProperty:true,opacityProperty:true}) && node.getBoundingClientRect().width>0 && node.getBoundingClientRect().height>0;
@@ -56,6 +56,72 @@ function inspectBrowserControls(classifyNavigation) {
   const controls=[...new Set(targets)].map(id=>{const target=node.ownerDocument.getElementById(id);return target?structure(target):{id,missing:true};});
   return {ancestors,controlledElements:controls};
  }
+ // Field diagnostics describe naming structure only. Never read .value,
+ // editable text, selected options, file names, or general data-table cells.
+ const fieldSelector='input:not([type=hidden],[type=button],[type=submit],[type=reset]),textarea,select,[contenteditable]:not([contenteditable=false]),[role=textbox],[role=combobox],[role=checkbox],[role=radio]';
+ function staticCaption(element,semanticLabel=false){
+  if(!element||!visible(element)||element.matches(fieldSelector)||!semanticLabel&&element.querySelector(fieldSelector))return '';
+  const text=caption(element);
+  // Numeric identifiers, dates, amounts and addresses are not label candidates.
+  return text.length<=100&&!/[\d@]|https?:|[€$¥￥]/i.test(text)?text:'';
+ }
+ function fieldStructure(node,frame){
+  const candidates=[],seen=new Set();
+  const add=(source,element)=>{const text=staticCaption(element,['label','aria-labelledby'].includes(source));if(text&&!seen.has(text)&&candidates.length<8){seen.add(text);candidates.push({source,tag:element.tagName.toLowerCase(),text});}};
+  for(const element of [...(node.labels||[])].slice(0,3))add('label',element);
+  for(const id of (node.getAttribute('aria-labelledby')||'').split(/\s+/).filter(Boolean).slice(0,3))add('aria-labelledby',node.ownerDocument.getElementById(id));
+  for(let wrapper=node,depth=0;wrapper&&depth<3;wrapper=wrapper.parentElement,depth++){
+   if(wrapper!==node&&wrapper.matches('body,main,form,table,tr,td,th'))break;
+   let before=wrapper.previousElementSibling;
+   for(let count=0;before&&count<2;before=before.previousElementSibling,count++){
+    if(before.matches('label,p,span,legend,th,td'))add('preceding_sibling',before);
+   }
+  }
+  const cell=node.closest('td,th'),row=cell?.parentElement,table=cell?.closest('table');
+  if(cell?.previousElementSibling)add('preceding_cell',cell.previousElementSibling);
+  const headers=[];
+  if(table){
+   const first=[...table.rows].find(item=>item.closest('table')===table);
+   const headerRows=[...table.rows].filter(item=>item.closest('table')===table&&(item.parentElement?.tagName==='THEAD'||item.querySelector('th'))).slice(0,2);
+   // Legacy column headings may be TD cells in the first, entirely static row.
+   if(!headerRows.length&&first&&first!==row&&!first.querySelector(fieldSelector))headerRows.push(first);
+   for(const headerRow of headerRows)for(const header of [...headerRow.cells].slice(0,12)){
+    const text=staticCaption(header);if(text)headers.push({column:header.cellIndex,colSpan:header.colSpan,rowSpan:header.rowSpan,tag:header.tagName.toLowerCase(),text});
+   }
+  }
+  const ancestors=[];
+  for(let parent=node.parentElement;parent&&ancestors.length<4;parent=parent.parentElement){
+   ancestors.push(structure(parent));if(parent===table||parent.matches('form,[role=dialog],.window-body,.easyui-window'))break;
+  }
+  const field={...structure(node),frame,name:(node.getAttribute('name')||'').slice(0,120),type:(node.getAttribute('type')||node.tagName.toLowerCase()).slice(0,40),
+   disabled:!!node.disabled,readOnly:!!node.readOnly,candidates,ancestors,columnHeaders:headers.slice(0,16)};
+  for(const attr of ['aria-label','title','placeholder']){const value=node.getAttribute(attr);if(value)field[attr]=value.slice(0,100);}
+  if(cell)field.cell={tag:cell.tagName.toLowerCase(),index:cell.cellIndex,colSpan:cell.colSpan,rowSpan:cell.rowSpan};
+  return field;
+ }
+ function bounded(){
+  // Keep one transport-sized reply, including all structural and source groups.
+  const maxBytes=48000,encoder=new TextEncoder(),size=()=>encoder.encode(JSON.stringify(result)).length;
+  if(size()<=maxBytes)return result;
+  result.budgetTruncated=true;result.truncated=true;
+  const sources=[...result.handlers,...result.helpers,...result.navigationFunctions];
+  for(const entry of sources.reverse()){
+   if(size()<=maxBytes)break;
+   if(entry.source){entry.source='';entry.truncated=true;}
+  }
+  for(const control of [...result.controls].reverse()){
+   if(size()<=maxBytes)break;
+   control.ancestors=[];control.controlledElements=[];control.structureTruncated=true;
+  }
+  while(result.controls.length&&size()>maxBytes)result.controls.pop();
+  for(const field of [...result.fields].reverse()){
+   if(size()<=maxBytes)break;
+   field.ancestors=[];field.structureTruncated=true;
+  }
+  while(result.fields.length&&size()>maxBytes){result.fields.pop();result.fieldsTruncated=true;}
+  // Source arrays retain stable indices even if their snippets were omitted.
+  return result;
+ }
  // Tokenize only names and punctuation outside comments/string literals. An
  // unsupported regexp/template literal yields no helper speculation.
  function directCalls(source) {
@@ -93,7 +159,7 @@ function inspectBrowserControls(classifyNavigation) {
    if(full.includes('[native code]'))continue;
    const text=full.slice(0,Math.min(12000,helperRemaining));helperRemaining-=text.length;
    helperCache.set(key,result.helpers.length);
-   result.helpers.push({frame,name,source:text,truncated:text.length<full.length,referencedBy:[handler]});
+   result.helpers.push({frame,name:name.slice(0,100),source:text,truncated:text.length<full.length,referencedBy:[handler]});
    // Deliberately do not inspect the helper's own callees (one level only).
   }
  }
@@ -137,8 +203,18 @@ function inspectBrowserControls(classifyNavigation) {
   const full=Function.prototype.toString.call(descriptor.value),limit=Math.min(12000,sourceRemaining);
   const source=full.slice(0,limit);sourceRemaining-=source.length;
   const index=result.handlers.length;
-  result.handlers.push({frame,name,source,truncated:source.length<full.length});
+  result.handlers.push({frame,name:name.slice(0,100),source,truncated:source.length<full.length});
   handlerCache.set(key,index);helpers(doc,frame,full,index);return index;
+ }
+ // Read visible declared fields before navigation so transport trimming keeps
+ // the active form's naming evidence. A nested/hidden frame stays excluded.
+ for(const entry of [...docs.slice(1),docs[0]]){
+  for(const node of entry.document.querySelectorAll(fieldSelector)){
+   if(!visible(node)||node.closest('[data-sage-task-cue]'))continue;
+   if(result.fields.length>=60){result.fieldsTruncated=true;break;}
+   result.fields.push(fieldStructure(node,entry.frame));
+  }
+  if(result.fieldsTruncated)break;
  }
  // Active embedded content precedes the shell, as it does in task observation.
  for(const entry of [...docs.slice(1),docs[0]]){
@@ -165,6 +241,6 @@ function inspectBrowserControls(classifyNavigation) {
   }
   if(result.truncated)break;
  }
- return result;
+ return bounded();
 }
 export const BROWSER_INSPECTION='(() => ('+inspectBrowserControls.toString()+')('+taskNavigationFor.toString()+'))';
