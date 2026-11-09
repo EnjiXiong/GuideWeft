@@ -96,3 +96,38 @@ test('a short answer retains the help mode while a new explicit request can chan
  assert.equal(i.decide({question:'已有的那个',continuation:true}).mode,'steps');
  assert.equal(i.decide({question:'解释一下含义',continuation:true}).mode,'concept');
 });
+
+
+test('deferred clarification records the answer without a model turn, then fresh guidance includes it',async()=>{
+ let now=10000;const received=[];
+ const c=createController({now:()=>now,automatic:false,guide:async(a,q,s,x)=>{
+   received.push({a,q,x});return {text:'reply',guidance:received.length===1?proposal():ready};
+ }});
+ try{
+  c.goal('办理账号相关事项');c.attention(event(now));await c.ask();
+  const id=c.state().userState.pending.id;now+=4000;
+  const answered=await c.clarify({id,option:1},{deferGuidance:true});
+  assert.equal(received.length,1);assert.equal(answered.userState.pending,null);
+  assert.equal(answered.userState.questions[0].status,'answered');
+  assert.match(answered.userState.facts[0].text,/查看申请进度/);
+  const latest=event(now,'portal','application-records');c.attention(latest);
+  await c.ask({question:'按原目标继续',followup:true,currentPage:true});
+  assert.equal(received.length,2);assert.equal(received[1].a.region.id,'application-records');
+  assert.equal(received[1].x.view,'live');assert.match(received[1].x.userState.facts[0].text,/查看申请进度/);
+  await assert.rejects(c.clarify({id,option:0},{deferGuidance:true}),e=>e.code==='STALE_CLARIFICATION');
+ }finally{c.close();}
+});
+
+test('deferred clarification preserves explicit skip and unknown-answer semantics without model calls',async()=>{
+ for(const value of [{skip:true},{answer:'不知道'}]){
+  let now=10000,calls=0;
+  const c=createController({now:()=>now,automatic:false,guide:async()=>{calls++;return {text:'reply',guidance:proposal()};}});
+  try{
+   c.attention(event(now));await c.ask();now+=4000;
+   const result=await c.clarify({id:c.state().userState.pending.id,...value},{deferGuidance:true});
+   assert.equal(calls,1);assert.equal(result.userState.pending,null);
+   assert.equal(result.userState.questions[0].status,'deferred');assert.deepEqual(result.userState.facts,[]);
+   assert.equal(result.guidance,null);assert.match(result.reply,/先放在一边/);
+  }finally{c.close();}
+ }
+});

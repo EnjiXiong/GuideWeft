@@ -63,7 +63,7 @@ export function createController({ guide, mode = "harness", now = Date.now, cool
       reply=''; replyFor=''; replySelection=null; guidance=null; error=''; phase='observing';
       return state();
     },
-    async clarify(value) {
+    async clarify(value, {deferGuidance = false} = {}) {
       if (paused || executionActive) throw new InputError('先恢复指导，再回答问题。', 'GUIDANCE_UNAVAILABLE', 409);
       if (active) throw new InputError('正在思考，请稍候。', 'BUSY', 409);
       if (!journey.state().pending || journey.state().pending.id !== value.id) throw new InputError('这条问题已过期，请使用当前问题。', 'STALE_CLARIFICATION', 409);
@@ -74,6 +74,7 @@ export function createController({ guide, mode = "harness", now = Date.now, cool
         cancel(); reply='这个问题先放在一边；已有信息会保留。你可以补充目标，或主动查看其他入口。';
         guidance=null; error=''; phase='speaking'; return state();
       }
+      if (deferGuidance === true) return state();
       return api.ask({question:result.answer,followup:true,pin:true,currentPage:true});
     },
     helpMode(value) { cancel(); intention.select(value); journey.beginRequest(); error=""; return state(); },
@@ -159,8 +160,9 @@ export function createController({ guide, mode = "harness", now = Date.now, cool
         if (!(value.preserveQuestion === true && journey.state().pending)) journey.beginRequest();
         if (!goal && value.question?.trim() && !followup) goal=question.slice(0,200);
       }
-      const newPage = value.currentPage === true && !!attention?.page.id && !!anchor?.page.id && attention.page.id !== anchor.page.id;
-      const useLive = live && (!previous || newPage || attentionKey(anchor) === attentionKey(attention));
+      // Task continuation explicitly requests the current observation, including
+      // same-URL forms whose controls changed inside the page or an iframe.
+      const useLive = live && (!previous || value.currentPage === true || attentionKey(anchor) === attentionKey(attention));
       const snapshot = structuredClone(useLive ? attention : anchor), ticket = ++generation;
       const pinned=value.pin===true||(!isAutomatic&&snapshot.adapter==='webeyetrack');
       const decision=intention.decide({question:isAutomatic?"":question,goal,automatic:isAutomatic,pageTitle:snapshot.page.title,continuation:followup});
