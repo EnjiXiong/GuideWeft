@@ -1,4 +1,6 @@
-# SAGE implementation contract — Ubuntu 0.22.2
+# SAGE implementation contract — Ubuntu 0.23.0
+
+An explicitly configured local browser broker owns the official MCP/CDP connection in a separate user service. SAGE connects through a private Unix socket; application restarts must not stop or silently bypass the broker. Only one downstream lease can dispatch; cancelled queued operations do not run, dispatched operations drain, and uncertain writes require review. Never suppress Chrome consent or present broker failures as a request for repeated Allow clicks. See linux/CHROME_BROKER.md.
 
 Answer-only turns still read the current page and reject unsupported completion assertions, while preserving genuine explanations. A request to change another field cannot bypass protection for an already-satisfied checkbox; change intent must refer to that target, with negations preserved.
 
