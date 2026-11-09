@@ -756,3 +756,53 @@ test('a concrete final read followed by normal done reaches a bounded end withou
   await flow.tick();assert.equal(contexts.length,2);assert.equal(cues,1);
  }finally{flow.close();c.close();}
 });
+
+
+test('ordinary continuation retries a retained completion after transient observation or model failure',async()=>{
+ for(const failure of ['model','observation'])for(const text of ['继续','我完成了']){
+  let failing=false,context;
+  const f=fixture({reply:()=>{context=structuredClone(f.flow.context().taskProgress);if(failing&&failure==='model')throw new InputError('Temporary model failure','MODEL_ERROR',502);}});
+  const overview=f.browser.overview;f.browser.overview=async()=>{if(failing&&failure==='observation')throw Error('Temporary observation failure');return overview();};
+  try{
+   await f.flow.start({goal:'Keep this original request',url:'https://example.org',guide});
+   const original=f.flow.state();failing=true;
+   await assert.rejects(f.flow.message({text:'我完成了',taskId:original.id,revision:original.revision,questionId:null}));
+   assert.equal(f.flow.state().completed.length,0);failing=false;
+   let retry=f.flow.state();await f.flow.message({text,taskId:retry.id,revision:retry.revision,questionId:null});
+   assert.equal(context.userTurn,'completion_report',failure+' '+text);
+   assert.equal(context.completionReport.step.id,original.current.id);
+   assert.equal(f.flow.state().completed.length,1);
+   assert.equal(f.flow.state().completed[0].origin,'user-confirmed');
+   assert.equal(f.flow.state().goal,original.goal);assert.equal(f.flow.state().guideTitle,guide.title);
+   retry=f.flow.state();await f.flow.message({text:'继续',taskId:retry.id,revision:retry.revision,questionId:null});
+   assert.equal(context.completionReport,null);assert.equal(f.flow.state().completed.length,1);
+   assert.equal(f.openings(),1);
+  }finally{f.close();}
+ }
+});
+test('continuation after an error still rejects a reported completion contradicted by an empty field',async()=>{
+ let failing=false,context;
+ const control={label:'Request purpose',section:'',widget:'text',naming:'visible'};
+ const f=fixture({pageControl:control,reply:()=>{context=structuredClone(f.flow.context().taskProgress);if(failing)throw Error('Temporary provider failure');}});
+ f.browser.overview=async()=>f.c.attention({...page,timestamp:Date.now(),page:{...page.page,evidence:[{...page.page.evidence[0],ui:{...control,enabled:true,readOnly:false,options:[],fieldState:{empty:true,required:true,invalid:false}}}]}});
+ try{
+  await f.flow.start({goal:'Keep the request',url:'https://example.org',guide});let s=f.flow.state();failing=true;
+  await assert.rejects(f.flow.message({text:'我完成了',taskId:s.id,revision:s.revision,questionId:null}));
+  failing=false;s=f.flow.state();await f.flow.message({text:'继续',taskId:s.id,revision:s.revision,questionId:null});
+  assert.equal(context.completionReport.observation,'empty');assert.equal(f.flow.state().completed.length,0);
+  assert.ok(f.flow.state().current);
+ }finally{f.close();}
+});
+test('a normal done report recovers a pending report even after an explanation removed its visible step',async()=>{
+ let failing=false,context;
+ const f=fixture({reply:()=>{context=structuredClone(f.flow.context().taskProgress);if(failing)throw Error('Temporary provider failure');}});
+ try{
+  await f.flow.start({goal:'Keep the request',url:'https://example.org',guide});const original=f.flow.state();failing=true;
+  await assert.rejects(f.flow.message({text:'我完成了',taskId:original.id,revision:original.revision,questionId:null}));
+  failing=false;let s=f.flow.state();await f.flow.message({text:'用途是什么意思？',taskId:s.id,revision:s.revision,questionId:null});
+  assert.equal(f.flow.state().current,null);assert.equal(f.flow.state().completed.length,0);
+  s=f.flow.state();await f.flow.message({text:'我完成了',taskId:s.id,revision:s.revision,questionId:null});
+  assert.equal(context.completionReport.step.id,original.current.id);assert.equal(context.userTurn,'completion_report');
+  assert.equal(f.flow.state().completed.length,1);assert.equal(f.flow.state().goal,original.goal);
+ }finally{f.close();}
+});

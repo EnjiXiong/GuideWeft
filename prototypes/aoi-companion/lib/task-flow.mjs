@@ -310,7 +310,15 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
       if(local?.acknowledge) {
         turn={phase:'resolved',action:'follow_up',question:'',route:local.route,notice:'正在核对这一步并查看下一项。'};
         if(current)return this.progress({stepId:current.id,status:'completed'});
+        if(pendingCompletion)return refresh('',false,'completion_report',pendingCompletion);
         return refresh('用户说「'+text+'」。请根据当前页面核对进度，继续原目标并指出下一项需要填写或上传的内容。',false,'completion_report');
+      }
+      // A transient failure retains the user's report. An ordinary continuation
+      // re-observes that report, rather than silently leaving it behind while
+      // planning a new step. It never treats an unreported step as completed.
+      if(local?.route==='explicit_continue' && pendingCompletion){
+        turn={phase:'resolved',action:'follow_up',question:'',route:local.route,notice:'正在重新核对已报告的步骤并继续原任务。'};
+        return refresh('',false,'completion_report',pendingCompletion);
       }
       if(!local&&!interpret)throw new InputError('意图判断暂不可用，可用开始新任务明确设置目标。','TASK_INTENT_UNAVAILABLE',503);
       const priorStep=current;
