@@ -1,6 +1,10 @@
-# SAGE implementation contract — Ubuntu 0.24.2
+# SAGE implementation contract — Ubuntu 0.24.3
 
 The creation flow has already been tested and its result is retained. Current PBMS acceptance starts from the existing BR detail and covers subsequent independent, non-upload branches. Never call creation skipped or untested. Real end-to-end acceptance remains separate from disclosed development regressions, held-out workflows and software tests; never save, submit or sign in the real validation. Do not reuse fictional exercise facts for an existing record without the user's explicit choice.
+
+Before showing a task clarification, a tool-free model check distinguishes supplied facts, genuine ambiguity, missing information, non-factual decisions and review of existing data. A supplied answer must bind to the current object and cite a valid exact span of an actual user source; it returns through normal grounded guidance, never directly fills a field or confirms completion. A present native field may justify a concrete comparison with the user's own materials without reading or asking them to repeat its private value. Preserve necessary questions when evidence is insufficient.
+
+All value, review, gap and clarification paths share the user-source helper. A model question is context, not a user fact: only the independent user answer can supply values, and legacy mixed records cannot be recovered by splitting an arrow. Editing/deleting a source or changing the goal invalidates old references. Repeated checks of the same field and source stop without a task turn cap; unrelated page text must not reset that guard. Count actual fact-check model calls separately and in the total. Diagnostic receipts remain in memory and contain source identities/positions/hashes, not copies of facts or private page addresses. Mechanism tests do not establish the model's semantic accuracy.
 
 Unsupported automatic menu expansion can retain a manual cue only after fresh page/target checks explicitly establish that no click was dispatched. Do not downgrade stale, inert, covered, stopped or uncertain dispatched actions to manual success. Automatic discovery, targeted expansion and cue revalidation share the active modal boundary and reject inert nodes and frames.
 
