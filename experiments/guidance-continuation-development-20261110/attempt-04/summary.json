@@ -1,0 +1,91 @@
+{
+  "product": "0.24.0-dev.5",
+  "host": "host-runtime-122826e595d5.mjs",
+  "purpose": "public development regression; not unseen generalization",
+  "workflows": [
+    {
+      "domain": "archive",
+      "condition": "stale",
+      "complete": true,
+      "normalOnly": true,
+      "userActions": 10,
+      "extraTurns": 0,
+      "firstLoss": null
+    },
+    {
+      "domain": "archive",
+      "condition": "aligned",
+      "complete": true,
+      "normalOnly": true,
+      "userActions": 9,
+      "extraTurns": 0,
+      "firstLoss": null
+    }
+  ],
+  "normalOnlyPass": 2,
+  "terminalPass": 2,
+  "domReadinessPass": 2,
+  "totalWorkflows": 2,
+  "transitions": [
+    {
+      "condition": "stale",
+      "observations": 11,
+      "normalUserActions": 10,
+      "extraNeutralTurns": 0,
+      "strictTerminal": {
+        "pass": true,
+        "reason": "verified complete draft, custom review and stop",
+        "terminal": true
+      },
+      "provenance": "local-confirmed-final-review",
+      "modelCallsBeforeFinalReport": {
+        "intent": 0,
+        "guidance": 13,
+        "repair": 0,
+        "total": 13
+      },
+      "modelCallsAfterFinalReport": {
+        "intent": 0,
+        "guidance": 13,
+        "repair": 0,
+        "total": 13
+      },
+      "inferenceDeltaAtEnd": 0,
+      "conditionInferenceCalls": 13,
+      "submissions": 0,
+      "precheckedChanges": 0,
+      "receivedFileBytes": 44,
+      "customReviewed": true
+    },
+    {
+      "condition": "aligned",
+      "observations": 10,
+      "normalUserActions": 9,
+      "extraNeutralTurns": 0,
+      "strictTerminal": {
+        "pass": true,
+        "reason": "verified complete draft, custom review and stop",
+        "terminal": true
+      },
+      "provenance": "local-confirmed-final-review",
+      "modelCallsBeforeFinalReport": {
+        "intent": 0,
+        "guidance": 23,
+        "repair": 0,
+        "total": 23
+      },
+      "modelCallsAfterFinalReport": {
+        "intent": 0,
+        "guidance": 23,
+        "repair": 0,
+        "total": 23
+      },
+      "inferenceDeltaAtEnd": 0,
+      "conditionInferenceCalls": 10,
+      "submissions": 0,
+      "precheckedChanges": 0,
+      "receivedFileBytes": 44,
+      "customReviewed": true
+    }
+  ]
+}
