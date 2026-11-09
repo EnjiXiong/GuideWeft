@@ -1,11 +1,11 @@
 {
   "purpose": "published-case development regression, not unseen generalization",
-  "sourceCommit": "6f402ea9ed4372c095d0d543e0aa8275e7f88e7d",
-  "productCommit": "6f402ea9ed4372c095d0d543e0aa8275e7f88e7d",
-  "version": "0.24.0-dev.4",
-  "hostFile": "host-runtime-a2a77dac4e7a.mjs",
-  "hostSha256": "a2a77dac4e7aceefeaec84d3c2b4db208d52d79d2ee7182231b3ed76ef7f3036",
-  "packageSha256": "2a0cbe5d1b5e8bb0ac83646824b03161b7792d166dded094caf3dd633a31b0ad",
+  "sourceCommit": "11fea1e7a91fd74f26dee947f9787dc0a94e01f9",
+  "productCommit": "11fea1e7a91fd74f26dee947f9787dc0a94e01f9",
+  "version": "0.24.0-dev.5",
+  "hostFile": "host-runtime-122826e595d5.mjs",
+  "hostSha256": "122826e595d5e89679b05169cb111ef12d2cfbaad9f20d7c6eb9ff6a2c6deaae",
+  "packageSha256": "654c95079e47f1ad9731d5dc1f0279cfc93936e5835b5b00787aa4ee6eab6582",
   "files": {
     "run.mjs": "15e7916343995d08dead82a0dc3e61c006d896576d9f516d75ade4f274947c19",
     "score.mjs": "92aafe2262556645610824b55c341b499e520c481b7996e9531f592e1349936a",
