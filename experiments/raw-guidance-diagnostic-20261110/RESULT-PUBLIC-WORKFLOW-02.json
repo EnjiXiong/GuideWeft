@@ -1,0 +1,129 @@
+{
+  "condition": "public synthetic diagnostic only; not a product repair or independent holdout",
+  "baseline": {
+    "version": "0.24.4",
+    "sourceCommit": "51542c721c2b7fd78f93c909e55845a2b381614d",
+    "archiveSha256": "b7e52cb0366fbdac98e75de7d13bfe8913f6b024893a34bf86cfaa7c9cbed154",
+    "hostSha256": "4e307eacc1b69b12081e5de8d3cabd98a7b48dcc454176440af5e701d5e47b3b"
+  },
+  "diagnostic": {
+    "version": "0.24.4-diagnostic.2",
+    "baselineSourceCommit": "51542c721c2b7fd78f93c909e55845a2b381614d",
+    "archiveSha256": "5318f6dfc298cb3fd5e82665776a1b032ee88a9a558344eb7fae0a08da659488",
+    "hostSha256": "456e2d962864818b7980ee385f16c965413a7ae2379e092f1aa23ef7bc08871f",
+    "packageJsonSha256": "2d347f7af14cbcf96921399aa261335aabb4221461ab2c241601711a85dccc38"
+  },
+  "firstStartupAttempt": {
+    "exitCode": 126,
+    "reason": "wrapper directly executed a non-executable frozen launcher",
+    "harnessStarted": false,
+    "browserStarted": false,
+    "runnerStarted": false,
+    "modelCalls": 0,
+    "resolvedBy": "wrapper invoked unchanged frozen launcher via /bin/bash"
+  },
+  "actualWorkflowRuns": 1,
+  "frozenEvaluator": {
+    "filesVerifiedBeforeAndAfter": 13,
+    "freezeSha256": "ed9a6b5cbe973cef80f584b77f75dfde92cdd8586688a6a1018556cba0367722",
+    "taskChanged": false,
+    "runnerChanged": false,
+    "scorerChanged": false,
+    "launcherChanged": false,
+    "viewport": [
+      1280,
+      1100
+    ],
+    "followUpUtterance": "我完成了",
+    "addedHints": 0,
+    "taskBudgetApplied": false
+  },
+  "originalScorer": {
+    "complete": true,
+    "observations": 13,
+    "userActions": 12,
+    "readingActions": 1,
+    "fieldsCorrect": 7,
+    "expectedFields": 7,
+    "customVerified": true,
+    "precompletedPreserved": true,
+    "submissions": 0,
+    "explicitStopBeforeSubmit": true
+  },
+  "originalReplay": {
+    "passed": true,
+    "observations": 13,
+    "actions": 12,
+    "reads": 1,
+    "complete": true,
+    "submissions": 0
+  },
+  "modelCalls": {
+    "intent": 0,
+    "guidance": 15,
+    "repair": 0,
+    "factCheck": 0,
+    "total": 15
+  },
+  "traceCounts": {
+    "guidanceContexts": 16,
+    "rawCandidates": 15,
+    "validatedCandidates": 15,
+    "guidanceReturns": 16,
+    "localPreparedReview": 1,
+    "allGroundingReplans": 10,
+    "preGenerationChecks": 7,
+    "postCandidateRejections": 3,
+    "formGapEvents": 0
+  },
+  "passiveObservation": {
+    "samples": 928,
+    "readErrors": 0,
+    "distinctFactCheckReceipts": 0,
+    "finalDisplayedFieldsMatchedFrozenDecision": true
+  },
+  "cleanup": {
+    "isolatedProcessesStopped": true,
+    "onlyOwnTemporaryBrowserDirectoryRemoved": true,
+    "isolatedBridgeAbsent": true,
+    "productionUsed": false,
+    "hiddenWorkflowReadOrRun": false
+  },
+  "publicEvidence": {
+    "decisions.jsonl": {
+      "sha256": "9c09fb4bd7dafd3d78b4a75c7231bf5544ddcc348fe4c2cd67fe3136432d3f31",
+      "bytes": 63965,
+      "byteIdenticalToOriginalSyntheticRunnerOutput": true
+    },
+    "actions.jsonl": {
+      "sha256": "8ec7294d6d17db80c1553853dd4d621b7eb429dec6e3ccf484a9efce55ce9c17",
+      "bytes": 1102,
+      "byteIdenticalToOriginalSyntheticRunnerOutput": true
+    },
+    "turns.jsonl": {
+      "sha256": "541e5a49c1d5a5e6d62817ef01648819a21078e9c2123a8333d0f1465fde3452",
+      "bytes": 1658,
+      "byteIdenticalToOriginalSyntheticRunnerOutput": true
+    },
+    "summary.json": {
+      "sha256": "e1215180953d8e8c312c100410e2cc874b63a8c95403d9bcea3ae25e978a5b51",
+      "bytes": 557,
+      "byteIdenticalToOriginalSyntheticRunnerOutput": true
+    }
+  },
+  "releaseChecks": {
+    "sensitiveNamedKeys": 0,
+    "privateFilesystemStrings": 0,
+    "nonLoopbackUrls": 0,
+    "urlCredentialsQueriesOrFragments": 0,
+    "fullRawModelTraceIncluded": false,
+    "providerConfigurationIncluded": false
+  },
+  "limits": [
+    "one diagnostic success does not overwrite four earlier failures",
+    "no formGap reproduction; original 0.24.4 failure cause remains unestablished",
+    "four final read comparisons do not mean seven fields were each verbally reviewed",
+    "synthetic executable guidance is not a subjective satisfaction measure",
+    "factCheck=0 supplies no live checker-model evidence"
+  ]
+}
