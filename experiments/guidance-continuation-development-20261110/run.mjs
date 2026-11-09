@@ -24,7 +24,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function observe(domain,id,readKeys){
  await sleep(250);const state=await bridge.ready(),row=guidanceSnapshot(state),view=await observer.evaluate(readPage),events=web.events(id),server=web.session(id);
  row.choiceMapping=state.taskFlow?.current?.choiceMapping||null;
- row.step=state.taskFlow?.current||null;row.review=state.taskFlow?.review||null;row.guidance=state.guidance||null;
+ row.step=state.taskFlow?.current||null;row.review=state.taskFlow?.review||null;row.guidance=state.guidance||null;row.modelCalls=state.taskFlow?.modelCalls||null;
  return {row,view,events,server,readKeys:[...readKeys],score:grade(domain,row,view,events,server,readKeys)};
 }
 try{
