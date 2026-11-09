@@ -1,0 +1,103 @@
+{
+  "observedError": {
+    "code": "MODEL_ERROR",
+    "httpStatus": 502,
+    "route": "POST /api/task/message",
+    "during": "second completion message, after entry click"
+  },
+  "modelCallSequence": [
+    {
+      "observedAt": "2026-11-09T23:47:22.863Z",
+      "active": false,
+      "busy": false,
+      "modelCalls": {
+        "intent": 0,
+        "guidance": 0,
+        "repair": 0,
+        "factCheck": 0,
+        "total": 0
+      }
+    },
+    {
+      "observedAt": "2026-11-09T23:47:25.424Z",
+      "active": true,
+      "busy": true,
+      "modelCalls": {
+        "intent": 0,
+        "guidance": 1,
+        "repair": 0,
+        "factCheck": 0,
+        "total": 1
+      }
+    },
+    {
+      "observedAt": "2026-11-09T23:47:29.422Z",
+      "active": true,
+      "busy": true,
+      "modelCalls": {
+        "intent": 0,
+        "guidance": 2,
+        "repair": 0,
+        "factCheck": 0,
+        "total": 2
+      }
+    },
+    {
+      "observedAt": "2026-11-09T23:47:32.727Z",
+      "active": true,
+      "busy": true,
+      "modelCalls": {
+        "intent": 0,
+        "guidance": 3,
+        "repair": 0,
+        "factCheck": 0,
+        "total": 3
+      }
+    },
+    {
+      "observedAt": "2026-11-09T23:47:34.404Z",
+      "active": true,
+      "busy": false,
+      "modelCalls": {
+        "intent": 0,
+        "guidance": 3,
+        "repair": 1,
+        "factCheck": 0,
+        "total": 4
+      }
+    }
+  ],
+  "firstCandidateRejection": {
+    "establishedByInference": true,
+    "inferenceBasis": "The frozen retry helper dispatches attempt 1 only after first validate throws InputError with a GUIDANCE_ prefix. The last guidance count reached 3 before repair reached 1.",
+    "codePrefix": "GUIDANCE_",
+    "exactCodeRecorded": false,
+    "jsonSchemaVersusGroundingKnown": false
+  },
+  "finalFailure": {
+    "specificBranchEstablished": false,
+    "explicitFinishErrorOrAbortedPossible": true,
+    "nonInputErrorWrappedPossible": true,
+    "providerTransportFailureEstablished": false,
+    "repairReturnedAnotherInvalidJsonOrSchemaEstablished": false,
+    "typedGuidanceValidationWouldRetainItsOwnCode": true
+  },
+  "retainedDataLimits": {
+    "guidanceFinishOrShapeReceiptAvailable": false,
+    "rawGuidanceReadOrPublished": false,
+    "fixedFinishMessageFound": false,
+    "fixedWrappedExceptionMessageFound": false,
+    "frozenBridgeDropsApiMessageAndKeepsCodeStatus": true,
+    "dedicatedHostLogHadRelevantFixedErrorMarkers": false
+  },
+  "sourceVerifiedAgainstProductCommit": "6a49b11bff0f86ba85570b638679f687497293bc",
+  "matchingSourceFiles": [
+    "host.js",
+    "lib/controller.mjs",
+    "lib/guidance-repair.mjs",
+    "lib/guidance.mjs",
+    "lib/harness-messages.mjs"
+  ],
+  "noSharedSessionsOrProviderConfigurationRead": true,
+  "additionalModelRuns": 0
+}

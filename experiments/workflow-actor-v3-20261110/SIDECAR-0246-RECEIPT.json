@@ -1,0 +1,24 @@
+{
+  "version": "passive-fixed-fact-check-fields-0246-v3",
+  "baseSidecarSha256": "0ed4c07188dc2d39f659b22ed195327c8063d0e5c6a21426110723f789c1118f",
+  "sidecarSha256": "39791a4648b257fbe8f8582747d9c79bbef7efad77fd0a23ea533fbb0ab08cb4",
+  "patchSha256": "10eac08913f75374e96de5426a0dd627a8dc8c371b14861be4607e2ef065d9d7",
+  "patchContextLines": 0,
+  "actorProtocolChangedBySidecar": false,
+  "readRoute": "GET /api/state",
+  "addedReceiptFields": [
+    "scope",
+    "checkId",
+    "attempt",
+    "dispatched",
+    "outcome",
+    "issue",
+    "stage",
+    "finishKind"
+  ],
+  "shapeCollected": false,
+  "scope": "host-session",
+  "modelCallsSource": "Product taskFlow.modelCalls; maxima across passive samples. Diagnostic counts are not added.",
+  "differenceFrom0246V2Sidecar": "Only the three isolation path guard clauses change; five -v2 path components become -v3. Capture logic is byte-identical.",
+  "newRecoveryOrModelLogic": false
+}

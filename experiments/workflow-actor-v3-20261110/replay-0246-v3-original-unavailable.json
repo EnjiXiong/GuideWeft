@@ -1,0 +1,9 @@
+{
+  "replay": "original",
+  "attempted": true,
+  "exitCode": 1,
+  "passed": false,
+  "errorCode": "ENOENT",
+  "missingArtifact": "summary.json",
+  "reason": "Product error occurred before terminal summary; no summary fabricated."
+}

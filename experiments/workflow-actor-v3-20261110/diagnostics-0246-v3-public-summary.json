@@ -1,0 +1,71 @@
+{
+  "condition": "passive diagnostics for public repair regression; not a scorer",
+  "endReason": "requested-stop",
+  "readErrors": 0,
+  "samples": 176,
+  "distinctReceipts": 0,
+  "maxObservedModelCalls": {
+    "intent": 0,
+    "guidance": 3,
+    "repair": 1,
+    "factCheck": 0,
+    "total": 4
+  },
+  "lastActiveSnapshot": {
+    "active": true,
+    "taskId": "0a0ef8c8-9ef9-4149-b4c4-a15b5faf813e",
+    "revision": 4,
+    "busy": false,
+    "stopped": false,
+    "phase": "error",
+    "guidanceStatus": "ready",
+    "businessFactsRevision": 0,
+    "current": {
+      "id": "910b34bd-faf8-44b0-b47d-012b0a87176c",
+      "uiAction": "open",
+      "targetId": "p7",
+      "instruction": "点击「小型活动预约」。",
+      "stopBeforeSubmit": false,
+      "reviewItems": [],
+      "pageControl": {
+        "label": "小型活动预约",
+        "section": "",
+        "widget": "a"
+      }
+    },
+    "pending": null,
+    "replan": null,
+    "modelCalls": {
+      "intent": 0,
+      "guidance": 3,
+      "repair": 1,
+      "factCheck": 0,
+      "total": 4
+    }
+  },
+  "lastSnapshot": {
+    "active": false,
+    "taskId": "0a0ef8c8-9ef9-4149-b4c4-a15b5faf813e",
+    "revision": 6,
+    "busy": false,
+    "stopped": true,
+    "phase": "observing",
+    "guidanceStatus": null,
+    "businessFactsRevision": 0,
+    "current": null,
+    "pending": null,
+    "replan": null,
+    "modelCalls": {
+      "intent": 0,
+      "guidance": 3,
+      "repair": 1,
+      "factCheck": 0,
+      "total": 4
+    }
+  },
+  "droppedReceiptKeys": [],
+  "coverage": "Polling is passive and may miss a transient state before reset. Missing records do not prove zero calls or no validation.",
+  "originalScorerUnchanged": true,
+  "matchesLastFrozenDecision": true,
+  "finalCoverage": "last frozen decision matched by a passive active snapshot"
+}
