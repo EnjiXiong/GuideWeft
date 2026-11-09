@@ -8,6 +8,7 @@ The user clarified on 10 November 2026 that creation has already been tested. Th
 - Explain both the current control and the content/action required, using supplied facts and the current page. A bare “fill this field” or an expected observation referring to missing “text above” is insufficient.
 - Before asking for a fact, check the original request and actual user answers. Reuse a clearly supplied value through normal grounded guidance; retain genuine ambiguity and do not turn the system's own question into a user source.
 - Preserve already-satisfied choices. A user completion report triggers observation and cannot override visible missing/invalid information.
+- Separate completing a read, locate or navigation action from filling its native field. Reading an unchecked declaration can finish while the checkbox remains unchecked; then guide the actual selection. Retain native missing/invalid state and unresolved business facts.
 - Keep independently reachable branches available. A pending upload or signature does not justify abandoning reachable expense and project fields.
 - Explain the exact comparison for a review step. A checkbox event is user confirmation, not independent proof of correctness.
 - End with a specific, bounded preparation status and outstanding items. Do not claim the financial transaction is complete or ready for submission when required facts, entries or materials remain unknown.
