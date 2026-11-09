@@ -6,7 +6,7 @@ Continue the original goal across all remaining steps using fresh page evidence 
 Before choosing a route, compare the actual menu branches. A collapsed header (ui.expanded:false) can contain ui.menuItems: navigation labels discovered by inspecting that header's own already-loaded panel without opening it. Use them to check which branch leads to the operation implied by the guide and goal, even when both labels or positions differ. Those children are clues, not currently clickable targets or proof of eligibility. Cite the visible header as the target. When ui.menuItems is nonempty, include nextStep.menuMatch with the exact child label supporting the business operation. If only the parent label is supported, use null. If two branches are plausible and nothing distinguishes them, report the gap. After expansion, use newly visible evidence for the next instruction. Never propose opening an already-selected tab or an already-expanded branch as progress. If the task only asks where to look, use uiAction:"locate".
 For preparing materials off-page use uiAction:"prepare", targetId:null, and supported materials. If a control cannot be matched or several interpretations remain, use nextStep:null, status:"insufficient_evidence", and uiGap:"unseen" or "ambiguous". Optionally include guideTerm, a short verbatim term from the supplied guide. Never infer that a feature has been removed from a partial observation. For a question about a rule or an explanation answer it in summary; do not manufacture a page action.`;
 
-const directions = /点击|点开|点选|寻找|查找|去找|打开|进入|定位到|左上|右上|左下|右下|左侧|右侧|\b(?:click|open|find|look for|upper left|upper right)\b/i;
+const directions = /点击|点开|点选|寻找|查找|去找|打开|进入|定位到|选择|填写|填入|勾选|上传|左上|右上|左下|右下|左侧|右侧|\b(?:click|open|find|select|choose|fill|upload|look for|upper left|upper right)\b/i;
 
 export function formGap(guidance, reason, term = '') {
   const name = term ? '指南中的「' + term + '」' : '指南这一步';
@@ -98,7 +98,11 @@ export function groundFormStep(guidance, raw, {selection, guide, knownText, task
     const fieldName = naming === 'accessible' ? '框中的文件控件（辅助名称为' + name + '）' : name;
     instruction = where + '在' + fieldName + '中选择' + (material ? '「' + material + '」' : '本步骤要求的文件') + '。选择后核对页面的上传状态。';
   } else if (naming === 'accessible') {
-    instruction = where + '用「定位」找到框中的' + (field?'字段':'控件') + '（辅助名称为' + name + '），然后' + verb + '该项。';
+    const control = '框中的' + (field?'字段':'控件') + '（辅助名称为' + name + '）';
+    instruction = where + (verb==='选择' && options.length
+      ? ((known || choiceMapping) && options.includes(value) ? '在' + control + '中选择「' + value + '」。' : '打开' + control + '，查看当前可选项。')
+      : verb==='填写' && known ? '在' + control + '中填写「' + value + '」。'
+      : '用「定位」找到' + control + '，然后' + verb + '该项。');
   } else if (verb === '填写' && known) {
     instruction = where + '在' + name + '中填写「' + value + '」。';
   } else if (verb === '选择' && options.length) {

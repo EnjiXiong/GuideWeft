@@ -145,3 +145,16 @@ test('equivalent options still require a current option, an exact quote and an a
   assert.doesNotMatch(result.summary,/文件数字化/);
   assert.equal(result.nextStep.choiceMapping,undefined);
 });
+
+test('accessible choices retain the exact verified option and cannot preserve a competing summary',()=>{
+ const entry={...target,kind:'form-field',label:'Service type',ui:{...target.ui,naming:'accessible',widget:'select-one',options:['文件数字化','设备借用']}};
+ const source={id:'d0',label:'Guide',kind:'guide-excerpt',text:'Choose Document digitization.'};
+ const rawChoice={...raw,summary:'应选择设备借用。',nextStep:{...raw.nextStep,uiAction:'select',valueText:'文件数字化',
+  valueBasis:{relation:'equivalent_label',sourceId:'d0',quote:'Document digitization'}}};
+ const result=check(rawChoice,entry,{extraEvidence:[source],taskTurn:'follow_up'});
+ assert.match(result.summary,/辅助名称为「Service type」.*选择「文件数字化」/);
+ assert.equal(result.summary,result.nextStep.instruction);
+ assert.doesNotMatch(result.summary,/设备借用/);
+ const fill={...entry,label:'Project',ui:{...entry.ui,widget:'text',options:[]}};
+ assert.match(check({...raw,nextStep:{...raw.nextStep,uiAction:'fill',valueText:'Orbit'}},fill).summary,/填写「Orbit」/);
+});
