@@ -156,23 +156,39 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
     const observation=field?.invalid?'invalid':expectedChoice
       ?field.checked===control.desiredChecked?'present':'invalid'
       :field?.empty?'empty':field?'present':'unknown';
-    completionReport={step,observation,targetPresent:matches.length===1,pageChanged:pageChanged||step.pageId!==c.attention?.page?.id};
-    if(observation==='empty'||observation==='invalid')return;
+    const targetCurrent=!pageChanged&&step.pageKey===pageKey&&step.pageId===c.attention?.page?.id&&matches.length===1&&
+      matches[0].ui?.enabled===true&&!matches[0].ui.ambiguous;
+    const inspectAction=['read','locate'].includes(step.uiAction);
+    const nativeBlocked=observation==='empty'||observation==='invalid';
+    const actionStatus=inspectAction?(targetCurrent?'user-confirmed':'target-not-current'):
+      step.uiAction==='open'||!nativeBlocked?'user-confirmed':'native-contradiction';
+    const nativeState=field?structuredClone(field):null;
+    completionReport={step,actionStatus,observation,nativeState,targetCurrent,targetPresent:matches.length===1,pageChanged:pageChanged||step.pageId!==c.attention?.page?.id};
+    // Reading or locating an empty entry can be completed by this user while
+    // the native value remains empty/invalid. Never turn that report into a fill.
+    if(actionStatus!=='user-confirmed')return;
     if(!pageChanged&&step.pageId===c.attention?.page?.id&&matches.length===1){
       // Presence plus this user's matching step report establishes readiness,
       // never the correctness of a private value that the reader does not expose.
       for(const[fieldName,gap]of businessGaps){
         const identity=gap.control;
-        if(!isRuleGap(fieldName)&&observation==='present'&&identity&&identity.pageKey===step.pageKey&&
+        if(['fill','select','upload','read'].includes(step.uiAction)&&!isRuleGap(fieldName)&&observation==='present'&&identity&&identity.pageKey===step.pageKey&&
           identity.label===label&&identity.section===(control?.section||'')&&identity.widget===control?.widget)
           resolveBusinessGap(fieldName,'user-confirmed-present');
       }
       if(step.uiAction==='read')for(const item of step.reviewItems||[]){
-        if(item.resolvesField&&step.sourceIds.includes(item.sourceId)&&c.attention.page.evidence.some(entry=>
-          [entry.label,entry.text].some(text=>text?.includes(item.quote))))resolveBusinessGap(item.resolvesField,'user-reviewed');
+        const source=c.attention.page.evidence.find(entry=>entry.id===item.sourceId);
+        const gap=businessGaps.get(item.resolvesField),identity=gap?.control;
+        const gapFields=identity?.pageKey===pageKey?c.attention.page.evidence.filter(entry=>
+          entry.label===identity.label&&entry.ui?.section===identity.section&&entry.ui?.widget===identity.widget):[];
+        const unready=entry=>entry?.ui?.fieldState?.empty||entry?.ui?.fieldState?.invalid;
+        // A review may concern a different source than its cue target. Neither
+        // that source nor the matching native gap may be cleared while unready.
+        if(item.resolvesField&&step.sourceIds.includes(item.sourceId)&&source&&!unready(source)&&!gapFields.some(unready)&&
+          [source.label,source.text].some(text=>text?.includes(item.quote)))resolveBusinessGap(item.resolvesField,'user-reviewed');
       }
     }
-    if(!completed.some(item=>item.id===step.id))completed.push({...step,status:'completed',origin:'user-confirmed'});
+    if(!completed.some(item=>item.id===step.id))completed.push({...step,status:'completed',origin:'user-confirmed',nativeObservation:observation,nativeState});
     completed=completed.slice(-12);
   }
   async function refresh(question='',automatic=false,userTurn=null,reportedStep=null) {
@@ -482,7 +498,7 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
       if(value.status==='completed'){
         const reported=current;
         revision++;
-        return refresh('用户报告上一项已完成。先核对当前页面和 completionReport；仍为空或无效时继续指导该项，否则按原目标找下一项，说明应填写的内容或应选择的材料，并定位实际控件。已有输入不代表内容正确，选中文件不代表上传成功。',false,'completion_report',reported);
+        return refresh('用户报告上一项动作已完成。先核对当前页面和 completionReport：read/locate/open 的 actionStatus=user-confirmed 只确认阅读、定位或导航动作，不代表已填写或勾选；保留 nativeState/observation 中的空值、无效和未勾状态，继续相应填写/选择等剩余要求，不因空值重发已完成的阅读/定位。fill/select/upload 的 native-contradiction 仍需继续原输入要求；target-not-current 先核对当前目标。按原目标说明下一项内容并定位控件，不能据动作确认结束全表。',false,'completion_report',reported);
       }
       if(!['blocked','needs_review'].includes(value.status))throw new InputError('步骤状态无效。');
       current={...current,status:value.status,origin:'user'};revision++;await clearCue();return state();
