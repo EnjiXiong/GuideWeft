@@ -22,10 +22,13 @@ test('fixed inspection reads visible direct-frame controls without executing han
   '<textarea>PRIVATE_TEXTAREA_VALUE</textarea><select><option>PRIVATE_OPTION_VALUE</option></select>'+
   '<table><tr><th>Payee</th><td><span>PRIVATE_ACCOUNT_TEXT</span><button>Select</button></td></tr></table>'+
   '<a href="/account">1234 5678 9012</a></section>'+
+  '<div class="tabs-container"><div class="tabs-header"><ul class="tabs"><li><a class="tabs-inner" role="tab" aria-controls="invoice-panel">Invoice tab</a></li></ul></div><div class="tabs-panels"><div id="invoice-panel" role="tabpanel"><input value="PRIVATE_PANEL_VALUE"></div></div></div>'+
   '<iframe srcdoc="'+escape(embedded)+'"></iframe>'+
   '<iframe hidden srcdoc="<button>Hidden iframe route</button>"></iframe>'+
   '<iframe sandbox srcdoc="<button>Opaque-origin route</button>"></iframe>'+
-  '<div id="many"></div></main><script>window.executed=0;window.getterReads=0;window.storageReads=0;function openService(){window.executed++;}'+
+  '<div id="many"></div></main><script>window.executed=0;window.getterReads=0;window.storageReads=0;function openService(){window.executed++;showBox();getterHelper();objectHelper.run();/* fakeCall() */var text="stringCall()";}'+
+  'function showBox(){window.executed++;secondLevel();}function secondLevel(){window.executed++;}function fakeCall(){window.executed++;}function stringCall(){window.executed++;}'+
+  'Object.defineProperty(window,"getterHelper",{get(){window.getterReads++;return showBox;}});'+
   'Object.defineProperty(window,"getterHandler",{get(){window.getterReads++;return openService;}});'+
   'Object.defineProperty(window,"nested",{get(){window.getterReads++;return {run:openService};}});'+
   'Object.defineProperty(document,"cookie",{get(){window.storageReads++;return "PRIVATE_COOKIE";}});'+
@@ -69,10 +72,16 @@ test('fixed inspection reads visible direct-frame controls without executing han
   assert.ok(labels.includes('Add matter'));assert.ok(labels.includes('Purchase Confirmation'));assert.ok(labels.includes('Static button caption'));
   for(const forbidden of ['Nested secret action','Opaque-origin route','Hidden iframe route','Hidden route','Transparent route','1234 5678 9012'])assert.ok(!labels.includes(forbidden),forbidden);
   const route=result.controls.find(control=>control.label==='Purchase Confirmation');
+  assert.equal(route.ancestors[0].tag,'section');assert.ok(route.ancestors.every(ancestor=>!Object.hasOwn(ancestor,'text')));
   assert.equal(route.group,'Services');assert.equal(route.href,'/service');assert.equal(route.selected,true);
   assert.equal(result.handlers[route.handlerIndex].name,'openService');assert.match(result.handlers[route.handlerIndex].source,/window.executed\+\+/);
+  assert.ok(result.helpers.some(helper=>helper.name==='showBox'&&helper.referencedBy.includes(route.handlerIndex)));
+  assert.ok(!result.helpers.some(helper=>['secondLevel','fakeCall','stringCall','getterHelper','run'].includes(helper.name)));
   const embeddedControl=result.controls.find(control=>control.label==='Add matter');assert.equal(embeddedControl.frame,'iframe:0');
   assert.equal(result.handlers[embeddedControl.handlerIndex].name,'addMatter');
+  const tab=result.controls.find(control=>control.label==='Invoice tab');
+  assert.equal(tab.controlledElements[0].id,'invoice-panel');assert.equal(tab.controlledElements[0].role,'tabpanel');
+  assert.ok(tab.ancestors.some(ancestor=>ancestor.classes.includes('tabs-container')&&ancestor.panels[0].classes.includes('tabs-panels')));
   const select=result.controls.find(control=>control.label==='Select');assert.equal(select.group,'Payee');
   for(const name of ['Getter route','Object route','Nested call','Multiple calls'])assert.equal(result.controls.find(control=>control.label===name).handlerIndex,undefined,name);
   const disabled=result.controls.find(control=>control.label==='Disabled route');assert.equal(disabled.disabled,true);assert.equal(disabled.expanded,false);
@@ -82,7 +91,7 @@ test('fixed inspection reads visible direct-frame controls without executing han
   const bounded=await evaluate(BROWSER_INSPECTION+'()');assert.equal(bounded.controls.length,100);assert.equal(bounded.truncated,true);
   assert.deepEqual(await evaluate('({executed,getterReads,storageReads})'),{executed:0,getterReads:0,storageReads:0});
   await evaluate('Object.defineProperty(document,"visibilityState",{value:"hidden"})');
-  const hidden=await evaluate(BROWSER_INSPECTION+'()');assert.equal(hidden.error,'hidden_page');assert.deepEqual(hidden.controls,[]);assert.deepEqual(hidden.handlers,[]);
+  const hidden=await evaluate(BROWSER_INSPECTION+'()');assert.equal(hidden.error,'hidden_page');assert.deepEqual(hidden.controls,[]);assert.deepEqual(hidden.handlers,[]);assert.deepEqual(hidden.helpers,[]);
  }finally{
   socket?.close();chrome.kill();await new Promise(resolve=>chrome.exitCode!==null?resolve():chrome.once('exit',resolve));
   server.closeAllConnections();await new Promise(resolve=>server.close(resolve));await rm(profile,{recursive:true,force:true,maxRetries:5,retryDelay:100});

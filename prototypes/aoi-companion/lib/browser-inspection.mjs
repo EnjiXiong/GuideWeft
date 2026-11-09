@@ -2,7 +2,7 @@
 // Read button/link metadata, not field values or arbitrary page text.
 function inspectBrowserControls() {
  const pageURL=location.href,epoch=performance.timeOrigin;
- const result={pageURL,epoch,route:location.pathname,controls:[],handlers:[],truncated:false,unsupportedFrames:0};
+ const result={pageURL,epoch,route:location.pathname,controls:[],handlers:[],helpers:[],truncated:false,unsupportedFrames:0};
  if(document.visibilityState!=='visible')return {...result,error:'hidden_page'};
  const excluded='input:not([type=button],[type=submit],[type=reset]),textarea,select,[contenteditable]:not([contenteditable=false]),[role=textbox],[role=combobox],script,style,pre,code,[data-sage-task-cue]';
  const visible=node=>!!node && !node.closest('[hidden],[inert],[aria-hidden=true]') && node.checkVisibility({visibilityProperty:true,opacityProperty:true}) && node.getBoundingClientRect().width>0 && node.getBoundingClientRect().height>0;
@@ -30,6 +30,71 @@ function inspectBrowserControls() {
   if(named)return named.slice(0,160);
   const heading=[...parent.children].find(child=>child.matches('legend,h1,h2,h3,h4,h5,h6'));
   return heading?caption(heading):'';
+ }
+ function structure(node) {
+  const attributes={};
+  for(const name of ['role','aria-controls','aria-labelledby','aria-selected','aria-expanded']){
+   if(node.hasAttribute(name))attributes[name]=node.getAttribute(name).slice(0,160);
+  }
+  return {tag:node.tagName.toLowerCase(),id:(node.id||'').slice(0,160),classes:[...node.classList].slice(0,12).map(name=>name.slice(0,80)),
+   ...attributes,visible:visible(node),childCount:node.children.length};
+ }
+ function context(node) {
+  const ancestors=[];
+  for(let parent=node.parentElement;parent&&ancestors.length<6;parent=parent.parentElement){
+   const entry=structure(parent);
+   entry.childIndex=parent.parentElement?[...parent.parentElement.children].indexOf(parent):0;
+   // Structural panel metadata only: never contents, input values or data cells.
+   const panels=[...parent.children].filter(child=>child.matches('[role=tabpanel],.tabs-panels,.ui-tabs-panel'));
+   if(panels.length)entry.panels=panels.slice(0,12).map(panel=>({...structure(panel),children:[...panel.children].slice(0,12).map(structure)}));
+   ancestors.push(entry);
+  }
+  const targets=(node.getAttribute('aria-controls')||'').split(/\s+/).filter(Boolean).slice(0,4);
+  const href=node.getAttribute('href')||'';
+  if(/^#[A-Za-z][\w:.-]*$/.test(href))targets.push(href.slice(1));
+  const controls=[...new Set(targets)].map(id=>{const target=node.ownerDocument.getElementById(id);return target?structure(target):{id,missing:true};});
+  return {ancestors,controlledElements:controls};
+ }
+ // Tokenize only names and punctuation outside comments/string literals. An
+ // unsupported regexp/template literal yields no helper speculation.
+ function directCalls(source) {
+  const tokens=[];
+  for(let i=0;i<source.length;){
+   const char=source[i];
+   if(/\s/.test(char)){i++;continue;}
+   if(char==='"'||char==="'"){
+    const quote=char;i++;
+    for(;i<source.length;i++){if(source[i]==='\\'){i++;continue;}if(source[i]===quote){i++;break;}}
+    tokens.push('literal');continue;
+   }
+   if(char==='/'&&source[i+1]==='/'){i=source.indexOf('\n',i+2);if(i<0)break;continue;}
+   if(char==='/'&&source[i+1]==='*'){const end=source.indexOf('*/',i+2);if(end<0)return [];i=end+2;continue;}
+   if(char==='/'||char==='`')return [];
+   const word=/^[A-Za-z_$][\w$]*/.exec(source.slice(i));
+   if(word){tokens.push(word[0]);i+=word[0].length;}else{tokens.push(char);i++;}
+  }
+  return [...new Set(tokens.filter((token,index)=>/^[A-Za-z_$][\w$]*$/.test(token)&&tokens[index+1]==='('&&
+   !['.','function','new'].includes(tokens[index-1])&&!['$','jQuery','if','for','while','switch','catch','with','eval','Function'].includes(token)))].slice(0,12);
+ }
+ const helperCache=new Map();let helperRemaining=24000;
+ function helpers(doc,frame,source,handler) {
+  for(const name of directCalls(source)){
+   const key=frame+':'+name;
+   if(helperCache.has(key)){
+    const index=helperCache.get(key);if(index!==null&&!result.helpers[index].referencedBy.includes(handler))result.helpers[index].referencedBy.push(handler);
+    continue;
+   }
+   helperCache.set(key,null);
+   if(result.helpers.length>=12||helperRemaining<=0)continue;
+   const descriptor=Object.getOwnPropertyDescriptor(doc.defaultView,name);
+   if(!descriptor||!Object.hasOwn(descriptor,'value')||typeof descriptor.value!=='function')continue;
+   const full=Function.prototype.toString.call(descriptor.value);
+   if(full.includes('[native code]'))continue;
+   const text=full.slice(0,Math.min(12000,helperRemaining));helperRemaining-=text.length;
+   helperCache.set(key,result.helpers.length);
+   result.helpers.push({frame,name,source:text,truncated:text.length<full.length,referencedBy:[handler]});
+   // Deliberately do not inspect the helper's own callees (one level only).
+  }
  }
  const docs=[{document,frame:'top'}];
  for(const [index,frame] of [...document.querySelectorAll('iframe')].entries()){
@@ -59,7 +124,7 @@ function inspectBrowserControls() {
   const source=full.slice(0,limit);sourceRemaining-=source.length;
   const index=result.handlers.length;
   result.handlers.push({frame,name,source,truncated:source.length<full.length});
-  handlerCache.set(key,index);return index;
+  handlerCache.set(key,index);helpers(doc,frame,full,index);return index;
  }
  // Active embedded content precedes the shell, as it does in task observation.
  for(const entry of [...docs.slice(1),docs[0]]){
@@ -74,7 +139,7 @@ function inspectBrowserControls() {
    const selected=node.getAttribute('aria-selected'),expanded=node.getAttribute('aria-expanded');
    const control={label:text,tag:node.tagName.toLowerCase(),role:node.getAttribute('role')||'',type:node.getAttribute('type')||'',
     href:node.matches('a')?(node.getAttribute('href')||'').slice(0,2000):'',onclick,onclickTruncated:rawHandler.length>onclick.length,group:group(node),frame:entry.frame,documentURL:d.location.href,
-    visible:true,inViewport:rect.bottom>0&&rect.right>0&&rect.top<d.defaultView.innerHeight&&rect.left<d.defaultView.innerWidth,
+    ...context(node),visible:true,inViewport:rect.bottom>0&&rect.right>0&&rect.top<d.defaultView.innerHeight&&rect.left<d.defaultView.innerWidth,
     disabled:!!node.disabled||node.getAttribute('aria-disabled')==='true'};
    if(selected==='true'||selected==='false')control.selected=selected==='true';
    else if(node.matches('li > a.tabs-inner'))control.selected=node.parentElement.classList.contains('tabs-selected');
