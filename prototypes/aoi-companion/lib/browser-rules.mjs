@@ -97,8 +97,10 @@ export function taskNavigationFor(node, diagnostic = false) {
    const out=[];let i=0;
    while(i<source.length){
     if(/\s/.test(source[i])){i++;continue;}
-    if(source.startsWith('//',i)){i=source.indexOf('\n',i+2);if(i<0)break;continue;}
-    if(source.startsWith('/*',i)){const end=source.indexOf('*/',i+2);if(end<0)throw Error('comment');i=end+2;continue;}
+    // Some legacy pages replace startsWith with a shim that ignores position.
+    // Read delimiter characters directly so comments remain comments.
+    if(source[i]==='/'&&source[i+1]==='/'){i=source.indexOf('\n',i+2);if(i<0)break;continue;}
+    if(source[i]==='/'&&source[i+1]==='*'){const end=source.indexOf('*/',i+2);if(end<0)throw Error('comment');i=end+2;continue;}
     const quote=source[i];
     if(quote==='"'||quote==="'"){
      i++;let value='',closed=false;

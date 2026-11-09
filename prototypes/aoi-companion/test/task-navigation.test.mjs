@@ -8,6 +8,13 @@ import {join} from 'node:path';
 import {taskNavigationFor} from '../lib/browser-rules.mjs';
 import {taskTargetScript} from '../lib/task-cue.mjs';
 import {BROWSER_INSPECTION} from '../lib/browser-inspection.mjs';
+let packaged;
+try {
+ const {build}=await import('../.runtime/build-tools/node_modules/esbuild/lib/main.js');
+ const bundled=await build({stdin:{contents:'export {taskNavigationFor} from "./lib/browser-rules.mjs";export {BROWSER_INSPECTION} from "./lib/browser-inspection.mjs";export {taskTargetScript} from "./lib/task-cue.mjs";',resolveDir:new URL('..',import.meta.url).pathname},bundle:true,platform:'node',format:'esm',target:'node22',write:false,charset:'utf8'});
+ packaged=await import('data:text/javascript;base64,'+Buffer.from(bundled.outputFiles[0].text).toString('base64'));
+} catch(error) { if(error.code!=='ERR_MODULE_NOT_FOUND')throw error; }
+
 
 // Native application handlers run only inside this isolated fixture Chrome.
 test('explicit task navigation revalidates a narrow GET modal and tab family',{timeout:25000},async t=>{
@@ -24,27 +31,71 @@ test('explicit task navigation revalidates a narrow GET modal and tab family',{t
  $.fn={jquery:'fixture',empty(){this.node.replaceChildren();return this;},append(markup){this.node.insertAdjacentHTML('beforeend',markup);return this;},
  load(url){const node=this.node;fetch(url).then(r=>r.text()).then(html=>setTimeout(()=>{node.innerHTML=html;},80));return this;},
  window(options){if(options==='open')this.node.style.display='block';return this;}};
- function panelHeight(){return window.innerHeight;}
- function panelWidth(){return document.documentElement.clientWidth || document.body.clientWidth;}
- function showDialog(id,title,icon,w,h,callback){
- if(w==null){w=800;}if(h==null){h=400;}
- var wh=panelHeight()*0.8;var ww=panelWidth()*0.8;
- if(h>wh){h=wh;}if(w>ww){w=ww;}
- var t=(panelHeight()-h)/2;var l=(panelWidth()-w)/2;
- if(t>80){t=80;}if(l>80){l=80;}
- var $win;$win=$('#'+id).window({title:title,width:w,height:h,top:t,left:l,shadow:true,modal:true,iconCls:icon,closed:true,onBeforeClose:callback,minimizable:false,maximizable:true,collapsible:false});
- $win.window('open');
- }
- function beginLine(){
- $('#content').empty();
- $('#content').append("<p id='loading'>&nbsp;<img src='/loading.gif' style='vertical-align:middle' />Loading</p>");
- $('#content').load('/forms/edit?context=fixture&line='+0);
- showDialog('dialog','Add','icon-add',1000,600);
- }
- function beginConditional(category){
- $('#content').empty();var url='/forms/confirmation?context=fixture';if(category)url=url+'&category='+category;
- $('#content').load(url);showDialog('dialog','Details','icon-edit',1000,1400);
- }
+ function panelHeight() {
+    return document.body.offsetHeight;
+}
+ function panelWidth() {
+    return document.body.offsetWidth;
+}
+ function showDialog(id, title, icon, w, h,callback) {
+    if (w == null) {
+        w = 800;
+    }
+    if (h == null) {
+        h = 400;
+    }
+    var wh = panelHeight() * 0.8;
+    var ww = panelWidth() * 0.8;
+    if (h > wh) {
+        h = wh;
+    }
+    if (w > ww) {
+        w = ww;
+    }
+    var t = (panelHeight() - h) / 2;
+    var l = (panelWidth() - w) / 2;
+    if (t > 80) {
+        t = 80;
+    }
+    if (l > 80) {
+        l = 80;
+    }
+    var $win;
+    $win = $('#' + id).window({
+        title: title,
+        width: w,
+        height: h,
+        top: t,
+        left: l,
+        shadow: true,
+        modal: true,
+        iconCls: icon,
+        closed: true,
+        onBeforeClose: callback,
+        minimizable: false,
+        maximizable: true,
+        collapsible: false
+    });
+    //if (typeof (callback) == 'function') $win.window('options').onBeforeClose = callback;
+    $win.window('open');
+}
+ function beginLine() {
+
+        $("#content").empty();
+        $("#content").append("<p id='loading'>&nbsp;&nbsp;<img src='/loading.gif' style='vertical-align:middle' />&nbsp;&nbsp;Loading</p>");
+
+        $("#content").load("/forms/edit?context=fixture&line=" + 0);
+        showDialog('dialog', 'Add', 'icon-add', 1000, 600);
+    }
+ function beginConditional(category) {
+        //openPage('Fixture artifact', '/forms/confirmation?context=fixture');
+        $("#content").empty();
+        $("#content").append("<p id='loading'>&nbsp;&nbsp;<img src='/loading.gif' style='vertical-align:middle' />&nbsp;&nbsp;Loading</p>");
+        var url = "/forms/confirmation?context=fixture";
+        if (category) url = url + "&category=" + category;
+        $("#content").load(url);
+        showDialog('dialog', 'Details', 'icon-edit', 1000, 1400);
+    }
  document.getElementById('entry').addEventListener('click',()=>window.clicks++);
  document.getElementById('tab').addEventListener('click',event=>{event.currentTarget.setAttribute('aria-selected','true');document.getElementById('panel').hidden=false;window.clicks++;});
  </script>`;
@@ -86,14 +137,30 @@ test('explicit task navigation revalidates a narrow GET modal and tab family',{t
   };
   while(!await evaluate('document.readyState==="complete" && location.origin==='+JSON.stringify(origin)))await new Promise(resolve=>setTimeout(resolve,30));
   const classify=expression=>evaluate('('+taskNavigationFor+')('+expression+')');
+  await evaluate("for (const name of ['beginLine','beginConditional','showDialog','panelHeight','panelWidth']) window[name]=(0,eval)('('+window[name].toString().replaceAll('\\n','\\r\\n')+')');void 0");
+  // Legacy page shims may implement startsWith(prefix) without its position argument.
+  await evaluate('String.prototype.startsWith=function(prefix){return this.slice(0,prefix.length)===prefix;};void 0');
   const diagnostic=await evaluate(BROWSER_INSPECTION+'()');
   const diagnosis=diagnostic.controls.find(control=>control.label==='Add line').navigationDiagnosis;
-  assert.equal(diagnosis.allowed,true);assert.equal(diagnosis.reason,'supported_navigation');
+  assert.equal(diagnosis.allowed,true,JSON.stringify(diagnosis));assert.equal(diagnosis.reason,'supported_navigation');
   assert.deepEqual(diagnosis.functions.map(index=>diagnostic.navigationFunctions[index].name),['beginLine','showDialog','panelHeight','panelWidth']);
   assert.equal(diagnosis.dom.container.exists,true);assert.equal(diagnosis.dom.popup.visible,false);assert.equal(diagnosis.dom.contains,true);
   assert.equal(await evaluate('window.__sageTaskNavigationV1===undefined'),true,'read-only diagnosis creates no navigation registry');
   assert.equal(diagnostic.controls.find(control=>control.label==='Invoice details').navigationDiagnosis.reason,'no_supported_handler_or_tab');
   assert.doesNotMatch(JSON.stringify(diagnostic),/PRIVATE_VALUE/);
+  await t.test('packaged fixed inspection and target scripts preserve the same grammar',{skip:!packaged},async()=>{
+   const packedInspection=await evaluate(packaged.BROWSER_INSPECTION+'()');
+   const packed=packedInspection.controls.find(control=>control.label==='Add line').navigationDiagnosis;
+   assert.equal(packed.allowed,true,JSON.stringify(packed));
+   const p=await evaluate('({url:location.href,epoch:performance.timeOrigin})');
+   const target={label:'Add line',kind:'control',anchor:'entry'};
+   const inspected=await evaluate('('+packaged.taskTargetScript({...p,target,inspect:true})+')()');
+   assert.equal(inspected.navigation.kind,'get-form');
+   await evaluate('entry.setAttribute("onclick","beginConditional()");');
+   const conditional=await evaluate('('+packaged.taskNavigationFor+')(entry,true)');
+   assert.equal(conditional.allowed,true,JSON.stringify(conditional));
+   await evaluate('entry.setAttribute("onclick","beginLine()");');
+  });
   const entry=await classify('document.getElementById("entry")');
   assert.equal(entry?.kind,'get-form');assert.equal(entry.url,origin+'/forms/edit?context=fixture&line=0');
   assert.equal(await evaluate('clicks'),0);
@@ -103,7 +170,7 @@ test('explicit task navigation revalidates a narrow GET modal and tab family',{t
   await evaluate('entry.setAttribute("onclick","beginLine()");');
   const base=await evaluate('beginLine.toString()');
   const denied=[
-   base.replace(".load('/forms/edit?context=fixture&line='+0)",".load('/forms/edit', {line:0})"),
+   base.replace(/\.load\([^;]+\)/,".load('/forms/edit', {line:0})"),
    base.replace("/forms/edit?context=fixture&line=","https://example.net/forms/edit?line="),
    base.replace('/forms/edit?','/forms/save?'),
    base.replace('/forms/edit?','/forms/%73ave?'),
@@ -111,7 +178,7 @@ test('explicit task navigation revalidates a narrow GET modal and tab family',{t
    base.replace('/forms/edit?','/forms/edit?action=delete&'),
    base.replace("showDialog('dialog'","fetch('/write');showDialog('dialog'"),
    base.replace("showDialog('dialog'","$.post('/write');showDialog('dialog'"),
-   base.replace("1000,600)","1000,600,'callback')"),
+   base.replace(/1000,\s*600\)/,"1000,600,'callback')"),
    base.replace("<p id='loading'>","<p onclick='writes++'>"),
    base.replace("<p id='loading'>","<script>writes++</script><p>"),
    base.replace("<p id='loading'>","<form><button>Go</button></form><p>"),
@@ -119,10 +186,10 @@ test('explicit task navigation revalidates a narrow GET modal and tab family',{t
    base.replace("/loading.gif","javascript:alert(1)"),
    base.replace("<p id='loading'>","<base href='https://example.net'><p>"),
   ];
-  for(const source of denied){await evaluate('window.beginLine=('+source+')');assert.equal(await classify('entry'),null,source);}
+  for(const source of denied){assert.notEqual(source,base,'negative fixture must change source');await evaluate('window.beginLine=('+source+')');assert.equal(await classify('entry'),null,source);}
   await evaluate('window.beginLine=('+base+')');
   const helper=await evaluate('showDialog.toString()');
-  for(const source of [helper.replace('modal:true','modal:true,onOpen:callback'),helper.replace('var wh=','window.writes++;var wh='),helper.replace('var wh=',"title='<img onerror=bad()>';var wh="),helper.replace('var wh=',"id='other';var wh="),helper.replace('var wh=panelHeight()','var wh=unknownMetric()')]){
+  for(const source of [helper.replace(/modal:\s*true/,'modal:true,onOpen:callback'),helper.replace(/var wh\s*=/,'window.writes++;var wh='),helper.replace(/var wh\s*=/,"title='<img onerror=bad()>';var wh="),helper.replace(/var wh\s*=/,"id='other';var wh="),helper.replace(/var wh\s*=\s*panelHeight\(\)/,'var wh=unknownMetric()')]){
    await evaluate('window.showDialog=('+source+')');assert.equal(await classify('entry'),null);
   }
   await evaluate('window.showDialog=('+helper+')');
