@@ -1,4 +1,6 @@
-# SAGE implementation contract — Ubuntu 0.21.0
+# SAGE implementation contract — Ubuntu 0.21.1
+
+Legacy fields may use a short, unambiguous adjacent caption; observation and cue revalidation share that reader. Embedded task-page identity includes visible same-origin iframe documents. Wait through their loading, and never treat field typing or ordinary text edits as navigation. Choice translations can cite an exact source phrase and a current option; the model interprets their equivalence, which is not independent verification of eligibility.
 
 Completion reports from the normal task/message input re-observe the page, preserve the original goal and attribute the report to the user. Native field booleans can contradict an empty/invalid report. Values and file names stay out of page-state evidence. Keep retryable reports through a failed read and drop them on Stop. File selection requires separate upload-state review.
 
