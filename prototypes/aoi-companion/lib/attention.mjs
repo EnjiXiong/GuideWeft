@@ -27,6 +27,16 @@ function boundedCoverage(value) {
   if (value.namedFields + value.unnamedFields !== value.visibleFields || value.returnedFields > value.namedFields ||
       value.visibleControls < value.visibleFields || ['unsupportedFields','observedRequiredEmpty','observedInvalid'].some(key => value[key] > value.visibleFields)) return null;
   const result = {scope:value.scope,...Object.fromEntries(keys.map(key => [key,value[key]])),truncated:value.truncated};
+  // Legacy observations remain valid. New readers report why evidence was
+  // omitted; malformed partial detail must never weaken the completion guard.
+  const omissionKeys=['omittedFields','omittedContent','omittedShellNavigation'];
+  if (omissionKeys.some(key=>Object.hasOwn(value,key)) || Object.hasOwn(value,'evidenceTruncated')) {
+    if (omissionKeys.some(key=>!Number.isInteger(value[key])||value[key]<0||value[key]>100000) ||
+        typeof value.evidenceTruncated!=='boolean' || value.omittedFields!==value.namedFields-value.returnedFields ||
+        value.truncated!==(value.omittedFields>0||value.omittedContent>0) ||
+        value.evidenceTruncated!==(value.omittedFields>0||value.omittedContent>0||value.omittedShellNavigation>0)) return null;
+    Object.assign(result,Object.fromEntries(omissionKeys.map(key=>[key,value[key]])),{evidenceTruncated:value.evidenceTruncated});
+  }
   result.complete = value.complete === true && result.visibleFields > 0 && !result.unnamedFields && !result.unsupportedFields &&
     !result.unsupportedFrames && !result.unsupportedGroups && !result.truncated && result.returnedFields === result.visibleFields;
   return result;

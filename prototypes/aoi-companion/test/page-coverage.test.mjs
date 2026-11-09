@@ -9,6 +9,7 @@ import {promisify} from 'node:util';
 import {pageObservationScript} from '../lib/chrome-observer.mjs';
 import {taskTargetScript} from '../lib/task-cue.mjs';
 import {validateAttention,attentionKey,buildInput} from '../lib/attention.mjs';
+import {validateGuidance} from '../lib/guidance.mjs';
 
 const full={scope:'visible_declared_fields',visibleControls:1,visibleFields:1,namedFields:1,unnamedFields:0,
   unsupportedFields:0,returnedFields:1,unsupportedFrames:0,unsupportedGroups:0,observedRequiredEmpty:0,observedInvalid:0,truncated:false,complete:true};
@@ -23,6 +24,17 @@ test('coverage schema whitelists counts and refuses inconsistent completeness',(
   const changed=validateAttention(attention({...full,unsupportedFrames:1}),1000);
   assert.notEqual(attentionKey(safe),attentionKey(changed));
   assert.deepEqual(JSON.parse(buildInput(changed,'Next')).evidence.pageCoverage,changed.page.coverage);
+});
+test('omission detail survives the whitelist and rejects inconsistent or partial counters',()=>{
+  const detail={omittedFields:0,omittedContent:0,omittedShellNavigation:37,evidenceTruncated:true};
+  const safe=validateAttention(attention({...full,...detail}),1000);
+  assert.equal(safe.page.coverage.complete,true);
+  assert.deepEqual(Object.fromEntries(Object.keys(detail).map(key=>[key,safe.page.coverage[key]])),detail);
+  for(const change of [
+    {omittedFields:1},{omittedContent:1},{omittedShellNavigation:-1},{omittedShellNavigation:'37'},
+    {evidenceTruncated:false},{evidenceTruncated:'true'},{omittedContent:undefined},
+  ]) assert.equal(validateAttention(attention({...full,...detail,...change}),1000).page.coverage,undefined);
+  assert.equal(validateAttention(attention({...full,omittedFields:0}),1000).page.coverage,undefined);
 });
 let chrome;
 for(const path of [process.env.SAGE_TEST_CHROME,'/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser'].filter(Boolean)){
@@ -57,7 +69,23 @@ before(async()=>{
           }));
           pickerChecks.push({section:target.ui.section,result:(0,eval)('('+code+')')()});
         }
-        const result={initial,unsupportedFrames,truncated,unnamed,mixedRow,fullyObserved,customGroups,pickerChecks};
+        const outerLinks='<nav>'+Array.from({length:42},(_,i)=>'<a href="/catalog/'+i+'">Site link '+i+'</a>').join('')+'</nav>';
+        const readyMain='<main><h2>Final review</h2><label>Reviewed<input type="checkbox" checked required></label><button>Submit</button></main>';
+        doc.body.innerHTML=outerLinks+readyMain;
+        const shellOnlyOmissions=read();
+        doc.querySelector('nav').insertAdjacentHTML('beforeend','<button>Add detail</button>');
+        const omittedShellAction=read();
+        doc.body.innerHTML=outerLinks+'<main>'+Array.from({length:30},(_,i)=>'<h2>Detail section '+i+'</h2>').join('')+'<button>Add detail</button></main>';
+        const omittedSummaryAction=read();
+        doc.body.innerHTML='<main>'+outerLinks+'<label>Reviewed<input type="checkbox" checked required></label></main>';
+        const contentNavigation=read();
+        doc.body.innerHTML=outerLinks+readyMain;
+        doc.querySelector('nav').insertAdjacentHTML('beforeend','<a href="/next" aria-current="step">Next task step</a>');
+        const workflowNavigation=read();
+        doc.body.innerHTML=outerLinks;
+        const navigationOnly=read();
+        const result={initial,unsupportedFrames,truncated,unnamed,mixedRow,fullyObserved,customGroups,pickerChecks,
+          shellOnlyOmissions,omittedShellAction,omittedSummaryAction,contentNavigation,workflowNavigation,navigationOnly};
         document.getElementById('result').textContent=JSON.stringify(result);
       }catch(error){document.getElementById('result').textContent=JSON.stringify({error:error.stack});}
     });
@@ -78,7 +106,8 @@ before(async()=>{
 check('unnamed and unsupported visible fields prevent complete observation',()=>{
   assert.deepEqual(results.initial.coverage,{
     scope:'visible_declared_fields',visibleControls:4,visibleFields:4,namedFields:3,unnamedFields:1,
-    unsupportedFields:1,returnedFields:3,unsupportedFrames:0,unsupportedGroups:0,observedRequiredEmpty:1,observedInvalid:0,truncated:false,complete:false
+    unsupportedFields:1,returnedFields:3,unsupportedFrames:0,unsupportedGroups:0,observedRequiredEmpty:1,observedInvalid:0,
+    omittedFields:0,omittedContent:0,omittedShellNavigation:0,evidenceTruncated:false,truncated:false,complete:false
   });
   const checked=results.initial.evidence.find(e=>e.label==='Agreement');
   assert.equal(checked.ui.fieldState.checked,true);
@@ -126,4 +155,40 @@ check('custom picker groups prevent complete coverage and scope repeated buttons
   assert.doesNotMatch(JSON.stringify(results.customGroups),/PRIVATE_/);
   assert.deepEqual(results.pickerChecks.map(check=>check.section),['Payee','Project']);
   assert.ok(results.pickerChecks.every(check=>check.result.label==='Choose'&&!check.result.error));
+});
+
+check('forty-two surrounding site links do not imply omitted task fields or content',()=>{
+  const result=results.shellOnlyOmissions,c=result.coverage;
+  assert.equal(c.visibleFields,1);assert.equal(c.returnedFields,1);
+  assert.equal(c.omittedFields,0);assert.equal(c.omittedContent,0);
+  assert.equal(c.omittedShellNavigation,36);assert.equal(c.evidenceTruncated,true);
+  assert.equal(c.truncated,false);assert.equal(c.complete,true);
+  assert.ok(result.evidence.some(e=>e.label==='Submit'));
+  const safe=validateAttention(attention(c),1000);
+  assert.equal(safe.page.coverage.complete,true);
+  assert.equal(safe.page.coverage.evidenceTruncated,true);
+});
+check('omitted business controls still prevent an end even on a zero-field summary',()=>{
+  for(const result of [results.omittedShellAction,results.omittedSummaryAction]){
+    assert.ok(!result.evidence.some(e=>e.label==='Add detail'));
+    assert.ok(result.coverage.omittedContent>0);assert.equal(result.coverage.truncated,true);
+    assert.equal(result.coverage.complete,false);
+  }
+  const result=results.omittedSummaryAction;
+  assert.equal(result.coverage.visibleFields,0);
+  const selected=validateAttention({...attention(result.coverage),page:{...attention(result.coverage).page,id:'summary',evidence:result.evidence}},1000);
+  const current=selected.page.evidence.find(e=>e.kind==='heading');
+  const progress={pageKey:'summary-key',current:null,completed:[{id:'last',status:'completed',origin:'user-confirmed',uiAction:'read',stopBeforeSubmit:true,
+    pageId:'summary',pageKey:'summary-key',reviewItems:[{sourceId:current.id,quote:current.label}],missing:[]}]};
+  const response={status:'ready',summary:'本次准备先到这里，尚未提交。',mode:'steps',sourceIds:[current.id],nextStep:null,clarification:null,missing:[],preparationBoundary:true};
+  const grounded=validateGuidance(response,{selection:selected,decision:{mode:'steps',revision:0},formContext:{knownText:['继续填写详情，不要提交'],taskProgress:progress}});
+  assert.equal(grounded.preparationBoundary,undefined);assert.equal(grounded.replan.reason,'incomplete_observation');
+});
+check('task-local navigation, current-step links and navigation-only pages remain incomplete when omitted',()=>{
+  for(const result of [results.contentNavigation,results.workflowNavigation,results.navigationOnly]){
+    assert.ok(result.coverage.omittedContent>0);
+    assert.equal(result.coverage.truncated,true);assert.equal(result.coverage.complete,false);
+  }
+  assert.equal(results.contentNavigation.coverage.omittedShellNavigation,0);
+  assert.equal(results.navigationOnly.coverage.omittedShellNavigation,0);
 });

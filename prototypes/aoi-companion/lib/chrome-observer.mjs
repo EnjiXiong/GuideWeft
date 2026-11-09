@@ -223,6 +223,24 @@ export function pageEvidenceScript(exploreMenus = false) {
  const fieldEntries=[...fields], selectedNodes=new Set(selected.map(entry=>entry.node));
  const namedFields=fieldEntries.filter(([,entry])=>entry.info?.label).length;
  const returnedFields=fieldEntries.filter(([node,entry])=>entry.info?.label&&selectedNodes.has(node)).length;
+ // A bounded catalogue can omit surrounding site links even when the actual
+ // task region is fully represented. Do not confuse those omissions with fields.
+ // Only ordinary links in a separate semantic shell qualify: fields, buttons,
+ // tab/disclosure/current-step links and navigation inside task content remain
+ // potential task requirements, regardless of how sampling ranked them.
+ const taskRegionSelector=contentSelector+',form,fieldset,section,[role=group],[role=region]';
+ const separateTaskRegion=ranked.some(entry=>entry.node.closest(taskRegionSelector)&&!entry.node.closest(shellSelector));
+ const peripheralLink=entry=>{
+  const node=entry.node, shell=node.closest(shellSelector);
+  return separateTaskRegion&&entry.kind==='link'&&node.matches('a[href]')&&shell&&
+   !node.closest(taskRegionSelector)&&!shell.closest(taskRegionSelector)&&
+   !node.matches('[onclick],[download],[aria-controls],[aria-expanded],[aria-selected],[aria-current],[role]')&&
+   !node.closest('[role=tablist],[role=menu],[role=tree],details');
+ };
+ const omitted=result.filter(entry=>!selectedNodes.has(entry.node));
+ const omittedFields=namedFields-returnedFields;
+ const omittedShellNavigation=omitted.filter(peripheralLink).length;
+ const omittedContent=omitted.filter(entry=>entry.kind!=='form-field'&&!peripheralLink(entry)).length;
  const coverage={
   scope:'visible_declared_fields',visibleControls:controls.size,visibleFields:fields.size,
   namedFields,unnamedFields:fields.size-namedFields,
@@ -230,7 +248,9 @@ export function pageEvidenceScript(exploreMenus = false) {
   unsupportedFrames:docs.unsupportedFrames,unsupportedGroups:customGroups.size,
   observedRequiredEmpty:fieldEntries.filter(([node,entry])=>!node.matches(':disabled,[aria-disabled=true]')&&!node.readOnly&&entry.state?.required&&entry.state.empty).length,
   observedInvalid:fieldEntries.filter(([node,entry])=>!node.matches(':disabled,[aria-disabled=true]')&&entry.state?.invalid).length,
-  truncated:selected.length<result.length
+  omittedFields,omittedContent,omittedShellNavigation,
+  evidenceTruncated:omittedFields>0||omittedContent>0||omittedShellNavigation>0,
+  truncated:omittedFields>0||omittedContent>0
  };
  // Completeness is limited to declared visible fields, never business completion.
  coverage.complete=coverage.visibleFields>0&&!coverage.unnamedFields&&!coverage.unsupportedFields&&
