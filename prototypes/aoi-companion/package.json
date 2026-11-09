@@ -5,16 +5,16 @@
   "type": "module",
   "description": "A compact task HUD with local voice input and evidence-grounded website guidance.",
   "exports": {
-    ".": "./host-runtime-499a9bf34594.mjs",
+    ".": "./host-runtime-bc496de1ef74.mjs",
     "./client": "./client.js",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg",
     "./host": "./host.js",
     "./host/locale/*.json": "./locale/*.json",
     "./host/icon": "./icon.svg",
-    "./host-runtime-499a9bf34594": "./host-runtime-499a9bf34594.mjs",
-    "./host-runtime-499a9bf34594/locale/*.json": "./locale/*.json",
-    "./host-runtime-499a9bf34594/icon": "./icon.svg"
+    "./host-runtime-bc496de1ef74": "./host-runtime-bc496de1ef74.mjs",
+    "./host-runtime-bc496de1ef74/locale/*.json": "./locale/*.json",
+    "./host-runtime-bc496de1ef74/icon": "./icon.svg"
   },
   "files": [
     "index.js",
@@ -72,7 +72,7 @@
     "verification/REAL_PORTALS.md",
     "verification/DESKTOP_ONBOARDING.md",
     "verification/FORM_GUIDANCE.md",
-    "host-runtime-499a9bf34594.mjs"
+    "host-runtime-bc496de1ef74.mjs"
   ],
   "scripts": {
     "test": "node --test test/*.test.mjs",

@@ -107,7 +107,8 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
   }
   function canExploreMenus(question) {
     const c=controller.state();
-    const text=[c.goal,guide.text,...c.userState.facts.map(f=>f.text),question].join('\n');
+    const text=[c.goal,guide.text,...c.userState.facts.map(f=>f.text),question].join('\n')
+      .replace(/(?:submit|提交|保存|送审)[^，。；!?\n]{0,24}(?:不要|请勿|禁止|不得)(?:再|自动|自行|替我|都)?(?:点击|点开|展开|打开)/gi,'');
     return !/(?:只|仅)(?:需|要|帮我|请)?(?:定位|指出)|(?:不要|请勿|禁止|不得|先别)(?:再|自动|自行|替我)?(?:点击|点开|展开|打开)(?!(?:提交|保存|送审))|\bonly (?:locate|point out)\b|\b(?:do not|don't|never) (?:click|open|expand)(?!\s+(?:submit|save)\b)\b/i.test(text);
   }
   function recordCompletion(step) {
