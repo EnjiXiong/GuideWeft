@@ -56,6 +56,10 @@ export function createController({ guide, mode = "harness", now = Date.now, cool
     state,
     taskMode(value) { taskMode=!!value; return state(); },
     cancelGuidance() { cancel(); phase='observing'; return state(); },
+    rememberTaskFact(text) {
+      if(executionActive)throw new InputError('先停止网页任务，再修改进度。','EXECUTION_ACTIVE',409);
+      return journey.remember(text);
+    },
     progress(value) {
       if (executionActive) throw new InputError("先停止网页任务，再修改进度。", "EXECUTION_ACTIVE", 409);
       if (value.action === 'reset') return api.goal('');

@@ -38,6 +38,14 @@ export function createJourney() {
     state, visit,
     beginRequest() { holdAutomatic = false; stopQuestion('superseded'); },
     reset() { revision++; facts = []; topics = []; questions = []; pending = null; nextStep = null; consecutiveQuestions = 0; holdAutomatic = false; },
+    remember(text) {
+      text=short(text,400);
+      const existing=facts.find(f=>f.origin==='user'&&f.text===text);
+      if(existing)return structuredClone(existing);
+      const fact={id:randomUUID(),text,origin:'user'};
+      facts=[...facts,fact].slice(-12);revision++;
+      return structuredClone(fact);
+    },
     update(value) {
       if (value.revision !== revision) throw new InputError('进度已变化，请重新打开面板。', 'STALE_PROGRESS', 409);
       if (!Array.isArray(value.facts) || value.facts.length > 12 || !Array.isArray(value.topics) || value.topics.length > 12)

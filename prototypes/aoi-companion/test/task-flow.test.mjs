@@ -1089,3 +1089,67 @@ test('repeated action mismatch holds even when unrelated page text changes',asyn
    assert.equal(f.flow.state().busy,false);
  }finally{f.close();}
 });
+
+
+test('consultation return rereads the current page, retains the goal and statement, and reopens a deleted rule basis',async()=>{
+ const field='Visitor category',gap={field,blocking:true,handling:'leave_unchanged',kind:'rule_discrepancy',
+  discrepancy:{guideSourceId:'d0',guideQuote:'External guest',pageLabels:['Sponsored visitor'],pageId:'page'}};
+ const report='Visitor office confirmed: Use Sponsored visitor. I have applied it.';
+ let factId,mode='initial',overviews=0;const contexts=[];
+ const f=fixture({interpret:async({text})=>({raw:text.startsWith('Delete')
+  ?{action:'delete_fact',goalQuote:null,question:null,factId,factQuote:null}
+  :{action:'add_fact',goalQuote:null,question:null,factQuote:report}}),
+  guidanceFor:()=>{
+   const context=structuredClone(f.flow.context().taskProgress);contexts.push(context);
+   if(mode==='initial')return ledgerGuidance({missing:[gap]});
+   if(mode==='resolve'){
+    factId=f.c.state().userState.facts.find(v=>v.text===report).id;
+    return ledgerGuidance({resolvedFacts:[{field,factId,quote:'Use Sponsored visitor',
+     confirmation:{authorityQuote:'Visitor office confirmed',decisionQuote:'Use Sponsored visitor'}}]});
+   }
+   return ledgerGuidance();
+  }});
+ f.browser.overview=async()=>{overviews++;f.c.attention({...page,timestamp:Date.now(),
+  page:{...page.page,evidence:[{...page.page.evidence[0],ui:{enabled:true,widget:'text',section:'',naming:'visible',
+   fieldState:{empty:false,invalid:false,required:true}}}]}});};
+ try{
+  await f.flow.start({goal:'Complete a visitor request without submission',url:'https://example.org',guide});
+  const before=f.flow.state();
+  // A generic done and native presence do not erase the typed policy discrepancy.
+  await f.flow.message({text:'我完成了',taskId:before.id,revision:before.revision,questionId:null});
+  assert.equal(f.flow.state().businessGaps[0].kind,'rule_discrepancy');
+  const completed=f.flow.state().completed.length,oldReads=overviews;
+  mode='resolve';f.setKey('later-visitor-page');
+  let state=f.flow.state();
+  await f.flow.message({text:report,taskId:state.id,revision:state.revision,questionId:null});
+  state=f.flow.state();
+  assert.equal(state.goal,before.goal);assert.equal(state.id,before.id);
+  assert.equal(state.completed.length,completed);assert.ok(overviews>oldReads);
+  assert.equal(state.businessGaps.length,0);
+  assert.equal(state.resolvedBusinessRules[0].status,'user-reported-confirmation');
+  assert.equal(contexts.at(-1).pageKey,'later-visitor-page');
+  assert.equal(f.c.state().userState.facts.find(v=>v.id===factId).text,report);
+  mode='continue';
+  await f.flow.refresh();
+  assert.equal(contexts.at(-1).resolvedBusinessRules[0].factId,factId);
+  state=f.flow.state();
+  await f.flow.message({text:'Delete the consultation report',taskId:state.id,revision:state.revision,questionId:null});
+  assert.equal(f.flow.state().businessGaps[0].kind,'rule_discrepancy');
+  assert.deepEqual(f.flow.state().resolvedBusinessRules,[]);
+  assert.ok(!JSON.stringify(f.flow.context()).includes(report));
+ }finally{f.close();}
+});
+
+test('late consultation intent after Stop cannot add facts or change the task',async()=>{
+ let release;const report='Office confirmed the updated visitor class.';
+ const f=fixture({interpret:()=>new Promise(r=>release=r)});
+ try{
+  await f.flow.start({goal:'Prepare a visitor request',url:'https://example.org',guide});
+  const before=f.flow.state(),pending=f.flow.message({text:report,taskId:before.id,revision:before.revision,questionId:null});
+  while(!release)await new Promise(r=>setImmediate(r));
+  f.flow.stop();await pending;
+  release({raw:{action:'add_fact',goalQuote:null,question:null,factQuote:report}});
+  await new Promise(r=>setImmediate(r));
+  assert.equal(f.flow.state().goal,before.goal);assert.deepEqual(f.c.state().userState.facts,[]);
+ }finally{f.close();}
+});

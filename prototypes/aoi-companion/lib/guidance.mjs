@@ -1,3 +1,4 @@
+import {readRuleDiscrepancy} from './rule-handoff.mjs';
 import {userFactSources} from './user-facts.mjs';
 import {groundFormStep,guardFormCompletion} from './form-guidance.mjs';
 import {InputError} from './attention.mjs';
@@ -70,6 +71,16 @@ export function validateGuidance(raw,{selection,decision,extraEvidence=[],taskTu
   references:allIds.map(id=>{const e=byId.get(id);return {id,label:e.label,url:e.url||'',anchor:e.anchor||'',kind:e.kind||'page',excerpt:(e.text||'').slice(0,280)};}),
   pageId:selection.page.id,regionId:selection.region.id,userStateRevision:decision.revision};
  if (!formContext) return guidance;
+ if (taskTurn !== 'answer_only' && value.ruleDiscrepancy != null) {
+  const gap=readRuleDiscrepancy(value.ruleDiscrepancy,{selection,guide:extraEvidence});
+  if (!gap) invalid('RULE_DISCREPANCY');
+  guidance.missing=[...guidance.missing.filter(m=>m.field!==gap.field),gap];
+  guidance.ruleDiscrepancy=gap.discrepancy;
+  if (!guidance.nextStep) {
+   guidance.status='insufficient_evidence';guidance.clarification=null;
+   guidance.summary='网页与指南在「'+gap.field+'」存在出入，请向负责该事项的人员确认适用办法。确认后告诉我，我会核对当前进度并继续。';
+  }
+ }
  // Explanation turns keep their no-action boundary, but not a licence to certify
  // an incomplete form. Scoped examples and user ideas remain explanations.
  if (taskTurn==='answer_only') return guardFormCompletion(guidance,{selection,explanationOnly:true});
