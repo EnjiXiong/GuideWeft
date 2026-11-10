@@ -1,4 +1,6 @@
-# SAGE implementation contract — Ubuntu 0.25.8
+# SAGE implementation contract — Ubuntu 0.25.9
+The persistent browser broker validates tool arguments with the installed MCP SDK JSON Schema validator before dispatch. Invalid local arguments cannot create an uncertain-write state or freeze the retained connection. A genuinely uncertain dispatched write stays blocked; do not replay it or silently restart Chrome.
+
 Every supplied page target explicitly identifies its observed surface. When active_dialog is set, p evidence belongs inside that dialog; background counts refer only to excluded elements. Read actual framework dialog titles as headings. Never dismiss the current task form merely because unrelated background fields are masked.
 
 Placeholder-only inputs keep a stable auxiliary name before and after entry; explicit labels, accessibility names and static adjacent captions take precedence. Never read values as names. Button/link clicks use open, while select is reserved for choice fields; this does not confer automatic execution rights.
