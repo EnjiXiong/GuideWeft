@@ -242,20 +242,22 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
         if(after.key!==pageKey){current=null;seen=controller.state().guidance;pendingPage=after.key;note='页面已变化，正在等待新页面就绪。';return state();}
         sync();
         const c=controller.state(),replan=c.guidance?.replan;
-        if(userTurn!=='answer_only'&&['already_satisfied','unfinished_fields','incomplete_observation','insufficient_step_detail','unconfirmed_review','unresolved_facts','clarification_fact_check'].includes(replan?.reason)){
+        if(userTurn!=='answer_only'&&['already_satisfied','unfinished_fields','incomplete_observation','insufficient_step_detail','unconfirmed_review','unresolved_facts','clarification_fact_check','unsupported_action'].includes(replan?.reason)){
           // Retry a rejected suggestion against fresh evidence; an identical rejection is a gap,
           // not task completion. Changed evidence or remaining targets may legitimately need another pass.
           const checkedTargets=(c.attention?.page?.evidence||[]).filter(entry=>replan.targetIds?.includes(entry.id)).map(entry=>
             [entry.kind,entry.label,entry.ui?.section,entry.ui?.widget,entry.ui?.enabled,entry.ui?.ambiguous,entry.ui?.fieldState]);
           // A clock or unrelated field changing is not progress on this factual
           // question. Only its own target, document and source version can retry.
-          const rejection=JSON.stringify(replan.reason==='clarification_fact_check'
+          const rejection=JSON.stringify(['clarification_fact_check','unsupported_action'].includes(replan.reason)
             ?[pageKey,replan.reason,replan.validation?.issue,replan.validation?.matchKey,checkedTargets]
             :[pageKey,replan.reason,replan.validation?.issue||null,[...(replan.targetIds||[])].sort(),c.attention?.page?.evidence,c.attention?.page?.coverage]);
           if(!replans.has(rejection)){
             replans.add(rejection);reusable=null;
             replanQuestion=replan.reason==='clarification_fact_check'
               ?(replan.validation?.issue==='review_existing_entry'?'保留原目标。拟提出的问题索取的是当前已有字段内容，值未提供给SAGE且无需再次透露。请对该具体字段给出与原始材料核对的read，不能把非空当语义正确或规则资格证明。':'保留原目标。问前核对发现已提供的用户原话可回答刚才的问题。请使用taskProgress.providedFactMatches中的当前有效来源，重新给出有页面依据的一步，不要再次索取该事实；若确有不同对象或实际歧义，应明确区分，不能猜值。')
+              :replan.reason==='unsupported_action'
+              ?'保留原目标。上一项动作与其目标控件类型不匹配，未执行任何操作。重新读取当前每个p证据的kind和ui.widget：fill只能对应可写form-field；搜索按钮、普通按钮、链接与直接树项/卡片点击使用open。若要输入搜索词，选择当前实际输入框的targetId并给出已有来源的值，不要把输入指令指向搜索按钮。不得猜测不存在的字段、篡改控件类型或把被拒绝的动作当作完成。'
               :replan.reason==='already_satisfied'
               ?'刚才建议的选项已经符合当前页面状态。保留原目标，重新核对当前页面并选择下一项仍需填写、上传或核对的要求；不要再操作已满足的选项。'
               :replan.reason==='unfinished_fields'

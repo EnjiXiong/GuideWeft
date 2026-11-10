@@ -757,3 +757,12 @@ test('direct picker choices use the exact observed click without inventing a val
   for(const entry of [target,{...target,kind:'heading'}, {...target,ui:{...target.ui,widget:'span'}}])
     assert.equal(check(choose,entry).nextStep,null);
 });
+
+
+test('a fill aimed at a search button requests grounded replanning instead of substituting a field',()=>{
+ const g=check({...raw,nextStep:{...raw.nextStep,uiAction:'fill',valueText:'Orbit'}},target);
+ assert.equal(g.nextStep,null);
+ assert.equal(g.groundingIssue,'unsupported_action');
+ assert.deepEqual(g.replan,{reason:'unsupported_action',targetIds:['p0'],validation:{field:'uiAction',issue:'action_widget_mismatch'}});
+ assert.deepEqual(g.actionIssue,{action:'fill',targetKind:'control',readOnly:false});
+});

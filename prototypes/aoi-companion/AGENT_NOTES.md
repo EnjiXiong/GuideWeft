@@ -1,4 +1,6 @@
-# SAGE implementation contract — Ubuntu 0.26.3
+# SAGE implementation contract — Ubuntu 0.26.4
+An action/widget mismatch triggers fresh grounded replanning with a fixed diagnostic; it never substitutes a target or executes the rejected action. Repeating the same target mismatch holds even if unrelated page text changes. Preserve the goal and uncompleted ledger throughout.
+
 Guidance must check explicit documentary prerequisites before downstream choices. A present readonly person/project display proves neither the required identity nor its permission. Match identifier fields to the exact identifier span, not a full code-plus-name catalogue line or another entity type; clarify genuinely missing identifiers instead of inventing them.
 
 Current dialog observation and validation share a 64-target budget; ordinary pages retain 24. Large dialogs must still report omitted evidence and cannot claim complete coverage. This budget changes no field-value privacy or automatic execution permission.

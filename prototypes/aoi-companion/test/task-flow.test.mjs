@@ -527,7 +527,7 @@ function replanGuidance(reason,targetIds=['p0']){
   missing:[],references:[],replan:{reason,targetIds}};
 }
 test('a guarded suggestion re-observes and guides the remaining field without changing the goal',async()=>{
- for(const reason of ['already_satisfied','unfinished_fields','incomplete_observation','insufficient_step_detail','unconfirmed_review','unresolved_facts']){
+ for(const reason of ['already_satisfied','unfinished_fields','incomplete_observation','insufficient_step_detail','unconfirmed_review','unresolved_facts','unsupported_action']){
   let observations=0;const questions=[],states=[],modes=[];
   const f=fixture({guidanceFor:({count,question,attention})=>{
    questions.push(question);states.push(attention.page.evidence[0].text);
@@ -1068,4 +1068,24 @@ test('a manual open report identifies its source without asserting business comp
     assert.equal(context.completionReport.actionStatus,'user-confirmed');
     assert.equal(f.flow.context().taskProgress.navigation,undefined);
   }finally{f.close();}
+});
+
+
+test('repeated action mismatch holds even when unrelated page text changes',async()=>{
+ let observations=0;
+ const f=fixture({guidanceFor:()=>({...replanGuidance('unsupported_action'),
+   replan:{reason:'unsupported_action',targetIds:['p0'],validation:{field:'uiAction',issue:'action_widget_mismatch'}}})});
+ f.browser.overview=async()=>{
+   observations++;
+   f.c.attention({...page,timestamp:Date.now(),page:{...page.page,evidence:[
+     {label:'Find records',kind:'control',text:'Find records',ui:{widget:'button',enabled:true}},
+     {label:'Clock',kind:'heading',text:'Tick '+observations}]}});
+ };
+ try{
+   await f.flow.start({goal:'Prepare without saving',url:'https://example.org',guide});
+   assert.equal(f.calls(),2);
+   assert.equal(f.flow.state().current,null);
+   assert.equal(f.flow.state().completed.length,0);
+   assert.equal(f.flow.state().busy,false);
+ }finally{f.close();}
 });

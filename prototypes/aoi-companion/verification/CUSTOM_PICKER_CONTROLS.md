@@ -68,3 +68,19 @@ a value's semantic type to its field. Codes must not inherit surrounding
 display names or be substituted across fund/project entities. These are
 model instructions rather than a new deterministic semantic guarantee.
 The legacy plain-text response reader remains a separate limitation.
+
+
+## Action mismatch recovery, 0.26.4
+
+The prerequisite retest first requested a comparison of the responsible person
+with the guide, then guided the actual person-picker entry after the operator
+reported a mismatch. In that picker, a later response aimed a fill action at
+the search button despite the named text input being observed. The validator
+rejected it correctly, but no fresh plan followed.
+
+Action/widget mismatches now enter grounded replanning with a fixed diagnostic.
+No target is locally substituted and no rejected action is executed. The same
+target mismatch stops repetition even if unrelated page text changes.
+Targeted checks cover a correction with fresh observation, preserved task
+context, and repeated-error termination. This is recovery from a model error,
+not evidence that the first generated plan is correct.

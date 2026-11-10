@@ -318,6 +318,7 @@ export function groundFormStep(guidance, raw, {selection, guide, knownText, task
   if (action==='select' && widget==='checkbox' && requestedChecked===false) verb='取消勾选';
   if (typeof verb==='string' && locateOnly) verb='找到';
   if (typeof verb !== 'string') return {...formGap(guidance,'unseen',term,'unsupported_action'),
+    replan:{reason:'unsupported_action',targetIds:[target.id],validation:{field:'uiAction',issue:'action_widget_mismatch'}},
     actionIssue:{action:['open','fill','select','upload','read','locate','prepare'].includes(action)?action:'unknown',
       targetKind:field?'field':['link','control'].includes(target.kind)?target.kind:'other',
       readOnly:target.ui.readOnly===true}};
