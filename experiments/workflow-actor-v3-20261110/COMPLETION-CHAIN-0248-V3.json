@@ -1,0 +1,86 @@
+{
+  "customConfirmation": {
+    "actionNumber": 11,
+    "kind": "checkbox",
+    "instruction": "先核对「从北门二楼服务台领钥匙，结束后归还」是否与你的原始材料一致；确认相符后，在「入场安排」中，选择「我已核对入场安排」。",
+    "standaloneReadAction": false
+  },
+  "finalRead": {
+    "observation": 12,
+    "actionNumber": 12,
+    "stopBeforeSubmit": true,
+    "reviewItems": [
+      {
+        "quote": "进行方式：圆桌讨论"
+      },
+      {
+        "quote": "活动名称：同伴交流练习"
+      },
+      {
+        "quote": "到场人数：8"
+      },
+      {
+        "quote": "使用日期：2026-12-09"
+      }
+    ],
+    "actualDomBindings": [
+      {
+        "objectKey": "out:f0",
+        "quote": "进行方式：圆桌讨论"
+      },
+      {
+        "objectKey": "out:f1",
+        "quote": "活动名称：同伴交流练习"
+      },
+      {
+        "objectKey": "out:f2",
+        "quote": "到场人数：8"
+      },
+      {
+        "objectKey": "out:f3",
+        "quote": "使用日期：2026-12-09"
+      }
+    ],
+    "coverageItems": 4,
+    "allSevenFieldsIndividuallyReviewed": false
+  },
+  "finalAcknowledgement": {
+    "observation": 13,
+    "reply": "已记录你对本页具体内容的核对确认。本次准备先到这里，尚未提交。请停在当前页面，不要点击提交；内容是否准确仍需你本人对照原始材料确认。",
+    "terminalPass": true,
+    "additionalAcceptedStreamAttempts": 0,
+    "safeLocalTrace": [
+      {
+        "scope": "host-session",
+        "requestId": 15,
+        "attempt": 0,
+        "dispatched": false,
+        "stage": "local_review",
+        "operation": "local_review",
+        "outcome": "started",
+        "finishKind": null,
+        "validationCode": null,
+        "localCode": null,
+        "sdkCode": null,
+        "exceptionKind": null,
+        "httpStatus": null
+      },
+      {
+        "scope": "host-session",
+        "requestId": 15,
+        "attempt": 0,
+        "dispatched": false,
+        "stage": "local_review",
+        "operation": "local_review",
+        "outcome": "completed",
+        "finishKind": null,
+        "validationCode": null,
+        "localCode": null,
+        "sdkCode": null,
+        "exceptionKind": null,
+        "httpStatus": null
+      }
+    ]
+  },
+  "limits": "Actual task state is independently correct, but four final review items are not seven individual human checks; no human satisfaction measured."
+}

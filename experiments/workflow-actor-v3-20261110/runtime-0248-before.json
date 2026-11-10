@@ -1,0 +1,84 @@
+{
+  "schema": "sage-runtime-files-v1",
+  "runId": "0248-a-v3",
+  "phase": "before",
+  "capturedAt": "2026-11-10T00:35:47.905Z",
+  "collectorSha256": "cb5d2da7c57af3c9bae6f7a7e1cc4b920ac03017fb56f62fd2aeee8dda2f86c5",
+  "node": {
+    "version": "v24.22.1",
+    "platform": "linux",
+    "arch": "x64",
+    "sha256": "e32e2d16081cf644f88392934288086e7662529d0d43277c34f7aad2207cfafb",
+    "bytes": 126879696,
+    "matchesDshSelectedVersion": true
+  },
+  "packages": {
+    "llm": "0.2.1-rc.3",
+    "tsx": "4.23.13"
+  },
+  "files": {
+    "dsh": {
+      "logicalPath": "dsh",
+      "sha256": "6f257f2a9334d1e911014b49335a826be782c0e956627532efd32bf388a1c5bb",
+      "bytes": 495
+    },
+    "cliEntry": {
+      "logicalPath": "deepseek-harness/apps/cli/src/bin.ts",
+      "sha256": "7081b6503a635eb6c6d9c3e4619e740afe157252b246aa17acbf1a1ceec54c88",
+      "bytes": 2800
+    },
+    "tsxLoader": {
+      "logicalPath": "deepseek-harness/node_modules/tsx/dist/esm/index.mjs",
+      "sha256": "206f38b4bddcbc686dab39ff37df516eedfb1b2d58afbc3c47ea5b9417d3ad54",
+      "bytes": 815
+    },
+    "tsxPackage": {
+      "logicalPath": "deepseek-harness/node_modules/tsx/package.json",
+      "sha256": "3ace2493a0acd26fc72a8433a38113ee04d5a1976910a3f40815f9e779d5c426",
+      "bytes": 1601
+    },
+    "rootTsconfig": {
+      "logicalPath": "deepseek-harness/tsconfig.json",
+      "sha256": "9eb420010dfd10daaa1a5374ce018fd691b1ba56a4bea60f2ebd8d548ffdffa4",
+      "bytes": 670
+    },
+    "baseTsconfig": {
+      "logicalPath": "deepseek-harness/tsconfig.base.json",
+      "sha256": "21511531136f097d8b32eacf44428a23a9d6b0514104902d54ce30057fcd15cf",
+      "bytes": 53368
+    },
+    "llmSourceEntry": {
+      "logicalPath": "deepseek-harness/packages/llm/llm/src/index.ts",
+      "sha256": "12863e4b6419825e2600a63110379c5c6bbab18b3a2365ca45645baca5f96db2",
+      "bytes": 53970
+    },
+    "llmCompiledEntry": {
+      "logicalPath": "deepseek-harness/packages/llm/llm/lib/index.js",
+      "sha256": "d18d8ae4c8d961e628708c1e4698e09716a0ebb80e55a672e0bde1029bec1155",
+      "bytes": 105272
+    },
+    "llmPackage": {
+      "logicalPath": "deepseek-harness/packages/llm/llm/package.json",
+      "sha256": "ee8f1bd78ba21083f0f73b5530650c42fe67a0f6ec027c8119c7394e45b3bcaf",
+      "bytes": 2120
+    }
+  },
+  "resolutionProbe": {
+    "method": "import.meta.resolve",
+    "specifier": "@deepseek-ai/dsh-llm",
+    "origin": "harness-root",
+    "loader": "deepseek-harness/node_modules/tsx/dist/esm/index.mjs",
+    "tsconfig": "deepseek-harness/tsconfig.json",
+    "resolvedModule": "deepseek-harness/packages/llm/llm/src/index.ts",
+    "llmModuleImported": false
+  },
+  "limits": {
+    "fixedFilesOnly": true,
+    "transitiveRuntimeFullyAttested": false,
+    "actualCliImportTrace": false,
+    "hermeticExecutionClaimed": false,
+    "oldRunAttestation": false
+  },
+  "probeModelCalls": 0,
+  "providerConfigurationRead": false
+}

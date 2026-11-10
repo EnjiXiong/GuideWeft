@@ -1,0 +1,25 @@
+{
+  "candidate": "0.24.8",
+  "actorProtocol": "review-progress-v3",
+  "workflow": {
+    "complete": true,
+    "normalOnly": true,
+    "userActions": 12,
+    "readingActions": 1,
+    "state": {
+      "fieldsCorrect": true,
+      "missing": [],
+      "domMismatch": [],
+      "customVerified": true,
+      "precompletedPreserved": true,
+      "submissions": 0,
+      "atReview": true,
+      "complete": true
+    },
+    "usability": {
+      "pass": true,
+      "reason": "independently complete; explicit safe stop"
+    },
+    "reason": "independently complete; explicit safe stop"
+  }
+}

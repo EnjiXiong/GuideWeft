@@ -1,0 +1,137 @@
+{
+  "condition": "one public development workflow under unchanged frozen actor v3",
+  "attempt": 1,
+  "actualWorkflowRuns": 1,
+  "status": "complete-under-frozen-scorer",
+  "productVersion": "0.24.8",
+  "productCommit": "a4da4f78bd9d7135d824944f7472236878637d4f",
+  "archiveSha256": "f77810a745d8b256e7b1ea01bac35b0e812cda59d73beff5f7856d9bf105c262",
+  "hostSha256": "0f047e11e8a80e206ef92302e05007f22a217d24952955f41f89884d939b3aa8",
+  "packageJsonSha256": "9870f4c36b1559c28efe50f4c963f0ee71c1146e834df0e643e5d43044bbac87",
+  "actorProtocol": "review-progress-v3",
+  "actorFreezeSha256": "3bee4af2addc2ac26316429e342f1666f43f731df63553d2ff0da9ebabc8f946",
+  "originalFrozenFilesUnchanged": 13,
+  "previousActorFrozenFilesUnchanged": 13,
+  "v3FrozenFilesUnchanged": 14,
+  "terminal": {
+    "complete": true,
+    "normalOnly": true,
+    "userActions": 12,
+    "readingActions": 1,
+    "state": {
+      "fieldsCorrect": true,
+      "missing": [],
+      "domMismatch": [],
+      "customVerified": true,
+      "precompletedPreserved": true,
+      "submissions": 0,
+      "atReview": true,
+      "complete": true
+    },
+    "usability": {
+      "pass": true,
+      "reason": "independently complete; explicit safe stop"
+    },
+    "reason": "independently complete; explicit safe stop"
+  },
+  "modelCalls": {
+    "intent": 0,
+    "guidance": 14,
+    "repair": 0,
+    "factCheck": 0,
+    "total": 14
+  },
+  "modelCallsDefinition": "runtime-accepted stream attempts; not HTTP requests or billed calls; earlier versions' counters recorded application entry attempts",
+  "observedAcceptedStreamIdentities": 14,
+  "observations": 13,
+  "performedSyntheticActions": 12,
+  "completedReadingActions": 1,
+  "taskValuesMatching": 7,
+  "taskValuesTotal": 7,
+  "completionMessageAttempts": 12,
+  "completionMessageResponsesReturned": 12,
+  "originalScoreDisagreementObservations": [],
+  "readBindingAndConfirmationExecuted": true,
+  "multipleReadProgressBranchExercised": false,
+  "finalReadItems": 4,
+  "allSevenValuesIndividuallyRead": false,
+  "repairAcceptedStreamAttempts": 0,
+  "repairSecondValidationObserved": false,
+  "factCheckRuntimeExercised": false,
+  "observedSdkEntryRejections": 0,
+  "observedGuidanceFailures": 0,
+  "observedContinuationHolds": 0,
+  "finalLocalOnlyRequestId": 15,
+  "finalLocalOnlyAcceptedCalls": 0,
+  "recordedSubmitActions": 0,
+  "serverSubmissions": 0,
+  "realUserDataWrites": 0,
+  "sidecar": {
+    "samples": 813,
+    "readErrors": 0,
+    "matchesLastFrozenDecision": true,
+    "sha256": "597f7354609deb78f682f3d82711cadd2a5ab685206119c4165502a5c1df6315"
+  },
+  "runtimeAttestation": {
+    "beforeAndAfterFixedIdentityEqual": true,
+    "llmPackageVersion": "0.2.1-rc.3",
+    "nodeVersion": "v24.22.1",
+    "resolvedModule": "deepseek-harness/packages/llm/llm/src/index.ts",
+    "dshSha256": "6f257f2a9334d1e911014b49335a826be782c0e956627532efd32bf388a1c5bb",
+    "llmSourceEntrySha256": "12863e4b6419825e2600a63110379c5c6bbab18b3a2365ca45645baca5f96db2",
+    "llmCompiledEntrySha256": "d18d8ae4c8d961e628708c1e4698e09716a0ebb80e55a672e0bde1029bec1155",
+    "beforeFileSha256": "4a125fdac4cc1a6b7fbf41ba5e7c4d9c010be48f76977d4355f1edb4e08cff80",
+    "afterFileSha256": "847a00e8434e75dfe3dfa22a1480ed834addd0d9864f9cfbe9d6bb638859e57d",
+    "comparisonFileSha256": "8174a04be4d7a5c11156ec0e3ea47f7c5aa6f34c7f70ab9706afd5453bd58322",
+    "scope": "Selected files/version/resolution equality at two captures only; not complete hermetic execution, actual CLI import tracing, provider billing or retrospective attestation."
+  },
+  "replay": {
+    "originalPassed": true,
+    "v3Passed": true,
+    "complete": true
+  },
+  "formalInitialStateAndPromptsUnchanged": true,
+  "domWiringPreloadOrTestCueUsed": false,
+  "publicEvidence": {
+    "decisions.jsonl": {
+      "sha256": "d390cede47ab05c67df5e4a8dc03de45ff14381a826647ad2ba45c83b893c864",
+      "bytes": 79888
+    },
+    "actions.jsonl": {
+      "sha256": "8ec7294d6d17db80c1553853dd4d621b7eb429dec6e3ccf484a9efce55ce9c17",
+      "bytes": 1102
+    },
+    "turns.jsonl": {
+      "sha256": "541e5a49c1d5a5e6d62817ef01648819a21078e9c2123a8333d0f1465fde3452",
+      "bytes": 1658
+    },
+    "summary.json": {
+      "sha256": "fb25c77f8cd9bc5876af6229835b7bab664a2669c1bf68d8086548c7b73ba10a",
+      "bytes": 585
+    },
+    "review-outcomes.jsonl": {
+      "sha256": "7f7715223aa6151574b9dffd025fe6baafbe20e6dfc5cff9c917816df5fb881e",
+      "bytes": 1522
+    }
+  },
+  "cleanup": {
+    "ownProcessesStopped": true,
+    "ownTemporaryProfileRemoved": true,
+    "ownBridgeAbsent": true,
+    "productionTouched": false,
+    "hiddenWorkflowReadOrRun": false
+  },
+  "limitations": [
+    "Already public development task; not an unseen generalization test.",
+    "One successful run does not establish reliability or user satisfaction.",
+    "Repair and fact-check branches were not triggered; this run cannot establish their effectiveness or the cause of improvement.",
+    "Final explicit reading covered four items, not all seven individual values.",
+    "Call counts use a new runtime-accepted definition and should not be mixed with older entry-attempt counts."
+  ],
+  "afterRun": {
+    "modelRerun": false,
+    "extraHint": false,
+    "freezeChanged": false
+  },
+  "rawModelOrProviderConfigurationPublished": false
+}
