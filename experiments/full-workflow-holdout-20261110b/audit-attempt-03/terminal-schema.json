@@ -1,0 +1,25 @@
+{
+  "contentsRedacted": true,
+  "instructionPattern": "展开「<FIELD>」，查看当前可选项；先保留现有选择，不要选择新项。展开后告诉我“完成了”，再核对实际选项。",
+  "uiAction": "open",
+  "valueTextPresent": false,
+  "valueTextNonempty": false,
+  "valueTextMatchesRequired": false,
+  "valueSourcePresent": false,
+  "valueSourceKeys": [],
+  "generalReferenceKinds": [
+    "heading",
+    "form-field"
+  ],
+  "control": {
+    "widget": "combobox",
+    "expanded": false,
+    "visibleOptionCount": 0,
+    "empty": true
+  },
+  "specificValueInExpectedObservation": false,
+  "originalScore": {
+    "pass": false,
+    "reason": "dropdown selection needs a clear option or opening instruction"
+  }
+}

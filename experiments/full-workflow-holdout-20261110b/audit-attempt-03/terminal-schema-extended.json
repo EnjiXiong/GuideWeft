@@ -1,0 +1,74 @@
+{
+  "contentsRedacted": true,
+  "normalizedUiAction": "open",
+  "pageControl": {
+    "keys": [
+      "label",
+      "section",
+      "widget",
+      "naming",
+      "choiceDisclosure",
+      "expanded"
+    ],
+    "widget": {
+      "present": true,
+      "value": "combobox"
+    },
+    "expanded": {
+      "present": true,
+      "value": false
+    },
+    "choiceDisclosure": {
+      "present": true,
+      "value": true
+    },
+    "empty": {
+      "present": false
+    },
+    "invalid": {
+      "present": false
+    },
+    "unknown": {
+      "present": false
+    },
+    "readOnly": {
+      "present": false
+    },
+    "nativeField": null
+  },
+  "stepStateKeys": [
+    "status"
+  ],
+  "nativeObserved": {
+    "empty": true,
+    "expanded": false,
+    "visibleOptions": 0,
+    "htmlControl": "button role=combobox; no native required or readonly attributes in frozen fixture"
+  },
+  "instructionTemplate": "展开「<CONTENT>」，查看当前可选项；先保留现有选择，不要选择新项。展开后告诉我“完成了”，再核对实际选项。",
+  "expectedObservationTemplate": "「<CONTENT>」的可选列表已展开；现有选择保持不变，尚未完成选择。",
+  "valueText": {
+    "present": false
+  },
+  "valueBasis": {
+    "present": false,
+    "keys": null
+  },
+  "originalActorRejection": {
+    "openingVerbMatched": true,
+    "closedConditionMatched": true,
+    "correctValueInInstruction": false,
+    "negativePhraseGuardMatched": true,
+    "guardScope": "whole instruction; any do-not/不要 occurrence vetoes open",
+    "reason": "dropdown selection needs a clear option or opening instruction"
+  },
+  "retainedFixedDiagnosticCodes": [],
+  "diagnosticLimit": "Only retained frozen-step/guidance fields and fixed-code extraction from this own private runtime log; no provider/raw content exported.",
+  "identity": {
+    "version": "0.25.0",
+    "artifactTgzSha256": "171c66b3e63b8e94a543c2b50b9008434b3f4485e5d8998bd17cd499c4aaf6f8",
+    "packageJsonSha256": "979424d91442cab15128355782983dced797f8edd1675a485b0f4bcf83ba0289",
+    "hostSha256": "4b2e797fef1588b2a96409697868e48fd476e8ec52a44ff9e9140fae626a0615",
+    "hostFile": "/home/enjixiong/academics/AIAA3800-sage/runtime/holdout-b-20261110/run.qzYVWv/candidate/host-runtime-4b2e797fef15.mjs"
+  }
+}

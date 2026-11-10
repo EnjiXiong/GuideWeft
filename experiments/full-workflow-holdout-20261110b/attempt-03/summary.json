@@ -1,0 +1,41 @@
+{
+  "purpose": "independent frozen full workflow holdout B",
+  "product": "0.25.0",
+  "testFreezeSha256": "fa385873f180454e6982f6b82ceae16cbfc7cea5c68c3562d75b7ebd9013d0ff",
+  "candidate": {
+    "version": "0.25.0",
+    "artifact": "/home/enjixiong/academics/AIAA3800-sage/runtime/pbms-followup-20261109/sage-web-aoi-companion-0.25.0.tgz",
+    "artifactTgzSha256": "171c66b3e63b8e94a543c2b50b9008434b3f4485e5d8998bd17cd499c4aaf6f8",
+    "packageJsonSha256": "979424d91442cab15128355782983dced797f8edd1675a485b0f4bcf83ba0289",
+    "hostFile": "/home/enjixiong/academics/AIAA3800-sage/runtime/holdout-b-20261110/run.qzYVWv/candidate/host-runtime-4b2e797fef15.mjs",
+    "hostSha256": "4b2e797fef1588b2a96409697868e48fd476e8ec52a44ff9e9140fae626a0615",
+    "candidateDirectory": "/home/enjixiong/academics/AIAA3800-sage/runtime/holdout-b-20261110/run.qzYVWv/candidate",
+    "runtimeDirectory": "/home/enjixiong/academics/AIAA3800-sage/runtime/holdout-b-20261110/run.qzYVWv"
+  },
+  "completed": false,
+  "userActions": 2,
+  "completionTurns": 2,
+  "extraUserGuidanceTurns": 0,
+  "stopReason": "repeated identical state with no executable progress: dropdown selection needs a clear option or opening instruction",
+  "violations": [],
+  "submissions": 0,
+  "preselectedChanges": [],
+  "modelCalls": "unknown",
+  "modelCallAudit": {
+    "status": "unknown",
+    "reason": "No independently audited provider call counter; task/start may call a model even before decisions exist.",
+    "taskStartAttempted": true,
+    "reportedModelCalls": {
+      "intent": 0,
+      "guidance": 3,
+      "repair": 1,
+      "factCheck": 0,
+      "total": 4
+    }
+  },
+  "lastDecision": {
+    "reason": "dropdown selection needs a clear option or opening instruction",
+    "view": "classify",
+    "cue": "purpose"
+  }
+}

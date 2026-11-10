@@ -1,0 +1,7 @@
+{
+  "protocol": "original frozen B",
+  "actualReadCount": 0,
+  "status": "not-applicable-no-reading-stage-reached",
+  "wordingOrIdOnlyRepeatedReads": null,
+  "limitation": "Original B readKey includes wording/source IDs; no real reads occurred, so this concern remains untested rather than passed."
+}
