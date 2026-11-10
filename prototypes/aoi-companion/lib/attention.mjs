@@ -1,3 +1,4 @@
+import {PAGE_EVIDENCE_LIMIT,DIALOG_EVIDENCE_LIMIT} from './page-evidence-limits.mjs';
 import {GOAL_MAX,QUESTION_MAX} from './input-limits.mjs';
 import {reviewFragmentEvidence} from './review-evidence.mjs';
 import {gazeQualityReady,boundedGazeQuality} from './gaze-quality.mjs';
@@ -85,7 +86,7 @@ export function validateAttention(value, now = Date.now()) {
       title: text(value.page?.title, "页面标题", 200),
       ...(coverage ? {coverage} : {}),
       outline: (outline || []).map(label => text(label, "可见页面标签", 120)),
-      evidence: Array.isArray(value.page?.evidence) ? value.page.evidence.slice(0,24).map((e,index) => {
+      evidence: Array.isArray(value.page?.evidence) ? value.page.evidence.slice(0,coverage?.activeModal?DIALOG_EVIDENCE_LIMIT:PAGE_EVIDENCE_LIMIT).map((e,index) => {
         let url=''; try {const u=new URL(e.url); if(['http:','https:'].includes(u.protocol)&&!u.username&&!u.password){u.search='';url=u.href.slice(0,800);}} catch {}
         const ui=e.ui && typeof e.ui==='object' ? {
           naming:['visible','structural'].includes(e.ui.naming)?e.ui.naming:'accessible', section:text(e.ui.section||'','页面分组',160),

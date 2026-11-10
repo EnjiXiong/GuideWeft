@@ -30,3 +30,22 @@ Click completion does not clear a native field or certify a business choice.
 The targeted checks cover these positive and negative cases together with
 the real-browser observer/cue fixture. Real continuation is recorded separately
 after deployment; this mechanism fix alone is not an end-to-end result.
+
+
+## Dense-dialog evidence, 0.26.2
+
+The 0.26.1 real continuation correctly cued the procurement tree node. After
+the operator clicked it and reported completion, the next model call reported
+an evidence gap. The desired software card was visible on the desktop but
+was beyond the 24-entry catalogue: category-tree nodes took most slots and
+only four of the current cards reached guidance.
+
+The fixed reader and attention validator now share a 64-entry allowance for
+the active dialog, while ordinary pages retain 24. The active modal boundary,
+field-value exclusion, identity revalidation and action permissions are
+unchanged. Larger dialog catalogues still disclose truncation. This is a
+bounded coverage improvement, not a general pagination implementation.
+
+A browser fixture adds an unrelated dense catalogue, checks that a late card
+survives observation and attention validation and can be freshly located, and
+then overflows the budget to check that incomplete coverage remains explicit.

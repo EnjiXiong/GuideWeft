@@ -1,3 +1,4 @@
+import {PAGE_EVIDENCE_LIMIT,DIALOG_EVIDENCE_LIMIT} from './page-evidence-limits.mjs';
 import {describePageTarget,navigationEvidence,PAGE_TARGETS} from './page-label.mjs';
 import {activePageSurface} from './page-surface.mjs';
 import {choiceOptions} from './choice-options.mjs';
@@ -200,18 +201,19 @@ export function pageEvidenceScript(exploreMenus = false) {
   if(!groups.has(key))groups.set(key,[]);
   groups.get(key).push(entry);
  }
+ const budget=surface.active?${DIALOG_EVIDENCE_LIMIT}:${PAGE_EVIDENCE_LIMIT};
  let selected;
- if(ranked.length<=24||!groups.size){
-  const branches=ranked.length>24?ranked.filter(e=>e.ui.expanded===false).slice(0,6):[];
-  selected=[...new Set([...branches,...ranked])].slice(0,24);
+ if(ranked.length<=budget||!groups.size){
+  const branches=ranked.length>budget?ranked.filter(e=>e.ui.expanded===false).slice(0,6):[];
+  selected=[...new Set([...branches,...ranked])].slice(0,budget);
  }else{
   const queues=[...groups.values()].sort((a,b)=>(b[0].node.ownerDocument!==document?1:0)-(a[0].node.ownerDocument!==document?1:0));
   const shellBudget=Math.min(6,shell.length), chosen=[];
   // Round-robin prevents a large first frame or region from hiding every peer.
-  for(let index=0;chosen.length<24-shellBudget;index++){
+  for(let index=0;chosen.length<budget-shellBudget;index++){
    let added=false;
    for(const queue of queues){
-    if(queue[index]&&chosen.length<24-shellBudget){chosen.push(queue[index]);added=true;}
+    if(queue[index]&&chosen.length<budget-shellBudget){chosen.push(queue[index]);added=true;}
    }
    if(!added)break;
   }

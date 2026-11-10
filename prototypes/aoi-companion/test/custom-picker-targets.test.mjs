@@ -6,6 +6,7 @@ import {join} from 'node:path';
 import {createServer} from 'node:http';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
+import {validateAttention} from '../lib/attention.mjs';
 import {describePageTarget} from '../lib/page-label.mjs';
 import {pageObservationScript} from '../lib/chrome-observer.mjs';
 import {taskTargetScript} from '../lib/task-cue.mjs';
@@ -23,7 +24,15 @@ test('custom trees and dialog cards are observed and cueable without authorizing
    const negatives=['plain','inherited','tableData','outside','fakeTree'].map(id=>describe(document.getElementById(id)));
    document.getElementById('branch').classList.add('tree-node-selected');
    const refreshed=read();
-   document.getElementById('result').textContent=JSON.stringify({initial,target,located,denied,stale,negatives,clicks,refreshed});
+   // A category picker can have a tree plus many cards. A late visible card
+   // must reach both the evidence validator and its independently checked cue.
+   const cards=document.querySelector('.cards');
+   for(let i=0;i<30;i++){const card=document.createElement('div');card.textContent='Catalogue choice '+i;cards.append(card);}
+   const dense=read(),late=dense.evidence.find(e=>e.label==='Catalogue choice 29');
+   const lateCue=cue({target:late,inspect:true,requireUnique:true});
+   for(let i=30;i<90;i++){const card=document.createElement('div');card.textContent='Catalogue choice '+i;cards.append(card);}
+   const overflow=read();
+   document.getElementById('result').textContent=JSON.stringify({initial,target,located,denied,stale,negatives,clicks,refreshed,dense,late,lateCue,overflow});
   }catch(e){document.getElementById('result').textContent=JSON.stringify({error:e.stack});}
  }
  const html='<!doctype html><style>[hidden]{display:none!important}.window-mask{position:fixed;inset:0;z-index:9000}.window{position:absolute;left:10px;top:10px;width:700px;z-index:9002;background:white}.tree-node{cursor:pointer}.cards>div{cursor:pointer;padding:8px;margin:4px;border:1px solid}.parent-pointer{cursor:pointer}</style>'+
@@ -53,6 +62,16 @@ test('custom trees and dialog cards are observed and cueable without authorizing
   assert.equal(r.initial.evidence.find(e=>e.label==='Unavailable choice').ui.enabled,false);
   assert.ok(!r.initial.evidence.some(e=>e.label==='Hidden choice'));
   assert.ok(r.initial.evidence.find(e=>e.label==='Required description').ui.fieldState.empty);
+  assert.ok(r.dense.evidence.length>24);
+  assert.equal(r.lateCue.label,'Catalogue choice 29');
+  assert.equal(r.dense.coverage.truncated,false);
+  const attention=validateAttention({version:1,source:'manual',timestamp:Date.now(),confidence:1,dwellMs:0,
+    page:{id:'picker',title:'Choose access',evidence:r.dense.evidence,coverage:r.dense.coverage},
+    region:{id:'picker',label:'Choose access',excerpt:'Current picker'}});
+  assert.ok(attention.page.evidence.some(e=>e.label==='Catalogue choice 29'));
+  assert.equal(r.overflow.evidence.length,64);
+  assert.equal(r.overflow.coverage.truncated,true);
+  assert.equal(r.overflow.coverage.complete,false);
   assert.doesNotMatch(JSON.stringify(r),/PRIVATE_/);
  }finally{await new Promise(resolve=>server.close(resolve));await rm(profile,{recursive:true,force:true});}
 });
