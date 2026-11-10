@@ -1,4 +1,6 @@
-# SAGE implementation contract — Ubuntu 0.26.0
+# SAGE implementation contract — Ubuntu 0.26.1
+An exact observed tree item or picker card may normalize a select verb to a manual open/click when no separate value is asserted. Never substitute another target or value. Preserve selected, ambiguous, disabled, read-only and locate-only guards; this does not complete a business field or authorize automatic activation.
+
 Read framework tree captions only inside a real tree, and short individually pointer-styled cards only inside dialogs. Exclude tables, stored data, inherited pointer wrappers and editable content. Observe selection where the tree exposes it; revalidate identity/style before cues. These controls permit manual guidance only and do not acquire automatic-navigation rights.
 
 The persistent browser broker validates tool arguments with the installed MCP SDK JSON Schema validator before dispatch. Invalid local arguments cannot create an uncertain-write state or freeze the retained connection. A genuinely uncertain dispatched write stays blocked; do not replay it or silently restart Chrome.

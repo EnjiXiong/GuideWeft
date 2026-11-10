@@ -7,3 +7,26 @@ The reader now accepts a unique direct tree caption inside a tree, with exposed 
 Observation and cue validation use the same descriptor. Changed style, a stale node, hidden/disabled controls or duplicate identities cannot become a uniquely valid cue. These targets do not acquire automatic navigation permission; manual clicks remain user-attributed actions, not proof of completed business requirements.
 
 A separate browser fixture uses unrelated tree/card labels and tests observation, selection-state updates, stale-style rejection, duplicate/disabled targets, rejected automatic activation, private-value exclusion and preservation of empty required fields. The immutable 0.26.0 package passes 439 JavaScript checks with zero failures or skips. It is installed on the desktop. Real guidance/cue acceptance is still pending because the desktop display driver failed before the new release could resume model guidance; see [real continuation and recovery](REAL_PBMS_CONTINUATION_20261110.md).
+
+
+## 10 November 2026 — action-contract failure on the real desktop
+
+After the desktop reboot and one native Chrome consent, the retained browser
+service connected. Version 0.26.0 opened the existing detail's item dialog,
+located its expense-picker entry, and observed the picker. The first
+completion-only continuation failed to show a next step: the model cited the
+actual procurement tree item but emitted `select`, while that observed item
+was a control rather than a form field. The fixed diagnostic was
+`unsupported_action`. This was not a missing-label observation failure.
+
+Version 0.26.1 normalizes that verb only for an enabled, unambiguous observed
+tree item or picker card, when the response supplies no separate value (or
+only repeats that exact target label). The result is an ordinary manual
+`open`/click instruction on the same target. Already-selected targets,
+read-only select requests, unsupported widgets and conflicting values remain
+rejected. The normal cue revalidation and execution boundary still apply.
+Click completion does not clear a native field or certify a business choice.
+
+The targeted checks cover these positive and negative cases together with
+the real-browser observer/cue fixture. Real continuation is recorded separately
+after deployment; this mechanism fix alone is not an end-to-end result.

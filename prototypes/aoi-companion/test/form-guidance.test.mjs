@@ -732,3 +732,28 @@ test('a readonly display remains unfillable while its observed picker stays an a
   const gap=check({...raw,uiGap:'unseen',nextStep:null});
   assert.equal(gap.groundingIssue,'model_reported_gap');
 });
+
+
+test('direct picker choices use the exact observed click without inventing a value or completing a field',()=>{
+  const choose={...raw,nextStep:{...raw.nextStep,uiAction:'select'}};
+  for(const widget of ['treeitem','choice-card']){
+    const entry={...target,label:'Hosted tools',ui:{...target.ui,widget,selected:false}};
+    const g=check(choose,entry);
+    assert.equal(g.nextStep.uiAction,'open');
+    assert.equal(g.nextStep.targetId,'p0');
+    assert.equal(g.nextStep.instruction,'在「Expenses」中，点击「Hosted tools」。');
+    assert.match(g.nextStep.expectedObservation,/重新读取当前页面/);
+    assert.equal(g.nextStep.checked,undefined);
+    assert.equal(g.nextStep.choiceMapping,undefined);
+    assert.equal(check({...choose,nextStep:{...choose.nextStep,valueText:'Hosted tools'}},entry).nextStep.uiAction,'open');
+    assert.equal(check({...choose,nextStep:{...choose.nextStep,valueText:'Unobserved option'}},entry).nextStep,null);
+    for(const ui of [{selected:true},{readOnly:true},{enabled:false},{ambiguous:true}])
+      assert.equal(check(choose,{...entry,ui:{...entry.ui,...ui}}).nextStep,null);
+    const locate=check(choose,entry,{formContext:{knownText:['只定位']}});
+    assert.match(locate.nextStep.instruction,/找到/);
+    assert.doesNotMatch(locate.nextStep.instruction,/点击/);
+  }
+  // Do not broaden assignment to ordinary controls, prose or unsupported widgets.
+  for(const entry of [target,{...target,kind:'heading'}, {...target,ui:{...target.ui,widget:'span'}}])
+    assert.equal(check(choose,entry).nextStep,null);
+});
