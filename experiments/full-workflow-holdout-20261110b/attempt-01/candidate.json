@@ -1,0 +1,10 @@
+{
+  "version": "0.24.8",
+  "artifact": "/home/enjixiong/academics/AIAA3800-sage/runtime/pbms-followup-20261109/sage-web-aoi-companion-0.24.8.tgz",
+  "artifactTgzSha256": "f77810a745d8b256e7b1ea01bac35b0e812cda59d73beff5f7856d9bf105c262",
+  "packageJsonSha256": "9870f4c36b1559c28efe50f4c963f0ee71c1146e834df0e643e5d43044bbac87",
+  "hostFile": "/home/enjixiong/academics/AIAA3800-sage/runtime/holdout-b-20261110/run.1WvFPe/candidate/host-runtime-0f047e11e8a8.mjs",
+  "hostSha256": "0f047e11e8a80e206ef92302e05007f22a217d24952955f41f89884d939b3aa8",
+  "candidateDirectory": "/home/enjixiong/academics/AIAA3800-sage/runtime/holdout-b-20261110/run.1WvFPe/candidate",
+  "runtimeDirectory": "/home/enjixiong/academics/AIAA3800-sage/runtime/holdout-b-20261110/run.1WvFPe"
+}

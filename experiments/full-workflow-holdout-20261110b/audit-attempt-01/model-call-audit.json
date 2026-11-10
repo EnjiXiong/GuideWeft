@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "completedAt": "2026-11-10T00:40:21.253Z",
+  "exitCode": 2,
+  "exitSignal": null,
+  "stateFetchAttempts": 1,
+  "successfulStateReads": 1,
+  "unavailableObservations": 13,
+  "counterSamples": 1,
+  "maxima": {
+    "intent": 0,
+    "guidance": 0,
+    "repair": 0,
+    "factCheck": 0,
+    "total": 0
+  },
+  "counterDefinition": "runtime-accepted stream-entry attempts; not HTTP requests or billed calls",
+  "method": "Per-counter maximum over all passive state observations, including active and reset boundaries",
+  "coverage": "observed",
+  "frozenRunnerUnchanged": true,
+  "extraUserMessages": 0
+}
