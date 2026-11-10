@@ -22,10 +22,10 @@ export async function loadMcpSdk({sdkRoot=process.env.SAGE_MCP_SDK_ROOT,harnessR
   const pkg=JSON.parse(await readFile(join(sdkRoot,'package.json'),'utf8'));
   if(pkg.name!=='@modelcontextprotocol/sdk'||!pkg.version.startsWith('1.'))throw new Error('SAGE_CHROME_BROKER_SDK_UNAVAILABLE');
   const load=name=>import(pathToFileURL(join(sdkRoot,'dist','esm',name)).href);
-  const [client,server,stdioClient,stdioServer,framing,types]=await Promise.all([
-    load('client/index.js'),load('server/index.js'),load('client/stdio.js'),load('server/stdio.js'),load('shared/stdio.js'),load('types.js'),
+  const [client,server,stdioClient,stdioServer,framing,types,validation]=await Promise.all([
+    load('client/index.js'),load('server/index.js'),load('client/stdio.js'),load('server/stdio.js'),load('shared/stdio.js'),load('types.js'),load('validation/ajv-provider.js'),
   ]);
-  return {sdkRoot,version:pkg.version,Client:client.Client,Server:server.Server,
+  return {sdkRoot,version:pkg.version,AjvJsonSchemaValidator:validation.AjvJsonSchemaValidator,Client:client.Client,Server:server.Server,
     StdioClientTransport:stdioClient.StdioClientTransport,StdioServerTransport:stdioServer.StdioServerTransport,
     ReadBuffer:framing.ReadBuffer,serializeMessage:framing.serializeMessage,types,...types};
 }

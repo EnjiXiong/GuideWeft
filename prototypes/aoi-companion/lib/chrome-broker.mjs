@@ -57,7 +57,7 @@ export async function startChromeBroker({socketPath,sdk,upstream,callTimeoutMs=4
   const {Client,Server,StdioClientTransport,ListToolsRequestSchema,CallToolRequestSchema,McpError,ErrorCode}=sdk;
   const fault=code=>new McpError(ErrorCode.InternalError,code);
   let client,transport,opening,catalog,lease=null,queue=Promise.resolve(),closing=false,failed=false,uncertain=false,ownedSocket;
-  const peers=new Set();let connects=0,calls=0;
+  const peers=new Set(),validators=new Map(),schemaValidator=new sdk.AjvJsonSchemaValidator();let connects=0,calls=0;
   async function ensureUpstream() {
     if(closing||failed)throw fault('SAGE_CHROME_BROKER_UPSTREAM_UNAVAILABLE');
     if(opening)return opening;
@@ -68,7 +68,8 @@ export async function startChromeBroker({socketPath,sdk,upstream,callTimeoutMs=4
       transport=new StdioClientTransport({...upstream,stderr:'pipe'});
       // Provider stderr can contain private page or configuration data. Never relay it.
       transport.stderr?.resume();
-      try{await client.connect(transport,{timeout:startupTimeoutMs});catalog=await client.listTools({}, {timeout:startupTimeoutMs});}
+      try{await client.connect(transport,{timeout:startupTimeoutMs});catalog=await client.listTools({}, {timeout:startupTimeoutMs});
+        for(const tool of catalog.tools)validators.set(tool.name,schemaValidator.getValidator(tool.inputSchema));}
       catch{failed=true;throw fault('SAGE_CHROME_BROKER_UPSTREAM_UNAVAILABLE');}
       return client;
     })();
@@ -97,6 +98,10 @@ export async function startChromeBroker({socketPath,sdk,upstream,callTimeoutMs=4
         if(!owner.connected||extra.signal.aborted)throw fault('SAGE_CHROME_BROKER_CANCELLED');
         const tool=catalog.tools.find(tool=>tool.name===request.params.name);
         if(!tool)throw new McpError(ErrorCode.InvalidParams,'Unknown tool');
+        // Reject malformed calls before entering the browser provider. A local
+        // schema error has no uncertain write outcome and must not freeze peers.
+        if(!validators.get(tool.name)?.(request.params.arguments??{}).valid)
+          throw new McpError(ErrorCode.InvalidParams,'SAGE_CHROME_BROKER_INVALID_ARGUMENTS');
         const readOnly=tool.annotations?.readOnlyHint===true;
         if(uncertain&&!readOnly)throw fault('SAGE_CHROME_BROKER_UNCERTAIN');
         calls++;

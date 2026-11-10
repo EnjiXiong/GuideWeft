@@ -143,3 +143,16 @@ test('stdio EOF makes the shim exit and releases only its downstream lease',asyn
   const next=await f.connect();await next.listTools();assert.equal(value(await call(next,'read_status',{marker:'after-EOF'})).marker,'after-EOF');
  }finally{if(child?.exitCode===null&&child?.signalCode===null)child.kill('SIGKILL');await f.close();}
 });
+
+test('invalid browser arguments never reach the provider or freeze the existing connection',async()=>{
+ const f=await fixture();try{
+  const a=await f.connect();await a.listTools();
+  for(const args of [{function:'read only'},{pageId:'wrong',function:'read only'},{pageId:1,function:'read only',extra:true}])
+   await assert.rejects(call(a,'strict_input',args),/SAGE_CHROME_BROKER_INVALID_ARGUMENTS/);
+  assert.equal((await f.events()).filter(e=>e.kind==='start').length,0);
+  assert.equal(f.broker.state().uncertain,false);assert.equal(f.broker.state().calls,0);
+  await call(a,'strict_input',{pageId:1,function:'read only'});
+  assert.equal((await f.events()).filter(e=>e.kind==='start').length,1);
+  assert.equal(f.broker.state().connects,1);
+ }finally{await f.close();}
+});
