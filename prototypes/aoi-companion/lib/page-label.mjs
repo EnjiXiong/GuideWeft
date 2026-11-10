@@ -1,4 +1,4 @@
-export const PAGE_TARGETS = 'h1,h2,h3,h4,pre,a,label,button,summary,[aria-expanded][aria-controls],.accordion .accordion-header,[role="button"],[role="tab"],[role="menuitem"],[role="link"],[role="combobox"],[role="textbox"],[role="checkbox"],[role="radio"],[role="option"],input:not([type="hidden"]),textarea,select';
+export const PAGE_TARGETS = 'h1,h2,h3,h4,[role=heading],.panel.window > .panel-header > .panel-title,pre,a,label,button,summary,[aria-expanded][aria-controls],.accordion .accordion-header,[role="button"],[role="tab"],[role="menuitem"],[role="link"],[role="combobox"],[role="textbox"],[role="checkbox"],[role="radio"],[role="option"],input:not([type="hidden"]),textarea,select';
 
 // Inspect the destinations of a rendered disclosure without changing its state.
 // Only navigation labels inside its own controlled panel are route evidence.
@@ -232,6 +232,8 @@ export function describePageTarget(node) {
     return '';
   }
   const field = node.matches('input:not([type=button],[type=submit],[type=reset]),textarea,select,[role=combobox],[role=textbox],[role=checkbox],[role=radio]');
+  const dialogTitle=node.matches('.panel.window > .panel-header > .panel-title') &&
+    visible(node.parentElement.parentElement.querySelector(':scope > .window-body'));
   const nativeButton = node.matches('input[type=button],input[type=submit],input[type=reset]');
   let label = field ? Array.from(node.labels || []).map(caption).find(Boolean) : nativeButton ? clean(node.getAttribute('value')) : caption(node);
   label ||= labelledBy(node);
@@ -267,7 +269,7 @@ export function describePageTarget(node) {
   }
   if (!label) return null; // Arbitrary HTML name/id are implementation details.
   const link = node.tagName === 'A' && /^https?:$/.test(node.protocol) && node.hasAttribute('href');
-  const kind = field ? 'form-field' : /^H[1-4]$/.test(node.tagName) ? 'heading' : link ? 'link' : node.tagName === 'PRE' ? 'code' : 'control';
+  const kind = field ? 'form-field' : (/^H[1-4]$/.test(node.tagName) || node.matches('[role=heading]') || dialogTitle) ? 'heading' : link ? 'link' : node.tagName === 'PRE' ? 'code' : 'control';
   const groupSelector = 'fieldset,section,form,nav,article,[role=group],[role=region],[role=dialog]';
   const rowHeader = node.closest('td')?.previousElementSibling;
   const rowText = rowHeader?.matches('th') && !rowHeader.querySelector('input,textarea,select,button,a,[contenteditable],[role=button]')

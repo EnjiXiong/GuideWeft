@@ -146,6 +146,8 @@ export const SYSTEM_PROMPT = `你是 SAGE 的大肥鱼，帮助第一次接触�
 结构化回复中的 missing 只列未知表单字段，必须是对象数组，每项严格使用 field（字段名字符串）、blocking（布尔值）和 handling:"leave_unchanged"。若缺的是页面规则、类别定义或知识依据，在 summary 说明缺口，并使用 status:"insufficient_evidence"、missing:[]、clarification:null；不要把规则缺口写进表单字段列表。`;
 
 export function buildInput(a, question, context = {}) {
+  const pageEvidenceScope=a.page.coverage?.activeModal===true?'active_dialog':a.page.coverage?'current_page':'unspecified';
+  const pageEntries=context.taskProgress?reviewFragmentEvidence(a,context.taskProgress.pageKey):(a.page.evidence||[]);
   return JSON.stringify({
     task: "判断此刻最有用的一个回应：意图足够明确就直接帮助，否则只澄清一个关键歧义。",
     trigger: context.trigger || "manual",
@@ -157,7 +159,7 @@ export function buildInput(a, question, context = {}) {
     helpDecision: context.decision || null,
     userState: context.userState || null,
     taskProgress: context.taskProgress || null,
-    availableEvidence: [{id:"region",label:a.region.label,text:a.region.excerpt||"",kind:"current-region"},...(context.taskProgress?reviewFragmentEvidence(a,context.taskProgress.pageKey):(a.page.evidence||[])),...(context.extraEvidence||[])],
+    availableEvidence: [{id:"region",label:a.region.label,text:a.region.excerpt||"",kind:"current-region"},...pageEntries.map(entry=>({...entry,observedSurface:pageEvidenceScope})),...(context.extraEvidence||[])],
     evidence: {
       source: a.source, sourceLabel: SOURCE_LABELS[a.source],
       confidence: a.confidence, dwellMs: a.dwellMs,
@@ -165,6 +167,7 @@ export function buildInput(a, question, context = {}) {
       pageTitle: a.page.title, regionLabel: a.region.label,
       visiblePageOutline: a.page.outline || [],
       pageCoverage: a.page.coverage || null,
+      pageEvidenceScope,
       regionText: a.region.excerpt || "未提供区域文字，不能推断屏幕内容。",
     },
   }, null, 2);

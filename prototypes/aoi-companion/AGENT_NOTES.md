@@ -1,4 +1,6 @@
-# SAGE implementation contract — Ubuntu 0.25.7
+# SAGE implementation contract — Ubuntu 0.25.8
+Every supplied page target explicitly identifies its observed surface. When active_dialog is set, p evidence belongs inside that dialog; background counts refer only to excluded elements. Read actual framework dialog titles as headings. Never dismiss the current task form merely because unrelated background fields are masked.
+
 Placeholder-only inputs keep a stable auxiliary name before and after entry; explicit labels, accessibility names and static adjacent captions take precedence. Never read values as names. Button/link clicks use open, while select is reserved for choice fields; this does not confer automatic execution rights.
 
 Model guidance and intent have no default wall-clock completion cap; explicit Stop/cancellation and opt-in diagnostic deadlines remain effective.

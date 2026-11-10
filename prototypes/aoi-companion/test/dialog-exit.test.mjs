@@ -9,7 +9,7 @@ import {promisify} from 'node:util';
 import {describePageTarget} from '../lib/page-label.mjs';
 import {pageObservationScript} from '../lib/chrome-observer.mjs';
 import {taskTargetScript} from '../lib/task-cue.mjs';
-import {validateAttention} from '../lib/attention.mjs';
+import {validateAttention,buildInput} from '../lib/attention.mjs';
 
 test('a structural dialog exit is observed and locatable without authorizing closure or hiding unfinished fields',async()=>{
  const script = (describeSource,readSource,cueSource)=>{
@@ -19,6 +19,7 @@ test('a structural dialog exit is observed and locatable without authorizing clo
    const initial=read(),target=initial.evidence.find(e=>e.ui.widget==='dialog-close');
    let clicks=0;exit.addEventListener('click',()=>{clicks++;modal.hidden=true;mask.hidden=true;});
    const cue=extra=>(0,eval)('('+cueSource.replace('{"placeholder":true}',JSON.stringify({url:location.href,epoch:performance.timeOrigin,target,...extra}))+')')();
+   const title=initial.evidence.find(e=>e.label==='Choose record');
    const located=cue({inspect:true}),deniedAutomaticClose=cue({activateNavigation:{proof:'not-navigation'}});
    const clicksBeforeUser=clicks;
    exit.classList.add('panel-tool-max');
@@ -32,12 +33,12 @@ test('a structural dialog exit is observed and locatable without authorizing clo
    const renamed=cue({inspect:true});
    exit.click();
    const after=read();
-   document.getElementById('result').textContent=JSON.stringify({initial,target,located,deniedAutomaticClose,clicksBeforeUser,conflictingIcon,staleCue,duplicate,outside,bodyImpostor,named,renamed,after,clicks});
+   document.getElementById('result').textContent=JSON.stringify({initial,target,title,located,deniedAutomaticClose,clicksBeforeUser,conflictingIcon,staleCue,duplicate,outside,bodyImpostor,named,renamed,after,clicks});
   }catch(e){document.getElementById('result').textContent=JSON.stringify({error:e.stack});}
  };
  const html='<!doctype html><style>[hidden]{display:none!important}.window-mask{position:fixed;inset:0;z-index:9000}.panel.window{position:absolute;left:20px;top:20px;width:600px;height:300px;z-index:9002;background:white}.panel-tool a{display:inline-block;width:18px;height:18px;background:#aaa}</style>'+
  '<main><label>Remaining project<input required></label><button>Next independent section</button></main><a id="outside" class="panel-tool-close"></a>'+
- '<div id="modal" class="panel window"><div class="panel-header"><span>Details</span><div class="panel-tool"><a id="exit" class="panel-tool-close"></a></div></div>'+
+ '<div id="modal" class="panel window"><div class="panel-header"><div class="panel-title">Choose record</div><div class="panel-tool"><a id="exit" class="panel-tool-close"></a></div></div>'+
  '<div class="window-body"><label>Still needed<input required value=""></label><label>Existing item<input value="PRIVATE_DO_NOT_EXPORT"></label><div class="panel-tool"><a id="bodyImpostor" class="panel-tool-close"></a></div></div></div>'+
  '<div id="mask" class="window-mask"></div><pre id="result"></pre><script>('+script+')('+JSON.stringify(describePageTarget.toString())+','+JSON.stringify(pageObservationScript())+','+JSON.stringify(taskTargetScript({placeholder:true}))+');</script>';
  const server=createServer((req,res)=>res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(html));
@@ -48,6 +49,7 @@ test('a structural dialog exit is observed and locatable without authorizing clo
   const raw=stdout.match(/<pre id="result">([\s\S]*?)<\/pre>/)?.[1];
   assert.ok(raw);
   const r=JSON.parse(raw.replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&'));
+  assert.equal(r.title?.kind,'heading');assert.equal(r.title?.ui.naming,'visible');
   assert.equal(r.error,undefined,r.error);
   assert.equal(r.target.ui.naming,'structural');assert.equal(r.target.label,'关闭对话框图标');
   assert.equal(r.located.label,r.target.label);assert.equal(r.deniedAutomaticClose.error,'navigation_changed');assert.equal(r.clicksBeforeUser,0);
@@ -61,5 +63,12 @@ test('a structural dialog exit is observed and locatable without authorizing clo
   assert.doesNotMatch(JSON.stringify(r),/PRIVATE_DO_NOT_EXPORT/);
   const attention=validateAttention({version:1,source:'manual',timestamp:1000,confidence:1,dwellMs:0,page:{id:'p',evidence:[r.target]},region:{id:'r',label:'Dialog'}},1000);
   assert.equal(attention.page.evidence[0].ui.naming,'structural');
+  const input=JSON.parse(buildInput({region:{label:'Dialog'},page:{evidence:r.initial.evidence,coverage:r.initial.coverage}},'Continue'));
+  assert.equal(input.evidence.pageEvidenceScope,'active_dialog');
+  assert.ok(input.availableEvidence.filter(e=>e.id!=='region').every(e=>e.observedSurface==='active_dialog'));
+  assert.ok(input.availableEvidence.some(e=>e.label==='Still needed'));
+  assert.ok(!input.availableEvidence.some(e=>e.label==='Remaining project'));
+  const pageInput=JSON.parse(buildInput({region:{label:'Page'},page:{evidence:r.after.evidence,coverage:r.after.coverage}},'Continue'));
+  assert.equal(pageInput.evidence.pageEvidenceScope,'current_page');
  }finally{await new Promise(resolve=>server.close(resolve));await rm(profile,{recursive:true,force:true});}
 });

@@ -92,8 +92,8 @@ export const PAGE_OVERVIEW = `() => {
  const docs=(${visiblePageDocuments})(), bareLabel=(${containsBareLabel}), surface=(${activePageSurface})();
  const excluded='input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="textbox"],[role="combobox"]';
  // Embedded summaries contain only UI captions, not arbitrary detail tables.
- const nodes=[...docs.slice(1),document].flatMap(d=>[...d.querySelectorAll(d===document?'h1,h2,h3,p,nav a,button,label':'h1,h2,h3,h4,button,label,[role=button],[role=tab]')]).filter(e=>surface.allows(e)&&e.checkVisibility({visibilityProperty:true,opacityProperty:true})&&!e.closest(excluded)&&!e.querySelector(excluded)&&!bareLabel(e));
- const outline=nodes.filter(e=>e.matches('h1,h2,h3,nav a,button')).slice(0,12).map(e=>(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,120)).filter(Boolean);
+ const nodes=[...docs.slice(1),document].flatMap(d=>[...d.querySelectorAll(d===document?'h1,h2,h3,[role=heading],.panel.window > .panel-header > .panel-title,p,nav a,button,label':'h1,h2,h3,h4,[role=heading],.panel.window > .panel-header > .panel-title,button,label,[role=button],[role=tab]')]).filter(e=>surface.allows(e)&&e.checkVisibility({visibilityProperty:true,opacityProperty:true})&&!e.closest(excluded)&&!e.querySelector(excluded)&&!bareLabel(e));
+ const outline=nodes.filter(e=>e.matches('h1,h2,h3,[role=heading],.panel.window > .panel-header > .panel-title,nav a,button')).slice(0,12).map(e=>(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,120)).filter(Boolean);
  return {url:location.href,epoch:performance.timeOrigin,title:document.title.slice(0,200),label:'当前页面概览',text:nodes.map(e=>(e.innerText||e.getAttribute('aria-label')||'').trim()).filter(Boolean).join('\\n').slice(0,2400),outline};
 }`;
 
