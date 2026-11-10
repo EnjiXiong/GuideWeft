@@ -43,7 +43,7 @@ test('form values and choices need supplied evidence, and choices must also exis
 });
 test('document requirements and explanatory turns survive independently of a page target',()=>{
   const prep=check({...raw,nextStep:{...raw.nextStep,targetId:null,uiAction:'prepare',materials:[{label:'发票',sourceIds:['d0']}]}});
-  assert.equal(prep.nextStep.instruction,'先备好「发票」。');
+  assert.equal(prep.nextStep.instruction,'按本次实际情况准备适用的材料：「发票」。');
   const answer={...raw,summary:'指南要求准备发票。',nextStep:null};
   assert.equal(check(answer,target,{taskTurn:'answer_only'}).summary,answer.summary);
   assert.equal(check(answer,target,{taskTurn:'follow_up'}).summary,answer.summary);
@@ -765,4 +765,16 @@ test('a fill aimed at a search button requests grounded replanning instead of su
  assert.equal(g.groundingIssue,'unsupported_action');
  assert.deepEqual(g.replan,{reason:'unsupported_action',targetIds:['p0'],validation:{field:'uiAction',issue:'action_widget_mismatch'}});
  assert.deepEqual(g.actionIssue,{action:'fill',targetKind:'control',readOnly:false});
+});
+
+
+test('off-page material preparation cannot smuggle guide-only upload destinations into file labels',()=>{
+ const make=label=>({...raw,nextStep:{...raw.nextStep,targetId:null,uiAction:'prepare',materials:[{label,sourceIds:['d0']}]}});
+ for(const label of ['电子发票，上传到 Old Invoice Tab','Receipt upload to Legacy Attachments']){
+  const g=check(make(label));assert.equal(g.nextStep,null);
+  assert.equal(g.replan.validation.issue,'material_names_only');
+ }
+ const g=check(make('发票或收据（按实际票据类型选用）'));
+ assert.match(g.nextStep.instruction,/实际情况.*适用.*按实际票据类型/);
+ assert.equal(g.nextStep.targetId,null);
 });
