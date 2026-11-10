@@ -1,3 +1,5 @@
 # Preserve original private machine receipts locally; publish sanitized evidence.
 /results-0246-v3/provenance.json
 /diagnostics-0246-v3/
+/results-0247-v3/provenance.json
+/diagnostics-0247-v3/

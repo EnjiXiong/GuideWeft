@@ -1,0 +1,45 @@
+--- original-diagnostic-sidecar.mjs
++++ diagnostic-sidecar-0247-v3.mjs
+@@ -47,0 +48,25 @@
++// 0.24.6 additive passive collection; shape payload deliberately not collected.
++export function sanitizeFactCheckDiagnostic(raw){
++ if(!raw || raw.scope!=='host-session' || !Number.isSafeInteger(raw.checkId) || raw.checkId<0 || ![1,2].includes(raw.attempt))return null;
++ const issues=['json','object','keys','availability','reason','candidates','candidate_shape','candidate_quote','target','source','quote','provided_count','unexpected_candidates','existing_target'];
++ return {scope:'host-session',checkId:raw.checkId,attempt:raw.attempt,dispatched:raw.dispatched===true,
++   outcome:['accepted','rejected','provider_error','cancelled'].includes(raw.outcome)?raw.outcome:null,
++   issue:issues.includes(raw.issue)?raw.issue:null,
++   stage:['syntax','schema','grounding'].includes(raw.stage)?raw.stage:null,
++   finishKind:['stop','length','max_tokens','tool-call','tool_calls','error','aborted','other'].includes(raw.finishKind)?raw.finishKind:'other'};
++}
++// Fixed stage metadata only; no error message, response shape, source or raw text.
++export function sanitizeGuidanceDiagnostic(raw){
++ if(!raw || raw.scope!=='host-session' || !Number.isSafeInteger(raw.requestId) || raw.requestId<0 || ![0,1].includes(raw.attempt))return null;
++ const stages=['local_review','prepare','dispatch','stream_end','record','validate','repair','fact_check','target_revalidation'];
++ const operations=['local_review','prompt','provider_prepare','session_init','session_derive','provider_stream','session_response','schema','schema_repair','fact_check','target'];
++ const codes=['GUIDANCE_SCHEMA','GUIDANCE_STATUS','GUIDANCE_SUMMARY','GUIDANCE_MODE','GUIDANCE_EVIDENCE','GUIDANCE_EVIDENCE_TYPE_ROOT','GUIDANCE_EVIDENCE_TYPE_STEP','GUIDANCE_EVIDENCE_TYPE_MATERIAL','GUIDANCE_EVIDENCE_TYPE_CHOICE','GUIDANCE_EVIDENCE_COUNT','GUIDANCE_EVIDENCE_ID','GUIDANCE_STEP','GUIDANCE_TARGET','GUIDANCE_MATERIALS','GUIDANCE_QUESTION','GUIDANCE_MISSING_FIELDS','GUIDANCE_ANSWER_ONLY'];
++ return {scope:'host-session',requestId:raw.requestId,attempt:raw.attempt,dispatched:raw.dispatched===true,
++  stage:stages.includes(raw.stage)?raw.stage:'unknown',operation:operations.includes(raw.operation)?raw.operation:'unknown',
++  outcome:['started','completed','failed','cancelled'].includes(raw.outcome)?raw.outcome:null,
++  finishKind:['stop','length','max_tokens','tool-call','tool_calls','error','aborted'].includes(raw.finishKind)?raw.finishKind:null,
++  validationCode:codes.includes(raw.validationCode)?raw.validationCode:null,
++  localCode:['MODEL_ERROR','MODEL_SELECTION','EMPTY_REPLY','ABORTED','FACT_CHECK_MODEL','FACT_CHECK_UNAVAILABLE','FACT_CHECK_SCHEMA','STALE_TARGET'].includes(raw.localCode)?raw.localCode:null,
++  exceptionKind:['type_error','syntax_error','range_error','local_error','unknown'].includes(raw.exceptionKind)?raw.exceptionKind:null,
++  httpStatus:Number.isInteger(raw.httpStatus)&&raw.httpStatus>=100&&raw.httpStatus<=599?raw.httpStatus:null};
++}
+@@ -49 +74 @@
+-  const receiptHashes=new Set(),unknownReceiptKeys=new Set(),maxCounts={};let lastHash=null,lastActive=null,lastSnapshot=null,samples=0;
++  const receiptHashes=new Set(),factDiagnosticHashes=new Set(),guidanceDiagnosticHashes=new Set(),unknownReceiptKeys=new Set(),maxCounts={};let lastHash=null,lastActive=null,lastSnapshot=null,samples=0;
+@@ -57,0 +83,8 @@
++      }
++      for(const raw of (Array.isArray(state?.taskFlow?.factCheckDiagnostics)?state.taskFlow.factCheckDiagnostics:[]).slice(-12)){
++        const receipt=sanitizeFactCheckDiagnostic(raw);if(!receipt)continue;
++        const id=hash(receipt);if(!factDiagnosticHashes.has(id)){factDiagnosticHashes.add(id);events.push({kind:'fact-check-diagnostic',receipt,taskId:snapshot.taskId,revision:snapshot.revision,modelCalls:snapshot.modelCalls});}
++      }
++      for(const raw of (Array.isArray(state?.taskFlow?.guidanceDiagnostics)?state.taskFlow.guidanceDiagnostics:[]).slice(-64)){
++        const receipt=sanitizeGuidanceDiagnostic(raw);if(!receipt)continue;
++        const id=hash(receipt);if(!guidanceDiagnosticHashes.has(id)){guidanceDiagnosticHashes.add(id);events.push({kind:'guidance-diagnostic',receipt,taskId:snapshot.taskId,revision:snapshot.revision,modelCalls:snapshot.modelCalls});}
+@@ -91,2 +124,2 @@
+-  if(!release||!out||!original||![release,out,original].every(isAbsolute)||resolve(release)!==release||!release.startsWith(RELEASE_BASE+'regression-release-')||release.slice(RELEASE_BASE.length).includes('/')||
+-    resolve(out)!==out||!out.startsWith(EXPERIMENT+'diagnostics-')||resolve(original)!==original||!original.startsWith(EXPERIMENT+'results-regression-'))throw Object.assign(new Error('Invalid isolation paths'),{code:'DIAGNOSTIC_ISOLATION'});
++  if(!release||!out||!original||![release,out,original].every(isAbsolute)||resolve(release)!==release||release!==RELEASE_BASE+'regression-release-0247-v3'||
++    resolve(out)!==out||out!==BASE+'/sage/experiments/workflow-actor-v3-20261110/diagnostics-0247-v3'||resolve(original)!==original||original!==BASE+'/sage/experiments/workflow-actor-v3-20261110/results-0247-v3')throw Object.assign(new Error('Invalid isolation paths'),{code:'DIAGNOSTIC_ISOLATION'});

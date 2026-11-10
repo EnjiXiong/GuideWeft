@@ -1,0 +1,59 @@
+{
+  "condition": "passive diagnostics for public repair regression; not a scorer",
+  "endReason": "requested-stop",
+  "readErrors": 0,
+  "samples": 423,
+  "distinctReceipts": 0,
+  "maxObservedModelCalls": {
+    "intent": 0,
+    "guidance": 8,
+    "repair": 1,
+    "factCheck": 0,
+    "total": 9
+  },
+  "lastActiveSnapshot": {
+    "active": true,
+    "taskId": "415730a7-88c6-4551-a24d-15a34e0d7bca",
+    "revision": 14,
+    "busy": true,
+    "stopped": false,
+    "phase": "thinking",
+    "guidanceStatus": "ready",
+    "businessFactsRevision": 0,
+    "current": null,
+    "pending": null,
+    "replan": null,
+    "modelCalls": {
+      "intent": 0,
+      "guidance": 8,
+      "repair": 0,
+      "factCheck": 0,
+      "total": 8
+    }
+  },
+  "lastSnapshot": {
+    "active": false,
+    "taskId": "415730a7-88c6-4551-a24d-15a34e0d7bca",
+    "revision": 16,
+    "busy": false,
+    "stopped": true,
+    "phase": "observing",
+    "guidanceStatus": null,
+    "businessFactsRevision": 0,
+    "current": null,
+    "pending": null,
+    "replan": null,
+    "modelCalls": {
+      "intent": 0,
+      "guidance": 8,
+      "repair": 1,
+      "factCheck": 0,
+      "total": 9
+    }
+  },
+  "droppedReceiptKeys": [],
+  "coverage": "Polling is passive and may miss a transient state before reset. Missing records do not prove zero calls or no validation.",
+  "originalScorerUnchanged": true,
+  "matchesLastFrozenDecision": true,
+  "finalCoverage": "last frozen decision matched by a passive active snapshot"
+}

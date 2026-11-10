@@ -1,0 +1,36 @@
+{
+  "version": "passive-fixed-guidance-fields-0247-v3",
+  "baseSidecarSha256": "0ed4c07188dc2d39f659b22ed195327c8063d0e5c6a21426110723f789c1118f",
+  "sidecarSha256": "ede8aaafb6a0e8aa13ac0d7e1fa620d7f736a3e432a0d5aa7fe3c80e9f51d1cf",
+  "patchSha256": "fef1b29075ec909b46a8894913132083b6c6cccfef5003020028e010ba453fb0",
+  "patchContextLines": 0,
+  "readRoute": "GET /api/state",
+  "guidanceFields": [
+    "scope",
+    "requestId",
+    "attempt",
+    "dispatched",
+    "stage",
+    "operation",
+    "outcome",
+    "finishKind",
+    "validationCode",
+    "localCode",
+    "exceptionKind",
+    "httpStatus"
+  ],
+  "guidanceRingLimitRead": 64,
+  "factCheckScalarWhitelistPreserved": true,
+  "shapeOrRawOrMessageCollected": false,
+  "continuationHoldCollected": false,
+  "modelCallsSource": "Product taskFlow.modelCalls maxima, not trace event counts.",
+  "tests": {
+    "passed": 2,
+    "failed": 0,
+    "checks": [
+      "fixed scalar whitelist excludes arbitrary raw/error fields",
+      "attempt/stage events remain distinct without inflating actual model calls"
+    ]
+  },
+  "pollingLimit": "Transient events may be missed before a poll or ring eviction; absence alone is not evidence of no call."
+}
