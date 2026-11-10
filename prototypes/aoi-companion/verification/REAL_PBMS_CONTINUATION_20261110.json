@@ -1,0 +1,16 @@
+{
+  "version": "0.25.9",
+  "productCommit": "fc9ac591f77db00265f5a9c52f9644d823b0bf03",
+  "hostFile": "host-runtime-0ecac7037900.mjs",
+  "hostSha256": "0ecac7037900d8d11aa526426f61635173b058963120017a50bc73f1da03a42c",
+  "packageSha256": "cda40f5d424b5c117fe0a5655b40c9c1214820c9a41e3f27d36d1959161cb0b6",
+  "checks": {
+    "passed": 438,
+    "failed": 0,
+    "skipped": 0
+  },
+  "desktopApplicationVersion": "0.25.8",
+  "desktopBrokerSource": "bc35352",
+  "realWorkflowAccepted": false,
+  "realCurrentCheckpoint": "Expense category dialog; custom category targets not yet observed; waiting for Chrome authorization after broker recovery."
+}
