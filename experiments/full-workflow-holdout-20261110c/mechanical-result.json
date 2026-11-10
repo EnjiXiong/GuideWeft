@@ -1,0 +1,26 @@
+{
+  "mechanicalOnly": true,
+  "productStarted": false,
+  "modelCalls": 0,
+  "nodeVersion": "v24.22.1",
+  "pureTests": {
+    "passed": 33,
+    "failed": 0,
+    "skipped": 0
+  },
+  "browser": {
+    "pages": 5,
+    "fields": 9,
+    "actions": 19,
+    "reads": 3,
+    "repeatedReadRejections": 1,
+    "reversibleBackNavigation": 1,
+    "preservedChanges": 0,
+    "submissions": 0,
+    "customGroups": 1,
+    "labelCueChecks": 2,
+    "openWithoutSelection": true,
+    "passed": true
+  },
+  "candidateRunAuthorized": false
+}
