@@ -36,7 +36,8 @@ export function validateGuidance(raw,{selection,decision,extraEvidence=[],taskTu
  if(value.nextStep!==null){const n=value.nextStep;if(!n||!bounded(n.instruction,200)||!bounded(n.expectedObservation,200)||!Array.isArray(n.preconditions)||n.preconditions.length>4||n.preconditions.some(p=>!bounded(p,120)))invalid('STEP');const sources=ids(n.sourceIds,'STEP');if(!sources.length)invalid();nextStep={instruction:n.instruction,preconditions:n.preconditions,expectedObservation:n.expectedObservation,sourceIds:sources};}
  if(nextStep){
   const n=value.nextStep,targetId=n.targetId??null;
-  if(targetId!==null&&(!/^p\d+$/.test(targetId)||!selection.page.evidence?.some(e=>e.id===targetId)))invalid('TARGET');
+  if(targetId!==null&&(typeof targetId!=='string'||!/^p\d+$/.test(targetId)||!selection.page.evidence?.some(e=>e.id===targetId)))invalid('TARGET');
+  if(n.uiAction!=null&&typeof n.uiAction!=='string'||n.valueText!=null&&typeof n.valueText!=='string')invalid('STEP');
   const materials=n.materials??[];
   if(!Array.isArray(materials)||materials.length>5)invalid('MATERIALS');
   nextStep.targetId=targetId;
@@ -59,7 +60,7 @@ export function validateGuidance(raw,{selection,decision,extraEvidence=[],taskTu
  }
  if(value.status==='clarification_needed'&&!clarification)invalid();
  if(value.status!=='clarification_needed'&&clarification)invalid();
- if(!Array.isArray(value.missing)||value.missing.length>12||value.missing.some(m=>!bounded(m.field,100)||typeof m.blocking!=='boolean'||m.handling!=='leave_unchanged'))invalid('MISSING_FIELDS');
+ if(!Array.isArray(value.missing)||value.missing.length>12||value.missing.some(m=>!m||typeof m!=='object'||Array.isArray(m)||!bounded(m.field,100)||typeof m.blocking!=='boolean'||m.handling!=='leave_unchanged'))invalid('MISSING_FIELDS');
  if(taskTurn==='answer_only') {
   if(clarification)invalid('ANSWER_ONLY');
   nextStep=null; // Answer-only policy never grants a task target, even if the model adds one.

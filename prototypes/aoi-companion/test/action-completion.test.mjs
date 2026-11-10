@@ -100,7 +100,7 @@ test('a legitimate open report across navigation remains user-attributed and doe
 });
 test('failure rolls back a provisional read confirmation and ordinary continuation rechecks it without losing the goal',async()=>{
  const f=fixture({failAfterReport:true});try{
-  await f.start();await assert.rejects(f.done());assert.equal(f.flow.state().completed.length,0);assert.equal(f.flow.state().businessGaps.length,1);
+  await f.start();assert.deepEqual((await f.done()).continuationHold,{code:'GUIDANCE_UNAVAILABLE'});assert.equal(f.flow.state().completed.length,0);assert.equal(f.flow.state().businessGaps.length,1);
   await f.continue();assert.equal(f.flow.state().goal,goal);assert.equal(f.flow.state().completed.length,1);assert.equal(f.flow.state().current.uiAction,'select');assert.equal(f.flow.state().businessGaps.length,1);
  }finally{f.close();}
 });

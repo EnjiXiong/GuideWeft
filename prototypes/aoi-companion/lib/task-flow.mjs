@@ -1,3 +1,4 @@
+import {GUIDANCE_CODES} from './guidance-diagnostics.mjs';
 import {userFactSources} from './user-facts.mjs';
 import {randomUUID,createHash} from 'node:crypto';
 import {InputError,validateQuestion} from './attention.mjs';
@@ -29,7 +30,7 @@ export function parseGuide(value={}) {
 
 // Task guidance has no form-writing capability. Step completion is always attributed.
 export function createTaskFlow({controller,browser,executor,interpret,intervalMs=1500,intentTimeoutMs=25000,
-  localRouting=true,refreshReuseMs=30000,now=Date.now,modelStats=()=>null,modelDiagnostics=()=>[],speechState=()=>({})}) {
+  localRouting=true,refreshReuseMs=30000,now=Date.now,modelStats=()=>null,modelDiagnostics=()=>[],guidanceDiagnostics=()=>[],speechState=()=>({})}) {
   let active=false, id='', revision=0, guide=parseGuide(), current=null, completed=[], materials=[], busy=false, note='', error='', clarificationChecks=[],continuationHold=null;
   const businessGaps=new Map(),businessResolutions=new Map();let businessFactsRevision=0;
   const factHash=text=>createHash('sha256').update(text).digest('hex');
@@ -56,7 +57,7 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
   const review=createTaskReview({now});let reviewWork=null;
   let generation=0, seen=null, pageKey='', pendingPage='', timer, cancelled=false, dismissed=false;
   const state=()=>{sync();return structuredClone({active,id,revision,busy,stopped:cancelled,turn,current,completed,materials,note,error,clarificationChecks,businessGaps:[...businessGaps.values()],businessFactsRevision,
-    continuationHold,factCheckDiagnostics:modelDiagnostics(),guideTitle:guide.title,guideText:guide.text,goal:active?controller.state().goal:'',dismissed,modelCalls:modelStats(),
+    continuationHold,factCheckDiagnostics:modelDiagnostics(),guidanceDiagnostics:guidanceDiagnostics(),guideTitle:guide.title,guideText:guide.text,goal:active?controller.state().goal:'',dismissed,modelCalls:modelStats(),
     review:active&&!cancelled&&!continuationHold&&!turnHeld()&&!controller.state().paused&&!controller.state().userState.pending?review.state():null});};
   function fingerprint() {
     const c=controller.state(),a=c.attention;
@@ -300,10 +301,12 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
         businessFactsRevision=factsRevisionBefore;
         pendingCompletion=reportToCheck||pendingCompletion;
         seen=controller.state().guidance;reusable=null;
-        if(e.code==='FACT_CHECK_UNAVAILABLE'){
-          // Never publish the unchecked question or sync its suggested facts.
+        if(e instanceof InputError&&(e.code==='FACT_CHECK_UNAVAILABLE'||e.code==='MODEL_ERROR'||GUIDANCE_CODES.includes(e.code))){
+          // Never publish unchecked guidance or sync its suggested facts.
           // The normal rollback above keeps the report retryable on fresh input.
-          current=null;continuationHold={code:'FACT_CHECK_UNAVAILABLE'};note=error;revision++;
+          current=null;continuationHold={code:e.code==='FACT_CHECK_UNAVAILABLE'?e.code:'GUIDANCE_UNAVAILABLE'};
+          if(e.code!=='FACT_CHECK_UNAVAILABLE')error='指导暂时中断，原目标、资料和完成报告仍保留；请说“继续”重新指导。';
+          note=error;revision++;
           await clearCue();
           if(ticket!==generation)return state();
           busy=false;

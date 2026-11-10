@@ -31,7 +31,7 @@ def presentation(state, *, sending=False, voice_phase='idle', execution_view=Fal
     elif task.get('active') and task.get('stopped'):
         primary, label = 'refresh', '继续当前任务'
     elif continuation_hold:
-        primary, label = 'refresh', '继续核对'
+        primary, label = 'refresh', '继续指导'
     elif review:
         primary, label = ('review-locate', '定位待核对项') if review.get('targetId') else ('review-dismiss', '返回步骤')
     elif task.get('active'):
@@ -63,7 +63,7 @@ def presentation(state, *, sending=False, voice_phase='idle', execution_view=Fal
     elif task.get('active') and task.get('stopped'):
         badge = '已停止指导'
     elif continuation_hold:
-        badge = '核对已暂停'
+        badge = '指导已暂停'
     elif task.get('error') or state.get('error'):
         badge = '需要查看'
     elif review:

@@ -89,14 +89,14 @@ class TaskControls(unittest.TestCase):
         state['reply'] = 'An old instruction'
         view = presentation(state)
         self.assertEqual(view['primary'], 'refresh')
-        self.assertEqual(view['primary_label'], '继续核对')
+        self.assertEqual(view['primary_label'], '继续指导')
         self.assertTrue(view['primary_enabled'])
         self.assertTrue(view['task_card'])
         self.assertTrue(view['send_enabled'])
         self.assertFalse(view['complete'])
         self.assertFalse(view['review'])
         self.assertFalse(view['reply'])
-        self.assertEqual(view['badge'], '核对已暂停')
+        self.assertEqual(view['badge'], '指导已暂停')
 
     def test_execution_approval_is_not_hidden_by_task_actions(self):
         view = presentation(task_state(), execution_view=True)

@@ -140,15 +140,15 @@ test('Stop and task changes discard an in-flight review result',async()=>{
  }finally{f.close();}
 });
 
-test('local review remains available after guidance failure, and reset clears the old task error',async()=>{
+test('guidance hold suppresses old actions and local cues until recovery, and reset clears it',async()=>{
  const f=fixture({reply:()=>{throw new Error('synthetic provider unavailable');}});
  f.browser.reviewPage=async()=>({key:'page-one',geometry:'one',scopeId:'form',scope:'form',items:[{id:'name',label:'联系人',problem:'required_empty',signature:'empty',target:{reviewNode:'name'},group:'g'}],unknown:0,focused:true,visible:true});
  f.browser.reviewCue=async()=>({shown:true});
  try{
-  await assert.rejects(f.flow.start({goal:'Prepare',url:'https://example.org'}),e=>e.code==='MODEL_ERROR');
+  await f.flow.start({goal:'Prepare',url:'https://example.org'});
   const failed=f.flow.state();assert.ok(failed.active&&failed.error);assert.equal(failed.current,null);
   const reviewed=await f.flow.message({taskId:failed.id,revision:failed.revision,questionId:null,text:'帮我检查一下'});
-  assert.equal(reviewed.turn.route,'local_review');assert.equal(reviewed.review.notice.items[0].label,'联系人');
+  assert.deepEqual(reviewed.continuationHold,{code:'GUIDANCE_UNAVAILABLE'});assert.equal(reviewed.review,null);assert.equal(reviewed.current,null);
   assert.equal(f.calls(),1);assert.equal(reviewed.completed.length,0);
   f.flow.reset();assert.equal(f.flow.state().error,'');assert.equal(f.flow.state().review,null);
  }finally{f.close();}
@@ -399,9 +399,10 @@ test('a failed guidance call rolls back provisional completion before retry',asy
  try{
   await f.flow.start({goal:'Prepare',url:'https://example.org',guide});
   const before=f.flow.state();failing=true;
-  await assert.rejects(f.flow.message({text:'这一步已经完成，请继续',taskId:before.id,revision:before.revision,questionId:null}));
+  const held=await f.flow.message({text:'这一步已经完成，请继续',taskId:before.id,revision:before.revision,questionId:null});
+  assert.deepEqual(held.continuationHold,{code:'GUIDANCE_UNAVAILABLE'});assert.equal(held.busy,false);
   assert.equal(f.flow.state().completed.length,0);
-  assert.equal(f.flow.state().current.id,before.current.id);
+  assert.equal(f.flow.state().current,null);
   failing=false;await f.flow.refresh();
   assert.equal(context.completionReport.step.id,before.current.id);
   assert.equal(f.flow.state().completed.length,1);
@@ -766,7 +767,8 @@ test('ordinary continuation retries a retained completion after transient observ
   try{
    await f.flow.start({goal:'Keep this original request',url:'https://example.org',guide});
    const original=f.flow.state();failing=true;
-   await assert.rejects(f.flow.message({text:'我完成了',taskId:original.id,revision:original.revision,questionId:null}));
+   const failed=f.flow.message({text:'我完成了',taskId:original.id,revision:original.revision,questionId:null});
+   if(failure==='observation')await assert.rejects(failed);else assert.deepEqual((await failed).continuationHold,{code:'GUIDANCE_UNAVAILABLE'});
    assert.equal(f.flow.state().completed.length,0);failing=false;
    let retry=f.flow.state();await f.flow.message({text,taskId:retry.id,revision:retry.revision,questionId:null});
    assert.equal(context.userTurn,'completion_report',failure+' '+text);
@@ -787,7 +789,7 @@ test('continuation after an error still rejects a reported completion contradict
  f.browser.overview=async()=>f.c.attention({...page,timestamp:Date.now(),page:{...page.page,evidence:[{...page.page.evidence[0],ui:{...control,enabled:true,readOnly:false,options:[],fieldState:{empty:true,required:true,invalid:false}}}]}});
  try{
   await f.flow.start({goal:'Keep the request',url:'https://example.org',guide});let s=f.flow.state();failing=true;
-  await assert.rejects(f.flow.message({text:'我完成了',taskId:s.id,revision:s.revision,questionId:null}));
+  assert.deepEqual((await f.flow.message({text:'我完成了',taskId:s.id,revision:s.revision,questionId:null})).continuationHold,{code:'GUIDANCE_UNAVAILABLE'});
   failing=false;s=f.flow.state();await f.flow.message({text:'继续',taskId:s.id,revision:s.revision,questionId:null});
   assert.equal(context.completionReport.observation,'empty');assert.equal(f.flow.state().completed.length,0);
   assert.ok(f.flow.state().current);
@@ -798,7 +800,7 @@ test('a normal done report recovers a pending report even after an explanation r
  const f=fixture({reply:()=>{context=structuredClone(f.flow.context().taskProgress);if(failing)throw Error('Temporary provider failure');}});
  try{
   await f.flow.start({goal:'Keep the request',url:'https://example.org',guide});const original=f.flow.state();failing=true;
-  await assert.rejects(f.flow.message({text:'我完成了',taskId:original.id,revision:original.revision,questionId:null}));
+  assert.deepEqual((await f.flow.message({text:'我完成了',taskId:original.id,revision:original.revision,questionId:null})).continuationHold,{code:'GUIDANCE_UNAVAILABLE'});
   failing=false;let s=f.flow.state();await f.flow.message({text:'用途是什么意思？',taskId:s.id,revision:s.revision,questionId:null});
   assert.equal(f.flow.state().current,null);assert.equal(f.flow.state().completed.length,0);
   s=f.flow.state();await f.flow.message({text:'我完成了',taskId:s.id,revision:s.revision,questionId:null});
@@ -922,7 +924,7 @@ test('failed guidance rolls back provisional business resolutions together with 
  f.browser.overview=async()=>f.c.attention({...page,timestamp:Date.now(),page:{...page.page,evidence:[{...page.page.evidence[0],ui:{...control,enabled:true,options:[],fieldState:{empty:!present,required:false,invalid:false}}}]}});
  try{
   await f.flow.start({goal:'Prepare this request',url:'https://example.org',guide});const before=f.flow.state();failing=true;
-  await assert.rejects(f.flow.progress({stepId:before.current.id,status:'completed'}));
+  assert.deepEqual((await f.flow.progress({stepId:before.current.id,status:'completed'})).continuationHold,{code:'GUIDANCE_UNAVAILABLE'});
   assert.equal(f.flow.state().completed.length,0);assert.deepEqual(f.flow.state().businessGaps,before.businessGaps);
   assert.equal(f.flow.state().businessFactsRevision,before.businessFactsRevision);
   failing=false;present=false;const s=f.flow.state();await f.flow.message({text:'继续',taskId:s.id,revision:s.revision,questionId:null});
@@ -975,4 +977,66 @@ test('Stop during a manual-disclosure capability check discards late results and
   f.flow.stop();release({manual:true,activated:false,expanded:false});await work;
   assert.equal(cues,0);assert.equal(f.flow.state().stopped,true);assert.equal(f.flow.state().completed.length,0);
  }finally{f.close();}
+});
+
+test('final typed guidance rejection holds after rollback and ordinary continue fresh-checks the retained report',async()=>{
+ for(const failure of [
+  new InputError('Synthetic provider interruption','MODEL_ERROR',502),
+  new InputError('Synthetic missing shape','GUIDANCE_MISSING_FIELDS',502),
+  new InputError('Synthetic target shape','GUIDANCE_TARGET',502),
+  new InputError('Synthetic step shape','GUIDANCE_STEP',502),
+  new TypeError('PRIVATE_NATIVE_BUG'),
+ ]){
+  let fail=false,present=true,progress,overviews=0,cues=0,clears=0;
+  const control={label:'Request purpose',section:'',widget:'text',naming:'visible'};
+  const gap={field:control.label,blocking:true,handling:'leave_unchanged'};
+  const f=fixture({pageControl:control,reply:()=>{progress=structuredClone(f.flow.context().taskProgress);if(fail)throw failure;},
+   guidanceFor:({count})=>count===1?ledgerGuidance({missing:[gap],control}):null});
+  f.browser.overview=async()=>{overviews++;f.c.attention({...page,timestamp:Date.now(),page:{...page.page,evidence:[
+   {...page.page.evidence[0],ui:{...control,enabled:true,options:[],fieldState:{empty:!present,invalid:false,required:true}}}]}});};
+  f.browser.taskCue=async()=>{cues++;};f.browser.clearTaskCue=async()=>{clears++;};
+  try{
+   await f.flow.start({goal:'Retain the original purpose',url:'https://example.org',guide});const before=f.flow.state();fail=true;
+   const held=await f.flow.message({text:'我完成了',taskId:before.id,revision:before.revision,questionId:null});
+   assert.deepEqual(held.continuationHold,{code:'GUIDANCE_UNAVAILABLE'});assert.equal(held.current,null);assert.equal(held.busy,false);
+   assert.equal(held.goal,before.goal);assert.equal(held.guideText,before.guideText);assert.deepEqual(held.completed,before.completed);
+   assert.deepEqual(held.businessGaps,before.businessGaps);assert.equal(held.businessFactsRevision,before.businessFactsRevision);
+   assert.equal(f.c.state().userState.pending,null);assert.doesNotMatch(held.error,/PRIVATE_|缺少|未提供/);
+   assert.equal(cues,1);assert.ok(clears>=3);
+   const counts=[f.calls(),overviews,cues];f.setKey('changed-while-held');await f.flow.tick();
+   assert.deepEqual([f.calls(),overviews,cues],counts);
+   await assert.rejects(f.flow.locate({stepId:before.current.id}),{code:'STALE_STEP'});
+   fail=false;present=false;f.setKey('page-one');const latest=f.flow.state();
+   const recovered=await f.flow.message({text:'继续',taskId:latest.id,revision:latest.revision,questionId:null});
+   assert.equal(recovered.continuationHold,null);assert.equal(recovered.completed.length,0);
+   assert.deepEqual(recovered.businessGaps,before.businessGaps);
+   assert.equal(progress.completionReport.step.id,before.current.id);assert.equal(progress.completionReport.observation,'empty');
+   assert.ok(overviews>counts[1]);assert.equal(recovered.goal,before.goal);
+  }finally{f.close();}
+ }
+});
+
+test('Stop, source edits, reset and replacement discard late typed guidance failures without creating a new hold',async()=>{
+ for(const operation of ['stop','facts','reset','replacement']){
+  let waiting=false,release;
+  const f=fixture({reply:async()=>{if(waiting){await new Promise(r=>release=r);throw new InputError('Late schema failure','GUIDANCE_STEP',502);}}});
+  try{
+   await f.flow.start({goal:'Original purpose',url:'https://example.org',guide});
+   const before=f.flow.state();waiting=true;
+   const work=f.flow.message({text:'我完成了',taskId:before.id,revision:before.revision,questionId:null});
+   while(!release)await new Promise(r=>setImmediate(r));
+   if(operation==='stop')f.flow.stop();
+   if(operation==='reset')f.flow.reset();
+   if(operation==='facts'){
+    const user=f.c.state().userState;f.c.progress({action:'update',revision:user.revision,facts:['New supplied purpose'],topics:[]});f.flow.invalidate();
+   }
+   if(operation==='replacement'){
+    f.flow.stop();waiting=false;await f.flow.start({goal:'Another purpose',url:'https://example.org',guide});
+   }
+   const current=f.flow.state();release();await work;await new Promise(r=>setImmediate(r));
+   const after=f.flow.state();assert.equal(after.continuationHold,null);assert.equal(after.id,current.id);
+   assert.equal(after.goal,current.goal);assert.deepEqual(after.completed,current.completed);
+   assert.equal(after.stopped,current.stopped);assert.equal(f.c.state().userState.pending,null);
+  }finally{f.close();}
+ }
 });
