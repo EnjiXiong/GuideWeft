@@ -1,16 +1,44 @@
 {
-  "version": "0.25.9",
-  "productCommit": "fc9ac591f77db00265f5a9c52f9644d823b0bf03",
-  "hostFile": "host-runtime-0ecac7037900.mjs",
-  "hostSha256": "0ecac7037900d8d11aa526426f61635173b058963120017a50bc73f1da03a42c",
-  "packageSha256": "cda40f5d424b5c117fe0a5655b40c9c1214820c9a41e3f27d36d1959161cb0b6",
+  "version": "0.26.0",
+  "productCommit": "b38c7c8217d53a55382d02148a5120ac9afa4adc",
+  "hostFile": "host-runtime-0bb9f97cbae0.mjs",
+  "hostSha256": "0bb9f97cbae0356519a2c9fca0c6e78945a015ac277871ad8304b496fe0a0ad3",
+  "packageSha256": "3faa0989d256743dffecb1318963e2cb0d4d9b0a9247ce47f01927ba4a3b3afc",
   "checks": {
-    "passed": 438,
+    "passed": 439,
     "failed": 0,
     "skipped": 0
   },
-  "desktopApplicationVersion": "0.25.8",
+  "desktopApplicationVersion": "0.26.0",
   "desktopBrokerSource": "bc35352",
   "realWorkflowAccepted": false,
-  "realCurrentCheckpoint": "Expense category dialog; custom category targets not yet observed; waiting for Chrome authorization after broker recovery."
+  "realCurrentCheckpoint": "Real category widget structure inspected; generic reader installed; real cue and category-to-next-step acceptance pending desktop recovery.",
+  "newReleaseRealGuidanceCalls": 0,
+  "desktopRecovery": {
+    "userConfirmedWholeDesktopFrozen": true,
+    "displayLog": "NVIDIA X driver error recovery failed; fatal server error",
+    "causeOfDriverFailureEstablished": false,
+    "taskAndGuideBackedUp": true,
+    "userAuthorizedReboot": true,
+    "remoteRebootExecuted": false,
+    "remoteRebootBlockedBy": "OS requires local administrator authentication",
+    "manualRecoveryPending": true,
+    "temporaryVerificationInhibitorStopped": true
+  },
+  "previousCheckpoint": {
+    "version": "0.25.9",
+    "productCommit": "fc9ac591f77db00265f5a9c52f9644d823b0bf03",
+    "hostFile": "host-runtime-0ecac7037900.mjs",
+    "hostSha256": "0ecac7037900d8d11aa526426f61635173b058963120017a50bc73f1da03a42c",
+    "packageSha256": "cda40f5d424b5c117fe0a5655b40c9c1214820c9a41e3f27d36d1959161cb0b6",
+    "checks": {
+      "passed": 438,
+      "failed": 0,
+      "skipped": 0
+    },
+    "desktopApplicationVersion": "0.25.8",
+    "desktopBrokerSource": "bc35352",
+    "realWorkflowAccepted": false,
+    "realCurrentCheckpoint": "Expense category dialog; custom category targets not yet observed; waiting for Chrome authorization after broker recovery."
+  }
 }
