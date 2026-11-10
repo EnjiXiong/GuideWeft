@@ -77,8 +77,14 @@ const ticker = setInterval(async () => {
 document.addEventListener("visibilitychange", () => { if (document.hidden) hovering = null; });
 window.addEventListener("pagehide", () => clearInterval(ticker));
 $("ask").addEventListener("click", async () => {
+  const question = $("question").value.trim();
+  if (question.length > 1200) {
+    localError = "问题最多 1200 个字符（表情可能计作 2 个）。请缩短后重试；原文已保留。";
+    render(); $("question").focus(); return;
+  }
+  if (pending) return;
   pending = true; localError = ""; render();
-  try { await api("guide", { question: $("question").value }); state = await api("state"); }
+  try { await api("guide", { question }); state = await api("state"); }
   catch (e) { localError = e.message; }
   finally { pending = false; render(); }
 });

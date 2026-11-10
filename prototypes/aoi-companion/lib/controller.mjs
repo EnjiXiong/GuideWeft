@@ -1,3 +1,4 @@
+import {GOAL_MAX} from './input-limits.mjs';
 import {formGap} from './form-guidance.mjs';
 import {
   InputError, SOURCE_LABELS, attentionKey, attentionReady,
@@ -158,7 +159,9 @@ export function createController({ guide, mode = "harness", now = Date.now, cool
       const question = validateQuestion(value.question);
       if (!isAutomatic) {
         if (!(value.preserveQuestion === true && journey.state().pending)) journey.beginRequest();
-        if (!goal && value.question?.trim() && !followup) goal=question.slice(0,200);
+        // A longer general question stays complete in the request/history; do not
+        // invent a shortened task goal from it. Explicit goals use validateGoal.
+        if (!goal && value.question?.trim() && !followup && question.length<=GOAL_MAX) goal=validateGoal(question);
       }
       // Task continuation explicitly requests the current observation, including
       // same-URL forms whose controls changed inside the page or an iframe.

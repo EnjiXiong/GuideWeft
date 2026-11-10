@@ -1,8 +1,9 @@
+import {JSON_BODY_MAX,TASK_START_BODY_MAX} from './input-limits.mjs';
 import http from "node:http";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { InputError } from "./attention.mjs";
+import { InputError,validateGoal } from "./attention.mjs";
 import {MAX_SPEECH_BODY} from './speech.mjs';
 
 const STATIC = {
@@ -54,10 +55,10 @@ export async function startServer({ controller, executor, browser, vision, taskF
       if (!(req.headers["content-type"] || "").startsWith("application/json"))
         throw new InputError("需要 JSON 请求。");
       const chunks = []; let bytes = 0;
-      const limit=path==='/api/speech/transcribe'?MAX_SPEECH_BODY:16384;
+      const limit=path==='/api/speech/transcribe'?MAX_SPEECH_BODY:path==='/api/task/start'?TASK_START_BODY_MAX:JSON_BODY_MAX;
       for await (const chunk of req) {
         bytes += chunk.length;
-        if (bytes > limit) throw new InputError("请求过大。", "TOO_LARGE", 413);
+        if (bytes > limit) throw new InputError(path==='/api/task/start'?"任务内容过长，请缩短目标、网址或指南后重试；当前任务未更改。":"请求过大。", "TOO_LARGE", 413);
         chunks.push(chunk);
       }
       let body;
@@ -74,6 +75,11 @@ export async function startServer({ controller, executor, browser, vision, taskF
         res.once('close',disconnected);
         try{return send(200,await speech.transcribe(body,abort.signal));}
         finally{res.off('close',disconnected);}
+      }
+      let validatedGoal;
+      if(path==='/api/goal'){
+        if(!body||typeof body.goal!=='string')throw new InputError('当前目标必须是文本；留空可清除。');
+        validatedGoal=validateGoal(body.goal);
       }
       if(['/api/task/start','/api/task/stop','/api/task/reset','/api/task/progress','/api/task/open',
         '/api/task/refresh','/api/task/message','/api/task/review','/api/task/review/dismiss','/api/goal','/api/execution/start','/api/execution/stop','/api/desktop/close'].includes(path)
@@ -125,7 +131,7 @@ export async function startServer({ controller, executor, browser, vision, taskF
       if (path === "/api/clear") return send(200, controller.clear(body));
       if (path === "/api/automatic") return send(200, controller.automatic(body.enabled));
       if (path === "/api/help-mode") { executor?.stop(); return send(200,controller.helpMode(body.mode)); }
-      if (path === "/api/goal") { taskFlow?.reset();executor?.stop(); return send(200, controller.goal(body.goal)); }
+      if (path === "/api/goal") { taskFlow?.reset();executor?.stop(); return send(200, controller.goal(validatedGoal)); }
       if (path === "/api/compose") return send(200, controller.compose(body.active));
       if (path === "/api/progress") {const result=controller.progress(body);if(body.action==="reset")taskFlow?.reset();else taskFlow?.invalidate();return send(200,result);}
       if (path === "/api/clarification") return send(200, await (taskFlow?.state().active?taskFlow.clarify(body):controller.clarify(body)));

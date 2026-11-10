@@ -1,4 +1,5 @@
 """Read a portable SAGE task without extracting files or starting a task."""
+from input_limits import GOAL_MAX, utf16_length
 import hashlib
 import json
 from pathlib import Path, PurePosixPath
@@ -23,7 +24,7 @@ def safe_name(value):
 
 
 def bounded_text(value, limit):
-    if not isinstance(value, str) or not value.strip() or len(value.strip().encode('utf-16-le')) // 2 > limit:
+    if not isinstance(value, str) or not value.strip() or utf16_length(value.strip()) > limit:
         raise ValueError('任务目标、提示或指南超出支持的长度，或内容为空。')
     return value.strip()
 
@@ -50,8 +51,8 @@ def parse_manifest(read):
     parsed = urlsplit(url)
     if parsed.scheme not in ('http', 'https') or not parsed.hostname or parsed.username is not None or parsed.password is not None:
         raise ValueError('任务网址必须是普通的 HTTP 或 HTTPS 地址。')
-    goal = bounded_text(spec.get('goal'), 200)
-    prompt = bounded_text(spec.get('speechPrompt'), 200)
+    goal = bounded_text(spec.get('goal'), GOAL_MAX)
+    prompt = bounded_text(spec.get('speechPrompt'), GOAL_MAX)
     title = bounded_text(spec['guide'].get('title'), 120)
     guide_path = safe_name(spec['guide'].get('path'))
     facts_path = safe_name(spec['facts']) if 'facts' in spec else None

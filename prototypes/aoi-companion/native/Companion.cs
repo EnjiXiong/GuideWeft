@@ -29,6 +29,14 @@ namespace SageAoi {
     public bool canFollowUp; public string goal; public bool replyHistorical;
   }
   public class Companion : Window {
+    const int GoalMax = 1000, QuestionMax = 1200;
+    static string ValidateInput(string value, int limit, string label) {
+      string text = (value ?? "").Trim();
+      // .NET String.Length counts UTF-16 units, matching the server contract.
+      if (text.Length > limit)
+        throw new ApplicationException(label + "最多 " + limit + " 个字符（表情可能计作 2 个）。请缩短后重试；原文已保留。");
+      return text;
+    }
     [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X; public int Y; }
     [DllImport("user32.dll")] static extern bool GetCursorPos(out POINT p);
     [DllImport("user32.dll")] static extern bool RegisterHotKey(IntPtr hwnd, int id, uint modifiers, uint key);
@@ -184,7 +192,7 @@ namespace SageAoi {
       var conversation = new DockPanel { Margin = new Thickness(0, 6, 0, 0) };
       var send = SmallButton("发送", "回答问题，或补充这次想完成的事");
       send.Click += async delegate { await SendFollowup(); }; DockPanel.SetDock(send, Dock.Right); conversation.Children.Add(send);
-      followup.MaxLength = 600; followup.Padding = new Thickness(8, 6, 8, 6); followup.VerticalContentAlignment = VerticalAlignment.Center;
+      followup.Padding = new Thickness(8, 6, 8, 6); followup.VerticalContentAlignment = VerticalAlignment.Center;
       followup.ToolTip = "回复大肥鱼，或告诉她你想做什么（Enter 发送）";
       followup.KeyDown += async delegate(object sender, KeyEventArgs e) { if (e.Key == Key.Enter) { e.Handled = true; await SendFollowup(); } };
       followup.GotKeyboardFocus += async delegate { try { await Post("/api/compose", new { active = true }); } catch {} };
@@ -373,18 +381,25 @@ namespace SageAoi {
       finally { observing = false; }
     }
     async Task Ask(string question = "") {
-      if (requesting) return; requesting = true; ask.IsEnabled = false;
+      if (requesting) return;
+      try { question = ValidateInput(question, QuestionMax, "问题"); }
+      catch (ApplicationException e) { ShowRequestError(e.Message); return; }
+      requesting = true; ask.IsEnabled = false;
       try { await Post("/api/guide", new { question = question }); await Refresh(); }
       catch (Exception e) { ShowRequestError(e is ApplicationException ? e.Message : "请求未完成，请检查 Harness 连接。"); }
       finally { requesting = false; if (current != null) ask.IsEnabled = current.ready; }
     }
     async Task SendFollowup() {
-      string question = followup.Text.Trim();
-      if (question.Length == 0 || requesting) return;
+      if (requesting) return;
+      string submittedDraft = followup.Text, question;
+      try { question = ValidateInput(submittedDraft, QuestionMax, "问题"); }
+      catch (ApplicationException e) { ShowRequestError(e.Message); return; }
+      if (question.Length == 0) return;
       requesting = true;
       try {
         await Post("/api/guide", new { question = question, followup = true });
-        followup.Clear(); await Refresh();
+        if (followup.Text == submittedDraft) followup.Clear();
+        await Refresh();
       } catch (Exception e) { ShowRequestError(e is ApplicationException ? e.Message : "发送未完成，请检查连接。"); }
       finally { requesting = false; }
     }
@@ -393,14 +408,36 @@ namespace SageAoi {
       else answer.Text = message;
     }
     void ShowGoalEditor() {
-      var dialog = new Window { Title = "这次想完成什么", Width = 430, Height = 190,
+      var dialog = new Window { Title = "这次想完成什么", Width = 470, Height = 340,
         Owner = this, Topmost = true, WindowStartupLocation = WindowStartupLocation.CenterOwner,
         Background = Brushes.White, FontFamily = FontFamily, FontSize = 13 };
       var panel = new StackPanel { Margin = new Thickness(18) }; dialog.Content = panel;
-      panel.Children.Add(new TextBlock { Text = "可选。写一句目标，清空后即不再使用。", Margin = new Thickness(0, 0, 0, 10) });
-      var input = new TextBox { Text = current == null ? "" : current.goal, MaxLength = 200, Padding = new Thickness(7) }; panel.Children.Add(input);
+      panel.Children.Add(new TextBlock { Text = "可选，留空可清除。最多 1000 个字符；表情可能计作 2 个。", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 10) });
+      var input = new TextBox { Text = current == null ? "" : current.goal, Padding = new Thickness(7),
+        AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, Height = 130,
+        VerticalScrollBarVisibility = ScrollBarVisibility.Auto }; panel.Children.Add(input);
+      var error = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Firebrick };
+      panel.Children.Add(error);
       var save = SmallButton("保存目标", "仅保留在本次运行中");
-      save.Click += async delegate { try { await Post("/api/goal", new { goal = input.Text }); dialog.Close(); await Refresh(); } catch { input.ToolTip = "保存失败，请检查连接。"; } };
+      bool submitting = false, alive = true;
+      dialog.Closed += delegate { alive = false; };
+      save.Click += async delegate {
+        if (submitting) return;
+        string goal;
+        try { goal = ValidateInput(input.Text, GoalMax, "任务目标"); }
+        catch (ApplicationException e) { error.Text = e.Message; return; }
+        submitting = true; save.IsEnabled = false; input.IsReadOnly = true; error.Text = "";
+        try {
+          await Post("/api/goal", new { goal = goal });
+          if (alive) dialog.Close();
+          await Refresh();
+        } catch (Exception e) {
+          if (alive) error.Text = e is ApplicationException ? e.Message : "保存失败，请检查连接；原文已保留。";
+        } finally {
+          submitting = false;
+          if (alive) { save.IsEnabled = true; input.IsReadOnly = false; }
+        }
+      };
       panel.Children.Add(save); dialog.ShowDialog();
     }
     async Task TogglePause() {
@@ -408,7 +445,7 @@ namespace SageAoi {
       catch { answer.Text = "暂时无法切换，请检查 Harness 连接。"; }
     }
     void ShowContextEditor() {
-      var dialog = new Window { Title = "提供当前区域的文字", Width = 470, Height = 450,
+      var dialog = new Window { Title = "提供当前区域的文字", Width = 470, Height = 520,
         WindowStartupLocation = WindowStartupLocation.CenterScreen, Owner = this, Topmost = true,
         Background = Brushes.White, FontFamily = FontFamily, FontSize = 13 };
       var panel = new StackPanel { Margin = new Thickness(22) }; dialog.Content = panel;
@@ -417,19 +454,38 @@ namespace SageAoi {
       var excerpt = new TextBox { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, Height = 205,
         MaxLength = 2400, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
       panel.Children.Add(excerpt);
-      var question = new TextBox { Text = "结合当前任务，帮我找到下一步。", MaxLength = 600, Margin = new Thickness(0, 12, 0, 12) };
+      var question = new TextBox { Text = "结合当前任务，帮我找到下一步。", Margin = new Thickness(0, 12, 0, 12) };
       panel.Children.Add(question);
-      var submit = SmallButton("提交并提问", "发送这段文字给已配置的 DeepSeek 模型");
+      var error = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Firebrick };
+      panel.Children.Add(error);
+      var submit = SmallButton("提交并提问", "发送这段文字给已配置的 DeepSeek 模型；问题最多 1200 个字符");
+      bool alive = true;
+      dialog.Closed += delegate { alive = false; };
       submit.Click += async delegate {
+        if (requesting) return;
+        string submittedQuestion;
+        try { submittedQuestion = ValidateInput(question.Text, QuestionMax, "问题"); }
+        catch (ApplicationException e) { error.Text = e.Message; return; }
+        requesting = true; submit.IsEnabled = false; error.Text = "";
+        label.IsReadOnly = excerpt.IsReadOnly = question.IsReadOnly = true;
         try {
           if (current != null && current.paused) await Post("/api/pause", new { paused = false });
+          if (!alive || closing) return;
           await Post("/api/attention", new {
             version = 1, source = "manual", timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
             confidence = 1, dwellMs = 0, page = new { title = "用户提供的网页文字" },
             region = new { id = "manual-" + Guid.NewGuid().ToString("N"), label = label.Text, excerpt = excerpt.Text },
           });
-          dialog.Close(); await Ask(question.Text);
-        } catch { MessageBox.Show(dialog, "提交失败，请检查区域名称和本地连接。", "SAGE"); }
+          if (!alive || closing) return;
+          await Post("/api/guide", new { question = submittedQuestion });
+          if (alive) dialog.Close();
+          await Refresh();
+        } catch (Exception e) {
+          if (alive) error.Text = e is ApplicationException ? e.Message : "提交失败，请检查区域名称和本地连接；原文已保留。";
+        } finally {
+          requesting = false;
+          if (alive) { submit.IsEnabled = true; label.IsReadOnly = excerpt.IsReadOnly = question.IsReadOnly = false; }
+        }
       };
       panel.Children.Add(submit); dialog.ShowDialog();
     }

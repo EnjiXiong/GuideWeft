@@ -1,3 +1,4 @@
+import {GOAL_MAX,QUESTION_MAX} from './input-limits.mjs';
 import {reviewFragmentEvidence} from './review-evidence.mjs';
 import {gazeQualityReady,boundedGazeQuality} from './gaze-quality.mjs';
 export const SOURCE_LABELS = Object.freeze({
@@ -111,9 +112,9 @@ export function validateAttention(value, now = Date.now()) {
 }
 
 export function validateQuestion(value) {
-  return text(value, "问题", 600) || "结合当前任务和上下文，帮助我推进眼前这一步。";
+  return text(typeof value==='string'?value.trim():value, "问题", QUESTION_MAX) || "结合当前任务和上下文，帮助我推进眼前这一步。";
 }
-export function validateGoal(value) { return text(value, "当前目标", 200); }
+export function validateGoal(value) { return text(typeof value==='string'?value.trim():value, "当前目标", GOAL_MAX); }
 
 // Identity includes the content, so a changed document cannot inherit an old answer.
 export function attentionKey(a) {

@@ -8,6 +8,7 @@ import threading
 import unittest
 import wave
 
+sys.path.insert(0, str(Path(__file__).parents[1] / 'native'))
 spec = importlib.util.spec_from_file_location('speech_audio', Path(__file__).parents[1] / 'native/speech_audio.py')
 audio = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(audio)
@@ -55,7 +56,7 @@ class SpeechAudioTests(unittest.TestCase):
     def test_merge_preserves_draft_and_does_not_silently_truncate(self):
         self.assertEqual(audio.merge_transcript('现有内容', '下一步'), '现有内容 下一步')
         with self.assertRaises(ValueError):
-            audio.merge_transcript('a' * 590, 'b' * 20)
+            audio.merge_transcript('a' * 1190, 'b' * 20)
 
     def test_disconnected_microphone_is_reported_before_capture(self):
         result = []

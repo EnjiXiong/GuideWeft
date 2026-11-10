@@ -1,7 +1,8 @@
+import {GOAL_MAX,QUESTION_MAX} from './input-limits.mjs';
 import {GUIDANCE_CODES} from './guidance-diagnostics.mjs';
 import {userFactSources} from './user-facts.mjs';
 import {randomUUID,createHash} from 'node:crypto';
-import {InputError,validateQuestion} from './attention.mjs';
+import {InputError,validateQuestion,validateGoal} from './attention.mjs';
 import {validateTaskIntent,isExplicitStop} from './task-intent.mjs';
 import {localTaskIntent} from './task-router.mjs';
 import {createTaskReview,isReviewRequest} from './task-review.mjs';
@@ -228,7 +229,7 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
         if(report){recordCompletion(report,before.key!==previousPageKey);report=null;}
         const request=question||'请按当前网页实际显示的名称指导下一步，结合指南核对办理意图、事实和材料。';
         const followup=replanQuestion?[request,replanQuestion].join('\n'):request;
-        await controller.ask({question:replanQuestion&&followup.length>600?replanQuestion+'\n保留 taskProgress.replan.request 中的用户说明并继续处理。':followup,
+        await controller.ask({question:replanQuestion&&followup.length>QUESTION_MAX?replanQuestion+'\n保留 taskProgress.replan.request 中的用户说明并继续处理。':followup,
           pin:true,currentPage:true,preserveQuestion:userTurn==='answer_only'});
         if(ticket!==generation)return state();
         const after=await browser.taskPage();
@@ -356,8 +357,8 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
     context:()=>({evidence:active?guide.evidence:[],taskProgress:active?{pageKey,...(guidanceUserMessage?{userMessage:guidanceUserMessage}:{}),businessGaps:[...businessGaps.values()],businessFactsRevision,current:current||guidancePrevious,completed,materials,userTurn:guidanceTurn,completionReport,...(guidanceReplan?{replan:guidanceReplan}:{})}:null}),
     async start(value={}) {
       available();
-      const goal=typeof value.goal==='string'?value.goal.trim():'';
-      if(!goal||goal.length>200)throw new InputError('请填写要完成的任务（最多 200 字）。');
+      const goal=validateGoal(value?.goal);
+      if(!goal)throw new InputError('请填写要完成的任务（最多 '+GOAL_MAX+' 字）。');
       let url;try{url=new URL(value.url);}catch{throw new InputError('请填写网站地址。');}
       if(!['http:','https:'].includes(url.protocol)||url.username||url.password)throw new InputError('只支持普通 HTTP/HTTPS 网页地址。');
       const nextGuide=parseGuide(value.guide);

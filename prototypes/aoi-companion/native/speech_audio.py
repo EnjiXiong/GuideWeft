@@ -1,4 +1,5 @@
 """Explicit microphone capture and revision-safe drafts, independent of GTK."""
+from input_limits import QUESTION_MAX, utf16_length
 import array
 import io
 import json
@@ -24,10 +25,10 @@ def encode_wave(pcm):
     return stream.getvalue()
 
 
-def merge_transcript(original, text, maximum=600):
+def merge_transcript(original, text, maximum=QUESTION_MAX):
     combined = (original.rstrip() + (' ' if original.strip() else '') + text.strip())
-    if len(combined) > maximum:
-        raise ValueError('转写加上现有输入超过 600 字，请先编辑。')
+    if utf16_length(combined) > maximum:
+        raise ValueError('转写加上现有输入超过 %s 字，请先编辑；原文仍保留。' % maximum)
     return combined
 
 

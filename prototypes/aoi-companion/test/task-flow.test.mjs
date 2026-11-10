@@ -1,3 +1,4 @@
+import {QUESTION_MAX} from '../lib/input-limits.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createTaskFlow,parseGuide} from '../lib/task-flow.mjs';
@@ -646,10 +647,10 @@ test('completion verifies the requested unchecked state instead of treating it a
 });
 
 test('replanning a maximum-length user request retains its full text without exceeding the question boundary',async()=>{
- const request='R'.repeat(600);let supplied;
+ const request='R'.repeat(QUESTION_MAX);let supplied;
  const f=fixture({guidanceFor:({count,question})=>{
   if(count===2)return replanGuidance('unfinished_fields');
-  if(count===3){supplied=f.flow.context().taskProgress.replan;assert.ok(question.length<=600);}
+  if(count===3){supplied=f.flow.context().taskProgress.replan;assert.ok(question.length<=QUESTION_MAX);}
   return null;
  }});
  try{

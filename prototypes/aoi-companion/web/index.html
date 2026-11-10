@@ -56,8 +56,9 @@
         <h3 id="target">先选一个区域吧</h3>
         <p id="reply" role="status" aria-live="polite">不着急，我会等你需要帮助时再说话。</p>
         <label for="question">你想问什么？</label>
-        <textarea id="question" maxlength="600" rows="2" placeholder="这块内容是什么意思？"></textarea>
-        <button id="ask" disabled>帮我看看</button>
+        <textarea id="question" aria-describedby="question-limit" rows="2" placeholder="这块内容是什么意思？"></textarea>
+        <small id="question-limit">问题最多 1200 个字符；超长内容会保留，方便修改。</small>
+      <button id="ask" disabled>帮我看看</button>
         <div class="secondary"><button id="desktop" class="quiet">打开桌面角色</button><button id="pause" class="quiet">暂停关注</button></div>
         <p id="model" class="caption">本页手动提问；浏览器自动讲解可在桌面角色上切换。</p>
       </aside>

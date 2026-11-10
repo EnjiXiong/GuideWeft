@@ -8,6 +8,7 @@ from hud_state import presentation, clamp_position
 from hold_to_talk import HoldToTalk
 from task_shortcuts import ShortcutLatch
 from task_pack import load_task_pack
+from input_limits import validate_goal, validate_question
 from urllib.parse import urlsplit
 import json
 import os
@@ -74,6 +75,7 @@ class Companion(Gtk.Window):
         self.pending_id = None
         self.sending = False
         self.closed = False
+        self.draft_dialog = None
         self.local_error = ''
         self.error_until = 0
         self.question_id = None
@@ -274,7 +276,6 @@ class Companion(Gtk.Window):
         composer = self.row(self.body)
         self.entry = Gtk.Entry()
         self.entry.set_placeholder_text('发消息…')
-        self.entry.set_max_length(600)
         self.entry.set_width_chars(16)
         self.entry.connect('activate', self.send)
         self.entry.connect('changed', self.draft_changed)
@@ -626,7 +627,7 @@ class Companion(Gtk.Window):
             self.recorder.finish()
             self.render_controls()
 
-    def command(self, path, body, done=None, quiet=False):
+    def command(self, path, body, done=None, quiet=False, failed=None):
         if path in ('task/start', 'task/refresh', 'task/shortcut', 'task/message', 'task/progress', 'task/open', 'goal',
                     'guide', 'clarification', 'execution/start', 'pause', 'desktop/close'):
             self.stop_voice(quiet=True)
@@ -636,7 +637,9 @@ class Companion(Gtk.Window):
                 if done:
                     GLib.idle_add(done, result)
             except RuntimeError as error:
-                if not quiet:
+                if failed:
+                    GLib.idle_add(failed, str(error))
+                elif not quiet:
                     GLib.idle_add(self.show_error, str(error))
                 if path == 'browser/overview':
                     GLib.idle_add(self.sent)
@@ -1029,6 +1032,8 @@ class Companion(Gtk.Window):
         return False
 
     def stop_all(self, *_):
+        if self.draft_dialog is not None:
+            self.draft_dialog.destroy()
         self.stop_voice()
         self.command('execution/stop', {})
 
@@ -1111,7 +1116,11 @@ class Companion(Gtk.Window):
         return False
 
     def send(self, *_):
-        text = self.entry.get_text().strip()
+        try:
+            text = validate_question(self.entry.get_text())
+        except ValueError as error:
+            self.show_error(str(error))
+            return
         if not text or not presentation(self.state, sending=self.sending, voice_phase=self.voice_phase, execution_view=self.show_execution)['send_enabled']:
             return
         submitted_revision = self.entry_revision
@@ -1148,16 +1157,21 @@ class Companion(Gtk.Window):
     def help(self, *_):
         if self.sending:
             return
+        try:
+            question = validate_question(self.entry.get_text())
+        except ValueError as error:
+            self.show_error(str(error))
+            return
         if (self.state.get('taskFlow') or {}).get('active'):
             if self.entry.get_text().strip():
                 return self.send()
             self.sending = True
-            self.command('task/refresh', {'question': self.entry.get_text().strip()})
+            self.command('task/refresh', {'question': question})
             return
         self.show_execution = False
         self.sending = True
         def submit(_result=None):
-            self.command('guide', {'question': self.entry.get_text().strip(), 'pin': True})
+            self.command('guide', {'question': question, 'pin': True})
             return False
         if self.state.get('ready'):
             submit()
@@ -1304,7 +1318,68 @@ class Companion(Gtk.Window):
         self.render_controls()
         self.command('task/' + action, body)
 
+    def bind_draft_dialog(self, dialog, path, build_body, before_send=None):
+        """Keep widgets until success; a hidden pending dialog never blocks Stop."""
+        self.draft_dialog = dialog
+        pending = False
+        alive = True
+        error_label = self.label(dialog.get_content_area(), '', 'alert')
+        error_label.set_no_show_all(True)
+
+        def destroyed(*_):
+            nonlocal alive
+            alive = False
+            if self.draft_dialog is dialog:
+                self.draft_dialog = None
+                self.command('compose', {'active': False}, quiet=True)
+
+        def completed(_result):
+            if alive:
+                dialog.destroy()
+            return False
+
+        def failed(message):
+            nonlocal pending
+            pending = False
+            if not alive or self.closed:
+                return False
+            error_label.set_text(message)
+            dialog.show_all()
+            error_label.show()
+            dialog.present()
+            self.command('compose', {'active': True}, quiet=True)
+            return False
+
+        def response(_dialog, response_id):
+            nonlocal pending
+            if response_id != Gtk.ResponseType.OK:
+                dialog.destroy()
+                return
+            if pending:
+                return
+            try:
+                body = build_body()
+            except ValueError as error:
+                error_label.set_text(str(error))
+                error_label.show()
+                return
+            pending = True
+            error_label.hide()
+            dialog.hide()
+            self.command('compose', {'active': False}, quiet=True)
+            if before_send:
+                before_send()
+            self.command(path, body, completed, failed=failed)
+
+        dialog.connect('destroy', destroyed)
+        dialog.connect('response', response)
+        dialog.show_all()
+
     def start_task(self, *_):
+        if self.draft_dialog is not None:
+            if self.draft_dialog.get_visible():
+                self.draft_dialog.present()
+            return
         self.command('compose', {'active': True}, quiet=True)
         task = self.state.get('taskFlow') or {}
         dialog = Gtk.Dialog(title='开始任务', transient_for=self, modal=True)
@@ -1315,7 +1390,7 @@ class Companion(Gtk.Window):
         box = dialog.get_content_area()
         entries = []
         for label, initial in [
-            ('任务目标', self.entry.get_text().strip() or self.state.get('goal', '')),
+            ('任务目标（最多 1000 个字符）', self.entry.get_text().strip() or self.state.get('goal', '')),
             ('网站地址', (self.state.get('browser') or {}).get('url', '')),
             ('指南标题（可选）', task.get('guideTitle', ''))]:
             self.label(box, label, 'muted')
@@ -1366,24 +1441,38 @@ class Companion(Gtk.Window):
             pack_summary.show()
 
         import_button.connect('clicked', choose_pack)
-        dialog.show_all()
-        response = dialog.run()
-        values = [e.get_text().strip() for e in entries]
-        buf = notes.get_buffer()
-        text = buf.get_text(buf.get_start_iter(), buf.get_end_iter(), True)
-        dialog.destroy()
-        self.command('compose', {'active': False}, quiet=True)
-        if response == Gtk.ResponseType.OK:
+        def build_body():
+            goal = validate_goal(entries[0].get_text(), required=True)
+            buf = notes.get_buffer()
+            text = buf.get_text(buf.get_start_iter(), buf.get_end_iter(), True)
+            return {'goal': goal, 'url': entries[1].get_text().strip(),
+                'guide': {'title': entries[2].get_text().strip(), 'text': text}}
+        def before_send():
             self.set_expanded(True)
             self.show_execution = False
             self.sending = True
-            self.command('task/start', {'goal': values[0], 'url': values[1],
-                'guide': {'title': values[2], 'text': text}})
+            self.render_controls()
+        self.bind_draft_dialog(dialog, 'task/start', build_body, before_send)
 
     def goal(self, *_):
-        goal = self.prompt('当前目标（留空可清除）', self.state.get('goal', ''))
-        if goal is not None:
-            self.command('goal', {'goal': goal})
+        if self.draft_dialog is not None:
+            if self.draft_dialog.get_visible():
+                self.draft_dialog.present()
+            return
+        self.command('compose', {'active': True}, quiet=True)
+        dialog = Gtk.Dialog(title='当前目标（留空可清除）', transient_for=self, modal=True)
+        dialog.get_style_context().add_class('task-dialog')
+        dialog.add_button('取消', Gtk.ResponseType.CANCEL)
+        dialog.add_button('保存目标', Gtk.ResponseType.OK)
+        self.label(dialog.get_content_area(), '最多 1000 个字符；表情可能计作 2 个。', 'muted')
+        entry = Gtk.Entry()
+        entry.set_size_request(480, -1)
+        entry.set_text(self.state.get('goal', ''))
+        entry.set_activates_default(True)
+        dialog.get_content_area().pack_start(entry, True, True, 12)
+        dialog.set_default_response(Gtk.ResponseType.OK)
+        self.bind_draft_dialog(dialog, 'goal',
+            lambda: {'goal': validate_goal(entry.get_text())})
 
     def open_browser(self, *_):
         url = self.prompt('连接任务网页', (self.state.get('browser') or {}).get('url') or 'https://myportal.hkust-gz.edu.cn/', '网页地址（优先使用已打开的页面）')
@@ -1430,6 +1519,8 @@ class Companion(Gtk.Window):
         self.task_keys.reset()
         self.stop_voice(quiet=True)
         self.closed = True
+        if self.draft_dialog is not None:
+            self.draft_dialog.destroy()
         self.command('desktop/close', {}, quiet=True)
         GLib.timeout_add(150, Gtk.main_quit)
         return True
