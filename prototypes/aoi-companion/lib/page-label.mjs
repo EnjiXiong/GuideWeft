@@ -3,6 +3,9 @@ export const PAGE_TARGETS = 'h1,h2,h3,h4,[role=heading],.panel.window > .panel-h
 // Inspect the destinations of a rendered disclosure without changing its state.
 // Only navigation labels inside its own controlled panel are route evidence.
 export function navigationEvidence(node, explore = false) {
+  if(node.matches('.datagrid-body tr.datagrid-row > td[field] > .datagrid-cell'))
+    return {selected:node.closest('tr.datagrid-row').classList.contains('datagrid-row-selected')};
+
   if(node.matches('.tree-node > .tree-title') && node.closest('ul.tree,[role=tree]'))
     return {selected:node.parentElement.classList.contains('tree-node-selected')};
   if(node.matches('[role=treeitem][aria-selected]'))
@@ -65,8 +68,27 @@ export function describePageTarget(node) {
   const treeCaption=node.matches('.tree-node > .tree-title') && !!node.closest('ul.tree,[role=tree]') &&
     node.parentElement.querySelectorAll(':scope > .tree-title').length===1 &&
     !node.querySelector('input,textarea,select,button,a,[contenteditable]');
+  // A picker may present choices as framework data-grid rows. Read only a
+  // name/title column proven by its matching header, not the rest of the row.
+  // The chooser title and direct cell structure keep ordinary records excluded.
+  let pickerRow=false;
+  if(node.matches('.datagrid-body tr.datagrid-row > td[field] > .datagrid-cell')){
+    const dialog=node.closest('dialog,[role=dialog],.panel.window');
+    const heading=dialog?.querySelector(':scope > .panel-header > .panel-title,:scope > h1,:scope > h2');
+    const title=(heading?.innerText||'').trim();
+    const grid=node.closest('.datagrid-view'),cell=node.parentElement,row=cell.parentElement;
+    const headers=grid?[...grid.querySelectorAll('.datagrid-header td[field]')].filter(h=>
+      h.getAttribute('field')===cell.getAttribute('field')&&visible(h)):[];
+    const header=headers.length===1?(headers[0].innerText||'').trim():'';
+    const label=(node.innerText||'').trim();
+    pickerRow=!!dialog&&visible(dialog)&&/(?:选择|挑选|\b(?:select|choose|pick)\b)/i.test(title)&&
+      /^(?:姓名|名字|名称|项目名称|物品名称|类别名称|name|title|item name|project name|category name)$/i.test(header)&&
+      !!label&&label.length<=120&&!/[\r\n@]/.test(label)&&
+      !row.querySelector('input,textarea,select,button,a,[contenteditable],[role=button]')&&
+      !node.closest('[contenteditable],[aria-live],[role=status],[aria-disabled=true]');
+  }
   let choiceCard=false;
-  if(!node.matches(nativeTarget) && !treeCaption) {
+  if(!node.matches(nativeTarget) && !treeCaption && !pickerRow) {
     // A short, individually pointer-styled card in a dialog can be located
     // for a manual choice. No site-specific classes, handlers or values are used.
     const view=node.ownerDocument.defaultView,dialog=node.closest('dialog,[role=dialog],.panel.window');
@@ -311,6 +333,6 @@ export function describePageTarget(node) {
     section = labelledBy(group) || caption(heading);
   }
   if (section === label) section = '';
-  const widget = treeCaption?'treeitem':choiceCard?'choice-card':dialogExit ? 'dialog-close' : clean(node.getAttribute('role') || (field && node.type) || node.tagName.toLowerCase()).slice(0,60);
+  const widget = pickerRow?'picker-row':treeCaption?'treeitem':choiceCard?'choice-card':dialogExit ? 'dialog-close' : clean(node.getAttribute('role') || (field && node.type) || node.tagName.toLowerCase()).slice(0,60);
   return {label,kind,link,naming,section,widget,enabled:!node.matches(':disabled,[aria-disabled=true]'),readOnly:!!node.readOnly||node.getAttribute('aria-readonly')==='true'};
 }

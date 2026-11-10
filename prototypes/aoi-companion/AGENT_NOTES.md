@@ -1,4 +1,6 @@
-# SAGE implementation contract — Ubuntu 0.26.4
+# SAGE implementation contract — Ubuntu 0.26.5
+A named row choice is observed only inside a titled chooser with a framework data grid, using a unique matching name/title column header. Other columns and ordinary record tables remain excluded. Expose selection state, revalidate the same label/column for cues, and retain manual-only operation.
+
 An action/widget mismatch triggers fresh grounded replanning with a fixed diagnostic; it never substitutes a target or executes the rejected action. Repeating the same target mismatch holds even if unrelated page text changes. Preserve the goal and uncompleted ledger throughout.
 
 Guidance must check explicit documentary prerequisites before downstream choices. A present readonly person/project display proves neither the required identity nor its permission. Match identifier fields to the exact identifier span, not a full code-plus-name catalogue line or another entity type; clarify genuinely missing identifiers instead of inventing them.

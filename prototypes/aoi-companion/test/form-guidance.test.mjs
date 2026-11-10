@@ -736,7 +736,7 @@ test('a readonly display remains unfillable while its observed picker stays an a
 
 test('direct picker choices use the exact observed click without inventing a value or completing a field',()=>{
   const choose={...raw,nextStep:{...raw.nextStep,uiAction:'select'}};
-  for(const widget of ['treeitem','choice-card']){
+  for(const widget of ['treeitem','choice-card','picker-row']){
     const entry={...target,label:'Hosted tools',ui:{...target.ui,widget,selected:false}};
     const g=check(choose,entry);
     assert.equal(g.nextStep.uiAction,'open');

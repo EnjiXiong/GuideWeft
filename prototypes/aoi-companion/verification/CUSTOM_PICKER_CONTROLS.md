@@ -84,3 +84,22 @@ target mismatch stops repetition even if unrelated page text changes.
 Targeted checks cover a correction with fresh observation, preserved task
 context, and repeated-error termination. This is recovery from a model error,
 not evidence that the first generated plan is correct.
+
+
+## Named picker rows, 0.26.5
+
+The 0.26.4 real person-picker continuation guided name entry and search, then
+asked whether a matching result existed. A matching row was visible but absent
+from structured page evidence. No row was selected in that failed transition.
+
+The reader now admits the name/title cell of a framework data-grid row only
+inside a dialog explicitly titled as a chooser. It requires a unique matching
+column header and static text, excludes editable/action rows and other columns,
+and exposes the framework's selected state. Ordinary record tables remain
+excluded. The shared descriptor supports fresh cue checks and manual clicks;
+the change does not authorize automatic selection or export whole records.
+
+The unrelated browser fixture checks the name-only observation, cue, selected
+state and exclusion of the adjacent email column and ordinary record-table
+context. Real row selection and subsequent budget retrieval are separate
+acceptance steps.
