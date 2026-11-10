@@ -7,3 +7,9 @@ The start, goal editor, literal change, interpreted exact goal quote, task-packa
 Only POST /api/task/start has a 32 KiB JSON body cap: a 1000-unit Chinese goal, 3000-unit guide, 120-unit title and roughly 2000-unit Chinese URL can require more than the former 16 KiB. The guide/title/guide-evidence bounds remain unchanged. Other ordinary JSON routes retain 16 KiB, and audio retains its separate existing cap. These byte caps remain additional admission limits, including for escaped JSON; no route accepts an unbounded body.
 
 Invalid goal edits are checked before resetting the current task. Native editors retain their drafts when validation or a request fails, and overlong input remains editable instead of being silently clipped. A valid replacement still intentionally resets old task identities and derived progress. Source, mode, final-review and submission guards are unchanged.
+
+## Verification and limits
+
+Source 6c9470c66c473be1150ac3086d4f7f6b3fe30410 passed 410/410 JavaScript checks with zero skips, including the same 410 checks from the immutable release source. Python checks passed 45/45, including 16 HUD checks. Independent review reran 98 JavaScript and 21 Python checks and separately exercised command failure/Stop callback ordering through the actual methods with test substitutes. The UI author is distinct from that reviewer.
+
+These are software and method-level checks. This increment has not had visible GTK interaction on the locked desktop, nor Windows compilation/runtime verification. The packaged native input helper is present. A frozen complete workflow and real PBMS continuation remain separately reported; no task/guide was shortened to make an admission failure disappear.

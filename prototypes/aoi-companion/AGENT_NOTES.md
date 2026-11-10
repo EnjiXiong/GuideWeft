@@ -1,4 +1,6 @@
-# SAGE implementation contract — Ubuntu 0.24.8
+# SAGE implementation contract — Ubuntu 0.24.9
+
+Goals allow 1000 UTF-16 code units and messages 1200 after trimming. Preserve accepted text and reject overlong input without clipping or clearing the current task/draft. An initial general question above the goal limit remains a complete question, never a partial inferred goal. Goal edits validate before reset. Only task/start has a 32 KiB JSON cap; other ordinary routes stay at 16 KiB. The interpreted-goal output allowance supports the existing exact quote contract, with unchanged providers, retries, fact/clarification limits and final guards. Native asynchronous draft recovery must not reopen after Stop or closure. See [input capacity](verification/INPUT_CAPACITY.md).
 
 The creation flow has already been tested and its result is retained. Current PBMS acceptance starts from the existing BR detail and covers subsequent independent, non-upload branches. Never call creation skipped or untested. Real end-to-end acceptance remains separate from disclosed development regressions, held-out workflows and software tests; never save, submit or sign in the real validation. Do not reuse fictional exercise facts for an existing record without the user's explicit choice.
 
