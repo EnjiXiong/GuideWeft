@@ -35,3 +35,17 @@ Real PBMS validation and operator interventions are reported separately in
 actions remain user-operated. A filename or successful-upload status cannot
 establish the correctness of a document's contents. SAGE must state the checks
 the user needs to perform when those contents are not available.
+
+
+On the final live 0.27.3 return, the user's consultation report was retained
+without changing the task ID or goal. The next instruction grouped invoice
+types as alternatives and kept co-supervisor correspondence conditional.
+It claimed neither completed upload/signature nor whole-form completion.
+The live return started from an explicitly restored task and the user's manual
+selection; the complete typed-discrepancy lifecycle is tested synthetically,
+not claimed as an uninterrupted live result.
+
+Off-page material labels cannot embed instructions to upload to an unobserved
+destination. That output is rejected for fresh grounded planning. Preparation
+is phrased in terms of applicable materials; actual upload destinations still
+need current page evidence. Semantic applicability remains a model judgment.
