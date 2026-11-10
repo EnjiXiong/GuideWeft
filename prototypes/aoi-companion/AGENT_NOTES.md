@@ -1,4 +1,6 @@
-# SAGE implementation contract — Ubuntu 0.25.2
+# SAGE implementation contract — Ubuntu 0.25.3
+Do not tell an already connected task to switch browser sessions. A readonly picker display remains unfillable; its observed same-section control can be guided for opening and inspecting choices before any business selection. Fixed groundingIssue diagnostics distinguish model-reported gaps, unavailable targets and unsupported actions without retaining arbitrary model output.
+
 Immediate navigation context distinguishes browser-opened entries from user-reported open/close actions. It exists only during the fresh destination guidance, supplies no financial facts, and never completes a business requirement. Read the actual destination controls without demanding previously predicted labels. Multiple independent valid next steps do not require a new goal. A readonly picker can use a short static prefix directly before its unique one-field/one-action wrapper; a neighboring search field must not inherit that label.
 
 A single unnamed framework close tool may be described structurally only when it is directly in the header tool group of a visible window body. Keep structural naming distinct from visible/accessibility text. Use the same descriptor for cues; no new automatic activation permission is granted. Closing may discard unsaved input and never completes that modal's requirements. Preserve outstanding work and re-observe the underlying page before continuing independent branches. See [dialog exits](verification/DIALOG_EXITS.md).

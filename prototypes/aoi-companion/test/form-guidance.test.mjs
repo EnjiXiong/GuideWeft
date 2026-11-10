@@ -720,3 +720,15 @@ test('opening an entry does not promise fields predicted from the previous dialo
   assert.match(g.nextStep.expectedObservation,/重新读取当前页面/);
   assert.match(g.nextStep.expectedObservation,/Payment records/);
 });
+
+test('a readonly display remains unfillable while its observed picker stays an actionable entry',()=>{
+  const display={...target,label:'Charge category',kind:'form-field',ui:{...target.ui,readOnly:true,widget:'text'}};
+  const blocked=check({...raw,nextStep:{...raw.nextStep,uiAction:'fill'}},display);
+  assert.equal(blocked.nextStep,null);assert.equal(blocked.groundingIssue,'unsupported_action');
+  const picker={...target,label:'Choose',ui:{...target.ui,section:'Charge category'}};
+  const allowed=check(raw,picker);
+  assert.match(allowed.nextStep.instruction,/Charge category/);
+  assert.equal(allowed.nextStep.pageControl.label,'Choose');
+  const gap=check({...raw,uiGap:'unseen',nextStep:null});
+  assert.equal(gap.groundingIssue,'model_reported_gap');
+});
