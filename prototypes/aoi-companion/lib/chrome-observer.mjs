@@ -1,5 +1,6 @@
 import {describePageTarget,navigationEvidence,PAGE_TARGETS} from './page-label.mjs';
 import {activePageSurface} from './page-surface.mjs';
+import {choiceOptions} from './choice-options.mjs';
 // Fixed code only: page content and model arguments are never evaluated as JavaScript.
 export const PAGE_STATE = `() => ({url:location.href,title:document.title,epoch:performance.timeOrigin,focused:document.hasFocus(),visible:document.visibilityState==='visible'})`;
 // Track document replacement without observing field values or ordinary DOM edits.
@@ -130,7 +131,7 @@ export function pageEvidenceScript(exploreMenus = false) {
  return `() => {
  const docs=(${visiblePageDocuments})(), surface=(${activePageSurface})();
  const bareLabel=(${containsBareLabel});
- const describe=(${describePageTarget}), navigation=(${navigationEvidence}), fieldState=(${fieldStateFor});
+ const describe=(${describePageTarget}), navigation=(${navigationEvidence}), fieldState=(${fieldStateFor}), choices=(${choiceOptions});
  const result=[],counts=new Map(),fields=new Map(),controls=new Set(),customGroups=new Set();
  const visible=e=>e.checkVisibility({visibilityProperty:true,opacityProperty:true})&&!e.closest('[data-sage-task-cue]');
  const fieldSelector='input:not([type=hidden],[type=button],[type=submit],[type=reset],[type=image]),textarea,select,[role=combobox],[role=textbox],[role=checkbox],[role=radio],[role=spinbutton],[role=slider],[role=switch],[role=listbox],[contenteditable]:not([contenteditable=false])';
@@ -174,7 +175,7 @@ export function pageEvidenceScript(exploreMenus = false) {
    let url=link?e.href:d.location.protocol==='about:'&&d!==document?document.location.href:d.location.href;
    try{const u=new URL(url);if(!['http:','https:'].includes(u.protocol))continue;u.search='';u.hash=anchor&&!e.matches('a')?anchor:u.hash;url=u.href;}catch{continue;}
    let section=label;if(heading){let n=e.nextElementSibling;for(let i=0;n&&i<8&&!/^H[1-4]$/.test(n.tagName)&&section.length<700;i++,n=n.nextElementSibling)if(!bareLabel(n))section+='\\n'+(n.innerText||'');}
-   const options=e.tagName==='SELECT'?[...e.options].filter(o=>!o.disabled&&!o.hidden&&!o.closest('optgroup[disabled],optgroup[hidden]')).slice(0,32).map(o=>o.label.trim().slice(0,120)).filter(Boolean):[];
+   const options=e.tagName==='SELECT'?[...e.options].filter(o=>!o.disabled&&!o.hidden&&!o.closest('optgroup[disabled],optgroup[hidden]')).slice(0,32).map(o=>o.label.trim().slice(0,120)).filter(Boolean):choices(e,surface);
    result.push({node:e,identity,label,kind,url,anchor,text:(field?'Form field: '+label:heading?section:label).slice(0,700),
      ui:{naming,section:group,widget,enabled,readOnly,options,...(state?{fieldState:state}:{}),...navigation(e,${exploreMenus})}});
 

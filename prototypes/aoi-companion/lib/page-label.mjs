@@ -3,6 +3,12 @@ export const PAGE_TARGETS = 'h1,h2,h3,h4,pre,a,label,button,summary,[aria-expand
 // Inspect the destinations of a rendered disclosure without changing its state.
 // Only navigation labels inside its own controlled panel are route evidence.
 export function navigationEvidence(node, explore = false) {
+  // Choice disclosure state is useful even for owns-only widgets. Choice
+  // options are read separately; never turn listbox content into menu routes.
+  if (node.matches('[role="combobox"]')) {
+    const value = node.getAttribute('aria-expanded');
+    return /^(true|false)$/.test(value) ? {expanded:value === 'true'} : {};
+  }
   let panel, expanded;
   if (node.matches('details > summary') && node.parentElement.querySelector('summary') === node) {
     panel = node.parentElement;

@@ -162,7 +162,9 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
       matches[0].ui?.enabled===true&&!matches[0].ui.ambiguous;
     const inspectAction=['read','locate'].includes(step.uiAction);
     const nativeBlocked=observation==='empty'||observation==='invalid';
-    const actionStatus=inspectAction?(targetCurrent?'user-confirmed':'target-not-current'):
+    const choiceDisclosure=step.uiAction==='open' && control?.choiceDisclosure===true;
+    const actionStatus=choiceDisclosure?(targetCurrent&&!matches[0].ui.readOnly&&matches[0].ui.expanded===true?'user-confirmed':'expansion-not-observed'):
+      inspectAction?(targetCurrent?'user-confirmed':'target-not-current'):
       step.uiAction==='open'||!nativeBlocked?'user-confirmed':'native-contradiction';
     const nativeState=field?structuredClone(field):null;
     completionReport={step,actionStatus,observation,nativeState,targetCurrent,targetPresent:matches.length===1,pageChanged:pageChanged||step.pageId!==c.attention?.page?.id};
@@ -262,13 +264,13 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
               :replan.reason==='insufficient_step_detail'
               ?'保留原目标。上一项缺少可执行的具体内容：填写时给出已有来源的值，描述类字段可用 valueParts 引用用户原话组成待确认建议；核对时用 reviewItems 指明当前资料及对照依据。未知必要值只追问一个问题。不要重复裸字段名或使用“上述文字”。'
               :'当前页面的观察范围仍不完整。保留原目标，结合 coverage 和已经观察到的控件，从有证据的资料区入口继续核对并说明需要填写或上传什么；若缺少必要事实，只追问一个问题。不要虚构目标或宣告任务完成。';
-            const reviewRepairs={review_only_caption:'最终reviewItems应引用具体字段或资料内容，不能只引用栏目标题或按钮名称；仍有独立可达要求时继续处理。',missing_review_items:'请提供具体reviewItems，逐项引用当前p证据中的短原文；最终read也必须有这些核对项。',too_many_review_items:'一次核对最多4项，每项必须有当前页面依据。',uncited_review_source:'reviewItems的sourceId必须是当前p证据且列入nextStep.sourceIds。',review_quote_not_observed:'原引用不在对应当前p证据中。请从该证据的reviewFragments选择fragmentId并省略quote，由系统逐字使用已观察原文；不要改写标点、数字或拼接来源。',unknown_review_fragment:'fragmentId必须来自当前对应sourceId的reviewFragments，不能复用旧页面或其它来源的ID。',conflicting_review_quote:'fragmentId和quote不一致。选择当前reviewFragments中的ID并省略自由quote，不要改写已观察内容。',unknown_business_gap:'resolvesField必须逐字对应taskProgress.businessGaps中仍待确认的field。',rule_review_without_source:'规则或资格缺口必须有已引用指南中的具体规则作为expectedText，不能用泛泛核对或字段非空替代。',review_expected_not_supplied:'reviewItems.expectedText必须逐字来自用户已提供事实或已引用指南；未知时省略它，明确请用户对照原始材料，不能猜值。'};
+            const reviewRepairs={choice_value_not_grounded:'请在valueText中使用当前options中的完整选项，并给出已有用户事实或适用指南的依据；若依据真正缺失或有歧义再提必要问题，不要重复打开已展开的列表。',choice_options_not_observed:'当前combobox没有明确可用的选项观察。不要重复展开已展开控件，也不要借expectedObservation命名未观察到的选项；只依据当前可见控件继续核对或说明具体观察缺口。',review_only_caption:'最终reviewItems应引用具体字段或资料内容，不能只引用栏目标题或按钮名称；仍有独立可达要求时继续处理。',missing_review_items:'请提供具体reviewItems，逐项引用当前p证据中的短原文；最终read也必须有这些核对项。',too_many_review_items:'一次核对最多4项，每项必须有当前页面依据。',uncited_review_source:'reviewItems的sourceId必须是当前p证据且列入nextStep.sourceIds。',review_quote_not_observed:'原引用不在对应当前p证据中。请从该证据的reviewFragments选择fragmentId并省略quote，由系统逐字使用已观察原文；不要改写标点、数字或拼接来源。',unknown_review_fragment:'fragmentId必须来自当前对应sourceId的reviewFragments，不能复用旧页面或其它来源的ID。',conflicting_review_quote:'fragmentId和quote不一致。选择当前reviewFragments中的ID并省略自由quote，不要改写已观察内容。',unknown_business_gap:'resolvesField必须逐字对应taskProgress.businessGaps中仍待确认的field。',rule_review_without_source:'规则或资格缺口必须有已引用指南中的具体规则作为expectedText，不能用泛泛核对或字段非空替代。',review_expected_not_supplied:'reviewItems.expectedText必须逐字来自用户已提供事实或已引用指南；未知时省略它，明确请用户对照原始材料，不能猜值。'};
             const repair=reviewRepairs[replan.validation?.issue];if(repair)replanQuestion+=' '+repair;
             guidanceReplan={request:question,instruction:replanQuestion,...(replan.validation?{validation:replan.validation}:{})};
             continue;
           }
         }
-        if(allowMenus&&current?.pageControl?.expanded===false&&browser.expandTaskTarget){
+        if(allowMenus&&current?.pageControl?.expanded===false&&current.pageControl.widget!=='combobox'&&browser.expandTaskTarget){
           const branch=JSON.stringify([current.pageId,current.pageControl.label,current.pageControl.section]);
           if(!expanded.has(branch)){
             expanded.add(branch);
@@ -511,7 +513,7 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
       if(value.status==='completed'){
         const reported=current;
         revision++;
-        return refresh('用户报告上一项动作已完成。先核对当前页面和 completionReport：read/locate/open 的 actionStatus=user-confirmed 只确认阅读、定位或导航动作，不代表已填写或勾选；保留 nativeState/observation 中的空值、无效和未勾状态，继续相应填写/选择等剩余要求，不因空值重发已完成的阅读/定位。fill/select/upload 的 native-contradiction 仍需继续原输入要求；target-not-current 先核对当前目标。按原目标说明下一项内容并定位控件，不能据动作确认结束全表。',false,'completion_report',reported);
+        return refresh('用户报告上一项动作已完成。先核对当前页面和 completionReport：read/locate/open 的 actionStatus=user-confirmed 只确认阅读、定位或导航动作，不代表已填写或勾选；保留 nativeState/observation 中的空值、无效和未勾状态，继续相应填写/选择等剩余要求，不因空值重发已完成的阅读/定位。fill/select/upload 的 native-contradiction 仍需继续原输入要求；target-not-current 先核对当前目标；expansion-not-observed 表示尚未观察到选择框展开，不能当作已选值。按原目标说明下一项内容并定位控件，不能据动作确认结束全表。',false,'completion_report',reported);
       }
       if(!['blocked','needs_review'].includes(value.status))throw new InputError('步骤状态无效。');
       current={...current,status:value.status,origin:'user'};revision++;await clearCue();return state();
