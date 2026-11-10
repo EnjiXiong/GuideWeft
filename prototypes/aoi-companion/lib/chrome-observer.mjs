@@ -166,7 +166,7 @@ export function pageEvidenceScript(exploreMenus = false) {
    if(e.matches(controlSelector))controls.add(e);
    if((e.tagName==='LABEL'&&e.control)||bareLabel(e))continue; // Bound captions belong to fields; bare labels may contain stored data.
    const info=fields.has(e)?fields.get(e).info:describe(e);if(!info)continue;
-   const {label,kind,link,naming,section:group,widget,enabled,readOnly}=info;
+   const {label,kind,link,naming,section:group,widget,enabled,readOnly,recordColumns,recordRevision}=info;
    const state=kind==='form-field'?(fields.get(e)?.state||fieldState(e)):null;
    const field=kind==='form-field',heading=kind==='heading',anchor=(e.id||e.closest('[id]')?.id||'').slice(0,200);
    const identity=JSON.stringify([kind,label,group]);
@@ -177,8 +177,9 @@ export function pageEvidenceScript(exploreMenus = false) {
    try{const u=new URL(url);if(!['http:','https:'].includes(u.protocol))continue;u.search='';u.hash=anchor&&!e.matches('a')?anchor:u.hash;url=u.href;}catch{continue;}
    let section=label;if(heading){let n=e.nextElementSibling;for(let i=0;n&&i<8&&!/^H[1-4]$/.test(n.tagName)&&section.length<700;i++,n=n.nextElementSibling)if(!bareLabel(n))section+='\\n'+(n.innerText||'');}
    const options=e.tagName==='SELECT'?[...e.options].filter(o=>!o.disabled&&!o.hidden&&!o.closest('optgroup[disabled],optgroup[hidden]')).slice(0,32).map(o=>o.label.trim().slice(0,120)).filter(Boolean):choices(e,surface);
-   result.push({node:e,identity,label,kind,url,anchor,text:(field?'Form field: '+label:heading?section:label).slice(0,700),
-     ui:{naming,section:group,widget,enabled,readOnly,options,...(state?{fieldState:state}:{}),...navigation(e,${exploreMenus})}});
+   const recordText=recordColumns?.map(c=>c.label+'：'+({present:'已有显示内容，请对照原始材料核对',empty:'当前未显示内容，是否必需取决于任务',unknown:'此列含操作控件，内容状态未知'}[c.presence])).join('\\n');
+   result.push({node:e,identity,label,kind,url,anchor,text:(recordText|| (field?'Form field: '+label:heading?section:label)).slice(0,700),
+     ui:{naming,section:group,widget,enabled,readOnly,options,...(recordColumns?{recordColumns,recordRevision}:{}),...(state?{fieldState:state}:{}),...navigation(e,${exploreMenus})}});
 
   }
  }
@@ -187,7 +188,7 @@ export function pageEvidenceScript(exploreMenus = false) {
  // List-based entry groups need no ARIA tab state to outrank a flat toolbar.
  // This changes sampling only; it neither infers selection nor permits actions.
  const groupedEntry=e=>e.node.matches('a,button,input[type=button],[role=link],[role=button]')&&e.node.closest('nav,ul,ol,[role=navigation]');
- const rank=e=>['form-field','heading','code'].includes(e.kind)?2:(typeof e.ui.selected==='boolean'||groupedEntry(e))?1:0;
+ const rank=e=>['form-field','heading','code'].includes(e.kind)||e.ui.widget==='record-row'?2:(typeof e.ui.selected==='boolean'||groupedEntry(e))?1:0;
  const ranked=result.filter(entry=>surface.allows(entry.node)).sort((a,b)=>rank(b)-rank(a));
  const contentSelector='main,article,[role=main],[role=dialog],[role=tabpanel]';
  const shellSelector='nav,header,aside,[role=navigation],[role=banner],[role=complementary]';

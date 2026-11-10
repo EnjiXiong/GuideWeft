@@ -163,7 +163,8 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
       ?field.checked===control.desiredChecked?'present':'invalid'
       :field?.empty?'empty':field?'present':'unknown';
     const targetCurrent=!pageChanged&&step.pageKey===pageKey&&step.pageId===c.attention?.page?.id&&matches.length===1&&
-      matches[0].ui?.enabled===true&&!matches[0].ui.ambiguous;
+      matches[0].ui?.enabled===true&&!matches[0].ui.ambiguous&&
+      (!control?.recordRevision||control.recordRevision===matches[0].ui.recordRevision);
     const inspectAction=['read','locate'].includes(step.uiAction);
     const nativeBlocked=observation==='empty'||observation==='invalid';
     const choiceDisclosure=step.uiAction==='open' && control?.choiceDisclosure===true;

@@ -1,0 +1,11 @@
+{
+  "version": "0.29.4",
+  "phase": "known workflow replay after login/tab recovery patch; not a new held-out case",
+  "packageSha256": "c1196881075899d40305374a349a48f794608fb3cfe6404b017a7b0e08938690",
+  "hostFile": "./host-runtime-30ee33185f49.mjs",
+  "hostSha256": "30ee33185f4975fde7536156189581d04deba74e756e61400462be37eeaefdf5",
+  "changesSinceHeldout": [
+    "package.json",
+    "lib/chrome-carrier.mjs"
+  ]
+}

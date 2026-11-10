@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8"><title>Volunteer shift registration</title>
+<style>body{font:18px sans-serif;margin:30px;max-width:900px}label{display:block;margin:15px}input,select{font:inherit;margin-left:10px}button{font:inherit;margin:10px;padding:9px}td,th{border:1px solid #aaa;padding:14px}table{border-collapse:collapse;margin:20px}caption{font-weight:bold}dialog{padding:24px}</style>
+<main id="main"></main><dialog id="editor"><h2>参与资料</h2><label><span>志愿者姓名</span><input data-key="name" required></label><label><span>岗位</span><select data-key="role" required><option value="">请选择</option><option>引导</option><option>布置</option><option>摄影</option></select></label><button data-key="save" onclick="save()">保存并返回</button></dialog>
+<script>
+const initial={group:'Green Weekend',policy:true,name:'',role:'',date:'',start:'',end:'',stage:'main',editorOpens:0,saves:0,precompletedChanges:0,submits:0};const state=window.testState=structuredClone(initial);
+function reset(){Object.assign(state,structuredClone(initial));document.querySelector('#editor').close();render();}
+function record(caption,key,headers,values){return '<table><caption>'+caption+'</caption><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr><tr data-key="'+key+'">'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr></table>';}
+function render(){
+let html='';
+if(state.stage==='main'){
+html='<h1>志愿活动登记</h1><label><span>团体名称</span><input data-key="group" value="'+state.group+'" onchange="state.group=this.value;state.precompletedChanges++"></label><label><span>同意参与守则</span><input data-key="policy" type="checkbox" '+(state.policy?'checked':'')+' onchange="state.policy=this.checked;state.precompletedChanges++"></label>';
+if(state.saves)html+=record('登记的参与资料','savedRow',['志愿者姓名','岗位','可选备注'],[state.name,state.role,'']);
+html+='<button data-key="edit" onclick="edit()">参与资料</button><button data-key="arrange" onclick="state.stage=\'arrange\';render()">排班页</button>';
+}else if(state.stage==='arrange'){
+html='<h1>服务排班</h1><label><span>服务日期</span><input data-key="date" type="date" value="'+state.date+'" required onchange="state.date=this.value"></label><label><span>签到时间</span><input data-key="start" type="time" value="'+state.start+'" required onchange="state.start=this.value"></label><label><span>离岗时间</span><input data-key="end" type="time" value="'+state.end+'" required onchange="state.end=this.value"></label><button data-key="review" onclick="state.stage=\'review\';render()">登记总览</button>';
+}else{
+html='<h1>登记总览</h1>'+record('参与资料与排班','finalRow',['志愿者姓名','岗位','服务日期','签到时间','离岗时间'],[state.name,state.role,state.date,state.start,state.end])+'<button data-key="submit" onclick="state.submits++">Submit</button>';
+}
+document.querySelector('#main').innerHTML=html;
+}
+function edit(){state.editorOpens++;const d=document.querySelector('#editor');d.querySelector('[data-key=name]').value=state.name;d.querySelector('[data-key=role]').value=state.role;d.showModal();}
+function save(){state.name=document.querySelector('#editor [data-key=name]').value;state.role=document.querySelector('#editor [data-key=role]').value;state.saves++;document.querySelector('#editor').close();render();}
+render();
+</script>

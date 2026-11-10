@@ -1,4 +1,4 @@
-export const PAGE_TARGETS = 'h1,h2,h3,h4,[role=heading],.panel.window > .panel-header > .panel-title,pre,a,label,button,summary,[aria-expanded][aria-controls],.accordion .accordion-header,[role="button"],[role="tab"],[role="menuitem"],[role="link"],[role="combobox"],[role="textbox"],[role="checkbox"],[role="radio"],[role="option"],[role="treeitem"],.tree-node > .tree-title,div,span,input:not([type="hidden"]),textarea,select';
+export const PAGE_TARGETS = 'tr,h1,h2,h3,h4,[role=heading],.panel.window > .panel-header > .panel-title,pre,a,label,button,summary,[aria-expanded][aria-controls],.accordion .accordion-header,[role="button"],[role="tab"],[role="menuitem"],[role="link"],[role="combobox"],[role="textbox"],[role="checkbox"],[role="radio"],[role="option"],[role="treeitem"],.tree-node > .tree-title,div,span,input:not([type="hidden"]),textarea,select';
 
 // Inspect the destinations of a rendered disclosure without changing its state.
 // Only navigation labels inside its own controlled panel are route evidence.
@@ -64,6 +64,53 @@ export function navigationEvidence(node, explore = false) {
 export function describePageTarget(node) {
   const clean = text => (text || '').replace(/\s+/g, ' ').trim().slice(0, 160);
   const visible = el => el?.checkVisibility({visibilityProperty:true, opacityProperty:true});
+  // Returned summaries often contain ordinary table rows rather than inputs.
+  // Prove column alignment from semantic headers; export captions/presence
+  // only, never the record values. A row is a read target, not a click target
+  // or a claim that the server has saved/approved its contents.
+  if (node.matches('tr')) {
+    const table=node.closest('table'), rows=table&&[...table.rows].filter(r=>r.closest('table')===table);
+    const position=rows?.indexOf(node), cells=[...node.cells];
+    const editable='input:not([type=hidden],[type=button],[type=submit],[type=reset],[type=checkbox],[type=radio]),textarea,select,[contenteditable]:not([contenteditable=false]),[role=textbox],[role=combobox],[role=spinbutton]';
+    const dynamic='input,textarea,select,button,a,output,[contenteditable],[aria-live],[role=status],[role=note],[role=tooltip]';
+    if(!table||!visible(node)||node.closest('[contenteditable]:not([contenteditable=false])')||
+       cells.length<2||cells.some(c=>c.colSpan!==1||c.rowSpan!==1)||node.querySelector(editable)||node.querySelector('table'))return null;
+    const headers=rows.slice(0,position).filter(r=>{
+      const hs=[...r.cells];
+      return visible(r)&&hs.length===cells.length&&hs.every(h=>h.colSpan===1&&h.rowSpan===1)&&
+        hs.filter(h=>h.matches('th:not([scope=row]),[role=columnheader]')).length>=2&&
+        hs.every(h=>!h.innerText.trim()||h.matches('th:not([scope=row]),[role=columnheader]'));
+    });
+    const header=headers.at(-1);if(!header||node.querySelector('th,[role=columnheader]'))return null;
+    if(rows.slice(rows.indexOf(header),position+1).some(r=>[...r.cells].some(c=>c.rowSpan!==1)))return null;
+    const columns=[],values=[];
+    for(let i=0;i<cells.length;i++){
+      const head=header.cells[i],cell=cells[i],label=(head.innerText||'').replace(/\s+/g,' ').trim();
+      if(!label)continue;
+      // A semantic header row can contain an Add/Edit action column. Ignore
+      // that entire column; it does not make the other aligned headers data.
+      if(head.querySelector('a,button,input[type=button],input[type=submit],[role=button]'))continue;
+      if(!visible(head)||!visible(cell)||label.length>64||head.matches(dynamic)||head.querySelector(dynamic)||
+         /^[\d\s.,/+-]+$/.test(label))return null;
+      // Buttons, selection checkboxes and links identify actions, not stored
+      // values. Their column remains unknown instead of appearing populated.
+      const controls=cell.querySelector('button,a,input,[role=button],[role=checkbox],[role=radio]');
+      const value=controls?'':(cell.innerText||'').trim();
+      columns.push({label,presence:controls?'unknown':value?'present':'empty'});values.push(value);
+    }
+    if(columns.length<2||columns.length>24||new Set(columns.map(c=>c.label)).size!==columns.length||!columns.some(c=>c.presence==='present'))return null;
+    const ordinal=rows.slice(rows.indexOf(header)+1,position+1).filter(r=>visible(r)&&r.cells.length===cells.length&&[...r.cells].every(c=>c.colSpan===1&&c.rowSpan===1)&&!r.querySelector('th,[role=columnheader]')).length;
+    const section=clean(table.caption?.innerText||table.getAttribute('aria-label'));
+    // Values stay inside this document. Preserve the revision through a
+    // framework rerender of the SAME visible row; changed contents or layout
+    // identity get a new random revision. DOM identity is checked separately
+    // for cues. Neither revision nor row ordinal proves server persistence.
+    const records=node.ownerDocument.defaultView.__sageRecordEvidenceV2||=new Map();
+    const place=JSON.stringify([[...node.ownerDocument.querySelectorAll('table')].indexOf(table),rows.indexOf(header),ordinal,section]);
+    const signature=JSON.stringify([columns,values]);let remembered=records.get(place);
+    if(!remembered||remembered.signature!==signature){remembered={signature,revision:node.ownerDocument.defaultView.crypto.randomUUID()};records.set(place,remembered);}
+    return {label:'表格第 '+ordinal+' 条记录（'+columns.slice(0,4).map(c=>c.label).join('、')+'）',kind:'control',link:false,naming:'structural',section,widget:'record-row',enabled:true,readOnly:true,recordColumns:columns,recordRevision:remembered.revision};
+  }
   const nativeTarget='h1,h2,h3,h4,[role=heading],.panel.window > .panel-header > .panel-title,pre,a,label,button,summary,[aria-expanded][aria-controls],.accordion .accordion-header,[role=button],[role=tab],[role=menuitem],[role=link],[role=combobox],[role=textbox],[role=checkbox],[role=radio],[role=option],[role=treeitem],input,textarea,select';
   const treeCaption=node.matches('.tree-node > .tree-title') && !!node.closest('ul.tree,[role=tree]') &&
     node.parentElement.querySelectorAll(':scope > .tree-title').length===1 &&

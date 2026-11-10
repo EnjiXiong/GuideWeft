@@ -33,3 +33,19 @@ The candidate was then frozen before a new equipment-loan workflow was authored 
 The exact accepted package was installed as 0.29.3, retaining the existing broker/provider/browser connection. The first real PBMS read encountered an expired login; real saved-dialog and attachment continuation have not yet been reaccepted on this version. No real form was saved, signed, uploaded or submitted in this repair. The prior creation-stage check is retained.
 
 The graph persists for the active task, including page/modal transitions and Stop/continue. Automatic restoration across application or machine restarts is outside this change. Plan discovery and semantic requirement identity still depend on model interpretation; validation is not proof that every applicable requirement was found. A single new synthetic workflow does not establish general success rates, user satisfaction or reduced human task time. Development failures, evaluator limitations, hashes and synthetic traces are preserved in the [experiment report](../../../experiments/progress-repair-20261111/REPORT.md).
+
+
+## Connection follow-up
+
+Installed 0.29.4 keeps this progress implementation unchanged and adds closed-tab cue cleanup plus explicit original-address recovery. 474 JavaScript checks passed. A disposable-browser replacement-tab test retained the same task/goal/guide and correct target. The equipment-loan case was replayed successfully on 0.29.4; this is a known regression, not a second unseen case. Real re-login exposed a connection protection state, so the broker was restarted and a new Chrome authorization was requested and received. Real PBMS continuation is being rechecked. See the experiment report for the retained failure and scope of the recovery change.
+
+
+## Existing read-only results and comparison deduplication (0.29.6)
+
+A saved/returned result may be a semantic HTML table row instead of a native input. The fixed reader proves rectangular header alignment, ignores header action columns, reports the actual column captions with presence only, and locates the existing row for a concrete user comparison. Presence is neither requiredness nor correctness. A row cannot authorize click/fill/upload. Duplicate tables, missing headers, merged alignment and editable rows remain excluded or ambiguous.
+
+A document-local revision preserves identical visible contents across framework rerendering and changes on altered contents/structural identity. Record values remain in the page. Changed revisions invalidate stale cues and review evidence, including requirements whose proof came from the changed review. A record is not a server-save receipt; different business objects still require distinct identities.
+
+A read of one native field can be routed to its uniquely declared comparison node when that check verifies only the same field and has only that current field plus task as sources. No status is granted by routing. Only the actual subsequent concrete user confirmation updates the check and inspected field. Multiple comparisons or additional policy/other sources are not merged. This prevents a redundant pending comparison from blocking a field that the user has just checked.
+
+480 JavaScript checks passed. The 11-action saved-dialog/attachment regression passed again. A product-frozen new volunteer-registration run passed 15 actions/cues, all 7 business values, one save, unchanged prefilled entries and zero Submit. A previous fresh workshop failure and later regression failures remain in the experiment report. These engineering observations do not establish arbitrary-site reliability or subjective satisfaction. The final desktop package is 0.29.6; production task restoration and connection/cue evidence are separately recorded without private business values.

@@ -97,7 +97,24 @@ export function validateGuidance(raw,{selection,decision,extraEvidence=[],taskTu
  const declared=new Map((progress?.workflow?.nodes||[]).map(n=>[n.key,n]));
  for(const n of plan?.requirements||[]){const previous=declared.get(n.key);declared.set(n.key,{...previous,...n,...(n.nativeReady&&previous?.status!=='deferred'?{status:previous?.status==='checked'?'checked':'observed'}:{status:previous?.status||'pending'})});}
  for(const n of previewNodes([...declared.values()],progress?.workflow?.preview))declared.set(n.key,n);
- const currentRequirement=declared.get(plan?.currentKey);
+ let currentRequirement=declared.get(plan?.currentKey);
+ // A model can declare both a field and its one concrete comparison, then
+ // attach the read to the field. Route that SAME read through the declared
+ // comparison before it is presented, so one actual user confirmation updates
+ // both nodes through verifies. This grants no completion on its own. Restrict
+ // to a single native field and one uniquely scoped check; broader/policy
+ // checks with additional sources must retain their own evidence and action.
+ const readTarget=selection.page.evidence.find(e=>e.id===guidance.nextStep?.targetId);
+ if(plan&&currentRequirement?.kind==='field'&&value.nextStep?.uiAction==='read'&&
+    readTarget?.kind==='form-field'&&value.nextStep.reviewItems?.length&&
+    value.nextStep.reviewItems.every(item=>item.sourceId===readTarget.id)){
+  const checks=[...declared.values()].filter(n=>n.kind==='check'&&n.status!=='checked'&&
+   n.verifies?.length===1&&n.verifies[0]===currentRequirement.key&&
+   n.instance?.quote===currentRequirement.instance?.quote&&
+   n.sources?.some(s=>s.id===readTarget.id&&s.text===(readTarget.text||readTarget.label))&&
+   n.sources.every(s=>s.id===readTarget.id||s.id==='task'));
+  if(checks.length===1){currentRequirement=checks[0];plan.currentKey=currentRequirement.key;guidance.nextStep.workflowKey=currentRequirement.key;}
+ }
  const unmet=(currentRequirement?.dependsOn||[]).map(k=>declared.get(k)).filter(n=>n&&n.kind!=='navigation'&&!['observed','checked'].includes(n.status)&&!(progress?.workflow?.preview&&n.status==='deferred')&&!(value.nextStep?.uiAction==='read'&&(n.status==='reported'||currentRequirement.verifies?.includes(n.key))));
  if(unmet.length&&guidance.nextStep)return {...guidance,status:'insufficient_evidence',nextStep:null,summary:'先核对前置事项：'+unmet.slice(0,3).map(n=>n.label).join('、')+'。',replan:{reason:'workflow_progress',targetIds:[],validation:{issue:'unmet_dependencies',requirementKeys:unmet.map(n=>n.key)}}};
  if(value.previewBoundary===true&&progress?.workflow?.preview&&!guidance.nextStep){

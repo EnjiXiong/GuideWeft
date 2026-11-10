@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 const reviewText=text=>String(text||'').normalize('NFKC').replace(/[\s\p{P}\p{S}]/gu,'');
 function concreteQuote(item,entry,selection) {
   if(![entry.label,entry.text].some(text=>text?.includes(item.quote)))return false;
+  if(entry.ui?.widget==='record-row')return entry.ui.recordColumns?.some(c=>c.label===item.quote&&c.presence==='present')===true;
   // A native field caption identifies a value to compare. Aggregated heading
   // text can also contain nearby action captions, which are not prepared data.
   if(entry.kind==='form-field')return true;
@@ -33,12 +34,12 @@ function observedLines(text,captions) {
  spans.push(text.slice(start));return spans;
 }
 export function reviewFragments(entry,selection,documentKey='') {
- const field=entry.kind==='form-field',values=field?[entry.label]:[entry.text||''];
+ const record=entry.ui?.widget==='record-row',field=entry.kind==='form-field',values=record?(entry.ui.recordColumns||[]).filter(c=>c.presence==='present').map(c=>c.label):field?[entry.label]:[entry.text||''];
  const captions=new Set(selection.page.evidence.filter(e=>e.kind!=='form-field').map(e=>e.label.trim()));
  const candidates=values.flatMap(text=>[...(text.length<=100?[text]:[]),...(field?[]:observedLines(text,captions))])
   .map(text=>text.trim()).filter(text=>text&&text.length<=100);
  const identity=[selection.page.id,documentKey,entry.id,entry.kind,entry.label,entry.text,entry.url,entry.anchor,
-  entry.ui?.section,entry.ui?.widget,entry.ui?.naming,entry.ui?.readOnly];
+  entry.ui?.section,entry.ui?.widget,entry.ui?.naming,entry.ui?.readOnly,entry.ui?.recordRevision];
  return [...new Set(candidates)].filter(quote=>concreteQuote({quote},entry,selection)).slice(0,12).map(text=>({
   id:'rf-'+createHash('sha256').update(JSON.stringify([...identity,text])).digest('hex').slice(0,20),text
  }));

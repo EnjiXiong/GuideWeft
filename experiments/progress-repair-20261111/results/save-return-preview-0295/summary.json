@@ -1,0 +1,15 @@
+{
+  "candidate": "0.29.5",
+  "pass": true,
+  "reason": "preview endpoint",
+  "business": {
+    "purpose": "equipment training",
+    "count": "6",
+    "date": "2026-12-18",
+    "saves": 1,
+    "submits": 0,
+    "stage": "review"
+  },
+  "previewRequested": true,
+  "actions": 11
+}

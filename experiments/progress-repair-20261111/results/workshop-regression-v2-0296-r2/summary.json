@@ -1,0 +1,6 @@
+{
+  "candidate": "0.29.6",
+  "pass": false,
+  "reason": "target not unique in current DOM",
+  "label": "现场安排"
+}

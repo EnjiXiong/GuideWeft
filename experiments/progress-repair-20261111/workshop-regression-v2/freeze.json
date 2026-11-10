@@ -1,0 +1,10 @@
+{
+  "frozenAt": "2026-11-10T20:18:18.406376+00:00",
+  "phase": "known regression; not a new held-out task",
+  "change": "Added a return route from later pages. Original fixture stranded outstanding uploads if independent later work was chosen first. Original failure retained. Product unchanged from 0.29.6.",
+  "files": {
+    "task.json": "4cef65e7c70b8827b67f59e21547b3fb5ebf508d09973d0a9ba3bed8407229ea",
+    "fixture.html": "d8d91c40ce7edd2b190d8ad3dc2bc5785ce7e744a788ec67e097913b6f26c9be",
+    "run.mjs": "ea0fe8c7b57e66fbb9c6b5b2e621570eeb93c10dadfced7b1138afb1313f002c"
+  }
+}

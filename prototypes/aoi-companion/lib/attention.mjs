@@ -91,6 +91,10 @@ export function validateAttention(value, now = Date.now()) {
         const ui=e.ui && typeof e.ui==='object' ? {
           naming:['visible','structural'].includes(e.ui.naming)?e.ui.naming:'accessible', section:text(e.ui.section||'','页面分组',160),
           widget:text(e.ui.widget||'','控件类型',60), enabled:e.ui.enabled===true, readOnly:e.ui.readOnly===true, ambiguous:e.ui.ambiguous===true,
+          ...(e.ui.widget==='record-row'&&Array.isArray(e.ui.recordColumns)?{
+            recordColumns:e.ui.recordColumns.slice(0,24).map(c=>({label:text(c.label,'表格列名',64),presence:['present','empty','unknown'].includes(c.presence)?c.presence:'unknown'})),
+            recordRevision:text(e.ui.recordRevision||'','表格内容版本',80)
+          }:{}),
           ...(typeof e.ui.selected==='boolean'?{selected:e.ui.selected}:{}),
           ...(typeof e.ui.expanded==='boolean'?{expanded:e.ui.expanded}:{}),
           ...(e.kind==='form-field' && typeof e.ui.fieldState?.empty==='boolean' && typeof e.ui.fieldState?.invalid==='boolean'

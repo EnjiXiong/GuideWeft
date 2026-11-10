@@ -1,6 +1,6 @@
 # Requirement progress and continuation: desktop validation
 
-Recorded 11 November 2026 (Asia/Singapore). Candidate: **0.29.3**.
+Recorded 11 November 2026 (Asia/Singapore). Progress candidate: **0.29.3**. Latest validated/installed candidate: **0.29.6**. Earlier versions and failures are retained below.
 
 The collaborator reported stale shortage messages during processing, repeated work after saving a dialog, and alternating attachment instructions. The repair introduces a task-local requirement graph and attributed events. This report separates software checks, development regressions, a new complete synthetic workflow, and production deployment. These are engineering observations, not participant-study results or a success-rate estimate.
 
@@ -60,4 +60,46 @@ The requirement graph is retained within the active task and survives page/modal
 
 ## Remaining evaluation
 
-After login, check read-only continuation and the native progress panel on the real current record. Collaborator testing is still needed to establish whether the new labels and continuation feel clearer, particularly when a real upload receipt or signature is inaccessible. Actual file content and handwritten confirmation remain user-owned. A stable-version comparison should measure correct task completion, unnecessary repeated work, elapsed human task time and a short satisfaction measure. No numerical effect or subjective improvement is claimed here.
+The later sections record the completed login and read-only existing-record check. Collaborator testing is still needed to establish whether the new labels and continuation feel clearer, particularly when a real upload receipt or signature is inaccessible. Actual file content and handwritten confirmation remain user-owned. A stable-version comparison should measure correct task completion, unnecessary repeated work, elapsed human task time and a short satisfaction measure. No numerical effect or subjective improvement is claimed here.
+
+
+## Login/tab recovery follow-up: 0.29.4
+
+After the user logged back into real PBMS, the original page binding was missing and recovery encountered the broker's uncertain-operation guard. This real failure is retained. Code inspection identified a relevant path: old cue cleanup could dispatch JavaScript to a closed page. The failure message alone does not identify the exact upstream request that originally set the guard.
+
+0.29.4 lists live pages before cue removal and sends no cleanup when the old document is gone. An explicit re-observation can adopt the unique originally requested URL after login replaces its tab; a redirect observed along the way does not replace that original address. It does not navigate to recreate a missing page or choose a different record. Passive polling still reports missing ownership rather than silently adopting another tab. Uncertain dispatched operations remain protected; the patch does not disable or clear that guard.
+
+Four added carrier checks pass, and the full suite passes **474 tests**. An initial variant that silently rebound during ordinary selection violated an existing test and was rejected before installation. In the corrected version, an actual disposable-browser check closed the old cued tab, created a replacement, and recovered the same task ID, goal, guide and target through an explicit refresh, without form writes or submission. See the [recovery result](results/closed-tab-recovery-0294/summary.json) and [driver](closed-tab-recovery.mjs).
+
+Only package metadata and lib/chrome-carrier.mjs differ among the frozen product sources from 0.29.3; the requirement graph, guidance and native UI are unchanged. The already disclosed equipment-loan task was replayed on 0.29.4 and again passed all 8 values, 13 cues, one save and zero submissions. This second run is a **regression replay**, not another unseen task or independent sample. Its [result](results/loan-regression-0294/summary.json), [trace](results/loan-regression-0294/decisions.jsonl), [candidate manifest](results/candidate-0294.json) and [software receipt](results/software-checks-0294.json) are retained.
+
+The already-protected production connection required a broker restart. This ended the earlier retained connection and required a new Chrome authorization request; it must not be counted as another application-only connection reuse success. 0.29.4 is installed with the original task, guide and five user-origin statement/answer spans restored. The user authorized the new Chrome connection; the read-only recheck subsequently exposed an additional observation gap, described below. No production form was saved, signed, uploaded or submitted.
+
+
+## Existing records and comparison identity: 0.29.5–0.29.6
+
+The real BR already contained a populated expense row, but SAGE observed only its surrounding controls and proposed Add again. This is a retained production failure: a requirement graph cannot recover data that its page reader omits. The new reader recognizes rectangular read-only records under semantic table headers, including action columns in a header. It exports column captions and presence states and supplies a row-level cue. It does not infer business correctness, server persistence, attachment receipt or approval. Unaligned/ambiguous tables and input grids are excluded.
+
+A document-local random revision changes when the observed record contents or structural identity changes. The values used for that comparison stay in the page; the reader exports only the revision, captions and presence. An identical framework rerender preserves the revision. Changed results invalidate their old cues, review fragments and affected progress proofs. Read-only rows cannot become write/click actions. This is a DOM observation method, not a backend save acknowledgment.
+
+The first new workshop task on 0.29.5 failed after one action. The model had declared a field and its separate comparison but attached the read to the field, leaving the comparison pending as a dependency. 0.29.6 routes that read to a uniquely declared check of the same native field, so the eventual user confirmation updates both through the inspection edge. Routing itself completes nothing. The rule excludes ambiguous checks, different objects, multi-field reads and checks with additional sources. Rule discrepancies and policy confirmation retain their own gates.
+
+The workshop first attempt is therefore **failed held-out evidence**, subsequently used for debugging; later workshop runs are known regressions. An unchanged 0.29.6 replay reached all supplied values, one save and zero duplicate creations, but stopped at outstanding uploads: its initial one-way fixture had no return route after independently reachable later work. The revised fixture adds a return route and preserves the old fixture and result. Its first run failed model-output validation before any action. Rejection prevented execution but reduced availability. These outcomes are not removed from the record or converted into passes.
+
+The original saved-dialog/two-attachment development regression passed again on **0.29.6**: 11 actions, one save, correct later date, a hypothetical endpoint and zero submissions. Both actual uploads remained missing. See [result](results/save-return-preview-0296/summary.json).
+
+## Second fresh complete workflow: volunteer registration
+
+The 0.29.6 product was frozen before a new volunteer-registration task, fixture and actor were authored. That evaluator was separately frozen before its first model call. It uses a precompleted group and declaration, a name/role dialog, a returned read-only table, three scheduling fields and a final table. The independent actor checks actual DOM controls and cue geometry; final scoring uses the fixture's separate business state, not SAGE's completion labels.
+
+The **first run passed**: all **7** supplied/precompleted values matched, **15/15** visible cues covered the proposed actual controls, the dialog opened/saved **once**, precompleted modifications and Submit clicks were **zero**, and both the returned saved row and final contents received concrete reads before the preparation boundary. See [task](volunteer-holdout/task.json), [fixture](volunteer-holdout/fixture.html), [actor](volunteer-holdout/run.mjs), [evaluator freeze](volunteer-holdout/freeze.json), [product freeze](results/accepted-comparison-freeze.json) and [result](results/volunteer-holdout-0296/summary.json).
+
+This is one additional successful synthetic transfer case after a product repair. Across development we also retained a failed fresh workshop case. Tasks were authored by the implementer, models are stochastic, and the cases are not an independent random sample; no general success rate or human usability effect can be inferred. The requested short user study remains a separate activity after stability.
+
+The 0.29.6 suite passed **480 JavaScript checks** with zero failures/skips. The **47** previously run Python checks apply to unchanged native files; they were not counted as newly executed on every patch. [Software receipt](results/software-checks-0296.json).
+
+The production row reader on 0.29.5 restored the original task, 2,832-character original-guide excerpt and five actual user-origin statements, then proposed a concrete read of the existing expense row rather than Add. The actual original record was not modified. Application updates to 0.29.5 and 0.29.6 retained the same broker, provider and browser socket; neither update required another Allow. This does not erase the earlier 0.29.4 broker-restart authorization. Final 0.29.6 restored the same context, proposed the existing-row read, and returned shown:true from the actual cue operation. The native task card was loaded and expanded. The [sanitized deployment receipt](results/deployment-0296.json) records these observations. Actual file uploads, handwritten confirmation and final Submit remain user-owned. No real form was saved, signed, uploaded or submitted during this repair.
+
+The second workshop replay with the return route was stopped by the evaluator because it omitted H1 headings from its observed-control list, while SAGE proposed a grounded read of the visible H1. The original result remains. The next evaluator revision includes H1 and H2; this is an actor correction, not another product change or an unseen case.
+
+With that actor correction, the known workshop regression passed on unchanged 0.29.6: all 9 business values matched, 14/14 cues covered their targets, one dialog open/save, zero duplicate additions or precompleted modifications, and zero Submit. The flow returned from later work to the attachment branch and reached the explicit preview boundary with both materials still actually unfinished. See [result](results/workshop-regression-v3-0296/summary.json), [corrected evaluator](workshop-regression-v3/run.mjs) and the [follow-up index](results/followup-index.json), which also retains every failed attempt and distinguishes product, protocol and actor failures. No additional product change followed the fresh volunteer pass.

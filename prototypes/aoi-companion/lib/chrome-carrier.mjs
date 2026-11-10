@@ -39,7 +39,7 @@ export function createChromeCarrier(ctx,root,controller,{NativeToolExecutor,McpC
  let status={connected:false,pageTitle:'',url:'',error:''};
  let attentionSource=()=> 'pointer';
  const permits=new Set(),ownedPages=new Set();
- let reconnectUrl='';
+ let reconnectUrl='',requestedUrl='';
  const attached=process.env.SAGE_BROWSER_ATTACHED==='1';
  let brokerTransport=false;
  function brokerError(detail='') {
@@ -110,7 +110,12 @@ export function createChromeCarrier(ctx,root,controller,{NativeToolExecutor,McpC
  function call(name,args={},signal) {
   const work=queue.then(()=>dispatch(name,args,signal));queue=work.catch(()=>{});return work;
  }
- function removeCue(record,release=false) {
+ async function removeCue(record,release=false) {
+  // A cue in a closed document is already gone. Do not send cleanup JavaScript
+  // to a dead target: the retained broker must not interpret it as an uncertain
+  // operation. If the page list fails, propagate that failure without cleanup.
+  const pages=pagesIn(await (release?dispatch('list_pages',{},undefined,true):call('list_pages')));
+  if(!pages.some(p=>p.id===record.pageId))return {cleared:true,pageClosed:true};
   const args={pageId:record.pageId,function:taskTargetScript({clear:true,owner:record.owner}),waitForStableDom:false};
   return release?dispatch('evaluate_script',args,undefined,true):call('evaluate_script',args);
  }
@@ -239,7 +244,7 @@ export function createChromeCarrier(ctx,root,controller,{NativeToolExecutor,McpC
    await call('select_page',{pageId:id,bringToFront:!value.background},signal);
    const meta=evaluation(await call('evaluate_script',{pageId:id,function:PAGE_STATE,waitForStableDom:false},signal));
    if(adopted&&meta.url!==url.href)throw new InputError('页面地址已变化，请重新选择当前任务页面。','BROWSER_PAGE_CHANGED',409);
-   pageId=id;ownedPages.add(id);reconnectUrl=meta.url;
+   pageId=id;ownedPages.add(id);reconnectUrl=meta.url;requestedUrl=url.href;
    status={connected:true,pageTitle:meta.title,url:meta.url,error:''};return this.state();
   },
   async inspection({signal}={}){
@@ -275,9 +280,16 @@ export function createChromeCarrier(ctx,root,controller,{NativeToolExecutor,McpC
    if(busy)throw new InputError('先停止网页任务，再查看页面。');
    if(!handle||!status.connected){
     if(!reconnectUrl)throw new InputError('请先打开工作浏览器。');
-    await this.open({url:reconnectUrl,reuseExisting:true,existingOnly:true,background:true},signal);
+    await this.open({url:requestedUrl||reconnectUrl,reuseExisting:true,existingOnly:true,background:true},signal);
    }
-   const id=await selected(signal);
+   let id;
+   try{id=await selected(signal);}catch(error){
+    if(error.code!=='BROWSER_PAGE_MISSING')throw error;
+    // Explicit re-observation may adopt the unique original task address after
+    // login replaced its tab. Do not navigate or guess among other records.
+    await this.open({url:requestedUrl||reconnectUrl,reuseExisting:true,existingOnly:true,background:true},signal);
+    id=await selected(signal);
+   }
    const documentState=()=>call('evaluate_script',{pageId:id,function:TASK_PAGE_STATE,waitForStableDom:false},signal).then(evaluation);
    const documentKey=meta=>JSON.stringify([meta.url,meta.epoch,meta.frameDocuments||[]]);
    const ensureReady=meta=>{
@@ -454,7 +466,7 @@ export function createChromeCarrier(ctx,root,controller,{NativeToolExecutor,McpC
     await opening?.catch(()=>{});await pollDone;await queue;
     if(handle&&cue)await removeCue(cue,true).catch(()=>{});
     cue=null;
-    const owned=handle;handle=undefined;pageId=undefined;ownedPages.clear();reconnectUrl='';taskSnapshot=null;reviewSnapshot=null;
+    const owned=handle;handle=undefined;pageId=undefined;ownedPages.clear();reconnectUrl='';requestedUrl='';taskSnapshot=null;reviewSnapshot=null;
     await mcpScope?.dispose();mcpScope=undefined;
     if(owned)await owned.dispose();
     status={connected:false,pageTitle:'',url:'',error:''};paused=false;

@@ -24,7 +24,8 @@ function highlight({url, epoch, target, scroll, inspect, clear, owner, requireUn
     if (target.ui) {
       const current = describe(node);
       if (current?.label !== target.label || current.kind !== target.kind || current.section !== target.ui.section ||
-          current.naming !== target.ui.naming || current.widget !== target.ui.widget || current.readOnly !== target.ui.readOnly || !current.enabled) return false;
+          current.naming !== target.ui.naming || current.widget !== target.ui.widget || current.readOnly !== target.ui.readOnly || !current.enabled ||
+          current.recordRevision !== target.ui.recordRevision) return false;
       if (!checkNavigation) return true;
       const nav = navigation(node, !!menuMatch);
       return nav.expanded === target.ui.expanded && nav.selected === target.ui.selected && (!menuMatch || nav.menuItems?.includes(menuMatch));

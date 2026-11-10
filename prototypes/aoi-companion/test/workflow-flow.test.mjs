@@ -23,6 +23,20 @@ function fixture(reply){
 }
 const response=(key,action,target,extra={})=>({status:'ready',mode:'steps',summary:'Continue current request.',sourceIds:[target],missing:[],clarification:null,
  workflow:{requirements,currentKey:key},nextStep:{instruction:'Continue',expectedObservation:'The requested state is visible',preconditions:[],sourceIds:[target],targetId:target,uiAction:action,materials:[],...extra}});
+test('one concrete field comparison is bound to its declared check, not left duplicated as pending',()=>{
+ const entered={...field,ui:{...field.ui,fieldState:{empty:false,invalid:false,required:true}}};
+ const selection={page:{id:'p',evidence:[entered]},region:{id:'r',label:'Details'}};
+ const raw=response('purpose','read','p0',{reviewItems:[{sourceId:'p0',quote:'Purpose',expectedText:'equipment training'}]});
+ const comparison={...req('purpose_check','check'),sourceIds:['p0','task'],verifies:['purpose']};
+ raw.workflow={requirements:[{...req('purpose','field'),sourceIds:['p0','task'],targetId:'p0'},comparison],currentKey:'purpose'};
+ const options={selection,decision:{mode:'steps',revision:1},formContext:{knownText:[goal],userFacts:[{id:'task',text:goal}],taskProgress:{}}};
+ const g=validateGuidance(raw,options);assert.equal(g.nextStep.workflowKey,'purpose_check');assert.equal(g.workflow.currentKey,'purpose_check');
+ assert.equal(g.workflow.requirements.find(n=>n.key==='purpose_check').status,undefined,'routing never grants completion');
+ const ambiguous=structuredClone(raw);ambiguous.workflow.requirements.push({...comparison,key:'another_check'});
+ assert.equal(validateGuidance(ambiguous,options).nextStep.workflowKey,'purpose');
+ const broader=structuredClone(raw);broader.workflow.requirements[1].sourceIds.push('d0');
+ assert.equal(validateGuidance(broader,{...options,extraEvidence:[{id:'d0',kind:'guide-excerpt',label:'Eligibility',text:'Ask the responsible officer to confirm eligibility.'}]}).nextStep.workflowKey,'purpose');
+});
 test('save/return is reconciled with saved summary, then explicit attachment preview reaches later guidance without certifying upload',async()=>{
  const f=fixture((call,p)=>{
   if(call===1)return response('details','fill','p0',{valueText:'equipment training'});

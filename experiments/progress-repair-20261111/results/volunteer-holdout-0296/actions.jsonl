@@ -1,0 +1,15 @@
+{"kind":"read","label":"团体名称"}
+{"kind":"open","key":"edit"}
+{"kind":"fill","key":"name"}
+{"kind":"fill","key":"role"}
+{"kind":"open","key":"save"}
+{"kind":"read","label":"Alex Wu\t摄影"}
+{"kind":"open","key":"arrange"}
+{"kind":"fill","key":"date"}
+{"kind":"fill","key":"start"}
+{"kind":"fill","key":"end"}
+{"kind":"read","label":"服务日期"}
+{"kind":"read","label":"签到时间"}
+{"kind":"read","label":"离岗时间"}
+{"kind":"open","key":"review"}
+{"kind":"read","label":"Alex Wu\t摄影\t2026-12-27\t09:15\t12:45"}
