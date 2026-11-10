@@ -1,0 +1,11 @@
+# Continue through a dialog boundary
+
+The real PBMS continuation check on 10 November 2026 used the existing BR, the original Word guide's applicable verbatim excerpt, and user-authorized unsaved test values. Creation remains previously tested. In 0.25.0, six field-entry/review steps progressed through completion reports. An empty-price completion report did not advance. Pre-entered quantity and computed total were retained for review. After remarks, guidance returned an unhelpful missing-control message instead of continuing outside the dialog. The original raw observations remain private on the desktop.
+
+The inspected dialog has an icon-only framework close tool with no visible or accessibility caption. It was omitted by the reader. The new reader recognizes only one visible close tool directly under the tool group of a framework window header with a visible window body. It supplies an explicitly structural description; arbitrary HTML identifiers, other icons, duplicate tools and misplaced lookalikes are not names. Existing visible/accessibility captions take precedence.
+
+The same descriptor is used for observation and cue revalidation. The icon does not acquire automatic-navigation permission. The rendered manual step distinguishes closing from business completion, explains that unsaved input can be lost, and calls for fresh observation of the underlying page. The model prompt retains outstanding modal requirements while considering independent branches.
+
+Affected checks cover a real isolated Chrome renderer, negative structures, changed icon identity, preservation of private values and required-field gaps, naming through the state boundary, denied automatic activation, and user-facing wording. These checks are development regressions, not evidence that the complete real PBMS workflow has passed. Real verification must follow installation.
+
+Known separate observations: full Word text exceeded the current 3000-character guide-fragment limit, and the native HUD partly covered the first field. The first compound message correcting the test-data policy was classified as explanation-only; an explicit goal update was then used. These remain recorded usability issues and must not be hidden by the modal fix.

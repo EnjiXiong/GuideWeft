@@ -701,3 +701,15 @@ test('a quoted positive instruction remains an instruction while a quoted contro
  }
  for(const summary of ['不要点击“打开详情”按钮。','“打开详情”按钮不要点击。'])assert.equal(check({...raw,summary,nextStep:null}).summary,summary);
 });
+
+test('structural dialog exits describe the actual icon and keep unsaved work separate from completion',()=>{
+  const entry={...target,label:'关闭对话框图标',ui:{...target.ui,naming:'structural',widget:'dialog-close',section:''}};
+  const opened=check(raw,entry);
+  assert.match(opened.nextStep.instruction,/未保存的输入可以舍弃/);
+  assert.match(opened.nextStep.instruction,/关闭后仍需核对未办事项/);
+  assert.doesNotMatch(opened.nextStep.instruction,/辅助名称|点击「关闭对话框图标」/);
+  assert.match(opened.nextStep.expectedObservation,/重新检查/);
+  const located=check({...raw,nextStep:{...raw.nextStep,uiAction:'locate'}},entry);
+  assert.match(located.nextStep.instruction,/找到框出的/);
+  assert.match(located.nextStep.expectedObservation,/尚未关闭/);
+});

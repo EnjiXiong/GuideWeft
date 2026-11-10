@@ -88,7 +88,7 @@ export function validateAttention(value, now = Date.now()) {
       evidence: Array.isArray(value.page?.evidence) ? value.page.evidence.slice(0,24).map((e,index) => {
         let url=''; try {const u=new URL(e.url); if(['http:','https:'].includes(u.protocol)&&!u.username&&!u.password){u.search='';url=u.href.slice(0,800);}} catch {}
         const ui=e.ui && typeof e.ui==='object' ? {
-          naming:e.ui.naming==='visible'?'visible':'accessible', section:text(e.ui.section||'','页面分组',160),
+          naming:['visible','structural'].includes(e.ui.naming)?e.ui.naming:'accessible', section:text(e.ui.section||'','页面分组',160),
           widget:text(e.ui.widget||'','控件类型',60), enabled:e.ui.enabled===true, readOnly:e.ui.readOnly===true, ambiguous:e.ui.ambiguous===true,
           ...(typeof e.ui.selected==='boolean'?{selected:e.ui.selected}:{}),
           ...(typeof e.ui.expanded==='boolean'?{expanded:e.ui.expanded}:{}),

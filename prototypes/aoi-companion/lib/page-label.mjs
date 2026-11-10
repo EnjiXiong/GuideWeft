@@ -231,7 +231,22 @@ export function describePageTarget(node) {
     label = adjacentCaption(node);
     naming = 'visible';
   }
-  if (!label) return null; // HTML name/id are implementation details.
+  // A framework close icon often has no text or accessible name. Recognize
+  // only the single visible tool in the direct header of a real window body.
+  // This supplies a structural description, never a site-written label or
+  // permission to activate it. Other icons/classes do not imply an action.
+  let dialogExit = false;
+  if (!label && node.matches('a.panel-tool-close,button.panel-tool-close')) {
+    const tools = node.parentElement, header = tools?.parentElement, panel = header?.parentElement;
+    const siblings = tools && [...tools.querySelectorAll(':scope > .panel-tool-close')].filter(visible);
+    if (tools?.matches('.panel-tool') && header?.matches('.panel-header') &&
+        panel?.matches('.panel.window') && visible(panel.querySelector(':scope > .window-body')) &&
+        siblings?.length === 1 && siblings[0] === node &&
+        ![...node.classList].some(name => name.startsWith('panel-tool-') && name !== 'panel-tool-close')) {
+      label = '关闭对话框图标'; naming = 'structural'; dialogExit = true;
+    }
+  }
+  if (!label) return null; // Arbitrary HTML name/id are implementation details.
   const link = node.tagName === 'A' && /^https?:$/.test(node.protocol) && node.hasAttribute('href');
   const kind = field ? 'form-field' : /^H[1-4]$/.test(node.tagName) ? 'heading' : link ? 'link' : node.tagName === 'PRE' ? 'code' : 'control';
   const groupSelector = 'fieldset,section,form,nav,article,[role=group],[role=region],[role=dialog]';
@@ -245,6 +260,6 @@ export function describePageTarget(node) {
     section = labelledBy(group) || caption(heading);
   }
   if (section === label) section = '';
-  const widget = clean(node.getAttribute('role') || (field && node.type) || node.tagName.toLowerCase()).slice(0,60);
+  const widget = dialogExit ? 'dialog-close' : clean(node.getAttribute('role') || (field && node.type) || node.tagName.toLowerCase()).slice(0,60);
   return {label,kind,link,naming,section,widget,enabled:!node.matches(':disabled,[aria-disabled=true]'),readOnly:!!node.readOnly||node.getAttribute('aria-readonly')==='true'};
 }
