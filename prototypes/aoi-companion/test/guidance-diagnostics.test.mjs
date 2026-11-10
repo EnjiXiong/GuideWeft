@@ -2,7 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
+import {createRequire} from 'node:module';
+import {fileURLToPath,pathToFileURL} from 'node:url';
 import {randomUUID} from 'node:crypto';
+import {isDeepStrictEqual} from 'node:util';
 import {InputError,SYSTEM_PROMPT,buildInput} from '../lib/attention.mjs';
 import {createGuidanceTrace,safeGuidanceReceipt,guidanceErrorMetadata} from '../lib/guidance-diagnostics.mjs';
 import {createModelMetrics} from '../lib/model-metrics.mjs';
@@ -76,7 +79,7 @@ const hostSource=await readFile(new URL('../host.js',import.meta.url),'utf8');
 const method=hostSource.slice(hostSource.indexOf('    async guide('),hostSource.indexOf('\n  });',hostSource.indexOf('    async guide(')));
 assert.ok(method.startsWith('    async guide(')&&method.endsWith('    },'));
 function hostHarness(responses=[good()],{prepareError,deriveError,flushAt=0,streamError,finish={kind:'stop'},noFinish=false,
- targetError,checkerError,onPrepare,onStream,metrics=createModelMetrics(),form=false}={}){
+ targetError,checkerError,onPrepare,onStream,metrics=createModelMetrics(),form=false,llm}={}){
  let streams=0,flushes=0,preparations=0,checks=0;
  const sessions=[];
  const ctx={agentDefaultModel:{currentSelection:()=>({provider:'deepseek',model:'synthetic'})},
@@ -88,10 +91,11 @@ function hostHarness(responses=[good()],{prepareError,deriveError,flushAt=0,stre
    if(!noFinish)yield {type:'finish',reason:finish};
   }};}},
  sessions:{create(){const entries=[];const s={id:'synthetic-session',append(type,value){entries.push({type,value});},
-  deriveMessages(){if(deriveError)throw deriveError;return entries;}};sessions.push(s);return s;},
+  deriveMessages(){if(deriveError)throw deriveError;return entries.filter(e=>e.type.endsWith('/message')).map(e=>structuredClone(e.value.message||e.value));}};sessions.push(s);return s;},
   async flush(){if(++flushes===flushAt)throw new Error('PRIVATE_STORE_FAILURE');}}};
+ if(llm)ctx.llm=llm;
  const taskProgress=form?{pageKey:'synthetic-document',current:null,completed:[],businessGaps:[],businessFactsRevision:0}:null;
- const bindings={createGuidanceTrace,modelMetrics:metrics,taskFlow:{context:()=>({evidence:[],taskProgress})},
+ const bindings={createGuidanceTrace,isDeepStrictEqual,modelMetrics:metrics,taskFlow:{context:()=>({evidence:[],taskProgress})},
  taskFormContext,currentFactMatches,completePreparedReview,readFile:async()=>SYSTEM_PROMPT,join,root:'/synthetic',
  SYSTEM_PROMPT,STRUCTURED_GUIDANCE_PROMPT,FORM_GUIDANCE_PROMPT,InputError,ctx,message,buildInput,randomUUID,
  requestValidatedGuidance,collectStream,validateGuidance,checkClarification,
@@ -162,4 +166,80 @@ test('preparation/stream cancellation adds no dispatch and late receipts retain 
  const stopped=new AbortController(),early=hostHarness([good()],{onPrepare:()=>stopped.abort()});
  await assert.rejects(early.guide(stopped.signal),{name:'AbortError'});assert.equal(early.metrics.state().total,0);
  assert.ok(early.metrics.guidanceDiagnostics().some(r=>r.outcome==='cancelled'&&!r.dispatched));
+});
+
+const harnessRoot=process.env.SAGE_HARNESS_ROOT||fileURLToPath(new URL('../../../../deepseek-harness',import.meta.url));
+const harnessRequire=createRequire(join(harnessRoot,'apps/cli/package.json'));
+let sdk=null;
+try{
+ const llmModulePath=harnessRequire.resolve('@deepseek-ai/dsh-llm');
+ sdk={...await import(pathToFileURL(llmModulePath)),...await import(pathToFileURL(createRequire(llmModulePath).resolve('@deepseek-ai/cordis')))};
+}catch(error){if(process.env.SAGE_HARNESS_ROOT)throw error;}
+const {LlmRuntime,LlmAdapter,Context}=sdk||{};
+async function realRuntime(responses,{beforePrepare,reuse=false,newDefault=false}={}){
+ const ctx=new Context();await ctx.plugin(LlmRuntime);const requests=[],configs=[];
+ class SyntheticAdapter extends LlmAdapter {
+  async resolveModel(provider,id){return {provider,id,name:id,...(newDefault&&configs.length===1?{}:{reasoning:{efforts:[{id:'low',name:'Low'}],...(newDefault?{defaultEffort:'low'}:{})}})};}
+  async *stream(options){
+   requests.push(structuredClone({...options,signal:undefined}));
+   const raw=responses[requests.length-1]??responses.at(-1);
+   yield {type:'text-delta',index:0,text:JSON.stringify(raw)};
+   yield {type:'finish',reason:{kind:'stop'}};
+  }
+ }
+ ctx.llm.registerAdapter(['deepseek'],new SyntheticAdapter());
+ let initial;
+ return {requests,configs,llm:{prepareCall:async(config,signal,configure)=>{
+  const index=configs.length;configs.push(structuredClone(config));await beforePrepare?.(index,signal);
+  if(reuse&&initial)return initial;
+  const call=await ctx.llm.prepareCall(config,signal,configure);initial??=call;return call;
+ }},close:()=>ctx.fiber.dispose()};
+}
+test('real Harness one-shot handles support exactly one strict mode repair after a fresh preparation',{skip:!sdk},async()=>{
+ const invalid={...good(),mode:'concept'},runtime=await realRuntime([invalid,good()]);
+ try{
+  const h=hostHarness([],{llm:runtime.llm});const result=await h.guide();
+  assert.equal(result.guidance.formatRepairs,1);assert.equal(runtime.requests.length,2);assert.equal(runtime.configs.length,2);
+  assert.deepEqual(runtime.configs[1],{...runtime.configs[0],reasoningEffort:'low'});
+  assert.equal(runtime.requests[0].reasoningEffort,'low');assert.equal(runtime.requests[1].reasoningEffort,'low');
+  assert.equal(runtime.requests[0].sessionId,runtime.requests[1].sessionId);
+  assert.equal(runtime.requests[0].maxTokens,runtime.requests[1].maxTokens);
+  assert.deepEqual(runtime.requests[0].messages,runtime.requests[1].messages.slice(0,2));
+  assert.equal(runtime.requests[1].messages.length,4);
+  assert.equal(runtime.requests[1].messages[2].role,'assistant');
+  assert.equal(JSON.parse(runtime.requests[1].messages[3].content[0].text).validationCode,'GUIDANCE_MODE');
+  assert.deepEqual(h.metrics.state(),{intent:0,guidance:1,repair:1,factCheck:0,total:2});
+  assert.equal(failed(h)[0].validationCode,'GUIDANCE_MODE');
+ }finally{await runtime.close();}
+});
+test('reusing an actual consumed Harness handle is rejected before a repair attempt is counted',{skip:!sdk},async()=>{
+ const runtime=await realRuntime([{...good(),mode:'concept'},good()],{reuse:true});
+ try{
+  const h=hostHarness([],{llm:runtime.llm});await assert.rejects(h.guide(),{code:'INVALID_PREPARED_CALL'});
+  assert.equal(runtime.requests.length,1);assert.equal(runtime.configs.length,2);
+  assert.deepEqual(h.metrics.state(),{intent:0,guidance:1,repair:0,factCheck:0,total:1});
+  const last=failed(h).at(-1);assert.equal(last.stage,'dispatch');assert.equal(last.dispatched,false);
+  assert.equal(last.sdkCode,'INVALID_PREPARED_CALL');assert.equal(last.attempt,1);
+ }finally{await runtime.close();}
+});
+test('cancellation during fresh repair preparation makes no second runtime call',{skip:!sdk},async()=>{
+ const abort=new AbortController(),runtime=await realRuntime([{...good(),mode:'concept'},good()],
+  {beforePrepare:index=>{if(index===1)abort.abort();}});
+ try{
+  const h=hostHarness([],{llm:runtime.llm});await assert.rejects(h.guide(abort.signal),{name:'AbortError'});
+  assert.equal(runtime.requests.length,1);assert.equal(h.metrics.state().total,1);
+  const receipt=h.metrics.guidanceDiagnostics().at(-1);assert.equal(receipt.outcome,'cancelled');assert.equal(receipt.dispatched,false);
+ }finally{await runtime.close();}
+});
+
+test('a new SDK default cannot silently change the originally resolved repair controls',{skip:!sdk},async()=>{
+ const runtime=await realRuntime([{...good(),mode:'concept'},good()],{newDefault:true});
+ try{
+  const h=hostHarness([],{llm:runtime.llm});await assert.rejects(h.guide(),{code:'MODEL_ERROR'});
+  assert.equal(runtime.requests.length,1);assert.equal(runtime.configs.length,2);
+  assert.equal(runtime.requests[0].reasoningEffort,undefined);
+  assert.deepEqual(runtime.configs[1],runtime.configs[0]);
+  assert.deepEqual(h.metrics.state(),{intent:0,guidance:1,repair:0,factCheck:0,total:1});
+  const last=failed(h).at(-1);assert.equal(last.stage,'prepare');assert.equal(last.dispatched,false);assert.equal(last.attempt,1);
+ }finally{await runtime.close();}
 });

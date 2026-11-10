@@ -24,10 +24,11 @@ export function factCheckModel(ctx,metrics){
      ? '\nReassess the SAME original input once. The previous answer failed validation: '+previousIssue+
        '. Return a complete independently checked answer. No previous answer is a user fact. Do not invent or replace source IDs, target IDs or quotations.'
      : '');
-    metrics?.begin('factCheck');dispatched=true;
-    result=await collectStream(call.stream({...call.config,tools:[],signal,messages:[
+    const stream=call.stream({...call.config,tools:[],signal,messages:[
      message('system',[{type:'text',text:instruction}],{kind:'system-prompt'}),
-     message('user',[{type:'text',text:serialized}],{kind:'user'})]}));
+     message('user',[{type:'text',text:serialized}],{kind:'user'})]});
+    metrics?.begin('factCheck');dispatched=true;
+    result=await collectStream(stream);
     signal?.throwIfAborted();
    }catch(error){
     metrics?.recordFactCheck?.({checkId,attempt,dispatched,outcome:signal?.aborted?'cancelled':'provider_error',finishKind:'other'});

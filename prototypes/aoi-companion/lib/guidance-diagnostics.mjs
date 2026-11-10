@@ -19,14 +19,16 @@ export function safeGuidanceReceipt(value={}) {
   finishKind:finishKinds.includes(value.finishKind)?value.finishKind:null,
   validationCode:GUIDANCE_CODES.includes(value.validationCode)?value.validationCode:null,
   localCode:localCodes.includes(value.localCode)?value.localCode:null,
+  sdkCode:value.sdkCode==='INVALID_PREPARED_CALL'?'INVALID_PREPARED_CALL':null,
   exceptionKind:['type_error','syntax_error','range_error','local_error','unknown'].includes(value.exceptionKind)?value.exceptionKind:null,
   httpStatus:Number.isInteger(value.httpStatus)&&value.httpStatus>=100&&value.httpStatus<=599?value.httpStatus:null};
 }
 export function guidanceErrorMetadata(error) {
- let httpStatus=null;
+ let httpStatus=null,sdkCode=null;
+ try{if(error?.code==='INVALID_PREPARED_CALL')sdkCode='INVALID_PREPARED_CALL';}catch{}
  try{httpStatus=[error?.status,error?.statusCode,error?.response?.status].find(value=>
   Number.isInteger(value)&&value>=100&&value<=599)??null;}catch{}
- return {httpStatus,
+ return {httpStatus,sdkCode,
   validationCode:error instanceof InputError&&GUIDANCE_CODES.includes(error.code)?error.code:null,
   localCode:error instanceof InputError&&localCodes.includes(error.code)?error.code:null,
   exceptionKind:error instanceof TypeError?'type_error':error instanceof SyntaxError?'syntax_error':

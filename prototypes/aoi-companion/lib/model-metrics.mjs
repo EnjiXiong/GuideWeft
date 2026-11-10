@@ -1,6 +1,8 @@
 import {safeGuidanceReceipt} from './guidance-diagnostics.mjs';
 import {safeFactCheckReceipt} from './fact-check-diagnostics.mjs';
-// Session counters and a bounded, strictly value-free diagnostic rings.
+// Host-session counters count runtime-accepted model-call attempts, not proven
+// provider HTTP sends or billed calls. Diagnostic events do not increment them.
+// Bounded, strictly value-free diagnostic rings.
 // No prompts, outputs, credentials or URLs.
 export function createModelMetrics() {
   const calls={intent:0,guidance:0,repair:0,factCheck:0};

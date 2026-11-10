@@ -3,6 +3,7 @@ import {createModelMetrics} from './lib/model-metrics.mjs';
 import {checkClarification,currentFactMatches} from './lib/fact-check.mjs';
 import {factCheckModel} from './lib/fact-check-model.mjs';
 import { randomUUID } from "node:crypto";
+import {isDeepStrictEqual} from 'node:util';
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { mkdir, readFile, writeFile, rm, access } from "node:fs/promises";
@@ -73,12 +74,24 @@ export async function apply(ctx) {
       let {result,guidance}=await requestValidatedGuidance({
         signal,
         async request(attempt){
+          // Harness prepared handles are one-shot. Reprepare only the existing
+          // schema repair, with the original route and resolved controls.
+          const prepared=attempt
+            ?await trace.run('prepare','provider_prepare',()=>ctx.llm.prepareCall({...call.config},signal),{attempt,dispatched:false})
+            :call;
+          signal.throwIfAborted();
+          if(attempt)trace.sync('prepare','provider_prepare',()=>{
+            if(!isDeepStrictEqual(prepared.config,call.config))
+              throw new InputError('模型调用参数已变化，请重新指导。','MODEL_ERROR',502);
+          },{attempt,dispatched:false});
           const messages=trace.sync('record','session_derive',()=>session.deriveMessages(),{attempt,dispatched:false});
+          const stream=trace.sync('dispatch','provider_stream',()=>prepared.stream({
+            ...prepared.config,messages,sessionId:session.id,signal,
+          }));
           modelMetrics.begin(attempt?'repair':'guidance');
           trace.enter('dispatch','provider_stream',{attempt,dispatched:true});
-          const result=await trace.run('stream_end','provider_stream',()=>collectStream(call.stream({
-            ...call.config,messages,sessionId:session.id,signal,
-          })),{},value=>({finishKind:value.finish.kind}));
+          const result=await trace.run('stream_end','provider_stream',()=>collectStream(stream),
+            {},value=>({finishKind:value.finish.kind}));
           await trace.run('record','session_response',async()=>{
           session.append("assistant/message",{
             turn:attempt,step:0,
