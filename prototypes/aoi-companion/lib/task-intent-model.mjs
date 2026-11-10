@@ -11,8 +11,7 @@ export function taskIntentModel(ctx,root,metrics=null) {
     if(!/deepseek/i.test(route.provider))throw new InputError('请先在 Harness 中选择 DeepSeek 作为默认模型。','MODEL_SELECTION',409);
     // The exact goalQuote may contain up to 1000 UTF-16 units; allow its
     // complete JSON echo without changing the provider or retry policy.
-    const call=await ctx.llm.prepareCall({...route,maxTokens:2400},signal,(controls,model)=>({
-      ...controls,...(model.reasoning?.efforts?.[0]?{reasoningEffort:model.reasoning.efforts[0].id}:{})}));
+    const call=await ctx.llm.prepareCall({...route,maxTokens:2400},signal);
     signal?.throwIfAborted();
     const session=ctx.sessions.create(`sage-intent-${randomUUID()}`,{meta:{cwd:root}});
     session.append('system/message',{message:message('system',[{type:'text',text:TASK_INTENT_PROMPT}],{kind:'system-prompt'})},{surfaceOp:'append'});

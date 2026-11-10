@@ -79,10 +79,10 @@ const hostSource=await readFile(new URL('../host.js',import.meta.url),'utf8');
 const method=hostSource.slice(hostSource.indexOf('    async guide('),hostSource.indexOf('\n  });',hostSource.indexOf('    async guide(')));
 assert.ok(method.startsWith('    async guide(')&&method.endsWith('    },'));
 function hostHarness(responses=[good()],{prepareError,deriveError,flushAt=0,streamError,finish={kind:'stop'},noFinish=false,
- targetError,checkerError,onPrepare,onStream,metrics=createModelMetrics(),form=false,llm}={}){
+ targetError,checkerError,onPrepare,onStream,metrics=createModelMetrics(),form=false,llm,modelSelection={provider:'deepseek',model:'synthetic'}}={}){
  let streams=0,flushes=0,preparations=0,checks=0;
  const sessions=[];
- const ctx={agentDefaultModel:{currentSelection:()=>({provider:'deepseek',model:'synthetic'})},
+ const ctx={agentDefaultModel:{currentSelection:()=>modelSelection},
  llm:{prepareCall:async(config,signal)=>{preparations++;await onPrepare?.(signal);if(prepareError)throw prepareError;
   return {config,stream:async function*(request){const index=streams++;await onStream?.(index,request.signal);
    if(streamError)throw streamError;
@@ -179,7 +179,7 @@ const {LlmRuntime,LlmAdapter,Context}=sdk||{};
 async function realRuntime(responses,{beforePrepare,reuse=false,newDefault=false}={}){
  const ctx=new Context();await ctx.plugin(LlmRuntime);const requests=[],configs=[];
  class SyntheticAdapter extends LlmAdapter {
-  async resolveModel(provider,id){return {provider,id,name:id,...(newDefault&&configs.length===1?{}:{reasoning:{efforts:[{id:'low',name:'Low'}],...(newDefault?{defaultEffort:'low'}:{})}})};}
+  async resolveModel(provider,id){return {provider,id,name:id,...(newDefault&&configs.length===1?{}:{reasoning:{efforts:[{id:'off',name:'Off'},{id:'low',name:'Low'},{id:'high',name:'High'}],defaultEffort:newDefault?'low':'high'}})};}
   async *stream(options){
    requests.push(structuredClone({...options,signal:undefined}));
    const raw=responses[requests.length-1]??responses.at(-1);
@@ -200,8 +200,8 @@ test('real Harness one-shot handles support exactly one strict mode repair after
  try{
   const h=hostHarness([],{llm:runtime.llm});const result=await h.guide();
   assert.equal(result.guidance.formatRepairs,1);assert.equal(runtime.requests.length,2);assert.equal(runtime.configs.length,2);
-  assert.deepEqual(runtime.configs[1],{...runtime.configs[0],reasoningEffort:'low'});
-  assert.equal(runtime.requests[0].reasoningEffort,'low');assert.equal(runtime.requests[1].reasoningEffort,'low');
+  assert.deepEqual(runtime.configs[1],{...runtime.configs[0],reasoningEffort:'high'});
+  assert.equal(runtime.requests[0].reasoningEffort,'high');assert.equal(runtime.requests[1].reasoningEffort,'high');
   assert.equal(runtime.requests[0].sessionId,runtime.requests[1].sessionId);
   assert.equal(runtime.requests[0].maxTokens,runtime.requests[1].maxTokens);
   assert.deepEqual(runtime.requests[0].messages,runtime.requests[1].messages.slice(0,2));
@@ -242,4 +242,17 @@ test('a new SDK default cannot silently change the originally resolved repair co
   assert.deepEqual(h.metrics.state(),{intent:0,guidance:1,repair:0,factCheck:0,total:1});
   const last=failed(h).at(-1);assert.equal(last.stage,'prepare');assert.equal(last.dispatched,false);assert.equal(last.attempt,1);
  }finally{await runtime.close();}
+});
+
+test('guidance preserves an explicit reasoning choice instead of choosing the first offered effort',{skip:!sdk},async()=>{
+ for(const reasoningEffort of ['off','high']){
+  const runtime=await realRuntime([{...good(),mode:'concept'},good()]);
+  try{
+   const h=hostHarness([],{llm:runtime.llm,modelSelection:{provider:'deepseek',model:'synthetic',reasoningEffort}});
+   await h.guide();
+   assert.equal(runtime.requests.length,2);
+   for(const request of runtime.requests)assert.equal(request.reasoningEffort,reasoningEffort);
+   assert.deepEqual(runtime.configs[1],runtime.configs[0]);
+  }finally{await runtime.close();}
+ }
 });

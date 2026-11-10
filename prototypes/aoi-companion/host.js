@@ -55,10 +55,7 @@ export async function apply(ctx) {
       const route = trace.sync('prepare','provider_prepare',()=>ctx.agentDefaultModel.currentSelection());
       if (!/deepseek/i.test(route.provider))
         throw new InputError("请先在 Harness 中选择 DeepSeek 作为默认模型。", "MODEL_SELECTION", 409);
-      const call = await trace.run('prepare','provider_prepare',()=>ctx.llm.prepareCall({ ...route, maxTokens: 1600 }, signal, (controls, model) => ({
-        ...controls,
-        ...(model.reasoning?.efforts?.[0] ? { reasoningEffort: model.reasoning.efforts[0].id } : {}),
-      })));
+      const call = await trace.run('prepare','provider_prepare',()=>ctx.llm.prepareCall({ ...route, maxTokens: 8192 }, signal));
       // Only the selected region for this guidance call enters the session, never raw pointer samples.
       const session = await trace.run('record','session_init',async()=>{
       const session = ctx.sessions.create(`sage-aoi-${randomUUID()}`, { meta: { cwd: root } });

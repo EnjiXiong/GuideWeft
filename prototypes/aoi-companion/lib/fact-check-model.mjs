@@ -17,8 +17,7 @@ export function factCheckModel(ctx,metrics){
    signal?.throwIfAborted();
    let result,dispatched=false;
    try{
-    const call=await ctx.llm.prepareCall({...route,maxTokens:700},signal,(controls,model)=>({...controls,
-     ...(model.reasoning?.efforts?.[0]?{reasoningEffort:model.reasoning.efforts[0].id}:{})}));
+    const call=await ctx.llm.prepareCall({...route,maxTokens:4096},signal);
     signal?.throwIfAborted();
     const instruction=FACT_CHECK_PROMPT+(previousIssue
      ? '\nReassess the SAME original input once. The previous answer failed validation: '+previousIssue+
