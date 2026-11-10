@@ -9,3 +9,9 @@ A later selection requires an exact current option and the existing user/guide s
 This is deliberately limited support. Editable/input-backed custom comboboxes and popup structures lacking the explicit association remain unsupported by this new option reader. A popup that collapses before the fresh observation (for example on focus loss) is not recorded as opened solely from the user's report; it remains expansion-not-observed. The change does not claim that every custom picker can complete its workflow.
 
 Validation uses independent synthetic controls, the existing source/final-guard suites, and isolated browser fixtures. No model inference or production interaction is part of these software checks.
+
+## Frozen package checks
+
+Source 2983cc1a4d44e7f479578a5e21713658e2df243f passed 424/424 JavaScript checks with zero skips, including the immutable release source, and 45/45 Python checks (16 HUD checks included). Independent review passed 127 relevant checks, including the actual observer serialization and narrow reader in isolated Chrome. Reader authorship and independent review were separate. Package 0.25.0 uses host-runtime-4b2e797fef15.mjs.
+
+No fresh real PBMS or visible GTK user interaction is established by these checks. Previously tested creation remains retained; original frozen B failures remain, and subsequent full regression/unseen runs are reported independently.

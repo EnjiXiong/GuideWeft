@@ -1,20 +1,20 @@
 {
   "name": "@sage-web/aoi-companion",
-  "version": "0.24.9",
+  "version": "0.25.0",
   "private": true,
   "type": "module",
   "description": "A compact task HUD with local voice input and evidence-grounded website guidance.",
   "exports": {
-    ".": "./host-runtime-dd80bb61cde0.mjs",
+    ".": "./host-runtime-4b2e797fef15.mjs",
     "./client": "./client.js",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg",
     "./host": "./host.js",
     "./host/locale/*.json": "./locale/*.json",
     "./host/icon": "./icon.svg",
-    "./host-runtime-dd80bb61cde0": "./host-runtime-dd80bb61cde0.mjs",
-    "./host-runtime-dd80bb61cde0/locale/*.json": "./locale/*.json",
-    "./host-runtime-dd80bb61cde0/icon": "./icon.svg"
+    "./host-runtime-4b2e797fef15": "./host-runtime-4b2e797fef15.mjs",
+    "./host-runtime-4b2e797fef15/locale/*.json": "./locale/*.json",
+    "./host-runtime-4b2e797fef15/icon": "./icon.svg"
   },
   "files": [
     "index.js",
@@ -72,7 +72,7 @@
     "verification/REAL_PORTALS.md",
     "verification/DESKTOP_ONBOARDING.md",
     "verification/FORM_GUIDANCE.md",
-    "host-runtime-dd80bb61cde0.mjs"
+    "host-runtime-4b2e797fef15.mjs"
   ],
   "scripts": {
     "test": "node --test test/*.test.mjs",
