@@ -279,6 +279,32 @@ export function describePageTarget(node) {
   const dialogTitle=node.matches('.panel.window > .panel-header > .panel-title') &&
     visible(node.parentElement.parentElement.querySelector(':scope > .window-body'));
   if(node.matches('.panel.window > .panel-header > .panel-title') && !dialogTitle)return null;
+  function tableChoiceCaption(el) {
+    if(!el.matches('input[type=radio],input[type=checkbox]') ||
+       !el.closest('form,dialog,[role=dialog],.panel.window')) return '';
+    const cell=el.closest('td'),row=cell?.parentElement,table=cell?.closest('table');
+    if(!row?.matches('tr')||!table) return '';
+    const rows=[...table.rows].filter(r=>r.closest('table')===table),header=rows[0];
+    if(!header||header===row||header.cells.length!==row.cells.length||
+       ![...header.cells].every(c=>c.matches('th,[role=columnheader]'))) return '';
+    if([...header.cells,...row.cells].some(c=>c.colSpan!==1||c.rowSpan!==1))return '';
+    const fields=[...row.querySelectorAll('input:not([type=hidden]),textarea,select,button,a,[contenteditable],[role=button]')];
+    if(fields.length!==1||fields[0]!==el)return '';
+    const parts=[];
+    for(let i=0;i<header.cells.length;i++){
+      const head=header.cells[i],data=row.cells[i];
+      if(!visible(head)||!visible(data))continue;
+      const heading=(head.innerText||'').trim();
+      if(!/^(?:姓名|名字|名称|项目名称|物品名称|类别名称|预算科目|科目|name|title|item name|project name|category name|budget subject|subject)$/i.test(heading))continue;
+      if(head.querySelector('input,textarea,select,button,a,[contenteditable],[aria-live]')||
+         data.querySelector('input,textarea,select,button,a,[contenteditable],[aria-live],output,[role=status]'))return '';
+      const value=(data.innerText||'').trim();
+      if(!value||value.length>100||/[\r\n@]/.test(value))return '';
+      parts.push(value);
+    }
+    const value=parts.join(' / ');
+    return parts.length>0&&parts.length<=2&&value.length<=150?value:'';
+  }
   const nativeButton = node.matches('input[type=button],input[type=submit],input[type=reset]');
   let label = field ? Array.from(node.labels || []).map(caption).find(Boolean) : nativeButton ? clean(node.getAttribute('value')) : caption(node);
   label ||= labelledBy(node);
@@ -293,6 +319,10 @@ export function describePageTarget(node) {
   }
   // A placeholder remains the field's auxiliary name after typing hides it.
   // Never use the entered value; explicit labels and adjacent captions win.
+  if (!label && field) {
+    label=tableChoiceCaption(node);
+    if(label)naming='visible';
+  }
   if (!label && field && node.matches('input,textarea')) {
     label = clean(node.getAttribute('placeholder'));
     naming = 'accessible';

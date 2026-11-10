@@ -103,3 +103,25 @@ The unrelated browser fixture checks the name-only observation, cue, selected
 state and exclusion of the adjacent email column and ordinary record-table
 context. Real row selection and subsequent budget retrieval are separate
 acceptance steps.
+
+
+## Radio choices in named rows, 0.26.6
+
+Version 0.26.5 cued the actual matching person name and continued through
+confirmation, expense-picker entry, procurement, software and category
+confirmation using completion-only messages. The responsible person changed
+in the unsaved item form and the actual budget list appeared. SAGE next
+requested a concrete four-item review and guided correction of the default
+date after the operator reported the mismatch, preserving the existing summary.
+
+The budget list's radio buttons had no individual HTML labels, so the reader
+counted them as unnamed rather than exposing their project/subject identity.
+The next suggestion again chose the empty project-code diagnostic action;
+that click was not performed in this retest.
+
+The reader now derives an otherwise unnamed radio/checkbox caption from at
+most two static name/title/subject cells in that same row. It requires an
+aligned semantic header row, a form/dialog context and exactly one row control.
+Balance/date/account columns are not exported as captions; stored input values
+remain excluded. The fixture verifies exact cue identity and checked-state
+updates while leaving an unproven table choice unnamed.

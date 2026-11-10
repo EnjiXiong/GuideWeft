@@ -1,4 +1,6 @@
-# SAGE implementation contract — Ubuntu 0.26.5
+# SAGE implementation contract — Ubuntu 0.26.6
+An otherwise unnamed native radio/checkbox may use at most two static name/title/subject cells from its own row, only in a form/dialog with aligned semantic column headers and exactly one row control. Do not read balances, dates, other record columns or underlying input values as captions. Missing or ambiguous structure remains unknown.
+
 A named row choice is observed only inside a titled chooser with a framework data grid, using a unique matching name/title column header. Other columns and ordinary record tables remain excluded. Expose selection state, revalidate the same label/column for cues, and retain manual-only operation.
 
 An action/widget mismatch triggers fresh grounded replanning with a fixed diagnostic; it never substitutes a target or executes the rejected action. Repeating the same target mismatch holds even if unrelated page text changes. Preserve the goal and uncompleted ledger throughout.

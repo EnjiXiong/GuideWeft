@@ -23,6 +23,10 @@ test('custom trees and dialog cards are observed and cueable without authorizing
    const stale=cue({inspect:true});document.getElementById('card').style.cursor='pointer';
    const negatives=['plain','inherited','tableData','outside','fakeTree'].map(id=>describe(document.getElementById(id)));
    document.getElementById('branch').classList.add('tree-node-selected');
+   const budget=initial.evidence.find(e=>e.label==='Lab services / Teaching materials');
+   const budgetCue=cue({target:budget,inspect:true,requireUnique:true});
+   const unprovenRadio=describe(document.getElementById('unprovenRadio'));
+   document.getElementById('budgetChoice').checked=true;
    const rowTarget=initial.evidence.find(e=>e.label==='Dr Rowan');
    const rowCue=cue({target:rowTarget,inspect:true,requireUnique:true});
    document.getElementById('personRow').classList.add('datagrid-row-selected');
@@ -39,7 +43,7 @@ test('custom trees and dialog cards are observed and cueable without authorizing
    const lateCue=cue({target:late,inspect:true,requireUnique:true});
    for(let i=30;i<90;i++){const card=document.createElement('div');card.textContent='Catalogue choice '+i;cards.append(card);}
    const overflow=read();
-   document.getElementById('result').textContent=JSON.stringify({initial,target,located,denied,stale,negatives,clicks,refreshed,rowTarget,rowCue,ordinaryTable,dense,late,lateCue,overflow});
+   document.getElementById('result').textContent=JSON.stringify({initial,target,located,denied,stale,negatives,clicks,refreshed,rowTarget,rowCue,ordinaryTable,budget,budgetCue,unprovenRadio,dense,late,lateCue,overflow});
   }catch(e){document.getElementById('result').textContent=JSON.stringify({error:e.stack});}
  }
  const html='<!doctype html><style>[hidden]{display:none!important}.window-mask{position:fixed;inset:0;z-index:9000}.window{position:absolute;left:10px;top:10px;width:700px;z-index:9002;background:white}.tree-node{cursor:pointer}.cards>div{cursor:pointer;padding:8px;margin:4px;border:1px solid}.parent-pointer{cursor:pointer}</style>'+
@@ -50,6 +54,8 @@ test('custom trees and dialog cards are observed and cueable without authorizing
  '<table><tr><td><div id="tableData" style="cursor:pointer">PRIVATE_TABLE_VALUE</div></td></tr></table>'+
  '<div class="tree-node"><span id="fakeTree" class="tree-title">Not in a tree</span></div>'+
  '<div class="datagrid-view"><div class="datagrid-header"><table><tr><td field="person"><div>Name</div></td><td field="email"><div>Email</div></td></tr></table></div><div class="datagrid-body"><table><tr id="personRow" class="datagrid-row"><td field="person"><div id="personName" class="datagrid-cell">Dr Rowan</div></td><td field="email"><div class="datagrid-cell">PRIVATE_EMAIL@example.invalid</div></td></tr></table></div></div>'+
+ '<table><tr><th></th><th>Project name</th><th>Budget subject</th><th>Balance</th></tr><tr><td><input id="budgetChoice" type="radio" name="budget"></td><td>Lab services</td><td>Teaching materials</td><td>PRIVATE_BALANCE</td></tr></table>'+
+ '<table><tr><td></td><td>Project name</td></tr><tr><td><input id="unprovenRadio" type="radio"></td><td>PRIVATE_UNPROVEN</td></tr></table>'+
  '<label>Required description<input required value=""></label><label>Existing note<input value="PRIVATE_INPUT_VALUE"></label>'+
  '<button>Confirm</button></div></div><pre id="result"></pre><script>('+inspect+')('+JSON.stringify(describePageTarget.toString())+','+JSON.stringify(pageObservationScript())+','+JSON.stringify(taskTargetScript({placeholder:true}))+');</script>';
  const server=createServer((req,res)=>res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(html));
@@ -70,6 +76,11 @@ test('custom trees and dialog cards are observed and cueable without authorizing
   assert.equal(r.initial.evidence.find(e=>e.label==='Unavailable choice').ui.enabled,false);
   assert.ok(!r.initial.evidence.some(e=>e.label==='Hidden choice'));
   assert.ok(r.initial.evidence.find(e=>e.label==='Required description').ui.fieldState.empty);
+  assert.equal(r.budget.ui.widget,'radio');
+  assert.equal(r.budget.ui.fieldState.checked,false);
+  assert.equal(r.budgetCue.label,'Lab services / Teaching materials');
+  assert.equal(r.refreshed.evidence.find(e=>e.label===r.budget.label).ui.fieldState.checked,true);
+  assert.equal(r.unprovenRadio,null);
   assert.equal(r.rowTarget.ui.widget,'picker-row');
   assert.equal(r.rowCue.label,'Dr Rowan');
   assert.equal(r.rowTarget.ui.selected,false);
@@ -78,6 +89,7 @@ test('custom trees and dialog cards are observed and cueable without authorizing
   assert.ok(r.dense.evidence.length>24);
   assert.equal(r.lateCue.label,'Catalogue choice 29');
   assert.equal(r.dense.coverage.truncated,false);
+  assert.ok(r.dense.coverage.unnamedFields>0);
   const attention=validateAttention({version:1,source:'manual',timestamp:Date.now(),confidence:1,dwellMs:0,
     page:{id:'picker',title:'Choose access',evidence:r.dense.evidence,coverage:r.dense.coverage},
     region:{id:'picker',label:'Choose access',excerpt:'Current picker'}});
