@@ -1,0 +1,11 @@
+{
+  "reviewer": "generic_dropdown_audit",
+  "scope": "Anonymous generic widget/instruction/actor-rule structure only; no original case, answers, repository or product run",
+  "judgment": [
+    "Original frozen rejection is reproducible under the stated verb/value rule.",
+    "The result cannot unambiguously be assigned to product failure because a person may read selecting the field as opening it.",
+    "Report frozen-protocol non-pass, keep all original evidence, and mark later workflow unexecuted and unverified."
+  ],
+  "noCaseDisclosure": true,
+  "noCandidateModelRun": true
+}

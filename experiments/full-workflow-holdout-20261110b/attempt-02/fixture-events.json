@@ -1,0 +1,28 @@
+[
+  {
+    "at": "2026-11-10T01:11:27.260Z",
+    "id": "064fb5379937fa418a2c",
+    "kind": "document",
+    "view": "shell"
+  },
+  {
+    "at": "2026-11-10T01:11:27.269Z",
+    "id": "064fb5379937fa418a2c",
+    "kind": "document",
+    "view": "dashboard"
+  },
+  {
+    "at": "2026-11-10T01:11:31.262Z",
+    "id": "064fb5379937fa418a2c",
+    "kind": "menu",
+    "key": "space-menu",
+    "value": true,
+    "page": "dashboard"
+  },
+  {
+    "at": "2026-11-10T01:11:35.027Z",
+    "id": "064fb5379937fa418a2c",
+    "kind": "document",
+    "view": "classify"
+  }
+]

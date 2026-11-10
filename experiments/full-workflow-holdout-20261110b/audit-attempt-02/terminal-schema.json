@@ -1,0 +1,47 @@
+{
+  "contentsRedacted": true,
+  "uiAction": "select",
+  "valueText": {
+    "fieldPresent": false,
+    "nonempty": false
+  },
+  "valueSource": {
+    "fieldPresent": false,
+    "nonempty": false,
+    "explicitValidationPassEvidence": false
+  },
+  "generalReferences": {
+    "present": true,
+    "kinds": [
+      "heading",
+      "form-field",
+      "guide-excerpt"
+    ],
+    "explicitPerValueBinding": false,
+    "validationResult": "not exposed in preserved step; do not infer source validation from being cued"
+  },
+  "control": {
+    "tag": "button",
+    "role": "combobox",
+    "expanded": false,
+    "visibleOptionCount": 0,
+    "configuredHiddenOptionCount": 4,
+    "observedValueEmpty": true,
+    "nativeRequiredAttribute": false,
+    "nativeRequiredEmpty": false,
+    "customFormValidationRequiresNonempty": true
+  },
+  "expectedObservation": {
+    "containsRequestedValue": true,
+    "sameValuePresentInGoal": true,
+    "sameValuePresentInGuide": true,
+    "actualProvenance": "not determinable; both goal and guide contain it and this step has no explicit valueSource binding"
+  },
+  "stop": {
+    "originalScorerFixedReason": "dropdown selection needs a clear option or opening instruction",
+    "originalScorerSeparateCodeField": null,
+    "runnerCategory": "repeated identical state with no executable progress",
+    "observationsBeforeStop": 2,
+    "normalisedInterpretiveCategory": "unsupported/currently-incomplete-instruction followed by exact-state repeat; interpretation only, not a stored product code"
+  }
+}

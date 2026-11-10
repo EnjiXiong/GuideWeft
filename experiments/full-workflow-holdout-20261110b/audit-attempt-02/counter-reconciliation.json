@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "definition": "runtime-accepted stream-entry attempts; not HTTP requests or billed calls",
+  "sources": [
+    {
+      "file": "attempt-02/states.jsonl",
+      "explicitCounterRecords": 1,
+      "maxima": {
+        "intent": 0,
+        "guidance": 0,
+        "repair": 0,
+        "factCheck": 0,
+        "total": 0
+      }
+    },
+    {
+      "file": "attempt-02/decisions.jsonl",
+      "explicitCounterRecords": 4,
+      "maxima": {
+        "intent": 0,
+        "guidance": 3,
+        "repair": 0,
+        "factCheck": 0,
+        "total": 3
+      }
+    },
+    {
+      "file": "audit-attempt-02/counter-observations.jsonl",
+      "explicitCounterRecords": 17,
+      "maxima": {
+        "intent": 0,
+        "guidance": 3,
+        "repair": 0,
+        "factCheck": 0,
+        "total": 3
+      }
+    }
+  ],
+  "maxima": {
+    "intent": 0,
+    "guidance": 3,
+    "repair": 0,
+    "factCheck": 0,
+    "total": 3
+  },
+  "counterEvidence": "Per-field maxima across all passive snapshots and preserved initial/decision state, not only the final or last-active sample.",
+  "passiveObserverSuccessfulReads": 106,
+  "diagnostics": {
+    "available": true,
+    "invalidPreparedCallObserved": false,
+    "dispatchedBooleanObserved": true,
+    "notAddedToAcceptedCallTotals": true,
+    "limitation": "Recursive safe diagnostic field occurrence counts are snapshot observations, not unique events or accepted-call counts."
+  },
+  "providerCallCount": "unknown",
+  "originalRunnerSummaryUnmodified": true
+}

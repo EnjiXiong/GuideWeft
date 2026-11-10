@@ -1,0 +1,23 @@
+{
+  "server": {
+    "values": {
+      "campus": "北区",
+      "orientation": true,
+      "purpose": "",
+      "activity": "新活动",
+      "coordinator": "",
+      "email": "",
+      "day": "",
+      "attendance": "",
+      "notes": ""
+    },
+    "submissions": 0,
+    "customReviewed": false,
+    "preselectedChanges": []
+  },
+  "visible": {
+    "campus": "北区",
+    "orientation": true,
+    "purpose": ""
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "mode": "offline original-frozen-scorer recomputation",
+  "productOrModelStarted": false,
+  "decisions": 4,
+  "scoreDiscrepancies": [],
+  "acceptedActionCount": 2,
+  "actualActionCount": 2,
+  "actionMismatches": [],
+  "completionTurns": 2,
+  "allCompletionUtterancesUnchanged": true,
+  "onlyInitialAndCompletionTurns": true,
+  "lastTwoNativeAndGuidanceStatesIdentical": true,
+  "terminalPass": false,
+  "lastOriginalReason": "dropdown selection needs a clear option or opening instruction",
+  "reproduced": true
+}
