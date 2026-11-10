@@ -30,7 +30,7 @@ export function parseGuide(value={}) {
 }
 
 // Task guidance has no form-writing capability. Step completion is always attributed.
-export function createTaskFlow({controller,browser,executor,interpret,intervalMs=1500,intentTimeoutMs=25000,
+export function createTaskFlow({controller,browser,executor,interpret,intervalMs=1500,intentTimeoutMs=0,
   localRouting=true,refreshReuseMs=30000,now=Date.now,modelStats=()=>null,modelDiagnostics=()=>[],guidanceDiagnostics=()=>[],speechState=()=>({})}) {
   let active=false, id='', revision=0, guide=parseGuide(), current=null, completed=[], materials=[], busy=false, note='', error='', clarificationChecks=[],continuationHold=null;
   const businessGaps=new Map(),businessResolutions=new Map();let businessFactsRevision=0;
@@ -426,7 +426,7 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
       const ticket=++generation, abort=new AbortController();operationAbort=abort;
       turn={phase:'interpreting',action:null,question:'',notice:'正在判断这次请求…'};
       let onAbort,plan;
-      const timer=setTimeout(()=>abort.abort(),intentTimeoutMs);
+      const timer=intentTimeoutMs>0?setTimeout(()=>abort.abort(),intentTimeoutMs):null;
       try {
         await clearCue();
         if(ticket!==generation)return state();

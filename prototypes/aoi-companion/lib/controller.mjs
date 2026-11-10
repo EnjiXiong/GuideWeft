@@ -9,7 +9,7 @@ import {createIntention} from "./intention.mjs";
 import {createJourney} from "./journey.mjs";
 
 export function createController({ guide, mode = "harness", now = Date.now, cooldownMs = 250,
-  automatic = true, requestTimeoutMs = 45000, autoCooldownMs = 15000, autoDwellMs = 1400 }) {
+  automatic = true, requestTimeoutMs = 0, autoCooldownMs = 15000, autoDwellMs = 1400 }) {
   let attention = null, paused = false, generation = 0, active = null, lastCall = -Infinity;
   let reply = "", replyFor = "", phase = "idle", error = "", model = "";
   let usage = null, guidance = null;
@@ -172,7 +172,8 @@ export function createController({ guide, mode = "harness", now = Date.now, cool
       const abort = new AbortController();
       active = abort; activeAutomatic = isAutomatic; activeFollowup = followup || pinned; lastCall = now(); phase = "thinking"; error = "";
       let onAbort;
-      const timeout = setTimeout(() => abort.abort(), requestTimeoutMs);
+      // A complete model response has no default wall-clock cap; Stop still aborts it.
+      const timeout = requestTimeoutMs>0 ? setTimeout(() => abort.abort(), requestTimeoutMs) : null;
       try {
         const result = await Promise.race([guide(snapshot, question, abort.signal, {
           goal, decision, userState:journey.state(), history: structuredClone(history),

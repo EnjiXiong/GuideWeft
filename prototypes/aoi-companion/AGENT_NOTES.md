@@ -1,4 +1,6 @@
-# SAGE implementation contract — Ubuntu 0.25.4
+# SAGE implementation contract — Ubuntu 0.25.5
+Model guidance and intent have no default wall-clock completion cap; explicit Stop/cancellation and opt-in diagnostic deadlines remain effective.
+
 Model calls honor the selected reasoning effort and the provider default; never choose the first advertised effort (which may be off). A guidance schema repair retains the original resolved controls. Guidance and fact-check output allowances accommodate reasoning without changing source validation or browser permissions.
 
 Do not tell an already connected task to switch browser sessions. A readonly picker display remains unfillable; its observed same-section control can be guided for opening and inspecting choices before any business selection. Fixed groundingIssue diagnostics distinguish model-reported gaps, unavailable targets and unsupported actions without retaining arbitrary model output.
