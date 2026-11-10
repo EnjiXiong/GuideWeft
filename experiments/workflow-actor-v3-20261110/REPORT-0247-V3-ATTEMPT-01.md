@@ -52,3 +52,11 @@ The new sidecar addition only collected the fixed guidance fields declared by th
 [RESULT-0247-V3-ATTEMPT-01.json](RESULT-0247-V3-ATTEMPT-01.json) records the artifact identities, counts, final state, evidence hashes, replay and cleanup. Original synthetic decisions, actions, utterances and summary are retained. Private machine provenance and original passive records remain locally preserved and excluded from publication.
 
 All run-owned processes exited, the isolated bridge disappeared and only this run's temporary browser directory was removed. No production page or hidden workflow was used. The incomplete task was retained without another run, extra hint or protocol change. No successful complete workflow, reading sequence or user-satisfaction result is claimed.
+
+## Appended clarification: call-entry counts versus provider invocations
+
+The retained modelCalls values are unchanged: guidance 8, repair 1, total 9. In this product version, these counters increment before call.stream is invoked. Likewise, the fixed trace sets dispatched:true immediately before entering that call. They therefore establish **nine application call-entry attempts**, not nine independently verified provider invocations.
+
+The final repair entry is recorded, but the retained trace does not establish that the SDK accepted it or that the provider was invoked. This qualification also applies to the earlier wording “repair dispatch” and to repairDispatchObserved in the safe-trace summary: those refer to the application's marker, not confirmed upstream dispatch. The original counters, receipts and outcomes are preserved without alteration.
+
+The original run attested the product archive/host/package and isolated Harness process identity, but did not retain an execution-time hash/version attestation of the Harness CLI or ctx.llm implementation. A later inspection or standalone SDK probe must be distinguished from proof of the exact implementation loaded in this past run. The observed stream-stage failure and its unknown specific cause remain the retained result pending such evidence.
