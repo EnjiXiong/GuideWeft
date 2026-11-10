@@ -63,6 +63,9 @@ before(async () => {
     <table><thead><tr><th><div role="status">PRIVATE_STATUS</div></th><th><span role="progressbar">PRIVATE_PROGRESS</span></th><th role="meter">PRIVATE_METER</th><th role="columnheader"><div role="presentation"><span role="none">Presentational header</span></div></th></tr></thead><tbody><tr><td><input id="statusHeader"></td><td><input id="progressHeader"></td><td><input id="meterHeader"></td><td><input id="presentationalHeader"></td></tr></tbody></table>
     <table><thead><tr><th><p>Office item<o:p>&nbsp;</o:p></p></th><th><p>Office amount<o:p> \n </o:p></p></th><th><p>Empty marker only<o:p></o:p></p></th></tr></thead><tbody><tr><td><input id="officeItem"></td><td><input id="officeAmount"></td><td><input id="officeEmpty"></td></tr></tbody></table>
     <table><thead><tr><th>Item<o:p>PRIVATE_OFFICE_TEXT</o:p></th><th>Item<o:p role="status">&nbsp;</o:p></th><th>Item<o:p aria-live="polite">&nbsp;</o:p></th><th>Item<o:p contenteditable="true">&nbsp;</o:p></th><th>Item<o:p><span>&nbsp;</span></o:p></th><th>Item<o:p onclick="void 0">&nbsp;</o:p></th><th>Item<o:p tabindex="0">&nbsp;</o:p></th><th>Item<w:p>&nbsp;</w:p></th><th>Item<o:p aria-label="PRIVATE_OFFICE_ARIA">&nbsp;</o:p></th></tr></thead><tbody><tr><td><input id="officeNonempty"></td><td><input id="officeDynamic"></td><td><input id="officeLive"></td><td><input id="officeEditable"></td><td><input id="officeChildren"></td><td><input id="officeHandler"></td><td><input id="officeFocusable"></td><td><input id="otherOfficeTag"></td><td><input id="officeAccessible"></td></tr></tbody></table>
+    <div>Charge category:<span><input type="hidden" value="PRIVATE_BACKING"><input id="wrappedPicker" readonly><a id="wrappedPickerButton" href="javascript:void(0)">Choose</a></span><span><input id="otherSearch" title="Project search"><button>Search</button></span></div>
+    <div>Ambiguous choice:<span><input id="ambiguousPicker" readonly><a>First</a><a>Second</a></span><input></div>
+    <div>Unbound title:<input id="unwrappedReadonly" readonly><a>Choose</a><input></div>
     <iframe src="/embedded"></iframe>
     <pre id="result"></pre>
   `;
@@ -74,6 +77,7 @@ before(async () => {
         for (const node of document.querySelectorAll('[id]')) {
           if (node.matches('input,select')) values[node.id] = describe(node);
         }
+        values.wrappedPickerButton = describe(document.getElementById('wrappedPickerButton'));
         const embedded = document.querySelector('iframe').contentDocument.querySelector('select');
         values.embedded = describe(embedded);
         const evidence = (${pageEvidenceScript()})();
@@ -192,4 +196,14 @@ check('only empty inert Office paragraph markers are ignored within verified col
   assert.equal(results.values.officeEmpty?.label,'Empty marker only');
   for (const id of ['officeNonempty','officeDynamic','officeLive','officeEditable','officeChildren','officeHandler','officeFocusable','otherOfficeTag','officeAccessible']) assert.equal(results.values[id],null,id);
   assert.doesNotMatch(JSON.stringify(results.values),/PRIVATE_/);
+});
+
+check('a directly prefixed readonly picker stays scoped beside an independent search field',()=>{
+  assert.equal(results.values.wrappedPicker.label,'Charge category');
+  assert.equal(results.values.wrappedPicker.readOnly,true);
+  assert.equal(results.values.wrappedPickerButton.label,'Choose');
+  assert.equal(results.values.wrappedPickerButton.section,'Charge category');
+  assert.equal(results.values.otherSearch.label,'Project search');
+  assert.equal(results.values.ambiguousPicker,null);
+  assert.equal(results.values.unwrappedReadonly,null);
 });

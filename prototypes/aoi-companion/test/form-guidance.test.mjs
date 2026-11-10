@@ -713,3 +713,10 @@ test('structural dialog exits describe the actual icon and keep unsaved work sep
   assert.match(located.nextStep.instruction,/找到框出的/);
   assert.match(located.nextStep.expectedObservation,/尚未关闭/);
 });
+
+test('opening an entry does not promise fields predicted from the previous dialog',()=>{
+  const g=check({...raw,nextStep:{...raw.nextStep,expectedObservation:'An invented signing form will appear'}});
+  assert.doesNotMatch(g.nextStep.expectedObservation,/invented|signing/);
+  assert.match(g.nextStep.expectedObservation,/重新读取当前页面/);
+  assert.match(g.nextStep.expectedObservation,/Payment records/);
+});

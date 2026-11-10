@@ -191,7 +191,21 @@ export function describePageTarget(node) {
     for (let branch = el, container = el.parentElement, depth = 0;
          container && depth < 3 && container.matches('p,div,span,li,td,th,label');
          branch = container, container = container.parentElement, depth++) {
-      if (!singleControl(container)) break;
+      if (!singleControl(container)) {
+        // A readonly picker has a local wrapper even when the surrounding
+        // row also contains a separate project search. Only a static prefix
+        // directly before this one-field/one-picker wrapper names it.
+        const picker = el.readOnly && branch === el.parentElement && branch.matches('span') &&
+          singleControl(branch) && [...branch.querySelectorAll('a,button,[role=button]')].filter(visible).length === 1;
+        if (picker) {
+          const pieces=[];
+          for (const part of container.childNodes) {if(part===branch)break;pieces.push(staticText(part));}
+          if (!pieces.includes(null)) {
+            const prefix=shortCaption(pieces.join(''),true);if(prefix)return prefix;
+          }
+        }
+        break;
+      }
       // A caption can be its own short block immediately before the field.
       // Keep paragraph instructions and separated explanatory blocks unknown.
       let previous = branch.previousSibling;
@@ -255,6 +269,13 @@ export function describePageTarget(node) {
     ? caption(rowHeader).replace(/[:：]\s*$/, '').trim() : '';
   // A short row header scopes repeated picker buttons without reading data cells.
   let section = rowText.length <= 80 && rowText.split(/\s+/).length <= 10 ? rowText : '';
+  if (!section && node.matches('a,button,[role=button]') && node.parentElement?.matches('span')) {
+    const wrapper=node.parentElement;
+    const fields=[...wrapper.querySelectorAll('input:not([type=hidden]),textarea,select')].filter(visible);
+    const pickers=[...wrapper.querySelectorAll('a,button,[role=button]')].filter(visible);
+    if(fields.length===1 && fields[0].readOnly && pickers.length===1 && pickers[0]===node)
+      section=adjacentCaption(fields[0]);
+  }
   for (let group = node.closest(groupSelector); group && !section; group = group.parentElement?.closest(groupSelector)) {
     const heading = group.querySelector(':scope > legend,:scope > h1,:scope > h2,:scope > h3,:scope > h4,:scope > header > :is(h1,h2,h3,h4)');
     section = labelledBy(group) || caption(heading);

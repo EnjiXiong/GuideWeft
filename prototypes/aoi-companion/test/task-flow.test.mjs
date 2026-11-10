@@ -1041,3 +1041,31 @@ test('Stop, source edits, reset and replacement discard late typed guidance fail
   }finally{f.close();}
  }
 });
+
+test('opening a verified entry supplies navigation context only to its fresh destination guidance',async()=>{
+  const contexts=[];
+  const f=fixture({pageControl:{label:'Add line',section:'Current request',widget:'button',naming:'visible'},reply:()=>contexts.push(f.flow.context().taskProgress)});
+  try{
+    await f.flow.start({goal:'Continue current request',url:'https://example.org',guide});
+    await f.flow.open({stepId:f.flow.state().current.id});
+    assert.equal(contexts[0].navigation,undefined);
+    assert.deepEqual(contexts[1].navigation,{source:'browser-opened',label:'Add line',section:'Current request',widget:'button'});
+    assert.equal(contexts[1].userMessage,undefined);
+    assert.equal(f.flow.state().completed.length,0);
+    assert.equal(f.flow.context().taskProgress.navigation,undefined);
+    await f.flow.refresh();
+    assert.equal(contexts.at(-1).navigation,undefined);
+  }finally{f.close();}
+});
+test('a manual open report identifies its source without asserting business completion',async()=>{
+  let context;
+  const control={label:'Close dialog',section:'Draft',widget:'dialog-close',naming:'structural'};
+  const f=fixture({reply:()=>{context=f.flow.context().taskProgress;},guidanceFor:()=>({status:'ready',summary:'Close dialog',nextStep:{instruction:'Close dialog',targetId:'p0',pageControl:control,uiAction:'open',materials:[],preconditions:[],expectedObservation:'Dialog closed',sourceIds:['p0']},missing:[],references:[]})});
+  try{
+    await f.flow.start({goal:'Inspect independent branches',url:'https://example.org'});
+    await f.flow.progress({stepId:f.flow.state().current.id,status:'completed'});
+    assert.deepEqual(context.navigation,{source:'user-reported',label:'Close dialog',section:'Draft',widget:'dialog-close'});
+    assert.equal(context.completionReport.actionStatus,'user-confirmed');
+    assert.equal(f.flow.context().taskProgress.navigation,undefined);
+  }finally{f.close();}
+});
