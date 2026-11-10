@@ -78,7 +78,8 @@ export function validateGuidance(raw,{selection,decision,extraEvidence=[],taskTu
   guidance.ruleDiscrepancy=gap.discrepancy;
   if (!guidance.nextStep) {
    guidance.status='insufficient_evidence';guidance.clarification=null;
-   guidance.summary='网页与指南在「'+gap.field+'」存在出入，请向负责该事项的人员确认适用办法。确认后告诉我，我会核对当前进度并继续。';
+   const excerpt=(text,n)=>text.length>n?text.slice(0,n)+'…':text;
+   guidance.summary='指南写「'+excerpt(gap.discrepancy.guideQuote,60)+'」，当前页面列有「'+gap.discrepancy.pageLabels.slice(0,2).map(t=>excerpt(t,40)).join('、')+'」，两者存在出入，尚未对应。请向负责该事项的人员确认；确认后我会核对进度并继续。';
   }
  }
  // Explanation turns keep their no-action boundary, but not a licence to certify

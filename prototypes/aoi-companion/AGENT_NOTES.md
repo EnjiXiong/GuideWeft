@@ -1,4 +1,4 @@
-# SAGE implementation contract — Ubuntu 0.27.0
+# SAGE implementation contract — Ubuntu 0.27.1
 Business-rule discrepancies retain exact guide/page provenance and require attributed user-reported consultation before resolution. Native presence or a generic done cannot clear them. Retain verbatim task facts without replacing the goal; resume from fresh page state, preserving already-filled fields and unresolved requirements. Resolution is not independent policy verification, field completion or permission to save/sign/submit. Source edits/deletion reopen a dependent gap.
 
 An otherwise unnamed native radio/checkbox may use at most two static name/title/subject cells from its own row, only in a form/dialog with aligned semantic column headers and exactly one row control. Do not read balances, dates, other record columns or underlying input values as captions. Missing or ambiguous structure remains unknown.

@@ -1153,3 +1153,22 @@ test('late consultation intent after Stop cannot add facts or change the task',a
   assert.equal(f.flow.state().goal,before.goal);assert.deepEqual(f.c.state().userState.facts,[]);
  }finally{f.close();}
 });
+
+
+test('editing consultation evidence in the progress panel also reopens the dependent discrepancy',async()=>{
+ let factId;
+ const gap={field:'Visitor category',blocking:true,kind:'rule_discrepancy',handling:'leave_unchanged',discrepancy:{}};
+ const report='Visitor office confirmed Sponsored visitor.';
+ const f=fixture({guidanceFor:({count})=>count===1?ledgerGuidance({missing:[gap]}):
+  ledgerGuidance({resolvedFacts:[{field:gap.field,factId,quote:report,
+   confirmation:{authorityQuote:'Visitor office',decisionQuote:'Sponsored visitor'}}]})});
+ try{
+  await f.flow.start({goal:'Prepare visitor request',url:'https://example.org',guide});
+  f.c.progress({action:'update',revision:f.c.state().userState.revision,facts:[report],topics:[]});
+  factId=f.c.state().userState.facts[0].id;
+  await f.flow.refresh();assert.equal(f.flow.state().businessGaps.length,0);
+  f.c.progress({action:'update',revision:f.c.state().userState.revision,facts:[],topics:[]});
+  assert.equal(f.flow.state().businessGaps[0].kind,'rule_discrepancy');
+  assert.deepEqual(f.flow.state().resolvedBusinessRules,[]);
+ }finally{f.close();}
+});

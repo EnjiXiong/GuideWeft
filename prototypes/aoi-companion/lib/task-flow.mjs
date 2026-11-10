@@ -72,6 +72,7 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
   }
   function sync() {
     if(!active)return;
+    invalidateFactResolutions();
     const g=controller.state().guidance;
     if(cancelled||turnHeld())return;
     if(g===seen)return; seen=g;
