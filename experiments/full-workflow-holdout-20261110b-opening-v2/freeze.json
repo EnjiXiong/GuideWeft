@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "kind": "b",
+  "protocol": "b-opening-v2",
+  "createdAt": "2026-11-10T02:32:58.830564+00:00",
+  "baseline": {
+    "directory": "full-workflow-holdout-20261110b",
+    "freezeSha256": "fa385873f180454e6982f6b82ceae16cbfc7cea5c68c3562d75b7ebd9013d0ff",
+    "pinnedFiles": 13
+  },
+  "helperSha256": "22928a4b056234f6689ac00120dc441e39879f4717c78c02ccfa5a9e7d4c0d0f",
+  "recipeSha256": "dc03fa82ce9b91b14f94388cf2f07c47dbc342fce6bbc6bfe2531fc6c9dda592",
+  "observerSha256": "76120d957e92b838dc1a0fa02930fd8ef33ff1ed4b4d39214b5645cfdcef2f05",
+  "diagnosticSerializerSha256": "b8085ef12f7bdaf247ac09176b183a3f162c7d1e695780b8c1077241295d123a",
+  "runtimeCollectorSha256": "cb5d2da7c57af3c9bae6f7a7e1cc4b920ac03017fb56f62fd2aeee8dda2f86c5",
+  "files": {
+    "README.md": "c65a372b99215d402cd6cd1a1c4d90eb3f4867049f67a3585c1b54582fb015db",
+    "RUNTIME-DIFF.patch": "e0ebe3d35a4d213c391fd92ec487d3f0a17afb58a83dd3e90053bc01248873c0",
+    "byte-proof.json": "479a0f64d7edd1d9b813382ed7361b2c9cad7239d2112d00fd53e4a253ea3795",
+    "byte-proof.test.mjs": "88caacf0f483bd9cc997ab88d997fd0fea4b7175572aa9ccb733e29c5b8520c0",
+    "capture-runtime.mjs": "cb5d2da7c57af3c9bae6f7a7e1cc4b920ac03017fb56f62fd2aeee8dda2f86c5",
+    "launch.sh": "e03a93ddad43ca15f17d2a952683c8de52e7a6a4b5a601b360e40c39b1ee95d1",
+    "mechanical-result.json": "2595f929807752a48dae097fd984a3d203edc3f457da4a8f0ab9c2ea9c7b4978",
+    "mechanical-tests.tap": "56715f3a971113c2725518ee3a180a05dbb8d3f1b84d5d81c92469e215f0b454",
+    "mechanical.mjs": "1ad7ef99d35f039778034c23215a836cb601da548714713142937e369e49a7b1",
+    "open-instruction.mjs": "22928a4b056234f6689ac00120dc441e39879f4717c78c02ccfa5a9e7d4c0d0f",
+    "open-instruction.test.mjs": "456efb8ece1e502a5e1618ed1e3ae4ec5c0c2d8f17343d0c94ed414a76cd1d14",
+    "opening-branch.test.mjs": "6a7102c0d3ad551a0b13b86b97c741680d260eca3bfe5bc3adcf9e1884816149",
+    "replay-selected.mjs": "5b04bb31eb42d25b71949a4da64938b7e08bf877f62e981a78325cc384b962fc",
+    "run.mjs": "cd6a0e32551e56530e882322f3ed615c2fcedcb39c7a794f5c5d6d96380c0d05",
+    "safe-diagnostics.mjs": "b8085ef12f7bdaf247ac09176b183a3f162c7d1e695780b8c1077241295d123a",
+    "safe-diagnostics.test.mjs": "bd772eb87895710bcc918e11443908d1d0bf6b6e238d6c517c1ebb28cf84ac47",
+    "safe-observer.mjs": "76120d957e92b838dc1a0fa02930fd8ef33ff1ed4b4d39214b5645cfdcef2f05",
+    "score.mjs": "3053fcc8c864afb8f7d30469cc7bc4bdb6ff4f34d12f54a2c88817ab85d8464f",
+    "score.test.mjs": "19e5a2f00d72008bff9bec8c0053a1f46444f3ab9489dab832522d17e6151bdc",
+    "verify.mjs": "9e85f9cdfdd9e1f414e85f23011c22b5640c840d13cee0a882925a731dbf0575"
+  },
+  "candidateRunAuthorized": false,
+  "candidateModelCallsBeforeFreeze": 0,
+  "openingSemantics": "old negation pass OR approved helper, with unchanged original branch gates",
+  "originalResultsRewritten": false
+}

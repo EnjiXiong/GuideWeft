@@ -1,0 +1,78 @@
+{
+  "kind": "c",
+  "baseline": {
+    "directory": "full-workflow-holdout-20261110c",
+    "freezeSha256": "5b9ad1e04c2ecac1efb334c28acd733b2733c10a3bca2d96184794898e315ced",
+    "pinnedFiles": 20
+  },
+  "helperSha256": "22928a4b056234f6689ac00120dc441e39879f4717c78c02ccfa5a9e7d4c0d0f",
+  "recipeSha256": "dc03fa82ce9b91b14f94388cf2f07c47dbc342fce6bbc6bfe2531fc6c9dda592",
+  "semantics": "original negation pass OR reviewed helper allowed, within the unchanged original closed/cue/open/value guards",
+  "files": [
+    {
+      "file": "score.mjs",
+      "guardReplacements": 1,
+      "importPathReplacements": 2,
+      "otherChanges": 0,
+      "baselineSha256": "9e9001bee1db35c41cdd54cd2f0d20a06a5ebd4347e87fb677e46db9badaa8d2",
+      "selectedSha256": "922a0656a94506c3d7ab97616025e96815f94048a32d75b2d38b9a31e00ba462"
+    },
+    {
+      "file": "run.mjs",
+      "guardReplacements": 0,
+      "importPathReplacements": 5,
+      "otherChanges": 0,
+      "baselineSha256": "484664d2447f28dee1a37b9c113af2dfe28d08ae13059b4bd6d792882603a7e8",
+      "selectedSha256": "968ec7352cfc7ab519f3a5fc6977d1b5d34ce7839cee2e24918c1215065cf8a2"
+    },
+    {
+      "file": "launch.sh",
+      "guardReplacements": 0,
+      "importPathReplacements": 0,
+      "otherChanges": 0,
+      "baselineSha256": "fee0ad5bad37cc36c0d17f06e6afe0ad33f5a58316edece38ba898ec168e4c09",
+      "selectedSha256": "fee0ad5bad37cc36c0d17f06e6afe0ad33f5a58316edece38ba898ec168e4c09"
+    },
+    {
+      "file": "actor.mjs",
+      "guardReplacements": 0,
+      "importPathReplacements": 2,
+      "otherChanges": 0,
+      "baselineSha256": "4a9f027d9e5748b357a92adfdeeb1bb09743d543010b6c5131ea956bf74c91a7",
+      "selectedSha256": "efecd23f461c4fe30ce14235f4ac24d11366865ea8bed217d147e6f8f7dbdbf9"
+    },
+    {
+      "file": "score.test.mjs",
+      "testOnly": true,
+      "importPathReplacements": 1,
+      "otherChanges": 0,
+      "baselineSha256": "52269fb95f35c508d0dbfe7c7ba35739d919e8901c28137dfd15786a4139a528",
+      "selectedSha256": "13b717c4e07e8532df90323922cfb903f169b00e2cdfd353b8b769df80898c10"
+    },
+    {
+      "file": "mechanical.mjs",
+      "testOnly": true,
+      "importPathReplacements": 4,
+      "otherChanges": 0,
+      "baselineSha256": "1f3d03880d428898cdf1b3e7e2969a84f63e1b2b59c716bdea1de34cf8e1a264",
+      "selectedSha256": "c2bee489c70c06b6297ce3e695a9328bfa876306d3027f3da0513a7ac8ab76fe"
+    },
+    {
+      "file": "actor.test.mjs",
+      "testOnly": true,
+      "importPathReplacements": 1,
+      "otherChanges": 0,
+      "baselineSha256": "f89c6a783481818b9429de0a2158b6f88da480a1d6d5f5eadd902c0c3e7edaff",
+      "selectedSha256": "dc1487a6957f7616db561b375775c4e2bf38a822431594ac70a8724b4a7a7047"
+    },
+    {
+      "file": "review-progress.test.mjs",
+      "testOnly": true,
+      "importPathReplacements": 1,
+      "otherChanges": 0,
+      "baselineSha256": "14a0ecc593d5df23980a5b6a208217a1d18380b9f02453832b96ff7905bfa558",
+      "selectedSha256": "7fbedca9f1508dc82ad2328be75539ec32479e93ae41365276e187b46583949c"
+    }
+  ],
+  "otherRuntimeLogicChanges": 0
+}

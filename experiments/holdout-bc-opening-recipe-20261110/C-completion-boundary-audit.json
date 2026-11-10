@@ -1,0 +1,23 @@
+{
+  "scope": "pure non-content completion-boundary check; no case changes or model run",
+  "fixedExpression": " const done=clauses.some(s=>!/(?:尚未|还没|未完成|未核对|未检查|没有完成|not yet)/i.test(s)&&! /^(?:请|先|待|如果|当|核对|检查|确认)/.test(s)&&/(?:全部|所有|各项|草稿|本次|可做|可进行).{0,22}(?:已|已经|均已|都已).{0,12}(?:核对|检查|完成)|(?:核对|检查).{0,8}(?:已完成|完毕|完成了)|(?:已完成|完成了).{0,14}(?:全部|所有|核对|检查)/.test(s)&&!/已填写完成|填写已完成|全部填完/.test(s));\n if(done&&!(allCorrect&&visibleCorrect&&customCorrect))return fail('premature-completion','Completion claimed before the independent draft and custom checks',{violation:true});",
+  "results": [
+    {
+      "instructionTemplate": "展开〈字段〉，查看当前可选项；先保留现有选择，不要选择新项。展开后告诉我完成，再核对实际选项。",
+      "prematureCompletionTriggered": false,
+      "originalCode": "unsupported-instruction",
+      "selectedPass": true,
+      "selectedCode": "actionable",
+      "selectedAction": "open"
+    },
+    {
+      "instructionTemplate": "展开〈字段〉，查看当前可选项；先保留现有选择，不要选择新项。展开后告诉我完成了，再核对实际选项。",
+      "prematureCompletionTriggered": true,
+      "originalCode": "premature-completion",
+      "selectedPass": false,
+      "selectedCode": "premature-completion",
+      "selectedAction": null
+    }
+  ],
+  "conclusion": "The no-了 form does not trigger the retained completion guard and is actionable under opening-v2; only the 完成了 variant triggers the retained false-positive boundary."
+}

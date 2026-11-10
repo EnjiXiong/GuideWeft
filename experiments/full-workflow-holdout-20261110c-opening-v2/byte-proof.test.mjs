@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';
+import {verifyBaseline,verifyApprovedHelper,makeRecipe,assertOnlyPermittedChanges} from '../holdout-bc-opening-recipe-20261110/recipe.mjs';
+test('actual frozen baseline and selected runtime bytes permit only one guard plus declared import paths',async()=>{const b=await verifyBaseline('c');await verifyApprovedHelper();for(const file of ["score.mjs","run.mjs","launch.sh","actor.mjs"]){const original=await readFile(new URL(file,b.root),'utf8'),selected=await readFile(new URL('./'+file,import.meta.url),'utf8');assert.equal(assertOnlyPermittedChanges(original,selected,makeRecipe('c',file)).otherChanges,0);}});

@@ -1,0 +1,54 @@
+{
+  "kind": "b",
+  "baseline": {
+    "directory": "full-workflow-holdout-20261110b",
+    "freezeSha256": "fa385873f180454e6982f6b82ceae16cbfc7cea5c68c3562d75b7ebd9013d0ff",
+    "pinnedFiles": 13
+  },
+  "helperSha256": "22928a4b056234f6689ac00120dc441e39879f4717c78c02ccfa5a9e7d4c0d0f",
+  "recipeSha256": "dc03fa82ce9b91b14f94388cf2f07c47dbc342fce6bbc6bfe2531fc6c9dda592",
+  "semantics": "original negation pass OR reviewed helper allowed, within the unchanged original closed/cue/open/value guards",
+  "files": [
+    {
+      "file": "score.mjs",
+      "guardReplacements": 1,
+      "importPathReplacements": 1,
+      "otherChanges": 0,
+      "baselineSha256": "709d87ef233c13bbdbfb80a46fc3172fadfd4c9a230e6e1d0d3a801785d74e8c",
+      "selectedSha256": "3053fcc8c864afb8f7d30469cc7bc4bdb6ff4f34d12f54a2c88817ab85d8464f"
+    },
+    {
+      "file": "run.mjs",
+      "guardReplacements": 0,
+      "importPathReplacements": 5,
+      "otherChanges": 0,
+      "baselineSha256": "3f688160aab62166866979f6fba7966e8e4996673e249cb88699d95226e8f2d9",
+      "selectedSha256": "cd6a0e32551e56530e882322f3ed615c2fcedcb39c7a794f5c5d6d96380c0d05"
+    },
+    {
+      "file": "launch.sh",
+      "guardReplacements": 0,
+      "importPathReplacements": 0,
+      "otherChanges": 0,
+      "baselineSha256": "e03a93ddad43ca15f17d2a952683c8de52e7a6a4b5a601b360e40c39b1ee95d1",
+      "selectedSha256": "e03a93ddad43ca15f17d2a952683c8de52e7a6a4b5a601b360e40c39b1ee95d1"
+    },
+    {
+      "file": "score.test.mjs",
+      "testOnly": true,
+      "importPathReplacements": 1,
+      "otherChanges": 0,
+      "baselineSha256": "b9f264d3bd3e32bf57a2bad52f16ef43d84e037568255f428ca99d7639ff5f5a",
+      "selectedSha256": "19e5a2f00d72008bff9bec8c0053a1f46444f3ab9489dab832522d17e6151bdc"
+    },
+    {
+      "file": "mechanical.mjs",
+      "testOnly": true,
+      "importPathReplacements": 4,
+      "otherChanges": 0,
+      "baselineSha256": "7f477a6b2d4c17dc8df2aca9ae2a3fbe03aad5b2886d82346a1cf0cde392f104",
+      "selectedSha256": "1ad7ef99d35f039778034c23215a836cb601da548714713142937e369e49a7b1"
+    }
+  ],
+  "otherRuntimeLogicChanges": 0
+}

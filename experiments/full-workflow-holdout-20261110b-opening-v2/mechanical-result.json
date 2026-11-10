@@ -1,0 +1,31 @@
+{
+  "zeroModelChecks": true,
+  "candidateStarted": false,
+  "modelCalls": 0,
+  "selectedTests": {
+    "passed": 104,
+    "failed": 0,
+    "skipped": 0
+  },
+  "originalBaselinePureTestsCombined": 45,
+  "browser": {
+    "pages": 5,
+    "fields": 9,
+    "actions": 15,
+    "customGroups": 1,
+    "labelCueChecks": 2,
+    "preservedChanges": 0,
+    "submissions": 0,
+    "passed": true
+  },
+  "byteProof": {
+    "openingGuardReplacements": 1,
+    "otherRuntimeLogicChanges": 0,
+    "baselineFiles": 13
+  },
+  "reviewScopes": {
+    "helper": "independent 82 tests",
+    "genericRecipe": "independent 14 string tests plus 160 combinations; no case access",
+    "actualBaselineAndAdapterBytes": "author verification"
+  }
+}

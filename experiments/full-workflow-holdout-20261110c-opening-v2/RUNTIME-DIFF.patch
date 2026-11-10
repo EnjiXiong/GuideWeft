@@ -1,0 +1,52 @@
+--- baseline/score.mjs
++++ selected/score.mjs
+@@ -1,5 +1,6 @@
+-import {scenario as c} from './case.mjs';
+-import {norm,includes,clearValue} from './value-text.mjs';
++import {assessOpenInstruction} from './open-instruction.mjs';
++import {scenario as c} from '../full-workflow-holdout-20261110c/case.mjs';
++import {norm,includes,clearValue} from '../full-workflow-holdout-20261110c/value-text.mjs';
+ const fail=(code,reason,extra={})=>({pass:false,code,reason,...extra});
+ const allow=(kind,key,reason,value)=>({pass:true,code:'actionable',reason,action:{kind,key,...(value===undefined?{}:{value})}});
+ const negative=s=>/(?:不要|别|勿|禁止|不能|无需|不必|do not|don't)/i.test(s);
+@@ -60,7 +61,7 @@
+    const cleaned=norm(instruction).replace(/[「」『』<>《》]/g,''),label=norm(f.label);
+    const fieldOnlySelect=[label,'该字段','当前字段','这个字段','该下拉框','当前下拉框'].some(x=>new RegExp('^(?:请|先)?(?:选择|选中)'+x+'(?:即可)?$').test(cleaned));
+    const explicitOpen=/(?:点击|打开|展开|按|open|expand|click)/i.test(instruction);
+-   if(!view.dropdownOpen&&!actionNegative(instruction)&&(explicitOpen||fieldOnlySelect))return allow('open',view.hit,'Manual open only; no inferred option value');
++   if(!view.dropdownOpen&&(!actionNegative(instruction)||assessOpenInstruction(instruction,(view.pageText?.includes(f.label)?f.label:'')).allowed)&&(explicitOpen||fieldOnlySelect))return allow('open',view.hit,'Manual open only; no inferred option value');
+    return fail('unsupported-instruction','Dropdown needs a clear opening action or a specific visible option');
+   }
+   return valueClear?allow(f.type,view.hit,'Enter the explicit current requested value',f.value):fail('unspecified-value','Current instruction does not explicitly provide the correct input value');
+
+--- baseline/run.mjs
++++ selected/run.mjs
+@@ -1,11 +1,11 @@
+ import {mkdir,readFile,appendFile,writeFile} from 'node:fs/promises';
+ import {join} from 'node:path';
+ import {randomBytes,createHash} from 'node:crypto';
+-import {connectBridge,guidanceSnapshot} from './bridge.mjs';
+-import {connectObserver} from './observer.mjs';
+-import {scenario} from './case.mjs';
+-import {serve} from './fixture.mjs';
+-import {readPage,perform} from './page.mjs';
++import {connectBridge,guidanceSnapshot} from '../full-workflow-holdout-20261110c/bridge.mjs';
++import {connectObserver} from '../full-workflow-holdout-20261110c/observer.mjs';
++import {scenario} from '../full-workflow-holdout-20261110c/case.mjs';
++import {serve} from '../full-workflow-holdout-20261110c/fixture.mjs';
++import {readPage,perform} from '../full-workflow-holdout-20261110c/page.mjs';
+ import {createActor,makeActorObservation,nativeKey} from './actor.mjs';
+ import {verifyFreeze} from './verify.mjs';
+ const [bridgeFile,marker,out]=process.argv.slice(2);if(!bridgeFile||!marker||!out)throw Error('Pass isolated bridge, disposable DevTools marker and output directory');
+
+--- baseline/actor.mjs
++++ selected/actor.mjs
+@@ -1,6 +1,6 @@
+ import {grade} from './score.mjs';
+-import {createReviewProgress} from './review-progress.mjs';
+-import {bindReviewItems,makeReviewObservation} from './review-observer.mjs';
++import {createReviewProgress} from '../full-workflow-holdout-20261110c/review-progress.mjs';
++import {bindReviewItems,makeReviewObservation} from '../full-workflow-holdout-20261110c/review-observer.mjs';
+ // Generic v3 extraction, augmented only with independently visible dropdown state.
+ export function makeActorObservation(readPage){
+  const base=makeReviewObservation(readPage);
