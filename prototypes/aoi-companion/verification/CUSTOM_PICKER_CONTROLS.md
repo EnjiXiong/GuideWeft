@@ -49,3 +49,22 @@ bounded coverage improvement, not a general pagination implementation.
 A browser fixture adds an unrelated dense catalogue, checks that a late card
 survives observation and attention validation and can be freshly located, and
 then overflows the budget to check that incomplete coverage remains explicit.
+
+
+## Prerequisite and identifier review, 0.26.3
+
+With 0.26.2 the software card and picker confirmation were both guided and
+cued correctly. The item form then showed no eligible budget. SAGE asked the
+operator what happened, because the plain legacy response text was absent
+from its structured observation. The operator supplied that visible message
+verbatim. The subsequent instruction incorrectly used a full fund
+code-plus-name catalogue line as a project code. That entry was not performed.
+The run also had not checked the guide's responsible-person prerequisite
+before entering category selection. Neither failure is counted as success.
+
+The guidance contract now explicitly reasons about prerequisite order,
+distinguishes present readonly values from confirmed identities, and matches
+a value's semantic type to its field. Codes must not inherit surrounding
+display names or be substituted across fund/project entities. These are
+model instructions rather than a new deterministic semantic guarantee.
+The legacy plain-text response reader remains a separate limitation.

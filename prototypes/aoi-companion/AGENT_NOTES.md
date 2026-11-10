@@ -1,4 +1,6 @@
-# SAGE implementation contract — Ubuntu 0.26.2
+# SAGE implementation contract — Ubuntu 0.26.3
+Guidance must check explicit documentary prerequisites before downstream choices. A present readonly person/project display proves neither the required identity nor its permission. Match identifier fields to the exact identifier span, not a full code-plus-name catalogue line or another entity type; clarify genuinely missing identifiers instead of inventing them.
+
 Current dialog observation and validation share a 64-target budget; ordinary pages retain 24. Large dialogs must still report omitted evidence and cannot claim complete coverage. This budget changes no field-value privacy or automatic execution permission.
 
 An exact observed tree item or picker card may normalize a select verb to a manual open/click when no separate value is asserted. Never substitute another target or value. Preserve selected, ambiguous, disabled, read-only and locate-only guards; this does not complete a business field or authorize automatic activation.
