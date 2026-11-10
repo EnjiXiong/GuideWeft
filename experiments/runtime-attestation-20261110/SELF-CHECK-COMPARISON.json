@@ -1,0 +1,11 @@
+{
+  "schema": "sage-runtime-comparison-v1",
+  "runId": "collector-self-check",
+  "beforeCapturedAt": "2026-11-10T00:31:04.102Z",
+  "afterCapturedAt": "2026-11-10T00:31:04.381Z",
+  "fixedIdentityUnchanged": true,
+  "changedSections": [],
+  "beforeSha256": "01e7c4554b889b0f7c292b2b389eb97c65180ed7d2402c2e08bf3ff8e1eefaae",
+  "afterSha256": "eebedd3c7c036699ab7b37e2a7237d4bb441a8fb8b9a8694e9e8f924d42b19d4",
+  "scope": "Only these files, versions and the matching resolution probe remained equal; not complete hermetic/runtime/provider attestation or evidence for older runs."
+}
