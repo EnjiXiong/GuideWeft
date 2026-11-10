@@ -234,6 +234,7 @@ export function describePageTarget(node) {
   const field = node.matches('input:not([type=button],[type=submit],[type=reset]),textarea,select,[role=combobox],[role=textbox],[role=checkbox],[role=radio]');
   const dialogTitle=node.matches('.panel.window > .panel-header > .panel-title') &&
     visible(node.parentElement.parentElement.querySelector(':scope > .window-body'));
+  if(node.matches('.panel.window > .panel-header > .panel-title') && !dialogTitle)return null;
   const nativeButton = node.matches('input[type=button],input[type=submit],input[type=reset]');
   let label = field ? Array.from(node.labels || []).map(caption).find(Boolean) : nativeButton ? clean(node.getAttribute('value')) : caption(node);
   label ||= labelledBy(node);

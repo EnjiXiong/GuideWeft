@@ -27,13 +27,16 @@ test('a structural dialog exit is observed and locatable without authorizing clo
    exit.classList.remove('panel-tool-max');
    const extra=exit.cloneNode();extra.id='duplicate';exit.parentElement.append(extra);
    const duplicate=describe(exit);extra.remove();
+   const fakeWindow=document.createElement('div');
+   fakeWindow.className='panel window';fakeWindow.innerHTML='<div class="panel-header"><div class="panel-title">Not a dialog</div></div>';
+   document.body.append(fakeWindow);const invalidTitle=describe(fakeWindow.querySelector('.panel-title'));fakeWindow.remove();
    const outside=describe(document.getElementById('outside'));
    const bodyImpostor=describe(document.getElementById('bodyImpostor'));
    exit.setAttribute('aria-label','Dismiss details');const named=describe(exit);exit.removeAttribute('aria-label');
    const renamed=cue({inspect:true});
    exit.click();
    const after=read();
-   document.getElementById('result').textContent=JSON.stringify({initial,target,title,located,deniedAutomaticClose,clicksBeforeUser,conflictingIcon,staleCue,duplicate,outside,bodyImpostor,named,renamed,after,clicks});
+   document.getElementById('result').textContent=JSON.stringify({initial,target,title,invalidTitle,located,deniedAutomaticClose,clicksBeforeUser,conflictingIcon,staleCue,duplicate,outside,bodyImpostor,named,renamed,after,clicks});
   }catch(e){document.getElementById('result').textContent=JSON.stringify({error:e.stack});}
  };
  const html='<!doctype html><style>[hidden]{display:none!important}.window-mask{position:fixed;inset:0;z-index:9000}.panel.window{position:absolute;left:20px;top:20px;width:600px;height:300px;z-index:9002;background:white}.panel-tool a{display:inline-block;width:18px;height:18px;background:#aaa}</style>'+
@@ -49,7 +52,7 @@ test('a structural dialog exit is observed and locatable without authorizing clo
   const raw=stdout.match(/<pre id="result">([\s\S]*?)<\/pre>/)?.[1];
   assert.ok(raw);
   const r=JSON.parse(raw.replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&'));
-  assert.equal(r.title?.kind,'heading');assert.equal(r.title?.ui.naming,'visible');
+  assert.equal(r.title?.kind,'heading');assert.equal(r.title?.ui.naming,'visible');assert.equal(r.invalidTitle,null);
   assert.equal(r.error,undefined,r.error);
   assert.equal(r.target.ui.naming,'structural');assert.equal(r.target.label,'关闭对话框图标');
   assert.equal(r.located.label,r.target.label);assert.equal(r.deniedAutomaticClose.error,'navigation_changed');assert.equal(r.clicksBeforeUser,0);
