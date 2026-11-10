@@ -1,4 +1,6 @@
-# SAGE implementation contract — Ubuntu 0.25.5
+# SAGE implementation contract — Ubuntu 0.25.6
+Placeholder-only inputs keep a stable auxiliary name before and after entry; explicit labels, accessibility names and static adjacent captions take precedence. Never read values as names. Button/link clicks use open, while select is reserved for choice fields; this does not confer automatic execution rights.
+
 Model guidance and intent have no default wall-clock completion cap; explicit Stop/cancellation and opt-in diagnostic deadlines remain effective.
 
 Model calls honor the selected reasoning effort and the provider default; never choose the first advertised effort (which may be off). A guidance schema repair retains the original resolved controls. Guidance and fact-check output allowances accommodate reasoning without changing source validation or browser permissions.

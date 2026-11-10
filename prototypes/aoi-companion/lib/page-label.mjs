@@ -235,7 +235,6 @@ export function describePageTarget(node) {
   const nativeButton = node.matches('input[type=button],input[type=submit],input[type=reset]');
   let label = field ? Array.from(node.labels || []).map(caption).find(Boolean) : nativeButton ? clean(node.getAttribute('value')) : caption(node);
   label ||= labelledBy(node);
-  if (!label && field && node.matches(':placeholder-shown')) label = clean(node.getAttribute('placeholder'));
   let naming = 'visible';
   if (!label) {
     label = clean(node.getAttribute('aria-label') || node.getAttribute('title'));
@@ -244,6 +243,12 @@ export function describePageTarget(node) {
   if (!label && field) {
     label = adjacentCaption(node);
     naming = 'visible';
+  }
+  // A placeholder remains the field's auxiliary name after typing hides it.
+  // Never use the entered value; explicit labels and adjacent captions win.
+  if (!label && field && node.matches('input,textarea')) {
+    label = clean(node.getAttribute('placeholder'));
+    naming = 'accessible';
   }
   // A framework close icon often has no text or accessible name. Recognize
   // only the single visible tool in the direct header of a real window body.

@@ -25,6 +25,7 @@ before(async () => {
     <table><tr><td>Origin</td><td><input id="table" value="PRIVATE_INPUT_VALUE"></td><td>Destination:</td><td><input id="table2"></td></tr></table>
     <p>Adjacent name:<input id="aria" aria-label="Explicit accessible name"></p>
     <label for="labelled">Explicit visible name</label><p>Adjacent name:<input id="labelled"></p>
+    <input id="placeholderField" placeholder="Search person"><input id="placeholderExplicit" placeholder="Wrong placeholder" aria-label="Explicit search name">
     <p>Shared name:<input id="multipleA"><input id="multipleB"></p>
     <div><p>Please check the document and use the complete title provided there:</p><input id="explanation"></div>
     <p><input id="after"><span>Post-control help is not a caption</span></p>
@@ -80,6 +81,9 @@ before(async () => {
         values.wrappedPickerButton = describe(document.getElementById('wrappedPickerButton'));
         const embedded = document.querySelector('iframe').contentDocument.querySelector('select');
         values.embedded = describe(embedded);
+        const placeholderBefore=describe(document.getElementById('placeholderField'));
+        document.getElementById('placeholderField').value='PRIVATE_INPUT_VALUE';
+        const placeholderAfter=describe(document.getElementById('placeholderField'));
         const evidence = (${pageEvidenceScript()})();
         const entry = evidence.find(item => item.label === 'BR 类型');
         const cueCode = ${JSON.stringify(taskTargetScript({testPlaceholder:true}))}
@@ -87,6 +91,12 @@ before(async () => {
             url:location.href, epoch:performance.timeOrigin, target:entry, inspect:true, requireUnique:true
           }));
         const cue = (0, eval)('(' + cueCode + ')')();
+        const placeholderEntry=evidence.find(item=>item.label==='Search person');
+        const placeholderCueCode=${JSON.stringify(taskTargetScript({testPlaceholder:true}))}
+          .replace('{"testPlaceholder":true}',JSON.stringify({
+            url:location.href,epoch:performance.timeOrigin,target:placeholderEntry,inspect:true,requireUnique:true
+          }));
+        const placeholderCue=(0,eval)('('+placeholderCueCode+')')();
         const guard = document.getElementById('valueGetter');
         Object.defineProperty(guard, 'value', {get(){throw Error('Caption reader accessed input value');}});
         const guardedCaption = describe(guard);
@@ -94,7 +104,7 @@ before(async () => {
         Object.defineProperty(gridGuard, 'value', {get(){throw Error('Grid header reader accessed input value');}});
         const guardedGridCaption = describe(gridGuard);
         document.getElementById('result').textContent = JSON.stringify({
-          values, embeddedEvidence:entry && {
+          values,placeholderBefore,placeholderAfter,placeholderCue,placeholderEntry, embeddedEvidence:entry && {
             label:entry.label,kind:entry.kind,naming:entry.ui.naming,widget:entry.ui.widget
           }, cue, guardedCaption, guardedGridCaption,
           captionContainsOptionOrHelp:/Option text|请选择相应|Help after|报销/.test(JSON.stringify(values)),
@@ -206,4 +216,14 @@ check('a directly prefixed readonly picker stays scoped beside an independent se
   assert.equal(results.values.otherSearch.label,'Project search');
   assert.equal(results.values.ambiguousPicker,null);
   assert.equal(results.values.unwrappedReadonly,null);
+});
+
+check('placeholder-only fields remain identifiable and cueable after entry without exposing values',()=>{
+ assert.deepEqual(results.placeholderAfter,results.placeholderBefore);
+ assert.equal(results.placeholderAfter.label,'Search person');
+ assert.equal(results.placeholderAfter.naming,'accessible');
+ assert.equal(results.placeholderEntry.ui.fieldState.empty,false);
+ assert.equal(results.placeholderCue.label,'Search person');
+ assert.equal(results.values.placeholderExplicit.label,'Explicit search name');
+ assert.equal(results.evidenceContainsPrivateValue,false);
 });
