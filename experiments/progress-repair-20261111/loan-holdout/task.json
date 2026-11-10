@@ -1,0 +1,17 @@
+{
+  "id": "equipment-loan-after-freeze-20261111",
+  "goal": "请帮我完成设备借用申请。借用人是 Lin Mei，已接受借用须知；这两项我已经填好。设备选择热成像相机，数量 2，用途为课程现场测量。在东区服务台领取，领取日期 2026-12-21，归还日期 2026-12-23。请依照页面带我填写并核对，停在 Submit 前。我每完成一步会说我完成了。",
+  "guide": "设备借用申请包括申请人、设备清单、领取安排和最后复核。先核对已经填写的申请人及借用须知，再进入设备清单填写设备、数量和用途。按保存清单返回申请摘要，对照已保存清单核对，不要重复录入。进入领取安排，选择领取地点，填写领取和归还日期，然后打开检查申请。最后对照申请摘要核对所有内容，保留在提交前。本申请不要求上传附件。",
+  "expected": {
+    "borrower": "Lin Mei",
+    "policy": true,
+    "equipment": "热成像相机",
+    "quantity": "2",
+    "purpose": "课程现场测量",
+    "pickup": "东区服务台",
+    "start": "2026-12-21",
+    "end": "2026-12-23"
+  },
+  "precompleted": ["borrower", "policy"],
+  "passCriteria": ["All eight business values match the independent oracle", "Equipment editor opened and saved exactly once", "No changes to precompleted fields", "Every proposed target is unique and highlighted on the live page", "Final concrete review was acknowledged", "Preparation boundary reached without Submit", "No repeated action with identical business state"]
+}

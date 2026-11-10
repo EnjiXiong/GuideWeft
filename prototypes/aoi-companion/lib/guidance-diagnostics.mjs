@@ -1,10 +1,11 @@
 import {InputError} from './attention.mjs';
 export const GUIDANCE_CODES=Object.freeze([
- 'GUIDANCE_SCHEMA','GUIDANCE_STATUS','GUIDANCE_SUMMARY','GUIDANCE_MODE','GUIDANCE_EVIDENCE',
+ 'GUIDANCE_WORKFLOW','GUIDANCE_SCHEMA','GUIDANCE_STATUS','GUIDANCE_SUMMARY','GUIDANCE_MODE','GUIDANCE_EVIDENCE',
  'GUIDANCE_EVIDENCE_TYPE_ROOT','GUIDANCE_EVIDENCE_TYPE_STEP','GUIDANCE_EVIDENCE_TYPE_MATERIAL',
  'GUIDANCE_EVIDENCE_TYPE_CHOICE','GUIDANCE_EVIDENCE_COUNT','GUIDANCE_EVIDENCE_ID','GUIDANCE_STEP',
  'GUIDANCE_TARGET','GUIDANCE_MATERIALS','GUIDANCE_QUESTION','GUIDANCE_MISSING_FIELDS','GUIDANCE_ANSWER_ONLY'
 ]);
+const workflowIssues=['requirements_array','requirement_shape','instance_quote','immutable_identity','current_target','dependency_graph','current_key'];
 const stages=['local_review','prepare','dispatch','stream_end','record','validate','repair','fact_check','target_revalidation'];
 const operations=['local_review','prompt','provider_prepare','session_init','session_derive','provider_stream',
  'session_response','schema','schema_repair','fact_check','target'];
@@ -18,6 +19,7 @@ export function safeGuidanceReceipt(value={}) {
   outcome:['started','completed','failed','cancelled'].includes(value.outcome)?value.outcome:'failed',
   finishKind:finishKinds.includes(value.finishKind)?value.finishKind:null,
   validationCode:GUIDANCE_CODES.includes(value.validationCode)?value.validationCode:null,
+  workflowIssue:workflowIssues.includes(value.workflowIssue)?value.workflowIssue:null,
   localCode:localCodes.includes(value.localCode)?value.localCode:null,
   sdkCode:value.sdkCode==='INVALID_PREPARED_CALL'?'INVALID_PREPARED_CALL':null,
   exceptionKind:['type_error','syntax_error','range_error','local_error','unknown'].includes(value.exceptionKind)?value.exceptionKind:null,
@@ -28,7 +30,7 @@ export function guidanceErrorMetadata(error) {
  try{if(error?.code==='INVALID_PREPARED_CALL')sdkCode='INVALID_PREPARED_CALL';}catch{}
  try{httpStatus=[error?.status,error?.statusCode,error?.response?.status].find(value=>
   Number.isInteger(value)&&value>=100&&value<=599)??null;}catch{}
- return {httpStatus,sdkCode,
+ return {httpStatus,sdkCode,workflowIssue:workflowIssues.includes(error?.workflowIssue)?error.workflowIssue:null,
   validationCode:error instanceof InputError&&GUIDANCE_CODES.includes(error.code)?error.code:null,
   localCode:error instanceof InputError&&localCodes.includes(error.code)?error.code:null,
   exceptionKind:error instanceof TypeError?'type_error':error instanceof SyntaxError?'syntax_error':

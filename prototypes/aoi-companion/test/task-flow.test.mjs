@@ -84,7 +84,7 @@ test('pausing a task retains user facts and the supplied guide for resumption',a
  }finally{f.close();}
 });
 
-test('a cited guide requirement survives an omitted material field, but expires without current support',async()=>{
+test('a cited guide requirement survives omitted material fields and unrelated later citations',async()=>{
  let calls=0;
  const c=createController({cooldownMs:0,automatic:false,guide:async(a,q,signal,context)=>{
   calls++;
@@ -99,8 +99,8 @@ test('a cited guide requirement survives an omitted material field, but expires 
  const flow=createTaskFlow({controller:c,browser,intervalMs:0,refreshReuseMs:0});
  try{
   await flow.start({goal:'Prepare',url:'https://example.org',guide});
-  await flow.refresh();assert.equal(flow.state().current.materials[0].label,'Project summary');
-  await flow.refresh();assert.equal(flow.state().materials.length,0);
+  await flow.refresh();assert.equal(flow.state().materials[0].label,'Project summary');
+  await flow.refresh();assert.equal(flow.state().materials.length,1);
  }finally{flow.close();c.close();}
 });
 

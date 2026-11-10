@@ -1,0 +1,15 @@
+{
+  "candidate": "0.28.8",
+  "pass": false,
+  "reason": "no actionable step",
+  "business": {
+    "purpose": "equipment training",
+    "count": "6",
+    "date": "",
+    "saves": 1,
+    "submits": 0,
+    "stage": "main"
+  },
+  "previewRequested": false,
+  "actions": 4
+}

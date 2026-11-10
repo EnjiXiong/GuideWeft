@@ -4,7 +4,7 @@ import base64
 import fcntl
 import uuid
 from speech_audio import Recorder, merge_transcript, transcript_notice
-from hud_state import presentation, clamp_position
+from hud_state import presentation, clamp_position, task_instruction, workflow_rows
 from hold_to_talk import HoldToTalk
 from task_shortcuts import ShortcutLatch
 from task_pack import load_task_pack
@@ -222,6 +222,8 @@ class Companion(Gtk.Window):
         self.task_instruction.set_selectable(True)
         self.task_materials = self.label(self.task_card, '', 'materials')
         self.task_materials.set_max_width_chars(28)
+        self.workflow_button = self.button(self.task_card, '查看任务进度', self.progress)
+        self.workflow_button.get_style_context().add_class('quiet')
         content.pack_start(self.task_card, False, False, 0)
         self.reply_scroll = Gtk.ScrolledWindow()
         self.reply_scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
@@ -315,7 +317,7 @@ class Companion(Gtk.Window):
         advanced_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         advanced.add(advanced_box)
         menu.pack_start(advanced, False, False, 0)
-        self.progress_button = self.menu_button(advanced_box, '任务信息…', self.progress)
+        self.progress_button = self.menu_button(advanced_box, '任务信息与进度…', self.progress)
         row = self.row(advanced_box)
         self.locate_button = self.menu_button(row, '定位', lambda *_: self.task_action('locate'))
         self.dismiss_button = self.menu_button(row, '收起方框', self.dismiss_current)
@@ -778,15 +780,19 @@ class Companion(Gtk.Window):
         note = turn.get('notice') if not busy and not turn_held else ''
         self.status.set_text(note or '')
         self.status.set_visible(bool(note))
-        self.task_instruction.set_text(turn.get('question') or turn.get('notice') if turn_held else '任务内容已保留。继续后会重新查看当前页面。' if task.get('stopped') else review.get('message') if review else step.get('instruction') or (state.get('reply') if not busy else '') or task.get('note') or '正在读取页面…')
+        self.task_instruction.set_text(task_instruction(state, sending=self.sending))
+        rows = workflow_rows(task)
+        self.workflow_button.set_visible(bool(rows))
+        self.workflow_button.set_sensitive(not busy and not self.sending)
+        self.workflow_button.set_label('查看任务进度 · ' + str(len(rows)) + ' 项')
         materials = [m['label'] for m in step.get('materials', [])]
         missing = [m['field'] for m in step.get('missing', [])]
         extra = ('需要准备  ' + '、'.join(materials)) if materials else ''
         if missing:
             extra += ('\n' if extra else '') + '尚需补充  ' + '、'.join(missing)
         self.task_materials.set_text(extra)
-        self.task_materials.set_visible(bool(extra) and not review and not turn_held and not task.get('stopped'))
-        error = self.local_error if time.monotonic() < self.error_until else '' if review else task.get('error') or state.get('error') or ''
+        self.task_materials.set_visible(bool(extra) and not busy and not self.sending and not review and not turn_held and not task.get('stopped'))
+        error = self.local_error if time.monotonic() < self.error_until else '' if review or busy or self.sending else task.get('error') or state.get('error') or ''
         self.alert.set_text(error)
         self.alert.set_visible(bool(error))
         self.update_voice(state)
@@ -1206,6 +1212,11 @@ class Companion(Gtk.Window):
         scroll.add(box)
         dialog.get_content_area().pack_start(scroll, True, True, 0)
         self.label(box, '当前目标：' + (self.state.get('goal') or '尚未设置；可用主窗口的“目标”修改'), 'reply')
+        rows = workflow_rows(self.state.get('taskFlow') or {})
+        if rows:
+            self.label(box, '本轮办理进度', 'reply')
+            self.label(box, '\n'.join(rows), 'reply')
+            self.label(box, '已填写只表示页面状态；内容准确性仍由你核对。仅预览项仍需实际完成。', 'muted')
         self.label(box, '你提供的信息（每行一项，可修改或删除；最多12项）', 'muted')
         notes = Gtk.TextView()
         notes.set_wrap_mode(Gtk.WrapMode.WORD_CHAR)

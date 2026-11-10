@@ -261,7 +261,7 @@ export function groundFormStep(guidance, raw, {selection, guide, knownText, task
         '材料要求需要与当前页面入口分开说明；只列适用文件及条件，不把指南中的位置当作当前控件。',
         {field:'materials',issue:'material_names_only'});
     const instruction = '按本次实际情况准备适用的材料：' + step.materials.map(m=>'「' + m.label + '」').join('、') + '。';
-    return {...guidance,summary:instruction,nextStep:{...step,instruction}};
+    return {...guidance,summary:instruction,nextStep:{...step,instruction,uiAction:action}};
   }
   const target = selection.page.evidence.find(e=>e.id === step.targetId);
   if (!target?.ui?.enabled || !step.sourceIds.includes(target.id)) return formGap(guidance,'unseen',term,'target_unavailable');
@@ -412,7 +412,7 @@ export function groundFormStep(guidance, raw, {selection, guide, knownText, task
   }
   if(reviews.length && action!=='read' && !locateOnly) instruction='先核对'+describeReviews(reviews)+'；确认相符后，'+instruction;
   if(suggestion) instruction+=suggestion.verbatim?'这段内容来自你提供的原文，请确认适用于此字段。':'这是根据你提供的事实组合的建议，请确认表述准确后使用。';
-  let stopAfterReview=action==='read' && !locateOnly && raw.nextStep.stopBeforeSubmit===true && stopRequested;
+  let stopAfterReview=action==='read' && !locateOnly && raw.nextStep.stopBeforeSubmit===true && stopRequested && !taskProgress?.workflow?.preview;
   if(stopAfterReview) {
     const gap=completionGap(guidance,selection,{limitedBoundary:true});
     if(gap)return gap;
@@ -442,5 +442,5 @@ export function groundFormStep(guidance, raw, {selection, guide, knownText, task
   // Preserve a separate explanatory answer when it adds no competing directions.
   const keepAnswer=taskTurn==='follow_up' && !hasDirections(guidance.summary);
   return {...guidance,summary:keepAnswer?guidance.summary:instruction,nextStep:{...step,instruction,expectedObservation,uiAction:action,...(reviews.length?{reviewItems:reviews}:{}),...(suggestion?{valueSuggestion:suggestion}:{}),...(stopAfterReview?{stopBeforeSubmit:true}:{}),...(requestedChecked!==undefined?{checked:requestedChecked}:{}),...(choiceMapping?{choiceMapping}:{}),
-    pageControl:{label:target.label,section,widget,naming,...(choiceDisclosure?{choiceDisclosure:true}:{}),...(requestedChecked!==undefined?{desiredChecked:requestedChecked}:{}),...(expanded!==undefined?{expanded}:{}),...(selected!==undefined?{selected}:{}),...(menuMatch?{menuMatch}:{})}}};
+    pageControl:{label:target.label,section,widget,naming,...(['fill','select'].includes(action)&&fieldState?.empty===false&&!fieldState.invalid&&!['checkbox','radio'].includes(widget)?{stateComparison:true}:{}),...(choiceDisclosure?{choiceDisclosure:true}:{}),...(requestedChecked!==undefined?{desiredChecked:requestedChecked}:{}),...(expanded!==undefined?{expanded}:{}),...(selected!==undefined?{selected}:{}),...(menuMatch?{menuMatch}:{})}}};
 }

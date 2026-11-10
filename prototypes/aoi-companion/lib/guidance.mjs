@@ -1,3 +1,4 @@
+import {validateWorkflow,workflowRemaining,previewNodes,WORKFLOW_PROMPT} from './workflow-progress.mjs';
 import {readRuleDiscrepancy} from './rule-handoff.mjs';
 import {userFactSources} from './user-facts.mjs';
 import {groundFormStep,guardFormCompletion} from './form-guidance.mjs';
@@ -5,7 +6,7 @@ import {InputError} from './attention.mjs';
 export function evidenceFor(selection,extraEvidence=[]){
  return [{id:'region',label:selection.region.label,text:selection.region.excerpt||'',kind:'current-region',regionId:selection.region.id},...(selection.page.evidence||[]),...extraEvidence];
 }
-export const STRUCTURED_GUIDANCE_PROMPT=`Return one JSON object, without markdown fences, with exactly these fields:
+export const STRUCTURED_GUIDANCE_PROMPT=WORKFLOW_PROMPT + `Return one JSON object, without markdown fences, with these core fields (workflow and the form-specific optional fields below may also be included):
 {"status":"ready|clarification_needed|insufficient_evidence","summary":"brief Chinese answer","mode":"the supplied help mode","sourceIds":["existing evidence IDs"],"nextStep":null,"clarification":null,"missing":[]}
 If a useful next step is supported, nextStep is {"instruction":"one step","preconditions":["observed/known prerequisites"],"expectedObservation":"what the user should see","sourceIds":["existing IDs"],"targetId":null,"materials":[{"label":"required material","sourceIds":["supporting existing IDs"]}]}. Every material is an object with its own sourceIds array, never a plain string. Use [] when no material is needed. targetId is an existing p-prefixed page ID or null.
 If a user fact is essential to choose the next route, clarification is {"question":"one short question","neededFor":"the concrete decision this answer changes","slot":"stable short semantic key, reuse it for the same missing fact","kind":"goal|target|preference|user_fact","options":[{"label":"short natural answer","outcome":"the different next step this answer supports","sourceIds":["observed IDs"]}]}. Supply 2-3 parallel options when actual page evidence supports them, otherwise use an empty options list for a free-text answer. Each option must lead to a meaningfully different next step. Merge synonyms. Never manufacture choices to justify a question. An option is an answer, never permission to operate. Do not ask for all required form fields: unknown values stay blank/default. Do not invent identity, contact, supervisor, purpose, dates or institutional rules. Missing optional/unknown form fields can be listed as {"field":"label","blocking":false,"handling":"leave_unchanged"}.
@@ -25,7 +26,8 @@ export function validateGuidance(raw,{selection,decision,extraEvidence=[],taskTu
  if(!value||!['ready','clarification_needed','insufficient_evidence'].includes(value.status))invalid('STATUS');
  if(!bounded(value.summary,240))invalid('SUMMARY');
  if(value.mode!==decision.mode)invalid('MODE');
- const evidence=evidenceFor(selection,extraEvidence),byId=new Map(evidence.map(e=>[e.id,e]));
+ const taskGoal=formContext?.userFacts?.find(f=>f.id==='task')?.text;
+ const evidence=evidenceFor(selection,[...extraEvidence,...(taskGoal?[{id:'task',label:'本轮任务目标',text:taskGoal,kind:'user-goal'}]:[])]),byId=new Map(evidence.map(e=>[e.id,e]));
  const ids=(list,scope="ROOT")=>{
   if(!Array.isArray(list))invalid('EVIDENCE_TYPE_'+scope);
   if(list.length>4)invalid('EVIDENCE_COUNT');
@@ -89,7 +91,30 @@ export function validateGuidance(raw,{selection,decision,extraEvidence=[],taskTu
   const checked=guardFormCompletion(guidance,{selection});
   if (checked!==guidance) return checked;
  }
- const grounded=groundFormStep(guidance,value,{selection,guide:extraEvidence,knownText:formContext.knownText,taskProgress:formContext.taskProgress,userFacts:formContext.userFacts,taskTurn});
+ const plan=validateWorkflow(value.workflow,{selection,guide:extraEvidence,goal:formContext.userFacts?.find(f=>f.id==='task')?.text||'',workflow:formContext.taskProgress?.workflow});
+ if(plan){guidance.workflow=plan;if(guidance.nextStep&&plan.currentKey)guidance.nextStep.workflowKey=plan.currentKey;}
+ const progress=formContext.taskProgress;
+ const declared=new Map((progress?.workflow?.nodes||[]).map(n=>[n.key,n]));
+ for(const n of plan?.requirements||[]){const previous=declared.get(n.key);declared.set(n.key,{...previous,...n,...(n.nativeReady&&previous?.status!=='deferred'?{status:previous?.status==='checked'?'checked':'observed'}:{status:previous?.status||'pending'})});}
+ for(const n of previewNodes([...declared.values()],progress?.workflow?.preview))declared.set(n.key,n);
+ const currentRequirement=declared.get(plan?.currentKey);
+ const unmet=(currentRequirement?.dependsOn||[]).map(k=>declared.get(k)).filter(n=>n&&n.kind!=='navigation'&&!['observed','checked'].includes(n.status)&&!(progress?.workflow?.preview&&n.status==='deferred')&&!(value.nextStep?.uiAction==='read'&&(n.status==='reported'||currentRequirement.verifies?.includes(n.key))));
+ if(unmet.length&&guidance.nextStep)return {...guidance,status:'insufficient_evidence',nextStep:null,summary:'先核对前置事项：'+unmet.slice(0,3).map(n=>n.label).join('、')+'。',replan:{reason:'workflow_progress',targetIds:[],validation:{issue:'unmet_dependencies',requirementKeys:unmet.map(n=>n.key)}}};
+ if(value.previewBoundary===true&&progress?.workflow?.preview&&!guidance.nextStep){
+  const remaining=workflowRemaining({nodes:[...declared.values()]},{preview:true});
+  if(remaining.length)return {...guidance,status:'insufficient_evidence',previewBoundary:false,summary:'预览还需接续：'+remaining.slice(0,3).map(n=>n.label).join('、')+'。',replan:{reason:'workflow_progress',targetIds:[],validation:{issue:'preview_remaining',requirementKeys:remaining.map(n=>n.key)}}};
+  const pending=workflowRemaining(progress.workflow);
+  return {...guidance,status:'ready',clarification:null,previewBoundary:true,summary:'后续指引已预览。'+(pending.length?'仍需实际完成并核对：'+pending.slice(0,3).map(n=>n.label).join('、')+'。':'仍需按实际页面核对。')+'尚未提交。'};
+ }
+ const grounded=groundFormStep(guidance,value,{selection,guide:extraEvidence,knownText:formContext.knownText,taskProgress:progress,userFacts:formContext.userFacts,taskTurn});
+ if(grounded.preparationBoundary||grounded.nextStep?.stopBeforeSubmit){
+  const all=new Map((progress?.workflow?.nodes||[]).map(n=>[n.key,n]));
+  for(const [key,n]of declared)all.set(key,n);
+  const remaining=workflowRemaining({nodes:[...all.values()]},{except:grounded.nextStep?.workflowKey||progress?.current?.workflowKey});
+  if(remaining.length||progress?.workflow?.preview)return {...grounded,status:'insufficient_evidence',nextStep:null,preparationBoundary:false,
+   summary:'还有事项需要实际完成或核对：'+remaining.slice(0,3).map(n=>n.label).join('、')+'。',
+   replan:{reason:'workflow_progress',targetIds:[],validation:{issue:progress?.workflow?.preview?'preview_boundary':'requirements_remaining'}}};
+ }
  return guardFormCompletion(grounded,{selection});
 }
 
