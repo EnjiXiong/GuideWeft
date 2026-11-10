@@ -310,7 +310,10 @@ export function groundFormStep(guidance, raw, {selection, guide, knownText, task
   let verb = Object.hasOwn(actions,action || 'locate') ? actions[action || 'locate'] : null;
   if (action==='select' && widget==='checkbox' && requestedChecked===false) verb='取消勾选';
   if (typeof verb==='string' && locateOnly) verb='找到';
-  if (typeof verb !== 'string') return formGap(guidance,'unseen',term,'unsupported_action');
+  if (typeof verb !== 'string') return {...formGap(guidance,'unseen',term,'unsupported_action'),
+    actionIssue:{action:['open','fill','select','upload','read','locate','prepare'].includes(action)?action:'unknown',
+      targetKind:field?'field':['link','control'].includes(target.kind)?target.kind:'other',
+      readOnly:target.ui.readOnly===true}};
   const where = section ? '在「' + section + '」中，' : '';
   const name = '「' + target.label + '」';
   if (verb==='点击' && /submit|提交|送审/i.test(target.label) &&

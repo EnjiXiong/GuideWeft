@@ -256,3 +256,14 @@ test('guidance preserves an explicit reasoning choice instead of choosing the fi
   }finally{await runtime.close();}
  }
 });
+
+test('an unknown action spelling is repaired as schema instead of reported as a missing page control',async()=>{
+ const invalid=good();invalid.nextStep={instruction:'Use observed entry',expectedObservation:'Entry opened',
+  preconditions:[],sourceIds:['p0'],targetId:'p0',materials:[],uiAction:'click'};
+ const repaired=good();repaired.nextStep={...invalid.nextStep,uiAction:'open'};
+ const h=hostHarness([invalid,repaired]);
+ const result=await h.guide();
+ assert.equal(result.guidance.formatRepairs,1);
+ assert.equal(h.metrics.state().repair,1);
+ assert.equal(failed(h)[0].validationCode,'GUIDANCE_STEP');
+});

@@ -37,7 +37,7 @@ export function validateGuidance(raw,{selection,decision,extraEvidence=[],taskTu
  if(nextStep){
   const n=value.nextStep,targetId=n.targetId??null;
   if(targetId!==null&&(typeof targetId!=='string'||!/^p\d+$/.test(targetId)||!selection.page.evidence?.some(e=>e.id===targetId)))invalid('TARGET');
-  if(n.uiAction!=null&&typeof n.uiAction!=='string'||n.valueText!=null&&typeof n.valueText!=='string')invalid('STEP');
+  if(n.uiAction!=null&&!['open','fill','select','upload','read','locate','prepare'].includes(n.uiAction)||n.valueText!=null&&typeof n.valueText!=='string')invalid('STEP');
   const materials=n.materials??[];
   if(!Array.isArray(materials)||materials.length>5)invalid('MATERIALS');
   nextStep.targetId=targetId;

@@ -1,4 +1,4 @@
-# SAGE implementation contract — Ubuntu 0.25.6
+# SAGE implementation contract — Ubuntu 0.25.7
 Placeholder-only inputs keep a stable auxiliary name before and after entry; explicit labels, accessibility names and static adjacent captions take precedence. Never read values as names. Button/link clicks use open, while select is reserved for choice fields; this does not confer automatic execution rights.
 
 Model guidance and intent have no default wall-clock completion cap; explicit Stop/cancellation and opt-in diagnostic deadlines remain effective.
