@@ -1,8 +1,12 @@
-export const PAGE_TARGETS = 'h1,h2,h3,h4,[role=heading],.panel.window > .panel-header > .panel-title,pre,a,label,button,summary,[aria-expanded][aria-controls],.accordion .accordion-header,[role="button"],[role="tab"],[role="menuitem"],[role="link"],[role="combobox"],[role="textbox"],[role="checkbox"],[role="radio"],[role="option"],input:not([type="hidden"]),textarea,select';
+export const PAGE_TARGETS = 'h1,h2,h3,h4,[role=heading],.panel.window > .panel-header > .panel-title,pre,a,label,button,summary,[aria-expanded][aria-controls],.accordion .accordion-header,[role="button"],[role="tab"],[role="menuitem"],[role="link"],[role="combobox"],[role="textbox"],[role="checkbox"],[role="radio"],[role="option"],[role="treeitem"],.tree-node > .tree-title,div,span,input:not([type="hidden"]),textarea,select';
 
 // Inspect the destinations of a rendered disclosure without changing its state.
 // Only navigation labels inside its own controlled panel are route evidence.
 export function navigationEvidence(node, explore = false) {
+  if(node.matches('.tree-node > .tree-title') && node.closest('ul.tree,[role=tree]'))
+    return {selected:node.parentElement.classList.contains('tree-node-selected')};
+  if(node.matches('[role=treeitem][aria-selected]'))
+    return {selected:node.getAttribute('aria-selected')==='true'};
   // Choice disclosure state is useful even for owns-only widgets. Choice
   // options are read separately; never turn listbox content into menu routes.
   if (node.matches('[role="combobox"]')) {
@@ -57,6 +61,24 @@ export function navigationEvidence(node, explore = false) {
 export function describePageTarget(node) {
   const clean = text => (text || '').replace(/\s+/g, ' ').trim().slice(0, 160);
   const visible = el => el?.checkVisibility({visibilityProperty:true, opacityProperty:true});
+  const nativeTarget='h1,h2,h3,h4,[role=heading],.panel.window > .panel-header > .panel-title,pre,a,label,button,summary,[aria-expanded][aria-controls],.accordion .accordion-header,[role=button],[role=tab],[role=menuitem],[role=link],[role=combobox],[role=textbox],[role=checkbox],[role=radio],[role=option],[role=treeitem],input,textarea,select';
+  const treeCaption=node.matches('.tree-node > .tree-title') && !!node.closest('ul.tree,[role=tree]') &&
+    node.parentElement.querySelectorAll(':scope > .tree-title').length===1 &&
+    !node.querySelector('input,textarea,select,button,a,[contenteditable]');
+  let choiceCard=false;
+  if(!node.matches(nativeTarget) && !treeCaption) {
+    // A short, individually pointer-styled card in a dialog can be located
+    // for a manual choice. No site-specific classes, handlers or values are used.
+    const view=node.ownerDocument.defaultView,dialog=node.closest('dialog,[role=dialog],.panel.window');
+    const excluded='table,[role=grid],[role=table],input,textarea,select,output,label,button,a,[role=button],[role=option],[role=status],[aria-live],[contenteditable],.tree-node,.tree-title';
+    if(!node.matches('div,span') || !dialog || !visible(dialog) || node.closest(excluded) ||
+       node.querySelector('div,input,textarea,select,button,a,output,label,[contenteditable],[role=button],[role=option],[role=status],[aria-live]') ||
+       view.getComputedStyle(node).cursor!=='pointer' || view.getComputedStyle(node.parentElement).cursor==='pointer')
+      return null;
+    const text=(node.innerText||'').replace(/\s+/g,' ').trim();
+    if(!text || text.length>120 || /^[\d\s*•-]{7,}$/.test(text))return null;
+    choiceCard=true;
+  }
   // Exclude text from controls inside wrapping labels (e.g. select options).
   function caption(el) {
     if (!visible(el)) return '';
@@ -289,6 +311,6 @@ export function describePageTarget(node) {
     section = labelledBy(group) || caption(heading);
   }
   if (section === label) section = '';
-  const widget = dialogExit ? 'dialog-close' : clean(node.getAttribute('role') || (field && node.type) || node.tagName.toLowerCase()).slice(0,60);
+  const widget = treeCaption?'treeitem':choiceCard?'choice-card':dialogExit ? 'dialog-close' : clean(node.getAttribute('role') || (field && node.type) || node.tagName.toLowerCase()).slice(0,60);
   return {label,kind,link,naming,section,widget,enabled:!node.matches(':disabled,[aria-disabled=true]'),readOnly:!!node.readOnly||node.getAttribute('aria-readonly')==='true'};
 }

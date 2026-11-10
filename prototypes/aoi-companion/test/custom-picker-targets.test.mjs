@@ -1,0 +1,58 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {createServer} from 'node:http';
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import {describePageTarget} from '../lib/page-label.mjs';
+import {pageObservationScript} from '../lib/chrome-observer.mjs';
+import {taskTargetScript} from '../lib/task-cue.mjs';
+
+test('custom trees and dialog cards are observed and cueable without authorizing automatic choice',async()=>{
+ function inspect(describeSource,readSource,cueSource){
+  try{
+   const describe=(0,eval)('('+describeSource+')'),read=(0,eval)('('+readSource+')');
+   const initial=read(),target=initial.evidence.find(e=>e.label==='Seat licenses');
+   let clicks=0;document.getElementById('card').addEventListener('click',()=>clicks++);
+   const cue=extra=>(0,eval)('('+cueSource.replace('{"placeholder":true}',JSON.stringify({url:location.href,epoch:performance.timeOrigin,target,...extra}))+')')();
+   const located=cue({inspect:true,requireUnique:true}),denied=cue({activateNavigation:{proof:'not-navigation'}});
+   document.getElementById('card').style.cursor='auto';
+   const stale=cue({inspect:true});document.getElementById('card').style.cursor='pointer';
+   const negatives=['plain','inherited','tableData','outside','fakeTree'].map(id=>describe(document.getElementById(id)));
+   document.getElementById('branch').classList.add('tree-node-selected');
+   const refreshed=read();
+   document.getElementById('result').textContent=JSON.stringify({initial,target,located,denied,stale,negatives,clicks,refreshed});
+  }catch(e){document.getElementById('result').textContent=JSON.stringify({error:e.stack});}
+ }
+ const html='<!doctype html><style>[hidden]{display:none!important}.window-mask{position:fixed;inset:0;z-index:9000}.window{position:absolute;left:10px;top:10px;width:700px;z-index:9002;background:white}.tree-node{cursor:pointer}.cards>div{cursor:pointer;padding:8px;margin:4px;border:1px solid}.parent-pointer{cursor:pointer}</style>'+
+ '<div id="outside" style="cursor:pointer">Outside card</div><div class="window-mask"></div><div class="panel window"><div class="panel-header"><div class="panel-title">Choose access</div></div><div class="window-body">'+
+ '<ul class="tree"><li><div id="branch" class="tree-node"><span class="tree-title">Hosted tools</span></div></li><li><div class="tree-node"><span class="tree-title">Local tools</span></div></li></ul>'+
+ '<div class="cards"><div id="card">Seat licenses</div><div>Metered workspace</div><div>Duplicate</div><div>Duplicate</div><div hidden>Hidden choice</div><div aria-disabled="true">Unavailable choice</div></div>'+
+ '<div id="plain">Plain prose</div><div class="parent-pointer"><span id="inherited">Inherited pointer</span></div>'+
+ '<table><tr><td><div id="tableData" style="cursor:pointer">PRIVATE_TABLE_VALUE</div></td></tr></table>'+
+ '<div class="tree-node"><span id="fakeTree" class="tree-title">Not in a tree</span></div>'+
+ '<label>Required description<input required value=""></label><label>Existing note<input value="PRIVATE_INPUT_VALUE"></label>'+
+ '<button>Confirm</button></div></div><pre id="result"></pre><script>('+inspect+')('+JSON.stringify(describePageTarget.toString())+','+JSON.stringify(pageObservationScript())+','+JSON.stringify(taskTargetScript({placeholder:true}))+');</script>';
+ const server=createServer((req,res)=>res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(html));
+ const profile=await mkdtemp(join(tmpdir(),'sage-custom-picker-'));
+ try{
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const {stdout}=await promisify(execFile)('/usr/bin/google-chrome',['--headless=new','--disable-gpu','--disable-dev-shm-usage','--no-first-run','--user-data-dir='+profile,'--virtual-time-budget=500','--dump-dom','http://127.0.0.1:'+server.address().port],{timeout:20000,maxBuffer:2*1024*1024});
+  const raw=stdout.match(/<pre id="result">([\s\S]*?)<\/pre>/)?.[1];assert.ok(raw);
+  const r=JSON.parse(raw.replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&'));
+  assert.equal(r.error,undefined,r.error);
+  assert.equal(r.target.ui.widget,'choice-card');assert.equal(r.located.label,'Seat licenses');
+  assert.equal(r.denied.error,'navigation_changed');assert.equal(r.clicks,0);assert.equal(r.stale.error,'ambiguous_or_missing');
+  assert.ok(r.negatives.every(v=>v===null));
+  assert.equal(r.initial.evidence.find(e=>e.label==='Hosted tools').ui.widget,'treeitem');
+  assert.equal(r.initial.evidence.find(e=>e.label==='Hosted tools').ui.selected,false);
+  assert.equal(r.refreshed.evidence.find(e=>e.label==='Hosted tools').ui.selected,true);
+  assert.ok(r.initial.evidence.filter(e=>e.label==='Duplicate').every(e=>e.ui.ambiguous));
+  assert.equal(r.initial.evidence.find(e=>e.label==='Unavailable choice').ui.enabled,false);
+  assert.ok(!r.initial.evidence.some(e=>e.label==='Hidden choice'));
+  assert.ok(r.initial.evidence.find(e=>e.label==='Required description').ui.fieldState.empty);
+  assert.doesNotMatch(JSON.stringify(r),/PRIVATE_/);
+ }finally{await new Promise(resolve=>server.close(resolve));await rm(profile,{recursive:true,force:true});}
+});

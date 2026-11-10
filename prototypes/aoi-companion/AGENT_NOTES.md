@@ -1,4 +1,6 @@
-# SAGE implementation contract — Ubuntu 0.25.9
+# SAGE implementation contract — Ubuntu 0.26.0
+Read framework tree captions only inside a real tree, and short individually pointer-styled cards only inside dialogs. Exclude tables, stored data, inherited pointer wrappers and editable content. Observe selection where the tree exposes it; revalidate identity/style before cues. These controls permit manual guidance only and do not acquire automatic-navigation rights.
+
 The persistent browser broker validates tool arguments with the installed MCP SDK JSON Schema validator before dispatch. Invalid local arguments cannot create an uncertain-write state or freeze the retained connection. A genuinely uncertain dispatched write stays blocked; do not replay it or silently restart Chrome.
 
 Every supplied page target explicitly identifies its observed surface. When active_dialog is set, p evidence belongs inside that dialog; background counts refer only to excluded elements. Read actual framework dialog titles as headings. Never dismiss the current task form merely because unrelated background fields are masked.
