@@ -3,14 +3,15 @@
 
 def presentation(state, *, sending=False, voice_phase='idle', execution_view=False):
     task = state.get('taskFlow') or {}
-    step = task.get('current') or {}
+    continuation_hold = bool(task.get('active') and task.get('continuationHold') and not task.get('stopped'))
+    step = {} if continuation_hold else task.get('current') or {}
     execution = state.get('execution') or {}
     speech = state.get('speech') or {}
     tts = speech.get('tts') or {}
     turn = task.get('turn') or {}
     turn_held = turn.get('phase') in ('interpreting', 'needs_clarification', 'error')
-    question = (state.get('userState') or {}).get('pending')
-    review = (task.get('review') or {}).get('notice') if not turn_held and not question and not execution_view and not task.get('stopped') else None
+    question = None if continuation_hold else (state.get('userState') or {}).get('pending')
+    review = (task.get('review') or {}).get('notice') if not continuation_hold and not turn_held and not question and not execution_view and not task.get('stopped') else None
     # An answer to an explicit turn can coexist with a next step. In particular,
     # missing page evidence must not disappear behind an otherwise valid action.
     reply = (state.get('reply') or '').strip()
@@ -29,6 +30,8 @@ def presentation(state, *, sending=False, voice_phase='idle', execution_view=Fal
         primary, label = None, ''
     elif task.get('active') and task.get('stopped'):
         primary, label = 'refresh', '继续当前任务'
+    elif continuation_hold:
+        primary, label = 'refresh', '继续指导'
     elif review:
         primary, label = ('review-locate', '定位待核对项') if review.get('targetId') else ('review-dismiss', '返回步骤')
     elif task.get('active'):
@@ -59,6 +62,8 @@ def presentation(state, *, sending=False, voice_phase='idle', execution_view=Fal
         badge = '有一个问题'
     elif task.get('active') and task.get('stopped'):
         badge = '已停止指导'
+    elif continuation_hold:
+        badge = '指导已暂停'
     elif task.get('error') or state.get('error'):
         badge = '需要查看'
     elif review:
@@ -71,7 +76,7 @@ def presentation(state, *, sending=False, voice_phase='idle', execution_view=Fal
         'primary': primary, 'primary_label': label,
         'primary_enabled': (not working and voice_phase == 'idle') if paused else enabled,
         'task_card': bool(task.get('active')) and (not question or turn_held) and not execution_view,
-        'reply': bool((question and not turn_held) or execution_view or (task_reply and not review) or (not task.get('active') and state.get('reply'))),
+        'reply': not working and bool((question and not turn_held) or execution_view or (task_reply and not review) or (not task.get('active') and state.get('reply'))),
         'welcome': not task.get('active') and not question and not execution_view and not state.get('reply'),
         'complete': bool(review.get('targetId')) if review else bool(task.get('active') and step) and not task.get('stopped') and not turn_held and not question and not execution_view,
         'review': bool(review),
@@ -87,3 +92,27 @@ def clamp_position(x, y, width, height, area):
     left, top, available_width, available_height = area
     return (max(left, min(int(x), left + max(0, available_width - width))),
             max(top, min(int(y), top + max(0, available_height - height))))
+
+
+def task_instruction(state, *, sending=False):
+    task = state.get('taskFlow') or {}
+    turn = task.get('turn') or {}
+    if task.get('stopped'):
+        return '任务内容已保留。继续后会重新查看当前页面。'
+    if task.get('busy') or state.get('phase') == 'thinking' or sending or turn.get('phase') == 'interpreting':
+        return '正在核对进度，准备下一步…'
+    if turn.get('phase') in ('needs_clarification', 'error'):
+        return turn.get('question') or turn.get('notice') or '请查看当前问题。'
+    review = (task.get('review') or {}).get('notice') or {}
+    step = task.get('current') or {}
+    text = review.get('message') or step.get('instruction') or state.get('reply') or task.get('note') or '正在读取页面…'
+    if (task.get('workflow') or {}).get('preview'):
+        text = '仅预览后续，略过项仍未完成。\n' + text
+    return text
+
+
+def workflow_rows(task):
+    titles = {'pending': '待处理', 'in_progress': '正在处理', 'reported': '已报告，待核对结果',
+              'observed': '已填写，待本人核对', 'checked': '本人已核对', 'deferred': '仅预览，实际未完成'}
+    return [titles.get(n.get('status'), '待核对') + ' · ' + n.get('label', '')
+            for n in (task.get('workflow') or {}).get('nodes', []) if n.get('kind') != 'navigation']

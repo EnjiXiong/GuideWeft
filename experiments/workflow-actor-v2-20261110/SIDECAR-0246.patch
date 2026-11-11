@@ -1,0 +1,26 @@
+--- original-diagnostic-sidecar.mjs
++++ diagnostic-sidecar-0246.mjs
+@@ -47,0 +48,10 @@
++// 0.24.6 additive passive collection; shape payload deliberately not collected.
++export function sanitizeFactCheckDiagnostic(raw){
++ if(!raw || raw.scope!=='host-session' || !Number.isSafeInteger(raw.checkId) || raw.checkId<0 || ![1,2].includes(raw.attempt))return null;
++ const issues=['json','object','keys','availability','reason','candidates','candidate_shape','candidate_quote','target','source','quote','provided_count','unexpected_candidates','existing_target'];
++ return {scope:'host-session',checkId:raw.checkId,attempt:raw.attempt,dispatched:raw.dispatched===true,
++   outcome:['accepted','rejected','provider_error','cancelled'].includes(raw.outcome)?raw.outcome:null,
++   issue:issues.includes(raw.issue)?raw.issue:null,
++   stage:['syntax','schema','grounding'].includes(raw.stage)?raw.stage:null,
++   finishKind:['stop','length','max_tokens','tool-call','tool_calls','error','aborted','other'].includes(raw.finishKind)?raw.finishKind:'other'};
++}
+@@ -49 +59 @@
+-  const receiptHashes=new Set(),unknownReceiptKeys=new Set(),maxCounts={};let lastHash=null,lastActive=null,lastSnapshot=null,samples=0;
++  const receiptHashes=new Set(),factDiagnosticHashes=new Set(),unknownReceiptKeys=new Set(),maxCounts={};let lastHash=null,lastActive=null,lastSnapshot=null,samples=0;
+@@ -57,0 +68,4 @@
++      }
++      for(const raw of (Array.isArray(state?.taskFlow?.factCheckDiagnostics)?state.taskFlow.factCheckDiagnostics:[]).slice(-12)){
++        const receipt=sanitizeFactCheckDiagnostic(raw);if(!receipt)continue;
++        const id=hash(receipt);if(!factDiagnosticHashes.has(id)){factDiagnosticHashes.add(id);events.push({kind:'fact-check-diagnostic',receipt,taskId:snapshot.taskId,revision:snapshot.revision,modelCalls:snapshot.modelCalls});}
+@@ -91,2 +105,2 @@
+-  if(!release||!out||!original||![release,out,original].every(isAbsolute)||resolve(release)!==release||!release.startsWith(RELEASE_BASE+'regression-release-')||release.slice(RELEASE_BASE.length).includes('/')||
+-    resolve(out)!==out||!out.startsWith(EXPERIMENT+'diagnostics-')||resolve(original)!==original||!original.startsWith(EXPERIMENT+'results-regression-'))throw Object.assign(new Error('Invalid isolation paths'),{code:'DIAGNOSTIC_ISOLATION'});
++  if(!release||!out||!original||![release,out,original].every(isAbsolute)||resolve(release)!==release||release!==RELEASE_BASE+'regression-release-0246-v2'||
++    resolve(out)!==out||out!==BASE+'/sage/experiments/workflow-actor-v2-20261110/diagnostics-0246-v2'||resolve(original)!==original||original!==BASE+'/sage/experiments/workflow-actor-v2-20261110/results-0246-v2')throw Object.assign(new Error('Invalid isolation paths'),{code:'DIAGNOSTIC_ISOLATION'});

@@ -1,0 +1,10 @@
+{"kind":"open","key":"edit"}
+{"kind":"fill","key":"purpose"}
+{"kind":"fill","key":"count"}
+{"kind":"open","key":"save"}
+{"kind":"read","label":"已保存资料"}
+{"kind":"open","key":"materials"}
+{"kind":"open","key":"return"}
+{"kind":"open","key":"later"}
+{"kind":"fill","key":"date"}
+{"kind":"read","label":"最后核对"}

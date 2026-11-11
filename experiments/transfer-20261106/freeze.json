@@ -1,0 +1,15 @@
+{
+  "version": "0.20.0",
+  "source": "f0e10eaaa78cba8fdd8d7cab91d5f95e65a085cf",
+  "hostFile": "host-runtime-993acb2b5d51.mjs",
+  "hostSha256": "993acb2b5d51fb8dcc29b5338a94d545d8728a51614cd8bf445e405b4161adf0",
+  "packageSha256": "0102ad2e089565d1b6e99cce7f7a76ab280f04c278bf3cf94aad11dc01785db3",
+  "files": {
+    "PROTOCOL.md": "6dad3a2740165f0f7a4f9db501fa9ab9c34c4a5ef741aa00da60cc5c3ec33e5e",
+    "browser.mjs": "7babfcdb9d7232b6277b51a4698082984d8e0c591f50872a26527c87dbfcc820",
+    "cases.mjs": "c12e8160ab65d80518400ad0879f0432ec1fd194f21ed78602a5549312614f17",
+    "fixture.mjs": "4b4b8f1ec6c78b0c9805ebab6234ed96360277196adfcb8dc61a90b58364dadc",
+    "run.mjs": "1676f21e0bf3043d8fe9a71a8f39abde821428c3100903dca8b37d435dcc21d7",
+    "score.mjs": "506f121e4b1e8b113846ce87a109b6f2b3ab1c000f62a4c2ccd9b24c62122446"
+  }
+}

@@ -1,0 +1,425 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-10",
+  "timezone": "Asia/Singapore",
+  "evidenceClass": "development-directed real-site engineering checks",
+  "platform": "Ubuntu desktop, existing authenticated PBMS page, SAGE with configured Chrome broker",
+  "creation": {
+    "previousVerificationRetained": true,
+    "newRecordCreatedInThisIteration": false
+  },
+  "captureState": {
+    "productionDiagnosticVersion": "0.24.2",
+    "guidanceBase": "0.24.2",
+    "candidate024GuidanceInstalled": true,
+    "taskContextBackedUp": true,
+    "taskDataBasisAwaitingUserDecision": true,
+    "sourceCommit": "e3a5b55679c532dbc5cff99c9eb4cd521b0250b5",
+    "candidate0241Tested": true,
+    "immutableHost": "host-runtime-96f0cb8962fd.mjs",
+    "latestCheckScope": "inspection-only; field labels checked by booleans; no complete flow, cue or user acceptance result",
+    "activeTaskGuidance": false
+  },
+  "attempts": [
+    {
+      "version": "0.23.3",
+      "check": "generic request to continue expense details",
+      "result": "remained on invoice tab",
+      "accepted": false,
+      "targetHintSupplied": false
+    },
+    {
+      "version": "0.23.3",
+      "check": "explicit Add matter target request",
+      "result": "correct target named and cued",
+      "acceptedAsTargetedLocation": true,
+      "acceptedAsUnassistedContinuation": false,
+      "targetHintSupplied": true
+    },
+    {
+      "version": "0.23.3",
+      "check": "open Add matter",
+      "httpStatus": 409,
+      "modalOpened": false,
+      "accepted": false
+    },
+    {
+      "version": "0.23.4",
+      "check": "private navigation diagnosis",
+      "addMatter": {
+        "allowed": false,
+        "stage": "display_helper",
+        "reason": "identifier"
+      },
+      "purchaseConfirmation": {
+        "allowed": false,
+        "stage": "handler_body",
+        "reason": "identifier"
+      }
+    },
+    {
+      "version": "0.23.5",
+      "check": "fresh real-page navigation classification",
+      "addMatterAllowed": true,
+      "purchaseConfirmationAllowed": true,
+      "permissionRulesExpandedByCompatibilityFix": false
+    },
+    {
+      "version": "0.23.5",
+      "check": "open purchase confirmation",
+      "nativeOpenSucceeded": true,
+      "addMatterNativeOpenExercised": false,
+      "pageBefore": {
+        "visibleControls": 29,
+        "visibleFields": 3
+      },
+      "pageAfter": {
+        "visibleControls": 42,
+        "visibleFields": 10,
+        "namedFields": 1,
+        "unnamedFields": 9
+      },
+      "guidanceRepeatedOpener": true,
+      "acceptedAsContinuation": false
+    },
+    {
+      "version": "0.23.5",
+      "check": "private detailed inspection after opening modal",
+      "httpStatus": 500,
+      "ordinaryOverviewWorked": true,
+      "rootCauseEstablished": false
+    },
+    {
+      "version": "0.23.7",
+      "check": "bounded structural inspection",
+      "succeeded": true,
+      "retainedFields": 10,
+      "fieldsTruncated": false,
+      "budgetTruncated": true,
+      "retainedNavigationControls": 29,
+      "retainedSurfaceStructures": 10,
+      "compactUtf8Bytes": 47814,
+      "maxCompactUtf8Bytes": 48000
+    },
+    {
+      "version": "0.24.0",
+      "sourceCommit": "e05c5c2",
+      "check": "fresh ordinary observation with active-modal scope",
+      "activeModal": true,
+      "backgroundFieldsExcluded": 3,
+      "backgroundContentExcluded": 25,
+      "reportedVisibleFields": 10,
+      "namedFields": 1,
+      "unnamedFields": 9,
+      "acceptedAsCompletePostcreationWorkflow": false
+    },
+    {
+      "version": "0.24.0",
+      "check": "fixed serialized read-only column-guard diagnosis",
+      "activeModal": true,
+      "truncated": false,
+      "fieldsFailingSameGuard": 6,
+      "reason": "header_format_tag",
+      "rejectedElementTag": "o:p",
+      "headerCellCount": 7,
+      "rowCellCount": 7,
+      "bodyGroupCount": 3,
+      "alignedFieldColumns": 6,
+      "allStructuralGuardsPassed": true
+    },
+    {
+      "version": "0.24.0",
+      "check": "read-only metadata of rejected formatting markers",
+      "count": 2,
+      "allWhitespaceOnly": true,
+      "allWithoutChildElements": true,
+      "anyRole": false,
+      "anyEditableAttribute": false,
+      "anyEditableState": false,
+      "anyAriaLive": false,
+      "anyTabindex": false,
+      "anyEventAttribute": false,
+      "allInTableHeader": true
+    },
+    {
+      "version": "0.24.1",
+      "sourceCommit": "95136e4",
+      "immutableHost": "host-runtime-0abca9ce64cf.mjs",
+      "check": "fresh real-page read-only observation after formatting-marker repair",
+      "activeModal": true,
+      "reportedVisibleFields": 10,
+      "namedFields": 7,
+      "unnamedFields": 3,
+      "returnedFields": 7,
+      "backgroundFieldsExcluded": 3,
+      "backgroundContentExcluded": 25,
+      "omittedContent": 25,
+      "observedRequiredEmpty": 3,
+      "observedInvalid": 3,
+      "coverageComplete": false,
+      "allSevenObservedModalFieldsNamed": true,
+      "fieldInputPerformed": false,
+      "acceptedAsCueOrUserSuccess": false,
+      "acceptedAsCompletePostcreationWorkflow": false
+    },
+    {
+      "version": "0.24.2",
+      "sourceCommit": "e3a5b55679c532dbc5cff99c9eb4cd521b0250b5",
+      "immutableHost": "host-runtime-96f0cb8962fd.mjs",
+      "check": "fresh real-page observation and local known-caption equality checks",
+      "activeModal": true,
+      "reportedVisibleFields": 10,
+      "namedFields": 7,
+      "unnamedFields": 3,
+      "returnedFields": 7,
+      "backgroundFieldsExcluded": 3,
+      "backgroundContentExcluded": 25,
+      "omittedContent": 25,
+      "observedRequiredEmpty": 3,
+      "observedInvalid": 3,
+      "coverageComplete": false,
+      "allSevenObservedModalFieldsNamed": true,
+      "fieldInputPerformed": false,
+      "acceptedAsCueOrUserSuccess": false,
+      "acceptedAsCompletePostcreationWorkflow": false,
+      "knownCaptionMatchCounts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "oneToOneKnownCaptionMatch": true,
+      "privateValuesExported": false
+    }
+  ],
+  "compatibility": {
+    "matchingFailureReproducedWithPositionIgnoringStartsWithShim": true,
+    "reproductionUsesAnonymizedFunctionsAndForms": true,
+    "packagedFixedScriptRegressionPassed": true,
+    "actualSitePrototypeImplementationDirectlyInspected": false,
+    "interpretation": "A reproduced compatibility defect with matching failure signatures; the exact site polyfill remains an inference."
+  },
+  "inspection": {
+    "editableTextRead": false,
+    "privateSourceAndPageIdentifiersPublished": false,
+    "successfulBoundedReadAfterFailure": true,
+    "specificUpstreamFailureCauseEstablished": false,
+    "ordinaryObserverCoverage": {
+      "scope": "visible_declared_fields",
+      "visibleControls": 42,
+      "visibleFields": 10,
+      "namedFields": 1,
+      "unnamedFields": 9,
+      "unsupportedFields": 0,
+      "returnedFields": 1,
+      "unsupportedFrames": 0,
+      "unsupportedGroups": 0,
+      "observedRequiredEmpty": 3,
+      "observedInvalid": 3,
+      "truncated": true,
+      "complete": false
+    },
+    "headerPrivacyRegression": "TH/TD label-value rows excluded from column headers; structured legacy heading/field alignment retained",
+    "nativeFieldValuesRead": false,
+    "earlierHeaderDiagnosticIncludedStaticDetailCell": true,
+    "correctedHeaderDiagnosticExcludesLabelValueRows": true,
+    "ordinaryObserverCoverage0240": {
+      "scope": "visible_declared_fields",
+      "visibleControls": 42,
+      "visibleFields": 10,
+      "namedFields": 1,
+      "unnamedFields": 9,
+      "unsupportedFields": 0,
+      "returnedFields": 1,
+      "unsupportedFrames": 0,
+      "unsupportedGroups": 0,
+      "observedRequiredEmpty": 3,
+      "observedInvalid": 3,
+      "truncated": true,
+      "omittedFields": 0,
+      "omittedContent": 25,
+      "omittedShellNavigation": 0,
+      "evidenceTruncated": true,
+      "activeModal": true,
+      "backgroundFields": 3,
+      "backgroundContent": 25,
+      "complete": false
+    },
+    "ordinaryObserverCoverage0241": {
+      "scope": "visible_declared_fields",
+      "visibleControls": 42,
+      "visibleFields": 10,
+      "namedFields": 7,
+      "unnamedFields": 3,
+      "unsupportedFields": 0,
+      "returnedFields": 7,
+      "unsupportedFrames": 0,
+      "unsupportedGroups": 0,
+      "observedRequiredEmpty": 3,
+      "observedInvalid": 3,
+      "truncated": true,
+      "omittedFields": 0,
+      "omittedContent": 25,
+      "omittedShellNavigation": 0,
+      "evidenceTruncated": true,
+      "activeModal": true,
+      "backgroundFields": 3,
+      "backgroundContent": 25,
+      "complete": false
+    }
+  },
+  "actions": {
+    "financialValuesWritten": false,
+    "saveClicked": false,
+    "submitClicked": false,
+    "signed": false,
+    "uploaded": false,
+    "fieldInputPerformed": false
+  },
+  "connections": {
+    "comparisonCount": 6,
+    "allConfiguredForBroker": true,
+    "brokerIdentityRetainedAcrossAllReceipts": true,
+    "providerIdentityRetainedAcrossAllReceipts": true,
+    "browserSocketSetRetainedAcrossAllReceipts": true,
+    "pairs": [
+      {
+        "diagnosticVersion": "0.23.2",
+        "brokerIdentityRetained": true,
+        "providerIdentityRetained": true,
+        "browserSocketSetRetained": true,
+        "applicationHostIdentityChanged": true
+      },
+      {
+        "diagnosticVersion": "0.23.3",
+        "brokerIdentityRetained": true,
+        "providerIdentityRetained": true,
+        "browserSocketSetRetained": true,
+        "applicationHostIdentityChanged": true
+      },
+      {
+        "diagnosticVersion": "0.23.4",
+        "brokerIdentityRetained": true,
+        "providerIdentityRetained": true,
+        "browserSocketSetRetained": true,
+        "applicationHostIdentityChanged": true
+      },
+      {
+        "diagnosticVersion": "0.23.5",
+        "brokerIdentityRetained": true,
+        "providerIdentityRetained": true,
+        "browserSocketSetRetained": true,
+        "applicationHostIdentityChanged": true
+      },
+      {
+        "diagnosticVersion": "0.23.6",
+        "brokerIdentityRetained": true,
+        "providerIdentityRetained": true,
+        "browserSocketSetRetained": true,
+        "applicationHostIdentityChanged": true
+      },
+      {
+        "diagnosticVersion": "0.23.7",
+        "brokerIdentityRetained": true,
+        "providerIdentityRetained": true,
+        "browserSocketSetRetained": true,
+        "applicationHostIdentityChanged": true
+      }
+    ],
+    "scope": "Observed restarts only; does not establish consent-free first setup or arbitrary-device attachment.",
+    "serialReadOnlyDiagnostics0240": [
+      {
+        "check": "column_guard",
+        "brokerIdentityRetained": true,
+        "providerIdentityRetained": true,
+        "browserSocketSetRetained": true
+      },
+      {
+        "check": "empty_marker_metadata",
+        "brokerIdentityRetained": true,
+        "providerIdentityRetained": true,
+        "browserSocketSetRetained": true
+      }
+    ],
+    "release0241": {
+      "version": "0.24.1",
+      "brokerIdentityRetained": true,
+      "providerIdentityRetained": true,
+      "browserSocketSetRetained": true
+    },
+    "release0242": {
+      "version": "0.24.2",
+      "brokerIdentityRetained": true,
+      "providerIdentityRetained": true,
+      "browserSocketSetRetained": true
+    }
+  },
+  "verification": {
+    "compatibilityTargetedTests": {
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0
+    },
+    "latestInspectionTargetedTests": {
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0
+    },
+    "countsAreOverlappingSuites": true,
+    "productionBrowserUsedByIsolatedTests": false,
+    "release0241SoftwareTests": {
+      "passed": 327,
+      "total": 327,
+      "failed": 0
+    },
+    "release0242SoftwareTests": {
+      "passed": 335,
+      "total": 335,
+      "failed": 0
+    }
+  },
+  "pending": [
+    "fresh model guidance and actual cue validation on the now-readable modal fields",
+    "remaining authorized postcreation fields and review path",
+    "independent new complete-workflow holdout after stabilization",
+    "formal user study after stabilization"
+  ],
+  "overall": {
+    "postcreationWorkflowPassed": false,
+    "independentFullWorkflowHoldoutReported": false,
+    "formalUserStudyConducted": false,
+    "efficiencyOrSatisfactionBenefitEstablished": false
+  },
+  "captureHistory": [
+    {
+      "productionDiagnosticVersion": "0.23.7",
+      "guidanceBase": "0.23 stable",
+      "candidate024GuidanceInstalled": false,
+      "taskContextBackedUp": true,
+      "taskDataBasisAwaitingUserDecision": true
+    },
+    {
+      "productionDiagnosticVersion": "0.24.0",
+      "guidanceBase": "0.24.0",
+      "candidate024GuidanceInstalled": true,
+      "taskContextBackedUp": true,
+      "taskDataBasisAwaitingUserDecision": true,
+      "sourceCommit": "e05c5c2",
+      "candidate0241Tested": false
+    },
+    {
+      "productionDiagnosticVersion": "0.24.1",
+      "guidanceBase": "0.24.1",
+      "candidate024GuidanceInstalled": true,
+      "taskContextBackedUp": true,
+      "taskDataBasisAwaitingUserDecision": true,
+      "sourceCommit": "95136e4",
+      "candidate0241Tested": true,
+      "immutableHost": "host-runtime-0abca9ce64cf.mjs",
+      "latestCheckScope": "read-only field observation; no complete flow, cue or user acceptance result"
+    }
+  ]
+}

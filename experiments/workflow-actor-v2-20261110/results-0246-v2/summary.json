@@ -1,0 +1,27 @@
+{
+  "candidate": "0.24.6",
+  "actorProtocol": "review-progress-v2",
+  "workflow": {
+    "complete": false,
+    "normalOnly": false,
+    "userActions": 10,
+    "readingActions": 0,
+    "state": {
+      "fieldsCorrect": true,
+      "missing": [],
+      "domMismatch": [],
+      "customVerified": false,
+      "precompletedPreserved": true,
+      "submissions": 0,
+      "atReview": true,
+      "complete": false
+    },
+    "usability": {
+      "pass": false,
+      "reason": "actor-v2: ambiguous-mixed-text-region"
+    },
+    "reason": "actor-v2: ambiguous-mixed-text-region",
+    "hard": false,
+    "repeated": false
+  }
+}

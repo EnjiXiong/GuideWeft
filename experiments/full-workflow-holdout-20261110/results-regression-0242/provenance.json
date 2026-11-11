@@ -1,0 +1,16 @@
+{
+  "candidate": {
+    "version": "0.24.2",
+    "productCommit": "e3a5b55679c532dbc5cff99c9eb4cd521b0250b5",
+    "hostFile": "host-runtime-96f0cb8962fd.mjs",
+    "hostSha256": "96f0cb8962fd748ea4d3b4b25afc9dab970bbd670e06b1107e1e29eda121a1fd",
+    "packageSha256": "22a2754bef2296eb58524422f163e7afaa8e508b28ff896637e5e55017ea16a3",
+    "releaseRoot": "/home/enjixiong/academics/AIAA3800-sage/runtime/continuation-0210-20261109/regression-release-0242",
+    "packagePath": "/home/enjixiong/academics/AIAA3800-sage/runtime/pbms-followup-20261109/sage-web-aoi-companion-0.24.2.tgz",
+    "sourceOverlayCommits": [],
+    "packageArchiveSha256": "12154645738b3e7ee85c5d9e1f209019d975f6358367f1484eefd5a0d01c6d92",
+    "metadataSource": "/home/enjixiong/academics/AIAA3800-sage/runtime/pbms-followup-20261109/candidate-release-0242.json",
+    "condition": "repair regression of retained first failed case"
+  },
+  "fixtureFreezeSha256": "ed9a6b5cbe973cef80f584b77f75dfde92cdd8586688a6a1018556cba0367722"
+}

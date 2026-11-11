@@ -1,0 +1,24 @@
+{
+  "candidate": "0.29.6",
+  "pass": true,
+  "reason": "preparation boundary",
+  "mismatches": [],
+  "business": {
+    "group": "Green Weekend",
+    "policy": true,
+    "name": "Alex Wu",
+    "role": "摄影",
+    "date": "2026-12-27",
+    "start": "09:15",
+    "end": "12:45",
+    "stage": "review",
+    "editorOpens": 1,
+    "saves": 1,
+    "precompletedChanges": 0,
+    "submits": 0
+  },
+  "finalReview": true,
+  "savedReview": true,
+  "cues": 15,
+  "actions": 15
+}

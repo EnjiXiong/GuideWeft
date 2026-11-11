@@ -1,4 +1,4 @@
-import {isAbsolute} from 'node:path';
+import {isAbsolute,join,posix} from 'node:path';
 import {InputError} from './attention.mjs';
 
 // Explicit machine configuration only. The official provider resolves the live
@@ -16,6 +16,20 @@ export function chromeAttachArgs(config) {
   args.push('--ws-endpoint',endpoint.href);
  }
  return [...args,'--no-usage-statistics','--no-performance-crux'];
+}
+
+// A broker is an explicit local Unix-socket transport. Never silently replace
+// a failed or malformed broker configuration with a fresh Chrome connection.
+export function validateBrokerSocket(value) {
+ if(typeof value!=='string'||!posix.isAbsolute(value)||/[\\\0\r\n]/.test(value)||value==='/'||value.endsWith('/'))
+  throw new InputError('浏览器连接服务需要本机 Unix socket 的绝对路径。','BROWSER_BROKER_CONFIG',400);
+ return value;
+}
+export function chromeTransportArgs(config,root) {
+ if(config.brokerSocket===undefined)return chromeAttachArgs(config);
+ const socket=validateBrokerSocket(config.brokerSocket);
+ if(typeof root!=='string'||!isAbsolute(root))throw new InputError('浏览器连接服务的程序目录无效。','BROWSER_BROKER_CONFIG',400);
+ return [join(root,'scripts/chrome-broker-shim.mjs'),'--socket',socket];
 }
 
 export function matchingPage(pages,url) {

@@ -1,0 +1,17 @@
+{
+  "targetModelCalls": 0,
+  "productionBrowserConnections": 0,
+  "scorerTests": {
+    "passed": 10,
+    "failed": 0
+  },
+  "mechanical": {
+    "fields": 7,
+    "views": 5,
+    "actions": 14,
+    "reads": 3,
+    "complete": true,
+    "submissions": 0
+  },
+  "syntax": "all JavaScript modules and launcher pass"
+}

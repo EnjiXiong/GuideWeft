@@ -1,0 +1,10 @@
+{
+  "protocol": "review-progress-v3",
+  "observations": 13,
+  "actions": 12,
+  "reads": 1,
+  "complete": true,
+  "submissions": 0,
+  "originalScoreRecomputed": true,
+  "originalScoreDisagreementObservations": []
+}

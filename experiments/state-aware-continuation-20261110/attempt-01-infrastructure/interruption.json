@@ -1,0 +1,9 @@
+{
+  "kind": "observed launcher failure metadata",
+  "bridgeError": "MODEL_ERROR",
+  "httpStatus": 502,
+  "statusSource": "launcher stderr, observed when bridge.message rejected",
+  "retryPolicy": "new identical candidate and fresh Chrome; retain this entire interrupted attempt separately",
+  "lastCompleteObservation": "decisions.jsonl record 6, before the file action",
+  "finalDOMAfterRejectedMessage": "not captured; not inferred from the preceding observation"
+}

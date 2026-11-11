@@ -1,0 +1,34 @@
+{
+  "scope": "pre-model software and actual synthetic DOM wiring; not a formal workflow pass",
+  "actorFreezeSha256": "3bee4af2addc2ac26316429e342f1666f43f731df63553d2ff0da9ebabc8f946",
+  "genericCommit": "8d7dce549ace04c4b8e18d0ff5bd332d0b0368f6",
+  "genericIndependentTestsPassed": 45,
+  "localPureTests": {
+    "tests": 46,
+    "passed": 46,
+    "failed": 0,
+    "includesConstructedOfflineReplay": true
+  },
+  "syntaxEntriesPassed": 4,
+  "originalFilesVerified": 13,
+  "previousActorFilesVerified": 13,
+  "v3FilesVerified": 14,
+  "trackerAndTrackerTestsByteIdenticalToV2": true,
+  "runnerAndReplayDiff": "Only protocol identifiers differ from v2; local module paths now resolve within v3.",
+  "realBrowserWiring": {
+    "passed": true,
+    "receipt": "DOM-WIRING-CHECK.json",
+    "sha256": "ca90952b8f459522436ce3b92ad359ae4aad3d285d0b496d6e05232bdf92c769",
+    "modelCalls": 0,
+    "harnessStarted": false,
+    "cueInjectedForTest": true,
+    "actualSageCueValidated": false,
+    "formalWorkflowRun": false,
+    "cleanup": {
+      "ownBrowserStopped": true,
+      "ownFixtureStopped": true,
+      "ownTemporaryProfileRemoved": true,
+      "productionTouched": false
+    }
+  }
+}

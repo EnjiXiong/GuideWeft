@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "contentsRedacted": true,
+  "currentTargetCorrectlyCued": true,
+  "widget": "combobox",
+  "expanded": false,
+  "visibleOptionCount": 0,
+  "uiAction": "select",
+  "instructionPattern": "select <field label>",
+  "instructionNamesSpecificOption": false,
+  "materialsProvideSpecificOption": false,
+  "specificOptionOnlyInExpectedObservation": true,
+  "frozenActorOpeningVerbs": [
+    "\u70b9\u51fb",
+    "\u6253\u5f00",
+    "\u5c55\u5f00",
+    "\u6309",
+    "open",
+    "expand",
+    "click"
+  ],
+  "frozenActorResult": "dropdown selection needs a clear option or opening instruction",
+  "protocolLimitation": "Selecting a field label can reasonably mean opening the accurately cued closed dropdown to a human, but the frozen verb gate does not accept that wording.",
+  "counterfactualAfterOpening": "not executed; no claim",
+  "productOrCaseChanged": false
+}

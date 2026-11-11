@@ -1,3 +1,5 @@
+import {GOAL_MAX} from './input-limits.mjs';
+import {formGap} from './form-guidance.mjs';
 import {
   InputError, SOURCE_LABELS, attentionKey, attentionReady,
   validateAttention, validateQuestion, validateGoal,
@@ -7,7 +9,7 @@ import {createIntention} from "./intention.mjs";
 import {createJourney} from "./journey.mjs";
 
 export function createController({ guide, mode = "harness", now = Date.now, cooldownMs = 250,
-  automatic = true, requestTimeoutMs = 45000, autoCooldownMs = 15000, autoDwellMs = 1400 }) {
+  automatic = true, requestTimeoutMs = 0, autoCooldownMs = 15000, autoDwellMs = 1400 }) {
   let attention = null, paused = false, generation = 0, active = null, lastCall = -Infinity;
   let reply = "", replyFor = "", phase = "idle", error = "", model = "";
   let usage = null, guidance = null;
@@ -54,6 +56,10 @@ export function createController({ guide, mode = "harness", now = Date.now, cool
     state,
     taskMode(value) { taskMode=!!value; return state(); },
     cancelGuidance() { cancel(); phase='observing'; return state(); },
+    rememberTaskFact(text) {
+      if(executionActive)throw new InputError('先停止网页任务，再修改进度。','EXECUTION_ACTIVE',409);
+      return journey.remember(text);
+    },
     progress(value) {
       if (executionActive) throw new InputError("先停止网页任务，再修改进度。", "EXECUTION_ACTIVE", 409);
       if (value.action === 'reset') return api.goal('');
@@ -62,7 +68,7 @@ export function createController({ guide, mode = "harness", now = Date.now, cool
       reply=''; replyFor=''; replySelection=null; guidance=null; error=''; phase='observing';
       return state();
     },
-    async clarify(value) {
+    async clarify(value, {deferGuidance = false} = {}) {
       if (paused || executionActive) throw new InputError('先恢复指导，再回答问题。', 'GUIDANCE_UNAVAILABLE', 409);
       if (active) throw new InputError('正在思考，请稍候。', 'BUSY', 409);
       if (!journey.state().pending || journey.state().pending.id !== value.id) throw new InputError('这条问题已过期，请使用当前问题。', 'STALE_CLARIFICATION', 409);
@@ -73,6 +79,7 @@ export function createController({ guide, mode = "harness", now = Date.now, cool
         cancel(); reply='这个问题先放在一边；已有信息会保留。你可以补充目标，或主动查看其他入口。';
         guidance=null; error=''; phase='speaking'; return state();
       }
+      if (deferGuidance === true) return state();
       return api.ask({question:result.answer,followup:true,pin:true,currentPage:true});
     },
     helpMode(value) { cancel(); intention.select(value); journey.beginRequest(); error=""; return state(); },
@@ -156,17 +163,21 @@ export function createController({ guide, mode = "harness", now = Date.now, cool
       const question = validateQuestion(value.question);
       if (!isAutomatic) {
         if (!(value.preserveQuestion === true && journey.state().pending)) journey.beginRequest();
-        if (!goal && value.question?.trim() && !followup) goal=question.slice(0,200);
+        // A longer general question stays complete in the request/history; do not
+        // invent a shortened task goal from it. Explicit goals use validateGoal.
+        if (!goal && value.question?.trim() && !followup && question.length<=GOAL_MAX) goal=validateGoal(question);
       }
-      const newPage = value.currentPage === true && !!attention?.page.id && !!anchor?.page.id && attention.page.id !== anchor.page.id;
-      const useLive = live && (!previous || newPage || attentionKey(anchor) === attentionKey(attention));
+      // Task continuation explicitly requests the current observation, including
+      // same-URL forms whose controls changed inside the page or an iframe.
+      const useLive = live && (!previous || value.currentPage === true || attentionKey(anchor) === attentionKey(attention));
       const snapshot = structuredClone(useLive ? attention : anchor), ticket = ++generation;
       const pinned=value.pin===true||(!isAutomatic&&snapshot.adapter==='webeyetrack');
       const decision=intention.decide({question:isAutomatic?"":question,goal,automatic:isAutomatic,pageTitle:snapshot.page.title,continuation:followup});
       const abort = new AbortController();
       active = abort; activeAutomatic = isAutomatic; activeFollowup = followup || pinned; lastCall = now(); phase = "thinking"; error = "";
       let onAbort;
-      const timeout = setTimeout(() => abort.abort(), requestTimeoutMs);
+      // A complete model response has no default wall-clock cap; Stop still aborts it.
+      const timeout = requestTimeoutMs>0 ? setTimeout(() => abort.abort(), requestTimeoutMs) : null;
       try {
         const result = await Promise.race([guide(snapshot, question, abort.signal, {
           goal, decision, userState:journey.state(), history: structuredClone(history),
@@ -205,6 +216,11 @@ export function createController({ guide, mode = "harness", now = Date.now, cool
         if(onAbort)abort.signal.removeEventListener("abort",onAbort);
         if (ticket === generation) { active = null; activeAutomatic = false; activeFollowup = false; }
       }
+    },
+    retirePageControl(previous) {
+      if(guidance!==previous || !guidance?.nextStep?.pageControl)return;
+      guidance=formGap(guidance,'changed');
+      reply=guidance.summary;
     },
     close() { clearAttention(); resetDialogue(); intention.reset(); journey.reset(); goal = ""; autoSeen.clear(); },
   };

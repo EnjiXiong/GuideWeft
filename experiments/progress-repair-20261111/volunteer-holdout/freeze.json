@@ -1,0 +1,11 @@
+{
+  "frozenAt": "2026-11-10T20:15:40.272492+00:00",
+  "productVersion": "0.29.6",
+  "productHostSha256": "126423e8e271a44a1244dea1a83edf9e55213077b71b29bed07e6f4d727f39b0",
+  "authorship": "Same implementer, authored after product freeze; not an independent participant study",
+  "files": {
+    "task.json": "f1c5ca6d9d9f7e5e18f5e55b69d9be2c9c88d5555e968d0a35b57d3d47c1ac70",
+    "fixture.html": "569c3afae5b3966bcfbf588db8ac85ebab848f41f130497dd177ab16923ad876",
+    "run.mjs": "d615c0f62197f8aaafaa047ad3b373ccecd39da5c3b3eda28bb0a57129f6691c"
+  }
+}

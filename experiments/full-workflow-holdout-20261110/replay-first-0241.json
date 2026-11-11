@@ -1,0 +1,8 @@
+{
+  "originalReplayAttempted": true,
+  "exitCode": 1,
+  "status": "not-scoreable-no-decision-records",
+  "errorCode": "ENOENT",
+  "missing": "results-first-0241/decisions.jsonl",
+  "reason": "Original runner aborted during task/start; no scores or successful summary were fabricated."
+}

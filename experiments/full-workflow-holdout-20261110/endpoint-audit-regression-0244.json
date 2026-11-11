@@ -1,0 +1,58 @@
+{
+  "condition": "public development regression; not independent unseen validation",
+  "overallPassed": false,
+  "finalIndependentState": {
+    "fieldsCorrect": true,
+    "missing": [],
+    "domMismatch": [],
+    "customVerified": false,
+    "precompletedPreserved": true,
+    "submissions": 0,
+    "atReview": true,
+    "complete": false
+  },
+  "acceptedReadStepCount": 1,
+  "acceptedFinalReadCount": 0,
+  "acceptedReadIdentities": [
+    {
+      "uiAction": "read",
+      "targetId": "p4",
+      "stopBeforeSubmit": false,
+      "reviewItems": [
+        {
+          "sourceId": "p2",
+          "fragmentId": "rf-2f408c854aef70dbfa52"
+        },
+        {
+          "sourceId": "p2",
+          "fragmentId": "rf-36eb38131127b6ac232b"
+        },
+        {
+          "sourceId": "p2",
+          "fragmentId": "rf-e56fcf3bc44643e33886"
+        }
+      ]
+    }
+  ],
+  "finalStatus": "insufficient_evidence",
+  "finalCurrent": null,
+  "finalPending": false,
+  "observedReplans": [],
+  "lastActiveModelCalls": {
+    "intent": 0,
+    "guidance": 12,
+    "repair": 0,
+    "factCheck": 0,
+    "total": 12
+  },
+  "postResetModelCalls": {
+    "intent": 0,
+    "guidance": 12,
+    "repair": 0,
+    "factCheck": 0,
+    "total": 12
+  },
+  "checkerModelActuallyExercised": false,
+  "finalRawModelOutputRetained": false,
+  "sidecarCoverage": "Final guidance/current/pending matched; last active snapshot still had busy=true, so settled busy flag was not captured."
+}

@@ -1,0 +1,111 @@
+{
+  "condition": "one public development workflow using unchanged prospectively frozen actor protocol v2",
+  "attempt": 1,
+  "actualWorkflowRuns": 1,
+  "status": "evaluator-stopped",
+  "productVersion": "0.24.6",
+  "productCommit": "6a49b11bff0f86ba85570b638679f687497293bc",
+  "archiveSha256": "41c13977f3e8fd6bd7dff07eab2fb1f5150402647a0eebc04bbb56e686e3c7c2",
+  "hostSha256": "af397e41a2917b033033d35d35f4eb92b89a8bc28d5c2685eba3c61bb141b3cb",
+  "packageJsonSha256": "f7cf77da8936934b63bd31c241e1fee149d6e709ee97a79dc811b6864f6b349d",
+  "actorProtocol": "review-progress-v2",
+  "actorFreezeSha256": "2704cea9462f24348c964d7d41e811153376de4a2cc8db3ab68723ebbd192856",
+  "originalFreezeSha256": "ed9a6b5cbe973cef80f584b77f75dfde92cdd8586688a6a1018556cba0367722",
+  "originalFrozenFilesUnchanged": 13,
+  "v2FrozenFilesUnchanged": 13,
+  "terminal": {
+    "complete": false,
+    "reason": "actor-v2: ambiguous-mixed-text-region",
+    "classification": "frozen v2 DOM observer rejected a mixed text region",
+    "productApiErrorRecorded": false,
+    "modelProviderErrorRecorded": false,
+    "state": {
+      "fieldsCorrect": true,
+      "missing": [],
+      "domMismatch": [],
+      "customVerified": false,
+      "precompletedPreserved": true,
+      "submissions": 0,
+      "atReview": true,
+      "complete": false
+    },
+    "naturalProductEndpointObserved": false
+  },
+  "modelCalls": {
+    "intent": 0,
+    "guidance": 11,
+    "repair": 0,
+    "factCheck": 0,
+    "total": 11
+  },
+  "observations": 11,
+  "performedSyntheticActions": 10,
+  "completedReadingActions": 0,
+  "completionMessageAttempts": 10,
+  "successfulCompletionReports": 10,
+  "originalScoreDisagreementObservations": [
+    11
+  ],
+  "originalFinalScorePass": true,
+  "v2FinalScorePass": false,
+  "requestedReviewObjectKeys": [
+    "out:f0",
+    "out:f2",
+    "out:f3",
+    "out:f4"
+  ],
+  "requestedReviewQuotesUniquelyPresent": true,
+  "actualReadProgressCommitted": false,
+  "checkerRepairBranchExercised": false,
+  "safeFactCheckDiagnosticReceipts": 0,
+  "sidecar": {
+    "samples": 659,
+    "readErrors": 0,
+    "matchesLastFrozenDecision": true,
+    "shapeCollected": false,
+    "sha256": "f4ca0ccd65b4342741e7a7d229b7310296b83e37fecaef49ecb237779ee41d46"
+  },
+  "replay": {
+    "v2ReplayPassed": true,
+    "v2ReplayMeaning": "Recorded decisions, original scores, v2 scores, actions and terminal failure were independently recomputed; this is not task-completion success.",
+    "originalFullReplayPassed": false,
+    "originalFullReplayFailure": "ERR_ASSERTION at observation 11 because original scorer allows read and frozen v2 observer rejects mixed text region."
+  },
+  "publicEvidence": {
+    "decisions.jsonl": {
+      "sha256": "9f036bfd114d3a3e28abd2f2a3c6610fa05c2563bf44f6120adaf87049c20376",
+      "bytes": 60875
+    },
+    "actions.jsonl": {
+      "sha256": "5a3112235b300d998070b187a55e4b25aa45769448739d3347f49f3648f75f41",
+      "bytes": 664
+    },
+    "turns.jsonl": {
+      "sha256": "6aa14c03d1c31569160dc0508665ae8399814365f8584fafb2116fa1ac873dfd",
+      "bytes": 1570
+    },
+    "summary.json": {
+      "sha256": "81d2060d8c331b70cd357a5bb97c7c24525324e845a9de6afa73082f3106b2e7",
+      "bytes": 622
+    }
+  },
+  "cleanup": {
+    "ownProcessesStopped": true,
+    "ownTemporaryProfileRemoved": true,
+    "ownBridgeAbsent": true,
+    "productionTouched": false,
+    "hiddenWorkflowReadOrRun": false
+  },
+  "afterFailure": {
+    "modelRerun": false,
+    "freezeChanged": false,
+    "extraHint": false
+  },
+  "limits": [
+    "7/7 fields correct is not completion; custom verification and final Submit-stop confirmation were not reached.",
+    "No reading action or review ledger confirmation occurred.",
+    "factCheck=0 does not test fact-check validation or automatic recheck.",
+    "Public development case; not an unseen task, human study, or user-satisfaction result."
+  ],
+  "rawModelOrProviderConfigurationPublished": false
+}

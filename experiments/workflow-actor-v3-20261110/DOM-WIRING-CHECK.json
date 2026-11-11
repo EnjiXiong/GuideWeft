@@ -1,0 +1,85 @@
+{
+  "kind": "zero-model real-browser fixture DOM wiring check",
+  "protocol": "review-progress-v3",
+  "actorFreeze": {
+    "protocol": "review-progress-v3",
+    "freezeSha256": "3bee4af2addc2ac26316429e342f1666f43f731df63553d2ff0da9ebabc8f946",
+    "originalFreezeSha256": "ed9a6b5cbe973cef80f584b77f75dfde92cdd8586688a6a1018556cba0367722",
+    "previousActorFreezeSha256": "2704cea9462f24348c964d7d41e811153376de4a2cc8db3ab68723ebbd192856"
+  },
+  "recordedObservation": {
+    "source": "0.24.6 A-v2 observation 11",
+    "sourceSha256": "9f036bfd114d3a3e28abd2f2a3c6610fa05c2563bf44f6120adaf87049c20376",
+    "usedFor": "This dedicated check page only; no model or formal workflow is run."
+  },
+  "productVersionChanged": false,
+  "modelCalls": 0,
+  "harnessStarted": false,
+  "providerConnected": false,
+  "formalWorkflowRun": false,
+  "workflowPassEstablished": false,
+  "seededSyntheticEvents": 6,
+  "testCueInjected": true,
+  "actualSageCueValidated": false,
+  "checks": {
+    "knownQuotes": {
+      "pass": true,
+      "items": [
+        {
+          "objectKey": "out:f0",
+          "quote": "进行方式：圆桌讨论"
+        },
+        {
+          "objectKey": "out:f2",
+          "quote": "到场人数：8"
+        },
+        {
+          "objectKey": "out:f3",
+          "quote": "使用日期：2026-12-09"
+        },
+        {
+          "objectKey": "out:f4",
+          "quote": "可用时段：15:00–16:30"
+        }
+      ]
+    },
+    "independentPlainTextBlock": {
+      "pass": true,
+      "items": [
+        {
+          "objectKey": "text:eval:custom-panel",
+          "quote": "从北门二楼服务台领钥匙，结束后归还"
+        }
+      ],
+      "quoteSource": "actual native observer customText",
+      "readingPerformed": false,
+      "completionReported": false
+    },
+    "unrelatedMixedRegion": {
+      "diagnosticOnlyRegionAdded": true,
+      "retainedUnresolved": true,
+      "count": 1,
+      "issues": [
+        "ambiguous-mixed-text-region"
+      ],
+      "knownQuotesStillBind": true,
+      "priorV2RejectedOnOriginalPage": "ambiguous-mixed-text-region"
+    },
+    "additionalUnresolvedDuplicate": {
+      "rejected": true,
+      "reason": "unresolved-observed-quote",
+      "duplicatedQuote": "进行方式：圆桌讨论"
+    },
+    "restoredPage": {
+      "knownQuotesBind": true
+    },
+    "submissions": 0
+  },
+  "scope": "Original fixture DOM and frozen observer wiring only; no model behavior, actual SAGE cue, workflow completion or user satisfaction inferred.",
+  "cleanup": {
+    "ownBrowserStopped": true,
+    "ownFixtureStopped": true,
+    "ownTemporaryProfileRemoved": true,
+    "productionTouched": false
+  }
+}

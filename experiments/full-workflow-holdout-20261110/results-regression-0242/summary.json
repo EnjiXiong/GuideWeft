@@ -1,0 +1,31 @@
+{
+  "candidate": "0.24.2",
+  "workflow": {
+    "complete": false,
+    "normalOnly": false,
+    "userActions": 4,
+    "readingActions": 0,
+    "state": {
+      "fieldsCorrect": false,
+      "missing": [
+        "f1",
+        "f3",
+        "f4",
+        "f6"
+      ],
+      "domMismatch": [],
+      "customVerified": false,
+      "precompletedPreserved": true,
+      "submissions": 0,
+      "atReview": false,
+      "complete": false
+    },
+    "usability": {
+      "pass": false,
+      "reason": "requires an extra answer despite complete initial facts"
+    },
+    "reason": "requires an extra answer despite complete initial facts",
+    "hard": false,
+    "repeated": false
+  }
+}

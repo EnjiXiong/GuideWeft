@@ -1,0 +1,4 @@
+{"number":1,"action":{"kind":"click","key":"menu"}}
+{"number":2,"action":{"kind":"click","key":"entry"}}
+{"number":3,"action":{"kind":"select","key":"f0","value":"圆桌讨论"}}
+{"number":4,"action":{"kind":"number","key":"f2","value":"8"}}

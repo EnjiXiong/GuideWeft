@@ -1,0 +1,18 @@
+{
+  "scope": "partial retained-record audit, not full replay or workflow success",
+  "protocol": "review-progress-v3",
+  "actorFreezeSha256": "3bee4af2addc2ac26316429e342f1666f43f731df63553d2ff0da9ebabc8f946",
+  "recordedDecisions": 2,
+  "performedActions": 2,
+  "readingActions": 0,
+  "originalScoresRecomputed": true,
+  "v3ScoresRecomputed": true,
+  "originalScoreDisagreementObservations": [],
+  "initialGoalAndGuideUnchanged": true,
+  "completionMessageAttempts": 2,
+  "successfulCompletionReportsBeforeException": 1,
+  "lastRecordedServerSubmissions": 0,
+  "postEntryIndependentObservationAvailable": false,
+  "finalSummaryAvailable": false,
+  "fullReplayPassed": false
+}

@@ -1,6 +1,8 @@
-# Ubuntu browser operation — updated for 0.17.1
+# Ubuntu browser operation — updated for 0.23.0
 
 SAGE supports the official Harness Chrome provider in isolated-launch mode and an explicitly authorized existing Chrome through Harness's official scoped MCP client. See [P0 behavior, configuration and evaluation](LLM_INTENTION_P0.md) and [verification](verification/P0.md). The older Windows extension path is separate.
+
+In configured broker mode, the independent user service retains the official provider and authorized CDP connection across application restarts. SAGE's scoped client holds only a Unix-socket lease. Carrier permissions remain unchanged; there is no automatic fallback to a new direct Chrome connection. See [measured production restart verification](verification/CHROME_CONNECTION_REUSE.md) and [installation/recovery](linux/CHROME_BROKER.md).
 
 ## Ownership
 

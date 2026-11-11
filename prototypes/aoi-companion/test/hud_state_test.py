@@ -5,7 +5,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'native'))
-from hud_state import presentation, clamp_position
+from hud_state import presentation, clamp_position, task_instruction, workflow_rows
 
 
 def task_state(kind='link'):
@@ -14,6 +14,23 @@ def task_state(kind='link'):
 
 
 class TaskControls(unittest.TestCase):
+    def test_processing_hides_stale_missing_evidence_and_reply(self):
+        state = {'phase': 'thinking', 'reply': '依据不足', 'taskFlow': {'active': True, 'busy': True,
+                 'note': '材料不足', 'current': {'instruction': '缺少资料'}}}
+        self.assertEqual(task_instruction(state), '正在核对进度，准备下一步…')
+        self.assertFalse(presentation(state)['reply'])
+        state['taskFlow']['busy'] = False
+        state['phase'] = 'idle'
+        self.assertEqual(task_instruction(state), '缺少资料')
+
+    def test_progress_list_attributes_reports_and_preview_without_fake_completion(self):
+        task = {'workflow': {'preview': True, 'nodes': [
+            {'label': 'Saved details', 'kind': 'field', 'status': 'reported'},
+            {'label': 'Invoice', 'kind': 'material', 'status': 'deferred'}]}}
+        self.assertIn('待核对结果', workflow_rows(task)[0])
+        self.assertIn('实际未完成', workflow_rows(task)[1])
+        self.assertIn('仅预览后续', task_instruction({'taskFlow': task}))
+
     def test_link_and_field_have_distinct_primary_actions(self):
         self.assertEqual(presentation(task_state())['primary'], 'open')
         self.assertEqual(presentation(task_state('form-field'))['primary'], 'locate')
@@ -75,6 +92,28 @@ class TaskControls(unittest.TestCase):
         self.assertFalse(view['complete'])
         self.assertFalse(view['stop'])
         self.assertEqual(view['badge'], '已停止指导')
+
+    def test_checker_hold_has_enabled_fresh_recovery_without_old_actions(self):
+        state = task_state('form-field')
+        state['taskFlow'].update({
+            'continuationHold': {'code': 'FACT_CHECK_UNAVAILABLE'}, 'busy': False,
+            'note': '原目标、资料和完成报告仍保留；请说“继续”重新核对。',
+            'turn': {'phase': 'resolved', 'action': 'follow_up'},
+            'review': {'notice': {'targetId': 'old-review'}},
+        })
+        state['phase'] = 'error'
+        state['error'] = '已有资料核对仍未通过，接续已暂停。'
+        state['reply'] = 'An old instruction'
+        view = presentation(state)
+        self.assertEqual(view['primary'], 'refresh')
+        self.assertEqual(view['primary_label'], '继续指导')
+        self.assertTrue(view['primary_enabled'])
+        self.assertTrue(view['task_card'])
+        self.assertTrue(view['send_enabled'])
+        self.assertFalse(view['complete'])
+        self.assertFalse(view['review'])
+        self.assertFalse(view['reply'])
+        self.assertEqual(view['badge'], '指导已暂停')
 
     def test_execution_approval_is_not_hidden_by_task_actions(self):
         view = presentation(task_state(), execution_view=True)

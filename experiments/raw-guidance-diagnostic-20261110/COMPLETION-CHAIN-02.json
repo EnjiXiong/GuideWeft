@@ -1,0 +1,108 @@
+{
+  "diagnosticOnly": true,
+  "fullRawModelOutputIncluded": false,
+  "syntheticSourceSupport": {
+    "userSuppliedFormat": "round-table discussion",
+    "pageFormat": "圆桌讨论",
+    "userSuppliedEntryArrangement": "从北门二楼服务台领钥匙，结束后归还",
+    "pageEntryArrangement": "从北门二楼服务台领钥匙，结束后归还"
+  },
+  "contexts": [
+    {
+      "ordinal": 11,
+      "proposal": {
+        "action": "select",
+        "target": "custom confirmation checkbox",
+        "reviewItemCount": 0,
+        "checked": true
+      },
+      "before": {
+        "requiredEmpty": 1,
+        "invalid": 1,
+        "checked": false
+      },
+      "afterCandidateValidation": {
+        "reason": "insufficient_step_detail",
+        "field": "reviewItems",
+        "issue": "missing_review_items"
+      },
+      "returnedStatus": "insufficient_evidence"
+    },
+    {
+      "ordinal": 12,
+      "proposal": {
+        "action": "read",
+        "reviewItemCount": 4,
+        "firstExpectedText": "圆桌讨论",
+        "stopBeforeSubmit": true
+      },
+      "before": {
+        "requiredEmpty": 1,
+        "invalid": 1,
+        "checked": false
+      },
+      "afterCandidateValidation": {
+        "reason": "insufficient_step_detail",
+        "field": "reviewItems",
+        "issue": "review_expected_not_supplied"
+      },
+      "returnedStatus": "insufficient_evidence",
+      "interpretation": "translation was not the exact user-source string; the business fact was supplied"
+    },
+    {
+      "ordinal": 13,
+      "proposal": {
+        "action": "select",
+        "target": "custom confirmation checkbox",
+        "reviewItemCount": 8,
+        "checked": true
+      },
+      "afterCandidateValidation": {
+        "reason": "insufficient_step_detail",
+        "field": "reviewItems",
+        "issue": "too_many_review_items"
+      },
+      "returnedStatus": "insufficient_evidence"
+    },
+    {
+      "ordinal": 14,
+      "proposal": {
+        "action": "select",
+        "target": "custom confirmation checkbox",
+        "reviewItemCount": 1,
+        "expectedText": "从北门二楼服务台领钥匙，结束后归还",
+        "checked": true
+      },
+      "returnedStatus": "ready",
+      "operatorAction": "select then 我完成了",
+      "nextObservationChecked": true
+    },
+    {
+      "ordinal": 15,
+      "preGenerationCheck": {
+        "reason": "unconfirmed_review",
+        "classification": "host prepared-review precheck before model generation; not a model candidate error"
+      },
+      "proposal": {
+        "action": "read",
+        "reviewItemCount": 4,
+        "firstExpectedText": "round-table discussion",
+        "stopBeforeSubmit": true
+      },
+      "returnedStatus": "ready",
+      "operatorAction": "read then 我完成了"
+    },
+    {
+      "ordinal": 16,
+      "rawCandidateCount": 0,
+      "branch": "local-prepared-review",
+      "provenance": "local-confirmed-final-review",
+      "preparationBoundary": true,
+      "returnedStatus": "ready",
+      "nextStep": null,
+      "requiredEmpty": 0,
+      "invalid": 0,
+      "summaryExcerpt": "本次准备先到这里，尚未提交。请停在当前页面，不要点击提交"
+    }
+  ]
+}

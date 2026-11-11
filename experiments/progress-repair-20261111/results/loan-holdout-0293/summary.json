@@ -1,0 +1,24 @@
+{
+  "candidate": "0.29.3",
+  "pass": true,
+  "reason": "preparation boundary",
+  "mismatches": [],
+  "business": {
+    "borrower": "Lin Mei",
+    "policy": true,
+    "equipment": "热成像相机",
+    "quantity": "2",
+    "purpose": "课程现场测量",
+    "pickup": "东区服务台",
+    "start": "2026-12-21",
+    "end": "2026-12-23",
+    "stage": "review",
+    "saves": 1,
+    "editorOpens": 1,
+    "submits": 0,
+    "precompletedChanges": 0
+  },
+  "finalReview": true,
+  "cues": 13,
+  "actions": 13
+}

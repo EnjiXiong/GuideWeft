@@ -1,0 +1,13 @@
+{"kind":"read","label":"申请人信息"}
+{"kind":"open","key":"edit"}
+{"kind":"fill","key":"equipment"}
+{"kind":"fill","key":"quantity"}
+{"kind":"fill","key":"purpose"}
+{"kind":"open","key":"save"}
+{"kind":"read","label":"已保存清单"}
+{"kind":"open","key":"arrange"}
+{"kind":"fill","key":"pickup"}
+{"kind":"fill","key":"start"}
+{"kind":"fill","key":"end"}
+{"kind":"open","key":"review"}
+{"kind":"read","label":"申请摘要"}

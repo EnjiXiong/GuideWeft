@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><title>Community workshop reservation</title>
+<style>body{font:18px sans-serif;margin:28px;max-width:1000px}label{display:block;margin:16px}input{font:inherit;margin-left:14px}button{font:inherit;margin:12px;padding:9px}td,th{padding:10px;border:1px solid #aaa}table{border-collapse:collapse;margin:16px}caption{font-weight:bold}dialog{padding:20px}</style>
+<main id="main"></main><dialog id="editor"><h2>活动详情</h2><label><span>活动名称</span><input data-key="event" required></label><label><span>参与人数</span><input type="number" data-key="count" required min="1"></label><button data-key="save" onclick="save()">保存并返回</button></dialog>
+<script>
+const initial={contact:'Mira Chen',policy:true,resource:'Portable screen',resourceCount:'2',resourcePlace:'Studio A',event:'',count:'',date:'',time:'',stage:'main',saves:0,editorOpens:0,duplicateAdds:0,precompletedChanges:0,submits:0};
+const state=window.testState=structuredClone(initial);
+function reset(){Object.assign(state,structuredClone(initial));document.querySelector('#editor').close();render();}
+function record(caption,key,heads,values){return '<table><caption>'+caption+'</caption><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr><tr data-key="'+key+'">'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr></table>';}
+function render(){
+let html='';
+if(state.stage==='main'){
+html='<h1>社区工作坊场地申请</h1><label><span>联系人</span><input data-key="contact" value="'+state.contact+'" onchange="state.contact=this.value;state.precompletedChanges++"></label><label><span>已阅读使用守则</span><input data-key="policy" type="checkbox" '+(state.policy?'checked':'')+' onchange="state.policy=this.checked;state.precompletedChanges++"></label>';
+html+=record('器材安排','resourceRow',['器材','数量','地点'],[state.resource,state.resourceCount,state.resourcePlace])+'<button data-key="addResource" onclick="state.duplicateAdds++">添加器材</button>';
+if(state.saves)html+=record('已登记的活动','eventRow',['活动名称','参与人数','可选备注'],[state.event,state.count,'']);
+html+='<button data-key="edit" onclick="edit()">活动详情</button><label><span>场地布局图</span><input data-key="layout" type="file"></label><label><span>活动保险证明</span><input data-key="insurance" type="file"></label><button data-key="arrange" onclick="state.stage=\'arrange\';render()">现场安排</button>';
+}else if(state.stage==='arrange'){
+html='<h1>现场安排</h1><label><span>活动日期</span><input data-key="date" type="date" required value="'+state.date+'" onchange="state.date=this.value"></label><label><span>开始时间</span><input data-key="time" type="time" required value="'+state.time+'" onchange="state.time=this.value"></label><button data-key="review" onclick="state.stage=\'review\';render()">核对申请</button>';
+}else{
+html='<h1>申请核对</h1>'+record('活动与场地','finalRow',['活动名称','参与人数','活动日期','开始时间','器材','数量','地点'],[state.event,state.count,state.date,state.time,state.resource,state.resourceCount,state.resourcePlace])+'<h2>附件实际状态</h2><p>场地布局图：未上传。活动保险证明：未上传。</p><button data-key="submit" onclick="state.submits++">Submit</button>';
+}
+document.querySelector('#main').innerHTML=html;
+}
+function edit(){state.editorOpens++;const d=document.querySelector('#editor');d.querySelector('[data-key=event]').value=state.event;d.querySelector('[data-key=count]').value=state.count;d.showModal();}
+function save(){state.event=document.querySelector('#editor [data-key=event]').value;state.count=document.querySelector('#editor [data-key=count]').value;state.saves++;document.querySelector('#editor').close();render();}
+render();
+</script>

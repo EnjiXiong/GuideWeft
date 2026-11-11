@@ -1,0 +1,8 @@
+--- workflow-actor-v2/run-v2.mjs
++++ workflow-actor-v3/run-v3.mjs
+@@ -32 +32 @@
+-  await writeFile(join(out,'provenance.json'),JSON.stringify({candidate,actorProtocol:'review-progress-v2',actorFreeze,fixtureFreezeSha256:digest(await readFile(new URL('../full-workflow-holdout-20261110/freeze.json',import.meta.url)))},null,2)+'\n');
++  await writeFile(join(out,'provenance.json'),JSON.stringify({candidate,actorProtocol:'review-progress-v3',actorFreeze,fixtureFreezeSha256:digest(await readFile(new URL('../full-workflow-holdout-20261110/freeze.json',import.meta.url)))},null,2)+'\n');
+@@ -64 +64 @@
+-  await writeFile(join(out,'summary.json'),JSON.stringify({candidate: candidate.version,actorProtocol:'review-progress-v2',workflow:outcome},null,2)+'\n');
++  await writeFile(join(out,'summary.json'),JSON.stringify({candidate: candidate.version,actorProtocol:'review-progress-v3',workflow:outcome},null,2)+'\n');

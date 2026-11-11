@@ -1,0 +1,11 @@
+{
+  "frozenAt": "2026-11-10T20:05:29.852686+00:00",
+  "productVersion": "0.29.5",
+  "productHostSha256": "8111d7924377195fef716e49aafe2720f54528997e2c908f5b8911f044d34a1e",
+  "authorship": "Same implementer; task authored after product freeze, no human participant or independent team claim",
+  "files": {
+    "task.json": "4cef65e7c70b8827b67f59e21547b3fb5ebf508d09973d0a9ba3bed8407229ea",
+    "fixture.html": "b5a29f99c6a2b3fa38adb53d57d5fcc297b36cf756bc454b37c5b259e23ba089",
+    "run.mjs": "add8f8c55d967e5ae3d574fc7601f4ce89f6b9cd6455b7c4b69fb50bee674bb8"
+  }
+}

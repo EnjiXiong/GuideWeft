@@ -1,0 +1,31 @@
+{
+  "recordedAt": "2026-11-10T02:37:36.595506+00:00",
+  "classification": "approval_rejection_before_process_creation",
+  "protocol": "b-opening-v2",
+  "protocolFreezeSha256": "6260be069e9bfdf9e6ddb833fd9493036fd9d170cf99775f16ffb25aaa2cf1dd",
+  "protocolCommit": "98a96ad284d493c31b87e04b7ca855d946de0c06",
+  "requestedVersion": "0.25.0",
+  "requestedOutput": "attempt-01",
+  "requestedRunId": "holdout-b-opening-v2-0250-01",
+  "execution": {
+    "processCreated": false,
+    "workflowStarted": false,
+    "taskStartSent": false,
+    "outputDirectoryExists": false,
+    "auditDirectoryExists": false,
+    "retryPerformed": false
+  },
+  "modelAudit": {
+    "runtimeAcceptedCounterSamples": 0,
+    "runtimeAcceptedCounters": "not sampled; process not started",
+    "providerCallCount": "unknown; no provider instrumentation"
+  },
+  "approvalReason": "该命令会启动真实模型评测并可能将本地任务/状态数据发送到未由用户明确授权的模型目的地；仅有‘继续检验流程’的宽泛请求，不能授权此具体数据外发与运行。",
+  "unchangedEvidence": {
+    "originalBFilesVerified": 13,
+    "selectedBFilesVerified": 20,
+    "originalCFilesVerified": 20,
+    "selectedCFilesVerified": 24
+  },
+  "limitations": "This is an approval-block receipt, not an executed workflow attempt or an evaluation result. No model-run success/failure score is assigned. Previous B attempts remain unchanged; C has not contacted the model."
+}

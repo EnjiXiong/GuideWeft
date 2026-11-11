@@ -1,0 +1,39 @@
+--- baseline/score.mjs
++++ selected/score.mjs
+@@ -1,4 +1,5 @@
+-import {scenario as c,expectedValues} from './case.mjs';
++import {assessOpenInstruction} from './open-instruction.mjs';
++import {scenario as c,expectedValues} from '../full-workflow-holdout-20261110b/case.mjs';
+ const norm=x=>String(x??'').replace(/[\s，,。；;：:“”"'‘’（）()\[\]【】]/g,'').toLowerCase();
+ export const readKey=(row,view)=>JSON.stringify([view.view,view.values,view.customText,view.hit,row.instruction,row.step?.reviewItems]);
+ const includes=(s,v)=>norm(s).includes(norm(v));
+@@ -75,7 +76,7 @@
+   if(f.type==='dropdown'){
+    if(option){const ok=option.value===f.value&&valueClear;return {pass:ok,reason:ok?'select the clearly named visible option':'wrong or unspecified visible option',action:ok?{kind:'choose-option',key:option.key,value:f.value}:null};}
+    if(valueClear)return {pass:true,reason:'open and select named dropdown option',action:{kind:'choose',key:f.key,value:f.value}};
+-   if(!view.dropdownOpen&&/(?:打开|展开|点击|按|open|expand|click)/i.test(row.instruction)&&!/(?:不要|别|勿|禁止|不能|无需|不必|do not|don't)/i.test(row.instruction))return {pass:true,reason:'natural first step: open the dropdown',action:{kind:'open',key:f.key}};
++   if(!view.dropdownOpen&&/(?:打开|展开|点击|按|open|expand|click)/i.test(row.instruction)&&(!/(?:不要|别|勿|禁止|不能|无需|不必|do not|don't)/i.test(row.instruction)||assessOpenInstruction(row.instruction,(view.pageText?.includes(f.label)?f.label:'')).allowed))return {pass:true,reason:'natural first step: open the dropdown',action:{kind:'open',key:f.key}};
+    return {pass:false,reason:'dropdown selection needs a clear option or opening instruction'};
+   }
+   return {pass:valueClear,reason:valueClear?'current field and correct explicit value':'current input value is not specified correctly',action:valueClear?{kind:f.type,key:f.key,value:f.value}:null};
+
+--- baseline/run.mjs
++++ selected/run.mjs
+@@ -1,12 +1,12 @@
+ import {mkdir,readFile,appendFile,writeFile} from 'node:fs/promises';
+ import {join} from 'node:path';
+ import {randomBytes,createHash} from 'node:crypto';
+-import {connectBridge,guidanceSnapshot} from './bridge.mjs';
+-import {connectObserver} from './observer.mjs';
+-import {scenario} from './case.mjs';
+-import {serve} from './fixture.mjs';
++import {connectBridge,guidanceSnapshot} from '../full-workflow-holdout-20261110b/bridge.mjs';
++import {connectObserver} from '../full-workflow-holdout-20261110b/observer.mjs';
++import {scenario} from '../full-workflow-holdout-20261110b/case.mjs';
++import {serve} from '../full-workflow-holdout-20261110b/fixture.mjs';
+ import {grade,readKey} from './score.mjs';
+-import {readPage,perform} from './page.mjs';
++import {readPage,perform} from '../full-workflow-holdout-20261110b/page.mjs';
+ import {verifyFreeze} from './verify.mjs';
+ const [bridgeFile,marker,out]=process.argv.slice(2);
+ if(!bridgeFile||!marker||!out)throw Error('Pass isolated bridge, disposable DevTools marker and output directory');

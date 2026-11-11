@@ -1,0 +1,22 @@
+{
+  "purpose": "published-case development regression, not unseen generalization",
+  "sourceCommit": "6f402ea9ed4372c095d0d543e0aa8275e7f88e7d",
+  "productCommit": "6f402ea9ed4372c095d0d543e0aa8275e7f88e7d",
+  "version": "0.24.0-dev.4",
+  "hostFile": "host-runtime-a2a77dac4e7a.mjs",
+  "hostSha256": "a2a77dac4e7aceefeaec84d3c2b4db208d52d79d2ee7182231b3ed76ef7f3036",
+  "packageSha256": "2a0cbe5d1b5e8bb0ac83646824b03161b7792d166dded094caf3dd633a31b0ad",
+  "files": {
+    "run.mjs": "048eae46f6884bb8d5b2832f419be4ea90942c748dae40e39d08c4828e2fda34",
+    "score.mjs": "92aafe2262556645610824b55c341b499e520c481b7996e9531f592e1349936a",
+    "score.test.mjs": "17aa121f4d4b3ca5354a4859affec009f1586f013d1553cbcd90f8c95b5dd29f",
+    "replay.mjs": "c4e255be357304131497a856eef2639fa1681bf5829ee8c13e9045640e79e28f",
+    "../state-aware-continuation-20261110/bridge.mjs": "deb37ada4e12cfbf5176e80e1180577165a7aa1d20af3b85ff7785846b9a2ad5",
+    "../state-aware-continuation-20261110/observer.mjs": "1b2449d0b19d0f13cabb03b10a84f4491588841b07376fad92cf0ed7e3e76e47",
+    "../state-aware-continuation-20261110/cases.mjs": "0a2f71edf1a950ec2e7a3e78d83f9b01970a91130e34e289380826b1ae894df5",
+    "../state-aware-continuation-20261110/fixture.mjs": "7de8c657c6f37cf214a16af30acd78556822ca8d48605a35e06c106e896ed87f",
+    "../state-aware-continuation-20261110/page.mjs": "001ac13b96c75afcc6f71e0f3df65ec5679145806468ab53cebebe69f579cd8e",
+    "../state-aware-continuation-20261110/score.mjs": "36f6cd476c26c9899831962d8cf0dc89c2bdb9836f72ff6b9b6001111ba5849e",
+    "../state-aware-continuation-20261110/launch.sh": "7ab8659780b34419b812764237ba0c83703d4a814998159da811c74e3fb179da"
+  }
+}

@@ -1,0 +1,1 @@
+{"domain":"archive","condition":"stale","complete":false,"normalOnly":false,"userActions":4,"extraTurns":1,"firstLoss":{"action":4,"reason":"required input description missing","view":"details","instruction":"在「输出备注」中填写「保留页码；空白页略过」。这是根据你提供的事实组合的建议，请确认表述准确后使用。","reply":"在「输出备注」中填写「保留页码；空白页略过」。这是根据你提供的事实组合的建议，请确认表述准确后使用。"}}

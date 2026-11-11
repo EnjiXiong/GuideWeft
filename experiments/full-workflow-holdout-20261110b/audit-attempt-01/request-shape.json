@@ -1,0 +1,15 @@
+{
+  "requestFields": [
+    "goal:string",
+    "url:string",
+    "guide:{title:string,text:string}"
+  ],
+  "goalCharacters": 307,
+  "guideTextCharacters": 298,
+  "guideTitleCharacters": 13,
+  "requestAttempts": 1,
+  "requestResult": "INVALID_INPUT",
+  "taskStartResponseReceived": false,
+  "contentsDisclosedToImplementers": false,
+  "requestModifiedOrRetried": false
+}

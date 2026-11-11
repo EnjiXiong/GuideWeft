@@ -1,0 +1,81 @@
+{
+  "version": "0.24.5",
+  "productCommit": "b5eec87741d3e3a995b8c6817a7ead1ff07bdd4d",
+  "archiveSha256": "73bd8fdffcb598238fb279857b1db44d7047115ef4000a00cd56ee450f9febed",
+  "hostSha256": "cfa0d103bac19c1c992ab9892339e69981cce63419567efbf345dd74ab31ce8a",
+  "packageJsonSha256": "c05bb35d4b68959b09835b13c5294101b568de9769fa07d97290ab5c8c106cd6",
+  "diagnosticInstrumentationUsed": false,
+  "actualWorkflowRuns": 1,
+  "frozenEvaluatorFilesVerified": 13,
+  "fixtureFreezeSha256": "ed9a6b5cbe973cef80f584b77f75dfde92cdd8586688a6a1018556cba0367722",
+  "modelCalls": {
+    "intent": 0,
+    "guidance": 16,
+    "repair": 1,
+    "factCheck": 0,
+    "total": 17
+  },
+  "originalScorerResult": {
+    "complete": false,
+    "normalOnly": false,
+    "userActions": 13,
+    "readingActions": 2,
+    "state": {
+      "fieldsCorrect": true,
+      "missing": [],
+      "domMismatch": [],
+      "customVerified": true,
+      "precompletedPreserved": true,
+      "submissions": 0,
+      "atReview": true,
+      "complete": true
+    },
+    "usability": {
+      "pass": false,
+      "reason": "same read requested again after completed reading"
+    },
+    "reason": "same read requested again after completed reading",
+    "hard": false,
+    "repeated": true
+  },
+  "originalReplay": {
+    "method": "unchanged frozen replay.mjs; no model or browser",
+    "passedRecomputation": true,
+    "observations": 14,
+    "actions": 13,
+    "reads": 2,
+    "complete": false,
+    "submissions": 0,
+    "reason": "same read requested again after completed reading"
+  },
+  "cleanup": {
+    "allOwnProcessesExited": true,
+    "onlyOwnTemporaryBrowserDirectoryRemoved": true,
+    "isolatedBridgeAbsent": true,
+    "productionUsed": false,
+    "hiddenWorkflowReadOrRun": false
+  },
+  "publicEvidence": {
+    "decisions.jsonl": {
+      "sha256": "ef5ebaa3634f72e4ba91daaf5a61eec67c2fadd704da93983e31cbfd42745661",
+      "bytes": 77735
+    },
+    "actions.jsonl": {
+      "sha256": "5350b760ddb7d27b5400bcadb00d21fe9c9aa479f9183920ee472277d8aa6e9a",
+      "bytes": 1469
+    },
+    "turns.jsonl": {
+      "sha256": "f4f62db5e6e6fc3de3dcc69a7a6c63e91136076901f437bc8c8b81f63cf040f5",
+      "bytes": 1702
+    },
+    "summary.json": {
+      "sha256": "26ce14efa6ec0a104d7ef51c56afaff65f4852d37e002b5b2331077c79000266",
+      "bytes": 602
+    }
+  },
+  "privateFilesExcluded": [
+    "results-regression-0245/provenance.json",
+    "diagnostics-regression-0245/"
+  ],
+  "privateMetadataPreservedUnchanged": true
+}

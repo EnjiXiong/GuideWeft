@@ -1,0 +1,54 @@
+{
+  "definition": "runtime-accepted stream-entry attempts; not HTTP requests or billed calls",
+  "sources": [
+    {
+      "file": "attempt-03/states.jsonl",
+      "explicitCounterRecords": 1,
+      "maxima": {
+        "intent": 0,
+        "guidance": 0,
+        "repair": 0,
+        "factCheck": 0,
+        "total": 0
+      }
+    },
+    {
+      "file": "attempt-03/decisions.jsonl",
+      "explicitCounterRecords": 4,
+      "maxima": {
+        "intent": 0,
+        "guidance": 3,
+        "repair": 1,
+        "factCheck": 0,
+        "total": 4
+      }
+    },
+    {
+      "file": "audit-attempt-03/counter-observations.jsonl",
+      "explicitCounterRecords": 18,
+      "maxima": {
+        "intent": 0,
+        "guidance": 3,
+        "repair": 1,
+        "factCheck": 0,
+        "total": 4
+      }
+    }
+  ],
+  "maxima": {
+    "intent": 0,
+    "guidance": 3,
+    "repair": 1,
+    "factCheck": 0,
+    "total": 4
+  },
+  "successfulPassiveReads": 121,
+  "providerCallCount": "unknown",
+  "diagnostics": {
+    "safeAggregateAvailable": true,
+    "invalidPreparedCallObserved": false,
+    "fixedIssueAndFinishKind": "not retained in original frozen runner or safe passive aggregate; unavailable after process exit",
+    "notAddedToCallTotals": true
+  },
+  "originalSummaryUnmodified": true
+}

@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "protocol": "original frozen B",
+  "decisionCount": 0,
+  "userActionCount": 0,
+  "actualReadCount": 0,
+  "completionUtteranceCount": 0,
+  "status": "not-applicable-no-reads-before-entry-rejection",
+  "wordingOrIdOnlyRepeatedReads": null,
+  "conclusion": "No actual read trajectory exists; repeat-read usability is untested, not passed.",
+  "knownProtocolLimitation": "The original readKey includes instruction and reviewItems (including source IDs); wording or ID changes can masquerade as new reading. This does not alter the frozen result."
+}

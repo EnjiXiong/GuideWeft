@@ -1,0 +1,43 @@
+{
+  "version": "passive-fixed-sdk-and-hold-fields-0248-v3",
+  "baseSidecarSha256": "0ed4c07188dc2d39f659b22ed195327c8063d0e5c6a21426110723f789c1118f",
+  "sidecarSha256": "597f7354609deb78f682f3d82711cadd2a5ab685206119c4165502a5c1df6315",
+  "patchSha256": "6bc7cfa7689707c2a9bbd41e760adaa1630f6656266b7317cf3eb28c33213509",
+  "patchContextLines": 0,
+  "readRoute": "GET /api/state",
+  "guidanceFields": [
+    "scope",
+    "requestId",
+    "attempt",
+    "dispatched",
+    "stage",
+    "operation",
+    "outcome",
+    "finishKind",
+    "validationCode",
+    "localCode",
+    "sdkCode",
+    "exceptionKind",
+    "httpStatus"
+  ],
+  "sdkCodeWhitelist": [
+    "INVALID_PREPARED_CALL"
+  ],
+  "continuationHoldFields": [
+    "present",
+    "code"
+  ],
+  "continuationHoldCodeWhitelist": [
+    "GUIDANCE_UNAVAILABLE",
+    "FACT_CHECK_UNAVAILABLE"
+  ],
+  "guidanceRingLimitRead": 64,
+  "factCheckScalarWhitelistPreserved": true,
+  "shapeOrRawOrMessageCollected": false,
+  "modelCallsSource": "Product counters: runtime-accepted stream attempts in 0.24.8; event counts not added; not HTTP requests or billed calls.",
+  "tests": {
+    "passed": 4,
+    "failed": 0
+  },
+  "pollingLimit": "Transient events can be missed; absence alone does not prove no event occurred."
+}

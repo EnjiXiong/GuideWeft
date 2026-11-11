@@ -1,5 +1,7 @@
 # Next development tasks
 
+The installed 0.22.2 increment addresses embedded forms, precompleted choices and unsupported whole-form completion, including fresh clarification continuation. See [verification](../prototypes/aoi-companion/verification/EMBEDDED_FORMS.md). Live 0.22.1 correctly cued the invoice tab and empty description and rejected a false completion report. The post-audit 0.22.2 live checks also passed. The 0.23.0 broker is deployed and two production Harness restarts preserved the same established Chrome socket without another authorization request. See [connection verification](../prototypes/aoi-companion/verification/CHROME_CONNECTION_REUSE.md). Next improve the terminal interaction exposed by the independent workflow and the description step's missing suggested content. Keep its 2/2 correct draft endpoints distinct from 0/2 strict terminal-guidance success; these disclosed cases are now regression material.
+
 Updated 4 November 2026. Follow the [task-completion decision](decisions/2026-11-01-task-completion.md) and the revised four GitHub issues. Correct task completion time and effort are the main outcome.
 
 ## Current increment

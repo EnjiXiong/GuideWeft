@@ -1,0 +1,12 @@
+{
+  "condition": "public repair regression with passive diagnostics",
+  "releaseRoot": "/home/enjixiong/academics/AIAA3800-sage/runtime/continuation-0210-20261109/regression-release-0243",
+  "harnessPid": 497181,
+  "harnessStartTicks": 3683439,
+  "harnessOrigin": "http://127.0.0.1:36585",
+  "temporaryProfile": "/home/enjixiong/academics/AIAA3800-sage/runtime/continuation-0210-20261109/browser.7gdpa0/profile",
+  "browserPids": [],
+  "chromeDebugPort": 35201,
+  "usesProductionBroker": false,
+  "capturedWhileRunning": true
+}

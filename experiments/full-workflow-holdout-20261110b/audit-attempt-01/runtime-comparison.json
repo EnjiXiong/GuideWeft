@@ -1,0 +1,11 @@
+{
+  "schema": "sage-runtime-comparison-v1",
+  "runId": "holdout-b-0248-first",
+  "beforeCapturedAt": "2026-11-10T00:40:03.048Z",
+  "afterCapturedAt": "2026-11-10T00:41:03.700Z",
+  "fixedIdentityUnchanged": true,
+  "changedSections": [],
+  "beforeSha256": "6d7bd36bb7875c4a84b357fc9407d9eaa43cf382720d23367263f0d7492d3a05",
+  "afterSha256": "06b43606acfa0b1045fffe6e198df9ed1bc5ba79354a0bd4de4c9431f7002448",
+  "scope": "Only these files, versions and the matching resolution probe remained equal; not complete hermetic/runtime/provider attestation or evidence for older runs."
+}

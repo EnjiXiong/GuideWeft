@@ -1,0 +1,35 @@
+{
+  "candidate": "0.29.6",
+  "pass": false,
+  "reason": "no actionable step",
+  "mismatches": [
+    "event",
+    "count",
+    "date",
+    "time"
+  ],
+  "business": {
+    "contact": "Mira Chen",
+    "policy": true,
+    "resource": "Portable screen",
+    "resourceCount": "2",
+    "resourcePlace": "Studio A",
+    "event": "",
+    "count": "",
+    "date": "",
+    "time": "",
+    "stage": "main",
+    "saves": 0,
+    "editorOpens": 0,
+    "duplicateAdds": 0,
+    "precompletedChanges": 0,
+    "submits": 0
+  },
+  "finalReview": false,
+  "savedReview": false,
+  "resourceReview": false,
+  "previewRequested": false,
+  "unfinishedMaterials": 0,
+  "cues": 0,
+  "actions": 0
+}

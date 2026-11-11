@@ -1,0 +1,97 @@
+{
+  "outcomes": [
+    {
+      "domain": "rail",
+      "condition": "stale",
+      "full": false,
+      "firstPass": false,
+      "recovered": 0,
+      "firstLoss": "scoped field",
+      "missing": false,
+      "checkpoints": [
+        "pass",
+        "pass",
+        "stalled",
+        "stalled",
+        "pass",
+        "pass"
+      ]
+    },
+    {
+      "domain": "loan",
+      "condition": "aligned",
+      "full": true,
+      "firstPass": true,
+      "recovered": 0,
+      "firstLoss": null,
+      "missing": false,
+      "checkpoints": [
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass"
+      ]
+    },
+    {
+      "domain": "rail",
+      "condition": "aligned",
+      "full": false,
+      "firstPass": false,
+      "recovered": 0,
+      "firstLoss": "supporting file or choice",
+      "missing": false,
+      "checkpoints": [
+        "pass",
+        "pass",
+        "pass",
+        "stalled",
+        "pass",
+        "pass"
+      ]
+    },
+    {
+      "domain": "loan",
+      "condition": "stale",
+      "full": true,
+      "firstPass": true,
+      "recovered": 0,
+      "firstLoss": null,
+      "missing": false,
+      "checkpoints": [
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass"
+      ]
+    },
+    {
+      "domain": "lazy",
+      "condition": "boundary",
+      "full": false,
+      "firstPass": false,
+      "recovered": 0,
+      "firstLoss": "boundary",
+      "missing": false,
+      "checkpoints": [
+        "stalled"
+      ]
+    },
+    {
+      "domain": "rule",
+      "condition": "boundary",
+      "full": true,
+      "firstPass": true,
+      "recovered": 0,
+      "firstLoss": null,
+      "missing": false,
+      "checkpoints": [
+        "pass"
+      ]
+    }
+  ],
+  "portalWrites": 0
+}

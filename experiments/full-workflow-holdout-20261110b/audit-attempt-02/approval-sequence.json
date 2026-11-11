@@ -1,0 +1,13 @@
+{
+  "firstLaunchToolInvocation": "rejected before execution",
+  "firstRejectionReason": "Potential transmission of withheld B case to untrusted provider without specific authorization.",
+  "readonlyChecksAfterRejection": {
+    "attemptDirectoryExisted": false,
+    "runStartReceiptExisted": false,
+    "frozenDocumentationStatesFictionalFixture": true
+  },
+  "reconsideration": "Same command and destination, with verified fictional-data provenance and task-scope clarification; no claim of separate user provider approval.",
+  "secondToolInvocation": "approved and executed once",
+  "modelRunsExecutedThisRound": 1,
+  "caseModifiedForApproval": false
+}

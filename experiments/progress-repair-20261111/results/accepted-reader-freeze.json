@@ -1,0 +1,9 @@
+{
+  "version": "0.29.5",
+  "packageSha256": "a5dc9022b371f09e9c6439cdc47b15cee35e52a8293f04fa5a198eb77d21526b",
+  "hostFile": "host-runtime-8111d7924377.mjs",
+  "hostSha256": "8111d7924377195fef716e49aafe2720f54528997e2c908f5b8911f044d34a1e",
+  "frozenAt": "2026-11-10T20:03:34.575075+00:00",
+  "phase": "product frozen before authoring new workshop workflow",
+  "frozenBeforeNewTask": "2026-11-10T20:04:07.468912+00:00"
+}

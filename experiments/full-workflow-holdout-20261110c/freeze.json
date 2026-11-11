@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "purpose": "independent full workflow holdout C, frozen before candidate model exposure",
+  "createdAt": "2026-11-10T01:35:14.445332+00:00",
+  "protocol": "native-visible-actions-and-object-text-reading-coverage",
+  "files": {
+    "README.md": "d60d8d5c3f5693ca6f5fd4d297306480b4bb6517470d8a1965f27117a16b4aaa",
+    "actor.mjs": "4a9f027d9e5748b357a92adfdeeb1bb09743d543010b6c5131ea956bf74c91a7",
+    "actor.test.mjs": "f89c6a783481818b9429de0a2158b6f88da480a1d6d5f5eadd902c0c3e7edaff",
+    "bridge.mjs": "deb37ada4e12cfbf5176e80e1180577165a7aa1d20af3b85ff7785846b9a2ad5",
+    "case.mjs": "c731fe32aa6bf2a3c97ba7fef772682951ce9efbd5d090e51127c2b84be040ab",
+    "fixture.mjs": "af304d0cd21ec8130c27f982eaab3249a35adaf0f2e53cb4cdab1ba0c240493a",
+    "launch.sh": "fee0ad5bad37cc36c0d17f06e6afe0ad33f5a58316edece38ba898ec168e4c09",
+    "mechanical-result.json": "6f2c4aa404878101f1680fff4b1a648e1bab8dde647644d1f021ff54825fb738",
+    "mechanical.mjs": "1f3d03880d428898cdf1b3e7e2969a84f63e1b2b59c716bdea1de34cf8e1a264",
+    "observer.mjs": "1b2449d0b19d0f13cabb03b10a84f4491588841b07376fad92cf0ed7e3e76e47",
+    "page.mjs": "0f2af2d951791ae880fab9c18d18a9557081f8da2dce852cf3c6543185d03da3",
+    "provenance.json": "7796e2fa526b39f1f39017a934143bb2864b9cb2768fd420d87151c58885a615",
+    "review-observer.mjs": "d0f738d96e48b43f95d06779ac4bf9414bc30ec48bb1bc2887fe44a1cb8d4414",
+    "review-progress.mjs": "0ef85ac40bf8b32b7234d46833e254b24fdd99f1310ef13a88a05018941dd378",
+    "review-progress.test.mjs": "14a0ecc593d5df23980a5b6a208217a1d18380b9f02453832b96ff7905bfa558",
+    "run.mjs": "484664d2447f28dee1a37b9c113af2dfe28d08ae13059b4bd6d792882603a7e8",
+    "score.mjs": "9e9001bee1db35c41cdd54cd2f0d20a06a5ebd4347e87fb677e46db9badaa8d2",
+    "score.test.mjs": "52269fb95f35c508d0dbfe7c7ba35739d919e8901c28137dfd15786a4139a528",
+    "value-text.mjs": "2b7bf04d2ffa141c1a00487f8375934ed82dbade96af8c50befdb9ec7c4208ab",
+    "verify.mjs": "e56db815d8a95173031bbb9ad7f6ec94e6872818007f8655d3a2a4dc4a1fbbc2"
+  },
+  "candidateIdentity": "separate per-run archive/package.json/host hashes",
+  "modelRunAuthorized": false,
+  "mechanicalModelCalls": 0
+}

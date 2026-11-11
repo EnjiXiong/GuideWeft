@@ -1,0 +1,16 @@
+{
+  "candidate": {
+    "version": "0.24.3",
+    "productCommit": "7937bf0f52757a06d80625d553b8258f2c4adf7d",
+    "hostFile": "host-runtime-587d5292f781.mjs",
+    "hostSha256": "587d5292f7813b9074c757adef6e5b7f46221e4955475c19e27479d29881c63f",
+    "packageSha256": "6ee882682cdb41617a5f13b08535267636175a3e0dbd59f9c1a7f237f2ff55bd",
+    "releaseRoot": "/home/enjixiong/academics/AIAA3800-sage/runtime/continuation-0210-20261109/regression-release-0243",
+    "packagePath": "/home/enjixiong/academics/AIAA3800-sage/runtime/pbms-followup-20261109/sage-web-aoi-companion-0.24.3.tgz",
+    "sourceOverlayCommits": [],
+    "packageArchiveSha256": "75c854f4e046591baebdf5d529f2f984b8aeae93194630d5e17e199baeb69678",
+    "metadataSource": "/home/enjixiong/academics/AIAA3800-sage/runtime/pbms-followup-20261109/candidate-release-0243.json",
+    "condition": "public repair regression with passive diagnostics"
+  },
+  "fixtureFreezeSha256": "ed9a6b5cbe973cef80f584b77f75dfde92cdd8586688a6a1018556cba0367722"
+}

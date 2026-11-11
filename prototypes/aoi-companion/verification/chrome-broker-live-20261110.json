@@ -1,0 +1,33 @@
+{
+  "date": "2026-11-10",
+  "timezone": "Asia/Singapore",
+  "version": "0.23.0",
+  "host": "host-runtime-3a6cb93af2aa.mjs",
+  "phase": "production desktop migration and SAGE/Harness restarts",
+  "initialMigrationAuthorizedByUser": true,
+  "baselineFreshBrokerReadSucceeded": true,
+  "harnessRestarts": 2,
+  "distinctHarnessProcesses": 3,
+  "distinctHarnessInvocations": 3,
+  "sameBrokerIdentity": true,
+  "sameProviderIdentity": true,
+  "sameEstablishedChromeSocket": true,
+  "newBrowserConnectionsDuringRestarts": 0,
+  "newAuthorizationRequestsIssuedByOperatorDuringRestarts": 0,
+  "freshSagePageReadAfterEachRestart": true,
+  "connectedAfterEachRestart": true,
+  "originalGoalRestoredEachTime": true,
+  "originalGuideRestoredEachTime": true,
+  "instructions": [
+    "填写「总描述」。",
+    "填写「总描述」。"
+  ],
+  "formWrites": 0,
+  "saveActions": 0,
+  "submitActions": 0,
+  "limits": [
+    "The initial persistent-connection migration needed Chrome's native authorization.",
+    "This verifies normal SAGE/Harness restarts, not Chrome/broker restart, logout or revoked authorization.",
+    "Task and guide restoration during this check was performed by the operator; it does not establish automatic application-session restoration."
+  ]
+}

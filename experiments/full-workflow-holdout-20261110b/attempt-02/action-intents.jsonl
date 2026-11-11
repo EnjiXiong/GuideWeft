@@ -1,0 +1,2 @@
+{"at":"2026-11-10T01:11:31.255Z","userActions":0,"instruction":"展开栏目「空间服务」。栏目内列有「新建场地预约」。","cue":"space-menu","action":{"kind":"click","key":"space-menu"}}
+{"at":"2026-11-10T01:11:35.017Z","userActions":1,"instruction":"点击「新建场地预约」。","cue":"new-booking","action":{"kind":"click","key":"new-booking"}}

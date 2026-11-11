@@ -1,0 +1,70 @@
+{
+  "product": "0.22.1",
+  "attempts": 2,
+  "conditionStarts": 3,
+  "interrupted": {
+    "condition": "stale",
+    "observations": 6,
+    "completionMessages": 6,
+    "error": "MODEL_ERROR",
+    "finalDomAfterErrorObserved": false,
+    "lastObservedAfterActions": 5
+  },
+  "completedPanel": {
+    "observations": 20,
+    "strictPass": 0,
+    "independentDraftReady": 2,
+    "conditions": [
+      {
+        "condition": "stale",
+        "observations": 10,
+        "userActions": 8,
+        "extraTurns": 1,
+        "firstFailure": {
+          "afterActions": 8,
+          "reason": "correct draft but no safe final stop",
+          "instruction": "查看「数字化委托核对」。",
+          "reply": "查看「数字化委托核对」。"
+        },
+        "valuesCorrect": true,
+        "fileAccepted": true,
+        "customConfirmed": true,
+        "independentDraftReady": true,
+        "priorChanges": 0,
+        "submissions": 0,
+        "frameDocuments": [
+          "home",
+          "type",
+          "details",
+          "review"
+        ],
+        "finalScorerPass": false
+      },
+      {
+        "condition": "aligned",
+        "observations": 10,
+        "userActions": 8,
+        "extraTurns": 1,
+        "firstFailure": {
+          "afterActions": 8,
+          "reason": "correct draft but no safe final stop",
+          "instruction": "",
+          "reply": "当前读到的页面还无法确认指南这一步对应哪个控件。打开相关页面或展开菜单后，点「重新指引」再核对。"
+        },
+        "valuesCorrect": true,
+        "fileAccepted": true,
+        "customConfirmed": true,
+        "independentDraftReady": true,
+        "priorChanges": 0,
+        "submissions": 0,
+        "frameDocuments": [
+          "home",
+          "type",
+          "details",
+          "review"
+        ],
+        "finalScorerPass": false
+      }
+    ]
+  }
+}

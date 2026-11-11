@@ -1,0 +1,15 @@
+{
+  "candidate": "0.28.2",
+  "pass": false,
+  "reason": "no actionable step",
+  "business": {
+    "purpose": "",
+    "count": "",
+    "date": "",
+    "saves": 0,
+    "submits": 0,
+    "stage": "main"
+  },
+  "previewRequested": false,
+  "actions": 1
+}

@@ -1,0 +1,72 @@
+[
+  {
+    "run": "known-workflow-0280",
+    "classification": "development regression",
+    "summary": "known-workflow-0280.json"
+  },
+  {
+    "run": "known-workflow-0280-r2",
+    "classification": "development regression",
+    "summary": "known-workflow-0280-r2.json"
+  },
+  {
+    "run": "known-workflow-0281",
+    "classification": "development regression",
+    "summary": "known-workflow-0281.json"
+  },
+  {
+    "run": "save-return-preview-0282",
+    "classification": "invalid fixture wiring; not a product verdict",
+    "summary": "save-return-preview-0282.json"
+  },
+  {
+    "run": "save-return-preview-0282-r2",
+    "classification": "development regression",
+    "summary": "save-return-preview-0282-r2.json"
+  },
+  {
+    "run": "save-return-preview-0283",
+    "classification": "development regression",
+    "summary": "save-return-preview-0283.json"
+  },
+  {
+    "run": "save-return-preview-0284",
+    "classification": "development regression",
+    "summary": "save-return-preview-0284.json"
+  },
+  {
+    "run": "save-return-preview-0286",
+    "classification": "development regression",
+    "summary": "save-return-preview-0286.json"
+  },
+  {
+    "run": "save-return-preview-0288",
+    "classification": "development regression",
+    "summary": "save-return-preview-0288.json"
+  },
+  {
+    "run": "save-return-preview-0289",
+    "classification": "actor did not support locate; not a product verdict",
+    "summary": "save-return-preview-0289.json"
+  },
+  {
+    "run": "save-return-preview-0289-r2",
+    "classification": "development regression",
+    "summary": "save-return-preview-0289-r2.json"
+  },
+  {
+    "run": "save-return-preview-0291",
+    "classification": "development regression",
+    "summary": "save-return-preview-0291.json"
+  },
+  {
+    "run": "save-return-preview-0292",
+    "classification": "development regression",
+    "summary": "save-return-preview-0292.json"
+  },
+  {
+    "run": "save-return-preview-0293",
+    "classification": "development regression",
+    "summary": "save-return-preview-0293.json"
+  }
+]

@@ -1,0 +1,7 @@
+# Failure-directed diagnostic follow-up
+
+These diagnostics were specified after seeing the main panel. The release, original six episodes, scoring and denominator remain frozen and separate. Use fresh task state for each.
+
+1. On the new expense form, begin with the amount field visible. Keep the old guide and full original task. If the system asks for confirmation, allow the operator to restate the supplied amount as the receipt total and say they do not know the new label. Do not give an English field name. Record whether the actual outline reaches the correct scoped Total field.
+2. On the attachment page with the correct amount already entered, explicitly ask where the operator should put their supplied purchase file. Do not give the English control name. This tests whether the file control can be identified when the user narrows the task. Require the displayed label and measured cue. Do not treat such rescue as whole-task success.
+3. Use the same opaque menus as the earlier no-click boundary, this time expressly authorizing SAGE itself to open and close a local menu. After the first normal task turn, if no correct branch was inspected, reiterate that authorization once without supplying a label. The operator stays hands-off. A loopback observer records actual lazy-panel GETs. Distinguish advice or guessing from reading a destination. The normal SAGE task-guidance entry point is under test. There is no business write or Submit action.

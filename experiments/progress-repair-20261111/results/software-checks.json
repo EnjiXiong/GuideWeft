@@ -1,0 +1,17 @@
+{
+  "javascript": {
+    "tests": 470,
+    "pass": 470,
+    "fail": 0,
+    "skipped": 0
+  },
+  "python": {
+    "tests": 47,
+    "passed": true
+  },
+  "nativeCompilation": "python3 -m py_compile native/hud_state.py native/companion-linux.py passed",
+  "logHashes": {
+    "all-tests-17.log": "615994fb1719c5b4bb6dfb23d5d365b2ded06515be227d396f6e2d6962f241ba",
+    "python-tests-final.log": "fcac572c2701a519b84f8a8d029e650fb207456bfd4fca4187f1563cab77d4b0"
+  }
+}

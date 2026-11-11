@@ -1,0 +1,109 @@
+{
+  "condition": "one public development workflow with frozen actor v3; product unchanged from 0.24.6 v2 attempt",
+  "attempt": 1,
+  "actualWorkflowRuns": 1,
+  "status": "product-api-exception",
+  "productVersion": "0.24.6",
+  "productCommit": "6a49b11bff0f86ba85570b638679f687497293bc",
+  "archiveSha256": "41c13977f3e8fd6bd7dff07eab2fb1f5150402647a0eebc04bbb56e686e3c7c2",
+  "hostSha256": "af397e41a2917b033033d35d35f4eb92b89a8bc28d5c2685eba3c61bb141b3cb",
+  "packageJsonSha256": "f7cf77da8936934b63bd31c241e1fee149d6e709ee97a79dc811b6864f6b349d",
+  "actorProtocol": "review-progress-v3",
+  "actorFreezeSha256": "3bee4af2addc2ac26316429e342f1666f43f731df63553d2ff0da9ebabc8f946",
+  "actorWrapperCommit": "c3282042349717bf03558bccaa855f30a116f0a4",
+  "genericActorCommit": "8d7dce549ace04c4b8e18d0ff5bd332d0b0368f6",
+  "originalFreezeSha256": "ed9a6b5cbe973cef80f584b77f75dfde92cdd8586688a6a1018556cba0367722",
+  "previousActorFreezeSha256": "2704cea9462f24348c964d7d41e811153376de4a2cc8db3ab68723ebbd192856",
+  "originalFrozenFilesUnchanged": 13,
+  "previousActorFrozenFilesUnchanged": 13,
+  "v3FrozenFilesUnchanged": 14,
+  "error": {
+    "code": "MODEL_ERROR",
+    "httpStatus": 502,
+    "route": "POST /api/task/message",
+    "during": "second completion message, after entry click"
+  },
+  "specificFinalErrorCauseEstablished": false,
+  "modelCalls": {
+    "intent": 0,
+    "guidance": 3,
+    "repair": 1,
+    "factCheck": 0,
+    "total": 4
+  },
+  "partialObservations": 2,
+  "performedSyntheticActions": 2,
+  "performedActions": [
+    "click menu",
+    "click entry"
+  ],
+  "completedReadingActions": 0,
+  "completionMessageAttempts": 2,
+  "successfulCompletionReportsBeforeException": 1,
+  "terminalScorerResult": null,
+  "taskCompletionEstablished": false,
+  "originalScoreDisagreementObservations": [],
+  "readProgressBranchEntered": false,
+  "postEntryIndependentObservationRecorded": false,
+  "recordedFieldWriteActions": 0,
+  "recordedSubmitActions": 0,
+  "lastRecordedServerSubmissions": 0,
+  "realUserDataWrites": 0,
+  "formalRunUsedInitialFixtureState": true,
+  "formalRunUsedDomWiringPreload": false,
+  "formalRunInjectedTestCue": false,
+  "sidecar": {
+    "samples": 176,
+    "readErrors": 0,
+    "safeFactCheckDiagnosticReceipts": 0,
+    "shapeCollected": false,
+    "sha256": "39791a4648b257fbe8f8582747d9c79bbef7efad77fd0a23ea533fbb0ab08cb4",
+    "matchesLastFrozenDecision": true,
+    "caution": "Matching the last pre-error decision does not establish a terminal workflow state or a post-entry DOM observation."
+  },
+  "fullReplay": {
+    "originalAndV3Attempted": true,
+    "bothExitCode": 1,
+    "bothErrorCode": "ENOENT",
+    "missingArtifact": "summary.json",
+    "summaryFabricated": false
+  },
+  "partialAudit": "partial-audit-0246-v3.json",
+  "publicEvidence": {
+    "decisions.jsonl": {
+      "sha256": "8a3cbcc056b39e2ddde41cc5dd30f39584e52c3284a4a277762b0638c69b215c",
+      "bytes": 7301
+    },
+    "actions.jsonl": {
+      "sha256": "4670f04403f01e61aa2357bda9e0854d35c8f6aa4732c424411d26e3fd0a9ded",
+      "bytes": 105
+    },
+    "turns.jsonl": {
+      "sha256": "b66ead213637b5716f17d9d37dd4ce7b5ed3758736f4796255125bd94a7ab899",
+      "bytes": 1218
+    },
+    "infrastructure-errors.jsonl": {
+      "sha256": "5d2b9de9393af5528f4b1cbb3b3bdafce7a0f86e6050f544d7ffcc1d0fe7dba9",
+      "bytes": 62
+    }
+  },
+  "preparationOnlyAssertion": {
+    "modelOrWorkflowStartedAtFailure": false,
+    "pathOccurrenceExpectationCorrectedFrom": 3,
+    "actualOccurrences": 5,
+    "actualWorkflowRerun": false
+  },
+  "cleanup": {
+    "ownProcessesStopped": true,
+    "ownTemporaryProfileRemoved": true,
+    "ownBridgeAbsent": true,
+    "productionTouched": false,
+    "hiddenWorkflowReadOrRun": false
+  },
+  "afterFailure": {
+    "modelRerun": false,
+    "extraHint": false,
+    "freezeChanged": false
+  },
+  "rawModelOrProviderConfigurationPublished": false
+}

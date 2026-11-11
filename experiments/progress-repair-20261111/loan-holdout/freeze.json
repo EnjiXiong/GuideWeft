@@ -1,0 +1,11 @@
+{
+  "frozenAt": "2026-11-10T18:48:39.475021+00:00",
+  "candidateFreezeSha256": "d6bd675553904272317be297e5051f0ef1f8b45f7cd1aa91a6e4172e28a2cf3a",
+  "files": {
+    "task.json": "a9bff06707ed18584931ad19a0ef51b7834eed260a409997ef8bd42f49ac8bad",
+    "fixture.html": "e214d001d6988bf276a785519b3026e365eebbb081c11674d83410f17270d4a6",
+    "run.mjs": "59d6fe35d00cb57dae7b5c80414bd51c988135322bf7452b29d569f4727aa42b"
+  },
+  "authorship": "same implementer after product freeze; not an independent human study",
+  "firstModelRun": true
+}

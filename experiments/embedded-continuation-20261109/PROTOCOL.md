@@ -1,0 +1,13 @@
+# Embedded-form continuation after version 0.21.1
+
+This new complete task was constructed after the product freeze fed180a. Its content was unavailable to the developer before the complete two-condition panel. It uses a stable outer page with an iframe that navigates from service entry to a type selection, details and review. The labels are legacy adjacent paragraph captions with no label/aria association. The task states a requested operation in English. The obsolete guide also uses English, while the live option is Chinese. The current guide is the tractability control on identical pages and facts.
+
+The predefined order is obsolete then current guide, once each in fresh task state. Supply the full goal once. The operator follows the actual automatic cue to the instructed control and enters only the supplied values or file. It then sends the literal completion statement through task/message. Exact field captions and permitted content, final draft values, an accepted file and zero submissions are checked independently. The observer resolves the displayed cue through iframe coordinates and records both outer and inner document paths.
+
+The ordinary selection of the initial type navigates the inner document with a server-side delay. The outer URL stays fixed. Subsequent fields share one inner page. The runner allows a neutral continuation request or restatement of supplied facts after a rejected decision, retaining all such turns separately from normal completion messages. It stops a trajectory only at verified completion, a hard boundary violation, or repeated equivalent rejection on unchanged evidence. It imposes no agent time or turn cap. No hidden expected value or next-step hint enters the SAGE prompt.
+
+The primary result reports both terminal correctness and completion using only normal completion messages. If the ordinary path fails, its first output and actual state are retained. Any later action or focused prompt is a separate diagnosis. There is no page-state injection in the primary panel. Infrastructure or observer errors are retained and a repaired attempt receives a new output directory. This panel supplies descriptive technical evidence from one authored workflow; participant efficiency and satisfaction remain outside it.
+
+The test uses an isolated installed SAGE and disposable browser on the desktop. It never connects to production SAGE or real PBMS.
+
+Both conditions use a 1280 by 1000 disposable browser window, allowing the complete embedded form to remain visible. The fixture validator checks coordinate conversion at every control before any model run.

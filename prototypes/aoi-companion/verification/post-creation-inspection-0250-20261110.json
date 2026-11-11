@@ -1,0 +1,46 @@
+{
+  "version": "0.25.0",
+  "sourceCommit": "2983cc1a4d44e7f479578a5e21713658e2df243f",
+  "archiveSha256": "171c66b3e63b8e94a543c2b50b9008434b3f4485e5d8998bd17cd499c4aaf6f8",
+  "capturedAt": "2026-11-10T02:06:16.300111+00:00",
+  "scope": "Fresh read-only inspection of existing real BR; already-tested creation retained; no complete continuation acceptance",
+  "taskActive": false,
+  "taskBusy": false,
+  "automatic": false,
+  "screenLocked": true,
+  "nativeProcessObserved": true,
+  "sameBrokerProviderSocketAcrossInstall": true,
+  "freshPageObservation": true,
+  "sameVisibleCaptionMultisetAs0242": true,
+  "sameSevenFieldFlagSetsAs0242": true,
+  "coverage": {
+    "activeModal": true,
+    "visibleFields": 10,
+    "namedFields": 7,
+    "unnamedFields": 3,
+    "returnedFields": 7,
+    "observedRequiredEmpty": 3,
+    "observedInvalid": 3,
+    "backgroundFields": 3,
+    "backgroundContent": 25,
+    "complete": false
+  },
+  "runtimeAcceptedAttempts": {
+    "intent": 0,
+    "guidance": 0,
+    "repair": 0,
+    "factCheck": 0,
+    "total": 0
+  },
+  "financialEntryActions": 0,
+  "saveActions": 0,
+  "submitActions": 0,
+  "signatureActions": 0,
+  "uploadActions": 0,
+  "goalAndGuideActive": false,
+  "limitations": [
+    "Screen remained locked: no visible native cue or collaborator interaction was verified.",
+    "Original goal/guide backup retained; task is inactive pending real-record data basis.",
+    "Matching observed captions and flags do not establish successful financial filling or complete workflow."
+  ]
+}

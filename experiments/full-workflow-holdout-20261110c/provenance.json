@@ -1,0 +1,12 @@
+{
+  "publicGenericV3Source": "experiments/workflow-actor-v3-20261110",
+  "copiedUnchanged": {
+    "review-progress.mjs": "0ef85ac40bf8b32b7234d46833e254b24fdd99f1310ef13a88a05018941dd378",
+    "review-observer.mjs": "d0f738d96e48b43f95d06779ac4bf9414bc30ec48bb1bc2887fe44a1cb8d4414",
+    "review-progress.test.mjs": "14a0ecc593d5df23980a5b6a208217a1d18380b9f02453832b96ff7905bfa558"
+  },
+  "transport": "Published loopback bridge and isolated browser observer; no product imports",
+  "ownCode": "Independent C case/fixture/scorer/manual actor/runtime integration; generic literal-value helper reused with independent C tests",
+  "taskData": "wholly fictional; no actual personal, organizational or production information",
+  "blindness": "No product repair source or A task/answers/traces read; B retained unchanged"
+}

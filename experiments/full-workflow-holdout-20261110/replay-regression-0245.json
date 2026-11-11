@@ -1,0 +1,10 @@
+{
+  "method": "unchanged frozen replay.mjs; no model or browser",
+  "passedRecomputation": true,
+  "observations": 14,
+  "actions": 13,
+  "reads": 2,
+  "complete": false,
+  "submissions": 0,
+  "reason": "same read requested again after completed reading"
+}

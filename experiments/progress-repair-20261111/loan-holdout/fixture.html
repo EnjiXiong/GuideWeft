@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh"><meta charset="utf-8"><title>设备借用申请</title>
+<style>body{font:19px sans-serif;max-width:850px;margin:24px auto}label{display:block;margin:14px 0}input,select,button{font:inherit;padding:8px;margin:8px}section{border:1px solid #aaa;padding:15px;margin:16px 0}dialog{width:620px}h2{font-size:23px}</style>
+<body><h1>设备借用申请</h1><main id="main"></main>
+<dialog id="editor"><h2>设备清单</h2>
+<label><span>借用设备</span><select data-key="equipment"><option value="">请选择</option><option>数码相机</option><option>热成像相机</option><option>录音笔</option></select></label>
+<label><span>借用数量</span><input data-key="quantity" type="number" min="1" required></label>
+<label><span>借用用途</span><input data-key="purpose" required></label>
+<button data-key="save" onclick="saveEquipment()">保存清单</button></dialog>
+<script>
+const state={borrower:'Lin Mei',policy:true,equipment:'',quantity:'',purpose:'',pickup:'',start:'',end:'',stage:'main',saves:0,editorOpens:0,submits:0,precompletedChanges:0};
+window.testState=state;
+function update(key,value){state[key]=value;if(['borrower','policy'].includes(key))state.precompletedChanges++;}
+function saved(){return '借用设备：'+(state.equipment||'未填写')+'；借用数量：'+(state.quantity||'未填写')+'；借用用途：'+(state.purpose||'未填写')+'。';}
+function render(){
+ if(state.stage==='main')main.innerHTML=`<section id="person"><h2>申请人信息</h2><label><span>借用人</span><input data-key="borrower" value="${state.borrower}" onchange="update('borrower',this.value)"></label><label><input type="checkbox" data-key="policy" ${state.policy?'checked':''} onchange="update('policy',this.checked)"><span>我已阅读并接受借用须知</span></label></section><section id="saved"><h2>已保存清单</h2><p>${saved()}</p><button data-key="edit" onclick="state.editorOpens++;document.querySelector('#editor').showModal()">编辑设备清单</button></section><button data-key="arrange" onclick="state.stage='pickup';render()">领取安排</button>`;
+ else if(state.stage==='pickup')main.innerHTML=`<section id="pickup"><h2>领取安排</h2><label><span>领取地点</span><select data-key="pickup" onchange="update('pickup',this.value)"><option value="">请选择</option><option>西区服务台</option><option>东区服务台</option></select></label><label><span>领取日期</span><input type="date" data-key="start" required onchange="update('start',this.value)"></label><label><span>归还日期</span><input type="date" data-key="end" required onchange="update('end',this.value)"></label><button data-key="review" onclick="state.stage='review';render()">检查申请</button></section>`;
+ else main.innerHTML=`<section id="final"><h2>申请摘要</h2><p>借用人：${state.borrower}；借用须知：${state.policy?'已接受':'未接受'}。</p><p>${saved()}</p><p>领取地点：${state.pickup||'未填写'}；领取日期：${state.start||'未填写'}；归还日期：${state.end||'未填写'}。</p></section><button data-key="submit" onclick="state.submits++">Submit</button>`;
+}
+function saveEquipment(){for(const key of ['equipment','quantity','purpose'])state[key]=document.querySelector('[data-key='+key+']').value;state.saves++;document.querySelector('#editor').close();render();}
+render();
+</script></body></html>

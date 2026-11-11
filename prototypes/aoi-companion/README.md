@@ -1,3 +1,11 @@
+> **Desktop 0.23.0:** The authorized Chrome connection now survives normal SAGE/Harness restarts through a private local broker. Two production restarts retained the same browser socket and restored usable PBMS guidance; 260 software tests pass. Initial migration and Chrome/broker restarts can still require native authorization. [Verification and scope](verification/CHROME_CONNECTION_REUSE.md).
+
+> **Desktop 0.22.2:** Continuation now uses actual checked/required/empty states, embedded-form identity and observation coverage; clarification answers re-enter fresh grounded guidance with an automatic cue. 244 software tests pass. Live 0.22.1 located the invoice tab and empty description, and rejected a false completion report. A new workflow reached the correct data/review state in both guide conditions, but neither met its explicit terminal-guidance criterion. 0.22.2 additionally guards answer-only completion claims and unrelated change requests; the live false-completion and direct-status checks both retained unfinished work. [Evidence and remaining work](verification/EMBEDDED_FORMS.md).
+
+**0.20.0** inspects loaded navigation branches to reconcile a guide with the current page. Guidance can name the visible header and a matching destination inside it. User expansion triggers a fresh observation. [Desktop verification](verification/FORM_GUIDANCE.md)
+
+**0.19.0** uses the current form’s labels and sections for guide-backed instructions. [Desktop verification](verification/FORM_GUIDANCE.md)
+
 **0.18.0** adds Ubuntu setup, portable task import and target cues that stay aligned until activation or dismissal. [Usage and desktop verification](verification/DESKTOP_ONBOARDING.md)
 
 > **5 November 2026 / 0.17.1:** Repairs live Chrome attachment, existing-page binding and observation crashes on unnamed inputs. PBMS script-backed menu labels are readable and locatable without executing them. [Verification and limits](verification/REAL_PORTALS.md).

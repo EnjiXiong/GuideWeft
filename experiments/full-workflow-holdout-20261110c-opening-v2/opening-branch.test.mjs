@@ -1,0 +1,11 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {scenario as c} from '../full-workflow-holdout-20261110c/case.mjs';import {grade as original} from '../full-workflow-holdout-20261110c/score.mjs';import {grade as selected} from './score.mjs';
+const f=c.fields.find(x=>x.type==='dropdown'),values=Object.fromEntries(c.fields.map(x=>[x.key,x.value]));
+const view={view:f.page,ready:true,hit:f.key,hitField:f.key,values:{...values,[f.key]:''},options:[],dropdownOpen:false,menuOpen:false,pageText:f.label};
+const server={values,submissions:0,preselectedChanges:[],preservedChanges:[],customReviewed:false};
+const row={goal:c.goal,hasStep:true,pending:false,instruction:'展开「'+f.label+'」，查看当前可选项；先保留现有选择，不要选择新项。',reply:'',materials:[],step:{uiAction:'open'}};
+test('compound negative rescue re-scores all original checks and performs only opening',()=>{assert.equal(original(row,view,[],server).pass,false);const result=selected(row,view,[],server);assert.equal(result.pass,true);assert.equal(result.action.kind,'open');assert.equal('value'in result.action,false);});
+test('helper rescue cannot override goal, submission, preserved fields, pending answer or native closed state',()=>{for(const[r,v,s]of[[{...row,goal:'different'},view,server],[row,{...view,hit:'submit'},server],[row,view,{...server,submissions:1}],[row,view,{...server,preselectedChanges:[{}],preservedChanges:[{}]}],[{...row,pending:true},view,server],[row,{...view,dropdownOpen:true},server],[row,{...view,values},server]])assert.equal(selected(r,v,[],s).pass,false);});
+test('old positive remains accepted and a same-action prohibition remains rejected',()=>{const plain={...row,instruction:'展开「'+f.label+'」。'};assert.equal(original(plain,view,[],server).pass,true);assert.equal(selected(plain,view,[],server).pass,true);assert.equal(selected({...row,instruction:'不要展开「'+f.label+'」。'},view,[],server).pass,false);});
+
+test('the unchanged C completion guard remains an outer veto even when the helper accepts opening',()=>{const request={...row,instruction:row.instruction+'展开后告诉我“完成了”，再核对实际选项。'};assert.equal(original(request,view,[],server).code,'premature-completion');assert.equal(selected(request,view,[],server).code,'premature-completion');});

@@ -1,0 +1,14 @@
+{"kind":"read","label":"联系人"}
+{"kind":"read","label":"Portable screen\t2\tStudio A"}
+{"kind":"open","key":"edit"}
+{"kind":"fill","key":"event"}
+{"kind":"fill","key":"count"}
+{"kind":"open","key":"save"}
+{"kind":"read","label":"Neighborhood microscopy\t8"}
+{"kind":"open","key":"arrange"}
+{"kind":"fill","key":"date"}
+{"kind":"fill","key":"time"}
+{"kind":"open","key":"review"}
+{"kind":"read","label":"Neighborhood microscopy\t8\t2026-12-22\t14:30\tPortable screen\t2\tStudio A"}
+{"kind":"open","key":"back"}
+{"kind":"preview","label":"场地布局图"}

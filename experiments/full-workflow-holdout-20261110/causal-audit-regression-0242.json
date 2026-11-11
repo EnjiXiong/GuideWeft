@@ -1,0 +1,21 @@
+{
+  "scope": "existing saved records only; no model rerun",
+  "statuses": [
+    "ready",
+    "ready",
+    "ready",
+    "ready",
+    "clarification_needed"
+  ],
+  "allOriginalGoalsIdentical": true,
+  "finalQuestionKind": "requests activity-name content",
+  "finalHasStep": false,
+  "rawPromptCaptured": false,
+  "rawModelOutputsCaptured": false,
+  "replanOrValidationCaptured": false,
+  "userValueOrValuePartsCaptured": false,
+  "intermediateAutomaticRepairTurnsCaptured": false,
+  "modelRequestCount": null,
+  "internalCause": "unresolved: original generation vs validation/replan rejection cannot be distinguished",
+  "actualSavedOriginalGoalFormat": "activity-name phrase immediately after colon, without an explicit name= field label"
+}

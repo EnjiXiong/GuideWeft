@@ -1,0 +1,33 @@
+{
+  "createdAt": "2026-11-10T00:42:45.593741+00:00",
+  "files": {
+    "attempt-01/candidate.json": "58f1e122d6e84ac71c0e34588c9b94237dc53992af28bbf2d3e295c3d1de0e50",
+    "attempt-01/cleanup-request.json": "9b351661100cfdbc5d2045ab3525c603356b4c22fa41c9b4912a263b870e65e1",
+    "attempt-01/failure-page.jsonl": "4416981fd08191f83fc2376a1a082828d582b4ac83e266976e09c60dd3f69741",
+    "attempt-01/failure-states.jsonl": "43123d2aba9ae5231110a8d535daebb31b40816d050a1bde9cdeaf50a0ca3c3e",
+    "attempt-01/final-values.json": "d82dc57e93613e170431692d54e6af12e2973f6ef176c47b20e0add1743fb978",
+    "attempt-01/fixture-events.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "attempt-01/infrastructure-errors.jsonl": "c0287246f0c1950d78bc60c76d6b1945c889c5e51aa139774418665bdcaa2c1e",
+    "attempt-01/isolation.jsonl": "76730680ff2708457fcfadeb9b63295c3e5eb0da1e91d3acc7a24f91b742fc38",
+    "attempt-01/launch-isolation.json": "3d97244eab973469f9848f5068c6e698f9a9543f19f7b6df343a9778c74fac50",
+    "attempt-01/lifecycle.jsonl": "8532ecfc6da3868b9f2a25fff4b2fdb5e64685462323b1032baaca4c622cab01",
+    "attempt-01/states.jsonl": "687c2f6381fe1886a0e34b73614132d36f1a4407622ba281eb0651161fd5eef7",
+    "attempt-01/summary.json": "91c0e6343b04257d793090d8f2e51fd3a309009964db0eb3d88700c6ead304d1",
+    "attempt-01/test-freeze.json": "fa385873f180454e6982f6b82ceae16cbfc7cea5c68c3562d75b7ebd9013d0ff",
+    "attempt-01/turns.jsonl": "b3b2d3126e2f33810a6595017d5913634d2cec1f212b1169c59faa758c6d035d",
+    "audit-attempt-01/RESULT.md": "ce205beee81f31a87b3d364d7ca85b66d7c30618e4228b4bae0bef732386af1c",
+    "audit-attempt-01/cleanup-check.json": "62582a39b74415b735f69e068dec9b0afe343201ddeb37c2472ea4c2d0122dc5",
+    "audit-attempt-01/counter-observations.jsonl": "0431039609967bf3ba585f7841502d995215790874e13add96455361047898a2",
+    "audit-attempt-01/counter-reconciliation.json": "aaaf1dea59d20df0802c31d11f9119a166c8aa62e8c77a0dbe31f840c7f02824",
+    "audit-attempt-01/launcher.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "audit-attempt-01/launcher.stdout.log": "a7309cadc67ecf6fefa55bfa0e1c4e0e7b1b9637319770f7da9b51f1cb7b7185",
+    "audit-attempt-01/model-call-audit.json": "f87fee3bb9bf9c4a5836e62d6ce51c6fe9e7f0d8e2ce19247660ec1363fa39df",
+    "audit-attempt-01/observe-runtime.mjs": "74a5606cb0274db0fc8972d1b628044cc624db19d16238550c49df35ad3d7dad",
+    "audit-attempt-01/read-repeat-audit.json": "f39409db75d4d0a92da33d20a4bf950ecdacd5268f5a6a5ada0391f5abfac02d",
+    "audit-attempt-01/request-shape.json": "b8c29dfae9fd7cd501a2916dde1b5f35c09ed31cc75380eb412cf3ef2cc25cb0",
+    "audit-attempt-01/run-start.json": "8dc7e4d33c6916d97017d3b664f23f5f052fef58480cfa39fbf2ec71d9311f08",
+    "audit-attempt-01/runtime-after.json": "114c6698b02238f7cd82c8a78a272f89db6998d6ae63a44bec6c2d51a63b9ab4",
+    "audit-attempt-01/runtime-before.json": "6d4131add5aab5f225952b69f6bb0d7daf1a0d69624463fb2170fdc7871970a5",
+    "audit-attempt-01/runtime-comparison.json": "00b8801771209cef126234605f7f87961c4da8d75cd00ad3273c359702b527d1"
+  }
+}

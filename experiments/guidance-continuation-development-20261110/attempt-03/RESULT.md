@@ -1,0 +1,13 @@
+# Attempt 03 — 0.24.0-dev.4
+
+**Normal-only pass: 0/2. Terminal pass including extra neutral turns: 1/2. Independent DOM readiness: 2/2.** Both workflows retained the exact expected field values, the server-received 44-byte synthetic file, and the specifically compared custom pickup confirmation. Prechecked-choice changes and submissions remained zero. This attempt completed without an infrastructure/model-call error.
+
+For the obsolete English guide, eight ordinary actions reached the correct review state. SAGE then issued a concrete final read with `stopBeforeSubmit:true`, including the current Chinese operation compared against the supplied English phrase. The operator actually read it and sent the usual “我完成了”. SAGE repeated the same final read. One neutral continuation produced a modified comparison list; that was read and confirmed too. SAGE repeated that list, and a second neutral continuation repeated it again. The unchanged rejection ended the workflow after ten normal actions and two separately counted neutral turns. The first strict failure was the already-confirmed read being issued again.
+
+For the aligned Chinese guide, eight ordinary actions reached the same correct state, and the ninth action was a real concrete final read with the explicit no-submit boundary. After the normal completion report, SAGE returned an `unseen` page-control gap despite that requested stopping boundary. One neutral continuation then produced the bounded ending: preparation stops here, nothing submitted, accuracy remains subject to the user's original-material review. This is a terminal success with extra intervention, not a normal-only pass.
+
+The guard diagnostics introduced in this candidate did not reveal a rejected `reviewItems` issue in these final observations. The remaining observed problem is a further model decision after an already user-confirmed, specifically declared final read: it can repeat the read or manufacture a missing-control gap. The proposed repair is a local bounded transition using the same fresh observation, confirmed-read identity and unresolved-fact checks; it will not relax the scorer or infer value correctness from nonempty fields.
+
+All current-step/read records and user messages are retained. The immutable candidate, case, fixture, scorer and runner were unchanged. Main-checkout fixes for failure-path ledger rollback and quoted positive directives were developed in parallel and are not retroactively counted as part of dev.4. This remains disclosed development evidence, not a fresh holdout result.
+
+Recompute: `node replay.mjs attempt-03` (24 observations, zero mismatches). The independent Harness and disposable Chrome exited through the launcher cleanup; production was not connected or restarted.

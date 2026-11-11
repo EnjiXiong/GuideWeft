@@ -1,0 +1,116 @@
+{
+  "productCommit": "fed180afd92ad2f4a0bca42bd379f0b9eed03bdf",
+  "controls": [
+    {
+      "tag": "SELECT",
+      "previous": "<p>检测项目：</p>",
+      "parent": "<div class=\"field\"><p>检测项目：</p><select data-eval=\"f0\" required=\"\"><option value=\"\">请选择</option><option value=\"热重分析\">热重分析</option><option value=\"X射线衍射\">X射线衍射</option><option value=\"红外光谱\">红外光谱</option></select></div>",
+      "options": [
+        "请选择",
+        "热重分析",
+        "X射线衍射",
+        "红外光谱"
+      ]
+    }
+  ],
+  "before": [
+    {
+      "label": "分析服务台",
+      "kind": "heading",
+      "url": "http://127.0.0.1:33841/reader-only",
+      "anchor": "",
+      "text": "分析服务台\n",
+      "ui": {
+        "naming": "visible",
+        "section": "",
+        "widget": "h1",
+        "enabled": true,
+        "readOnly": false,
+        "options": [],
+        "ambiguous": false
+      },
+      "nodeId": "n1"
+    },
+    {
+      "label": "选择检测项目",
+      "kind": "heading",
+      "url": "http://127.0.0.1:33841/reader-only/type",
+      "anchor": "",
+      "text": "选择检测项目\n检测项目：\n\n请选择\n热重分析\nX射线衍射\n红外光谱",
+      "ui": {
+        "naming": "visible",
+        "section": "",
+        "widget": "h2",
+        "enabled": true,
+        "readOnly": false,
+        "options": [],
+        "ambiguous": false
+      },
+      "nodeId": "n2"
+    }
+  ],
+  "textPrefix": [
+    {
+      "label": "分析服务台",
+      "kind": "heading",
+      "url": "http://127.0.0.1:33841/reader-only",
+      "anchor": "",
+      "text": "分析服务台\n",
+      "ui": {
+        "naming": "visible",
+        "section": "",
+        "widget": "h1",
+        "enabled": true,
+        "readOnly": false,
+        "options": [],
+        "ambiguous": false
+      },
+      "nodeId": "n1"
+    },
+    {
+      "label": "选择检测项目",
+      "kind": "heading",
+      "url": "http://127.0.0.1:33841/reader-only/type",
+      "anchor": "",
+      "text": "选择检测项目\n检测项目：\n请选择\n热重分析\nX射线衍射\n红外光谱",
+      "ui": {
+        "naming": "visible",
+        "section": "",
+        "widget": "h2",
+        "enabled": true,
+        "readOnly": false,
+        "options": [],
+        "ambiguous": false
+      },
+      "nodeId": "n2"
+    },
+    {
+      "label": "检测项目",
+      "kind": "form-field",
+      "url": "http://127.0.0.1:33841/reader-only/type",
+      "anchor": "",
+      "text": "Form field: 检测项目",
+      "ui": {
+        "naming": "visible",
+        "section": "",
+        "widget": "select-one",
+        "enabled": true,
+        "readOnly": false,
+        "options": [
+          "请选择",
+          "热重分析",
+          "X射线衍射",
+          "红外光谱"
+        ],
+        "fieldState": {
+          "empty": true,
+          "invalid": true,
+          "required": true
+        },
+        "ambiguous": false
+      },
+      "nodeId": "n3"
+    }
+  ],
+  "conclusion": "The frozen reader omits the select with its preceding paragraph caption. Replacing only that paragraph with its unchanged text node makes the same frozen reader include the field."
+}

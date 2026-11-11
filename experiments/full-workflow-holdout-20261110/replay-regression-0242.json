@@ -1,0 +1,11 @@
+{
+  "originalFrozenReplay": true,
+  "exitCode": 0,
+  "result": {
+    "observations": 5,
+    "actions": 4,
+    "reads": 0,
+    "complete": false,
+    "submissions": 0
+  }
+}

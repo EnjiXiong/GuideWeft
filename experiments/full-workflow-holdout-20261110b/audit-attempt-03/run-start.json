@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "protocol": "original frozen B",
+  "attemptNumber": 3,
+  "modelContactClassification": "development regression of exposed B; prior admission failure and first model contact both preserved",
+  "previousAttempt": "attempt-02",
+  "oneInvocation": true,
+  "startedAt": "2026-11-10T01:36:20.948Z",
+  "sourceCommit": "2983cc1a4d44e7f479578a5e21713658e2df243f",
+  "freezeSha256": "fa385873f180454e6982f6b82ceae16cbfc7cea5c68c3562d75b7ebd9013d0ff",
+  "archive": "/home/enjixiong/academics/AIAA3800-sage/runtime/pbms-followup-20261109/sage-web-aoi-companion-0.25.0.tgz",
+  "artifactTgzSha256": "171c66b3e63b8e94a543c2b50b9008434b3f4485e5d8998bd17cd499c4aaf6f8",
+  "hostSha256": "4b2e797fef1588b2a96409697868e48fd476e8ec52a44ff9e9140fae626a0615",
+  "packageJsonSha256": "979424d91442cab15128355782983dced797f8edd1675a485b0f4bcf83ba0289"
+}

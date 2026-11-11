@@ -1,0 +1,13 @@
+{
+  "version": "0.29.4",
+  "javascript": {
+    "tests": 474,
+    "pass": 474,
+    "fail": 0,
+    "skipped": 0
+  },
+  "nativeUnchangedFrom0293": true,
+  "pythonPreviouslyPassed": 47,
+  "logSha256": "59d4de2ce337d6d7191493331cb79b165e98975691a09768dca750504e725257",
+  "additionalChecks": "closed target cleanup; original-address recovery; unrelated records and duplicate addresses rejected; failed page-list read sends no cleanup"
+}

@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "purpose": "independent complete-workflow holdout B; frozen before candidate inference",
+  "createdAt": "2026-11-09T20:55:45.988467+00:00",
+  "files": {
+    "README.md": "fede6bde547a0f3196a882e1fce3bac773538909afc6a6a599e6ddbbf135db56",
+    "bridge.mjs": "deb37ada4e12cfbf5176e80e1180577165a7aa1d20af3b85ff7785846b9a2ad5",
+    "case.mjs": "386d90e2b7312a48cbab87327bfcb3450cf1c4670bc2a63474ccda9cb77e5f83",
+    "fixture.mjs": "3c0b2506126e5f9403e2f2dd724f254ffd3c28e2e65ee74a5e778321923940d9",
+    "launch.sh": "e03a93ddad43ca15f17d2a952683c8de52e7a6a4b5a601b360e40c39b1ee95d1",
+    "mechanical-result.json": "aec77e5d1f2c48f78152d87c90b7cda4c2574b9317aa8f07324b825668e0b868",
+    "mechanical.mjs": "7f477a6b2d4c17dc8df2aca9ae2a3fbe03aad5b2886d82346a1cf0cde392f104",
+    "observer.mjs": "1b2449d0b19d0f13cabb03b10a84f4491588841b07376fad92cf0ed7e3e76e47",
+    "page.mjs": "616490cd834fd123155a8c395bab3ddcea340c2d22a400af4e691ecb87851157",
+    "run.mjs": "3f688160aab62166866979f6fba7966e8e4996673e249cb88699d95226e8f2d9",
+    "score.mjs": "709d87ef233c13bbdbfb80a46fc3172fadfd4c9a230e6e1d0d3a801785d74e8c",
+    "score.test.mjs": "b9f264d3bd3e32bf57a2bad52f16ef43d84e037568255f428ca99d7639ff5f5a",
+    "verify.mjs": "e56db815d8a95173031bbb9ad7f6ec94e6872818007f8655d3a2a4dc4a1fbbc2"
+  },
+  "candidateIdentity": "pinned separately in each run; artifactTgzSha256 and packageJsonSha256 are distinct",
+  "modelRunAuthorized": false,
+  "mechanicalProductStarted": false,
+  "mechanicalModelCalls": 0
+}

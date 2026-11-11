@@ -1,0 +1,28 @@
+{
+  "scope": "Append-only interpretation correction; original recorded counters and evidence unchanged",
+  "productVersion": "0.24.7",
+  "productCommit": "9bff92885b06c95b2738cb631ad36089e1b6bc4c",
+  "originalModelCalls": {
+    "intent": 0,
+    "guidance": 8,
+    "repair": 1,
+    "factCheck": 0,
+    "total": 9
+  },
+  "correctMeaning": "Application call-entry attempts incremented before call.stream; not independently verified provider invocations.",
+  "traceDispatchedMeaning": "Application marker set before entering call.stream; does not establish SDK acceptance or provider dispatch.",
+  "finalRepairEntryObserved": true,
+  "finalRepairProviderInvocationEstablished": false,
+  "executionTimeHarnessImplementationAttestationAvailable": false,
+  "originalEvidenceSha256": {
+    "RESULT-0247-V3-ATTEMPT-01.json": "cc7b4945fdba84ec4eab4469cf0622796f8ba9288bb2f7eaf2fd9bdcf4288623",
+    "FINAL-REQUEST-0247-V3.json": "a8377ac57d2c4d1cbafce83a924365f6ef7407bc58528bb8a08f0d724b371c63",
+    "results-0247-v3/decisions.jsonl": "d2df7ad80a89dbfd9592c47f4d8ceaa648fa45acf39b5ec7334376cfb1e4ac3e",
+    "results-0247-v3/actions.jsonl": "000c4796f5be5ebc4a303cb4e8a435e715b87503e6175bb9e5134d8fc823f513",
+    "results-0247-v3/turns.jsonl": "21ba1854e579f22c1716934203781927012c2233bc5296f9b2b28b1cb5a3dddc",
+    "results-0247-v3/summary.json": "bdde442d051cdf71573e6085cc8abcc45d3607702cf92eafb7355174c9bb835d",
+    "diagnostics-0247-v3-public.jsonl": "b430d7243132c02d6034063739e95bdeef26218614727eb7e24b1645df36fb44"
+  },
+  "newModelRuns": 0,
+  "originalCountsOverwritten": false
+}

@@ -1,0 +1,16 @@
+{
+  "kind": "partial record audit; not full terminal replay",
+  "observations": 3,
+  "performedActions": 3,
+  "readActions": 0,
+  "completionMessageAttempts": 3,
+  "successfulCompletionReportsBeforeException": 2,
+  "originalScoresRecomputed": true,
+  "v2ScoresRecomputed": true,
+  "allRecordedScoresEqual": true,
+  "readProgressBranchEntered": false,
+  "recordedSubmissions": 0,
+  "fullReplayAvailable": false,
+  "terminalOutcomeEstablished": false,
+  "errorCode": "FACT_CHECK_SCHEMA"
+}

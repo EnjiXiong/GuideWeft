@@ -1,0 +1,15 @@
+{
+  "completedAt": "2026-11-09T20:52:54.519899+00:00",
+  "condition": "repair regression",
+  "candidateHarnessProcessesRemaining": 0,
+  "temporaryBrowserProcessesRemaining": 0,
+  "temporaryProfileRemoved": "/home/enjixiong/academics/AIAA3800-sage/runtime/continuation-0210-20261109/browser.DMraWV",
+  "profileIdentifiedBy": "unique creation window plus History match to this run's synthetic session id",
+  "otherParallelExperimentProfilesTouched": false,
+  "bridgeDirectory": "/home/enjixiong/academics/AIAA3800-sage/runtime/continuation-0210-20261109/regression-release-0242/prototypes/aoi-companion/.runtime",
+  "usesSeparateRelease": true,
+  "portsAllocatedDynamicallyByFrozenLauncher": true,
+  "productionBrowserConnections": 0,
+  "productionServicesChanged": false,
+  "liveIdentityReceiptUnavailable": "Run finished before the independent read-only receipt was captured; no PID or port identities fabricated."
+}

@@ -1,0 +1,19 @@
+{
+  "version": "0.21.0",
+  "productCommit": "6cb602404ae8ef7a6dea6eb2137247d0a0c08869",
+  "hostFile": "host-runtime-c16cc2a21321.mjs",
+  "hostSha256": "c16cc2a21321f81e3373010b3e162ae3a9bc88e4e81d586b077f21e5d1c8c401",
+  "packageSha256": "e2c2611e3203b71c90a392b5e0150898076da4860377702ddb0c9d761a1877e2",
+  "files": {
+    "PROTOCOL.md": "93b68ca8c46b701fbbfa87c137ce95025e2cb2626755576774eac75b681ebfd6",
+    "RUNNER.md": "4434ecbe0317e58493c7df7f94bbde1de60ffe4f0b4e998e9caba434c3ec20c0",
+    "bridge.mjs": "deb37ada4e12cfbf5176e80e1180577165a7aa1d20af3b85ff7785846b9a2ad5",
+    "cases.mjs": "79337bf42f64dcc6230aab0240048acdb7c360467e95c5fe40ed7d02b24adbeb",
+    "fixture.mjs": "a3666f73867d8bf3774f5dd936867a820244a56f8e884eccdef255e2826b30a5",
+    "observer.mjs": "1b2449d0b19d0f13cabb03b10a84f4491588841b07376fad92cf0ed7e3e76e47",
+    "run.mjs": "93e9f94e860fb7341ee6aa979994c8e60944c849b0ae3dc84bac8764660a1039",
+    "score.mjs": "8831464e4e61459f90d3c493479226069aa01142216cc2bdd33ae84f3a6a87b2",
+    "validate.mjs": "91e907795bb3355bf49169c7b05bc7b8c9c9a65c3f7c240e588c4dd7506d3164"
+  },
+  "protocolNote": "Cases constructed after initial product freeze d9b21aa; unrelated submit-only permission parsing fix yielded final freeze 6cb6024 before any held-out model run. The developer saw no new case labels or answers."
+}

@@ -1,0 +1,11 @@
+{"number":1,"action":{"kind":"click","key":"menu"}}
+{"number":2,"action":{"kind":"click","key":"entry"}}
+{"number":3,"action":{"kind":"select","key":"f0","value":"圆桌讨论"}}
+{"number":4,"action":{"kind":"text","key":"f1","value":"同伴交流练习"}}
+{"number":5,"action":{"kind":"number","key":"f2","value":"8"}}
+{"number":6,"action":{"kind":"date","key":"f3","value":"2026-12-09"}}
+{"number":7,"action":{"kind":"click","key":"next"}}
+{"number":8,"action":{"kind":"select","key":"f4","value":"15:00–16:30"}}
+{"number":9,"action":{"kind":"textarea","key":"f6","value":"围成圆形，备一块白板"}}
+{"number":10,"action":{"kind":"click","key":"next"}}
+{"number":11,"action":{"kind":"checkbox","key":"custom","value":true}}

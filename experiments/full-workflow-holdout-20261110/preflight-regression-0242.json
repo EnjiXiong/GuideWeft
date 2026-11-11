@@ -1,0 +1,11 @@
+{
+  "condition": "repair regression; not unseen validation",
+  "sourceMetadata": "/home/enjixiong/academics/AIAA3800-sage/runtime/pbms-followup-20261109/candidate-release-0242.json",
+  "releaseRoot": "/home/enjixiong/academics/AIAA3800-sage/runtime/continuation-0210-20261109/regression-release-0242",
+  "archiveSha256": "12154645738b3e7ee85c5d9e1f209019d975f6358367f1484eefd5a0d01c6d92",
+  "packageJsonSha256": "22a2754bef2296eb58524422f163e7afaa8e508b28ff896637e5e55017ea16a3",
+  "hostSha256": "96f0cb8962fd748ea4d3b4b25afc9dab970bbd670e06b1107e1e29eda121a1fd",
+  "archiveMatchesInstalledManifestAndHost": true,
+  "separateBridgeDirectory": "/home/enjixiong/academics/AIAA3800-sage/runtime/continuation-0210-20261109/regression-release-0242/prototypes/aoi-companion/.runtime",
+  "frozenFilesUnchanged": true
+}

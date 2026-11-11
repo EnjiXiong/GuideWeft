@@ -43,3 +43,24 @@ test("loopback bridge authenticates, rejects web origins, and completes AOI → 
     assert.ok(!(await page.text()).includes(bridge.token));
   } finally { await bridge.close(); }
 });
+
+
+test('private browser inspection is authenticated, parameter-free and never calls a model',async()=>{
+ let reads=0,modelCalls=0;
+ const controller=createController({guide:async()=>{modelCalls++;return {text:'not used'};}});
+ const result={pageURL:'https://example.org/current',route:'/current',controls:[{label:'Add matter',tag:'button',onclick:'addItem()'}]};
+ const browser={inspection:async options=>{assert.ok(options.signal instanceof AbortSignal);assert.deepEqual(Object.keys(options),['signal']);reads++;return result;}};
+ const bridge=await startServer({controller,browser,root});
+ const headers={'X-Sage-Token':bridge.token,'Content-Type':'application/json'};
+ const post=(body,extra={})=>fetch(bridge.origin+'/api/browser/inspection',{method:'POST',headers,...extra,body:JSON.stringify(body)});
+ try{
+  assert.equal((await post({},{headers:{'Content-Type':'application/json'}})).status,401);
+  assert.equal((await post({},{headers:{...headers,Origin:'https://unrelated.example'}})).status,403);
+  assert.equal((await fetch(bridge.origin+'/api/browser/inspection',{headers})).status,404);
+  for(const body of [{pageId:4},{url:'https://other.example'},{selector:'button'},{script:'alert(1)'},{operation:'click'},{limit:1}])assert.equal((await post(body)).status,400);
+  assert.equal((await fetch(bridge.origin+'/api/browser/inspection?pageId=4',{method:'POST',headers,body:'{}'})).status,400);
+  assert.equal(reads,0);const response=await post({});assert.equal(response.status,200);
+  assert.deepEqual(await response.json(),result);assert.equal(response.headers.get('cache-control'),'no-store');
+  assert.equal(reads,1);assert.equal(modelCalls,0);
+ }finally{await bridge.close();}
+});

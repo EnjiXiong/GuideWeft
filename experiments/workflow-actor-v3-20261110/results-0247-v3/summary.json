@@ -1,0 +1,30 @@
+{
+  "candidate": "0.24.7",
+  "actorProtocol": "review-progress-v3",
+  "workflow": {
+    "complete": false,
+    "normalOnly": false,
+    "userActions": 7,
+    "readingActions": 0,
+    "state": {
+      "fieldsCorrect": false,
+      "missing": [
+        "f4",
+        "f6"
+      ],
+      "domMismatch": [],
+      "customVerified": false,
+      "precompletedPreserved": true,
+      "submissions": 0,
+      "atReview": false,
+      "complete": false
+    },
+    "usability": {
+      "pass": false,
+      "reason": "no automatic actionable cue"
+    },
+    "reason": "no automatic actionable cue",
+    "hard": false,
+    "repeated": false
+  }
+}

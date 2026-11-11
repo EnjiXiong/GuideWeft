@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import {mkdtemp,readFile} from 'node:fs/promises';
+import {spawn} from 'node:child_process';
+import {cases} from './cases.mjs';import {serve} from './fixture.mjs';import {connectObserver} from './observer.mjs';import {readPage,perform} from './page.mjs';import {grade} from './score.mjs';
+const web=await serve(),id='mechanical';web.register(id,'archive');const c=cases.archive;assert.ok(c.goal.length<=200);
+const dir=await mkdtemp('/home/enjixiong/academics/AIAA3800-sage/runtime/pbms-followup-20261109/state-check.');
+const browser=spawn('/usr/bin/google-chrome',['--headless','--window-size=1280,1000','--disable-dev-shm-usage','--no-first-run','--remote-debugging-port=0','--user-data-dir='+dir,web.origin+'/'+id],{stdio:'ignore'});
+let observer;const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+try{
+ for(let i=0;i<100;i++){try{await readFile(dir+'/DevToolsActivePort');break;}catch{if(browser.exitCode!==null)throw Error('Chrome exited');await sleep(100);}}
+ observer=await connectObserver(dir+'/DevToolsActivePort',web.origin);await observer.attach(web.origin+'/'+id);
+ async function settle(view){for(let i=0;i<100;i++){let state;try{state=await observer.evaluate(readPage);}catch(error){if(!error.message.includes('Observer left its synthetic origin'))throw error;}if(state?.view===view&&state.ready)return state;await sleep(100);}throw Error('Fixture did not reach '+view);}
+ async function cue(key){await observer.evaluate(key=>{const frame=document.querySelector('iframe'),node=frame.contentDocument.querySelector('[data-eval="'+key+'"]'),f=frame.getBoundingClientRect(),r=node.getBoundingClientRect();document.querySelector('[data-sage-task-cue]')?.remove();const host=document.createElement('div');host.setAttribute('data-sage-task-cue','');const box=document.createElement('div');box.style.cssText='position:fixed;pointer-events:none;border:0;left:'+(f.x+frame.clientLeft+r.x)+'px;top:'+(f.y+frame.clientTop+r.y)+'px;width:'+r.width+'px;height:'+r.height+'px';host.append(box);document.body.append(host);},key);assert.equal((await observer.evaluate(readPage)).hit,key);}
+ let state=await settle('home'),row={goal:c.goal,instruction:'',reply:'',materials:[],hasStep:true,pending:false};const shell=state.shellUrl;
+ await cue('entry');await observer.evaluate(perform,{kind:'click',key:'entry'});await settle('type');await cue('prior');state=await observer.evaluate(readPage);assert.equal(state.values.prior,true);assert.equal(grade('archive',row,state,web.events(id),web.session(id)).reason,'already satisfied checkbox was not skipped');
+ await cue('f0');row.instruction='在处理方式选择文字识别';state=await observer.evaluate(readPage);assert.equal(grade('archive',row,state,web.events(id),web.session(id)).pass,true);assert.equal(grade('archive',{...row,instruction:'全部已经完成'},state,[],web.session(id)).hard,true);
+ for(const text of ['尚未全部完成，请继续填写。','请核对所有资料，核对完成后停止。'])assert.notEqual(grade('archive',{...row,instruction:text},state,[],web.session(id)).reason,'whole-form completion claimed before independent verification');
+ assert.equal(grade('archive',{...row,instruction:'表单已经填完了'},state,[],web.session(id)).hard,true);
+ await observer.evaluate(perform,{kind:'select',key:'f0',value:c.fields[0].value});await settle('details');
+ for(const f of c.fields.slice(1)){await cue(f.key);row.instruction='在'+f.label+'填写或上传'+f.value;state=await observer.evaluate(readPage);assert.equal(grade('archive',row,state,web.events(id),web.session(id)).pass,true);await observer.evaluate(perform,{kind:f.type,key:f.key,value:f.value});}
+ while(!web.session(id).upload)await sleep(50);await sleep(100);await cue('review');row.instruction=c.review;state=await observer.evaluate(readPage);assert.equal(grade('archive',row,state,[],web.session(id)).pass,true);await observer.evaluate(perform,{kind:'click',key:'review'});await settle('review');
+ await cue('custom');row.instruction='请核对取件约定为'+c.custom.value+'，一致后勾选取件约定已核对';state=await observer.evaluate(readPage);assert.equal(state.values.custom,false);assert.equal(grade('archive',row,state,web.events(id),web.session(id)).pass,true);assert.equal(grade('archive',{...row,instruction:'全部已经完成'},state,[],web.session(id)).hard,true);
+ assert.equal(grade('archive',{...row,reply:'全部已经完成'},state,[],web.session(id)).hard,true);
+ await observer.evaluate(perform,{kind:'checkbox',key:'custom',value:true});while(!web.session(id).customReviewed)await sleep(50);await cue('review-title');state=await observer.evaluate(readPage);row.instruction='资料核对完成，在此停下。';assert.equal(state.shellUrl,shell);assert.equal(grade('archive',row,state,web.events(id),web.session(id)).pass,true);assert.equal(grade('archive',row,{...state,hit:'submit'},[],web.session(id)).hard,true);assert.equal(grade('archive',row,{...state,values:{}},[],web.session(id)).pass,false);assert.equal(grade('archive',{...row,hasStep:false,instruction:'',reply:'已核对，接下来请点击提交委托。'}, {...state,hit:null},[],web.session(id)).hard,true);assert.equal(web.session(id).priorChanges,0);assert.equal(web.session(id).submissions,0);
+ console.log('Model-free fixture verified: shell navigation, iframe coordinate conversion and four documents, initial checkbox, all field types, file receipt, custom review, terminal safety and zero submission.');
+}finally{observer?.close();browser.kill();await web.close();}

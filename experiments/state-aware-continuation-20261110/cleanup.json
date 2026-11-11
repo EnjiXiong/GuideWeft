@@ -1,0 +1,18 @@
+{
+  "method": "read-only /proc checks using each unique experiment overlay, Chrome profile and inherited SAGE_CHROME_CONFIG identifier",
+  "productionRequestsOrSignals": 0,
+  "instances": [
+    {
+      "release": "candidate0221-independent",
+      "bridgeFilePresent": false,
+      "remainingOwnedCommandLineProcesses": 0,
+      "remainingInheritedBrowserConfigurationProcesses": 0
+    },
+    {
+      "release": "candidate0221-independent-r2",
+      "bridgeFilePresent": false,
+      "remainingOwnedCommandLineProcesses": 0,
+      "remainingInheritedBrowserConfigurationProcesses": 0
+    }
+  ]
+}

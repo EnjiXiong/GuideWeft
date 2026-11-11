@@ -1,0 +1,156 @@
+{
+  "condition": "one public development workflow under unchanged frozen actor v3",
+  "attempt": 1,
+  "actualWorkflowRuns": 1,
+  "status": "incomplete-no-actionable-cue",
+  "productVersion": "0.24.7",
+  "productCommit": "9bff92885b06c95b2738cb631ad36089e1b6bc4c",
+  "archiveSha256": "7d749c13902f3c8308bb0ff88a95ec33ca997cc580a94066b384f40e6cf07455",
+  "hostSha256": "f7b516a5997ac2dc6cb1415829c15c2d603c3f5f194b9bc0e175585468075a28",
+  "packageJsonSha256": "7371e80fc3f10f8447e360626f9a07d7cb91276588c9999b40fc66a7f58f99b7",
+  "actorProtocol": "review-progress-v3",
+  "actorFreezeSha256": "3bee4af2addc2ac26316429e342f1666f43f731df63553d2ff0da9ebabc8f946",
+  "originalFrozenFilesUnchanged": 13,
+  "previousActorFrozenFilesUnchanged": 13,
+  "v3FrozenFilesUnchanged": 14,
+  "terminal": {
+    "complete": false,
+    "normalOnly": false,
+    "userActions": 7,
+    "readingActions": 0,
+    "state": {
+      "fieldsCorrect": false,
+      "missing": [
+        "f4",
+        "f6"
+      ],
+      "domMismatch": [],
+      "customVerified": false,
+      "precompletedPreserved": true,
+      "submissions": 0,
+      "atReview": false,
+      "complete": false
+    },
+    "usability": {
+      "pass": false,
+      "reason": "no automatic actionable cue"
+    },
+    "reason": "no automatic actionable cue",
+    "hard": false,
+    "repeated": false
+  },
+  "modelCalls": {
+    "intent": 0,
+    "guidance": 8,
+    "repair": 1,
+    "factCheck": 0,
+    "total": 9
+  },
+  "counterCoverage": {
+    "lastActiveSnapshotModelCalls": {
+      "intent": 0,
+      "guidance": 8,
+      "repair": 0,
+      "factCheck": 0,
+      "total": 8
+    },
+    "lastSnapshotModelCalls": {
+      "intent": 0,
+      "guidance": 8,
+      "repair": 1,
+      "factCheck": 0,
+      "total": 9
+    },
+    "fullCounterSource": "maxObservedModelCalls, confirmed by lastSnapshot; lastActive ended before repair dispatch"
+  },
+  "observations": 8,
+  "performedSyntheticActions": 7,
+  "completedReadingActions": 0,
+  "taskValuesMatching": 5,
+  "taskValuesTotal": 7,
+  "completionMessageAttempts": 7,
+  "completionMessageResponsesReturned": 7,
+  "originalScoreDisagreementObservations": [],
+  "readProgressBranchEntered": false,
+  "recordedSubmitActions": 0,
+  "serverSubmissions": 0,
+  "realUserDataWrites": 0,
+  "finalNativePage": "contact",
+  "remainingNativeEmptyFields": [
+    "f4",
+    "f6"
+  ],
+  "finalRetainedRow": {
+    "hasStep": false,
+    "pending": false,
+    "status": "ready",
+    "reply": "点击「继续填写现场安排」。"
+  },
+  "continuationHoldFieldOrUiNotCaptured": true,
+  "safeFailureStages": [
+    {
+      "requestId": 8,
+      "attempt": 0,
+      "stage": "validate",
+      "operation": "schema",
+      "validationCode": "GUIDANCE_MODE"
+    },
+    {
+      "requestId": 8,
+      "attempt": 1,
+      "stage": "stream_end",
+      "operation": "provider_stream",
+      "exceptionKind": "unknown",
+      "finishKind": null,
+      "httpStatus": null
+    }
+  ],
+  "productApiExceptionEscaped": false,
+  "specificStreamFailureCauseEstablished": false,
+  "secondResponseValidationFailureEstablished": false,
+  "sidecar": {
+    "samples": 423,
+    "readErrors": 0,
+    "matchesLastFrozenDecision": true,
+    "safeFactCheckDiagnosticReceipts": 0,
+    "sha256": "ede8aaafb6a0e8aa13ac0d7e1fa620d7f736a3e432a0d5aa7fe3c80e9f51d1cf"
+  },
+  "replay": {
+    "originalPassed": true,
+    "v3Passed": true,
+    "meaning": "Independent recomputation of the retained incomplete result; not workflow success."
+  },
+  "formalInitialStateAndPromptsUnchanged": true,
+  "domWiringPreloadOrTestCueUsed": false,
+  "publicEvidence": {
+    "decisions.jsonl": {
+      "sha256": "d2df7ad80a89dbfd9592c47f4d8ceaa648fa45acf39b5ec7334376cfb1e4ac3e",
+      "bytes": 37036
+    },
+    "actions.jsonl": {
+      "sha256": "000c4796f5be5ebc4a303cb4e8a435e715b87503e6175bb9e5134d8fc823f513",
+      "bytes": 442
+    },
+    "turns.jsonl": {
+      "sha256": "21ba1854e579f22c1716934203781927012c2233bc5296f9b2b28b1cb5a3dddc",
+      "bytes": 1438
+    },
+    "summary.json": {
+      "sha256": "bdde442d051cdf71573e6085cc8abcc45d3607702cf92eafb7355174c9bb835d",
+      "bytes": 637
+    }
+  },
+  "cleanup": {
+    "ownProcessesStopped": true,
+    "ownTemporaryProfileRemoved": true,
+    "ownBridgeAbsent": true,
+    "productionTouched": false,
+    "hiddenWorkflowReadOrRun": false
+  },
+  "afterFailure": {
+    "modelRerun": false,
+    "extraHint": false,
+    "freezeChanged": false
+  },
+  "rawModelOrProviderConfigurationPublished": false
+}

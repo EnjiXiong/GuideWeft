@@ -65,3 +65,37 @@ test("an explicit follow-up finishes for its original reply after the pointer le
     assert.equal(c.state().replyHistorical,true);
   }finally{c.close()}
 });
+
+
+test("explicit current-page continuation refreshes same-page controls while ordinary follow-up retains its anchor",async()=>{
+  for(const currentPage of [false,true]){
+    let now=10000;const received=[];
+    const c=createController({now:()=>now,automatic:false,guide:async(a,_q,_s,context)=>{
+      received.push({a,context});return {text:"当前步骤"};
+    }});
+    try{
+      const old=event(now);old.page.evidence=[{id:'p0',kind:'page',label:'Task',text:'Declaration not selected'}];
+      c.attention(old);await c.ask();now+=4000;
+      const latest=event(now);latest.page.evidence=[{id:'p0',kind:'page',label:'Task',text:'Declaration selected; description empty'}];
+      c.attention(latest);
+      await c.ask({question:"继续原任务",followup:true,...(currentPage?{currentPage:true}:{})});
+      assert.equal(received[1].a.page.id,old.page.id);
+      assert.equal(received[1].context.view,currentPage?'live':'previous-selection');
+      assert.equal(received[1].a.page.evidence[0].text,currentPage?latest.page.evidence[0].text:old.page.evidence[0].text);
+    }finally{c.close();}
+  }
+});
+
+test("current-page continuation observes a replaced embedded region under the unchanged page identity",async()=>{
+  let now=10000;const received=[];
+  const c=createController({now:()=>now,automatic:false,guide:async(a,_q,_s,context)=>{received.push({a,context});return {text:"reply"};}});
+  try{
+    c.attention(event(now));await c.ask();now+=4000;
+    const form=event(now);form.region={id:'new-embedded-form',label:'Current form',excerpt:'Project name required'};
+    c.attention(form);await c.ask({question:'继续填写',followup:true,currentPage:true});
+    assert.equal(received[1].a.page.id,'a');
+    assert.equal(received[1].a.region.id,'new-embedded-form');
+    assert.equal(received[1].context.view,'live');
+    assert.equal(received[1].context.history[0].page,'Page a');
+  }finally{c.close();}
+});

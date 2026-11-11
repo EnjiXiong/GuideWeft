@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "definition": "runtime-accepted stream-entry attempts; not HTTP requests or billed calls",
+  "sources": [
+    {
+      "file": "attempt-01/states.jsonl",
+      "line": 1,
+      "phase": "initial",
+      "modelCalls": {
+        "intent": 0,
+        "guidance": 0,
+        "repair": 0,
+        "factCheck": 0,
+        "total": 0
+      }
+    },
+    {
+      "file": "attempt-01/failure-states.jsonl",
+      "line": 1,
+      "phase": "after exception",
+      "modelCalls": {
+        "intent": 0,
+        "guidance": 0,
+        "repair": 0,
+        "factCheck": 0,
+        "total": 0
+      }
+    },
+    {
+      "file": "audit-attempt-01/counter-observations.jsonl",
+      "line": 1,
+      "phase": "passive-state-read",
+      "modelCalls": {
+        "intent": 0,
+        "guidance": 0,
+        "repair": 0,
+        "factCheck": 0,
+        "total": 0
+      }
+    }
+  ],
+  "maxima": {
+    "intent": 0,
+    "guidance": 0,
+    "repair": 0,
+    "factCheck": 0,
+    "total": 0
+  },
+  "counterEvidence": "Explicit counter snapshots before and after the rejected task/start plus an external passive sample; absence of decision files is not a count source.",
+  "providerCallCount": "unknown",
+  "originalRunnerSummaryUnmodified": true
+}

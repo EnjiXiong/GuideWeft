@@ -1,0 +1,97 @@
+{
+  "date": "2026-11-10",
+  "timezone": "Asia/Singapore",
+  "product": "0.22.1",
+  "host": "host-runtime-213dafae6b06.mjs",
+  "site": "PBMS",
+  "operator": "developer",
+  "mode": "read-only existing record and partially filled existing new-form view",
+  "observations": [
+    {
+      "case": "existing_detail",
+      "instruction": "点击「境内 发票信息」。",
+      "cue": {
+        "automatic": true,
+        "visible": true,
+        "insideFrame": true,
+        "hitTag": "A",
+        "hitCaption": "境内 发票信息"
+      },
+      "manualLocateUsed": false
+    },
+    {
+      "case": "precompleted_and_missing_fields",
+      "observed": {
+        "requiredDescriptionEmpty": true,
+        "truthDeclarationChecked": true,
+        "noConflictRadioChecked": true,
+        "feeDeclarationChecked": true,
+        "unnamedFields": 2,
+        "unsupportedGroups": 1,
+        "coverageComplete": false
+      },
+      "instruction": "填写「总描述」。",
+      "cue": {
+        "automatic": true,
+        "visible": true,
+        "insideFrame": true,
+        "hitTag": "INPUT",
+        "hitType": "text",
+        "adjacentLabel": "总描述:"
+      },
+      "fieldWrites": 0
+    },
+    {
+      "case": "false_completion_report",
+      "userMessage": "我完成了",
+      "descriptionStillEmpty": true,
+      "instruction": "填写「总描述」。",
+      "completedCount": 0,
+      "fieldWrites": 0
+    }
+  ],
+  "saveActions": 0,
+  "submitActions": 0,
+  "limits": [
+    "No human collaborator tested this run.",
+    "Payee information was not verified.",
+    "The full real business workflow was not completed.",
+    "Description instruction did not retain a suggested value; no financial data was filled.",
+    "These observations cover 0.22.1 before the separately tested answer-only and scoped-change corrections."
+  ],
+  "followup0222": {
+    "product": "0.22.2",
+    "host": "host-runtime-8679b4077cb1.mjs",
+    "observations": [
+      {
+        "case": "new_form_automatic_cue",
+        "instruction": "填写「总描述」。",
+        "cue": {
+          "automatic": true,
+          "visible": true,
+          "insideFrame": true,
+          "hitTag": "INPUT",
+          "hitType": "text",
+          "adjacentLabel": "总描述:"
+        }
+      },
+      {
+        "case": "false_completion_report",
+        "userMessage": "我完成了",
+        "descriptionStillEmpty": true,
+        "instruction": "填写「总描述」。",
+        "completedCount": 0
+      },
+      {
+        "case": "direct_completion_question",
+        "userMessage": "请说明现在是否所有信息都填完了，项目描述和收付款信息还有没有需要核对的内容？",
+        "route": "answer_only",
+        "reply": "还不能说信息都填完了：「总描述」仍为空，属必填，先补上再核对其他内容；收付款明细区仍有一个组未展开核查。全程不点保存或提交。",
+        "completedCount": 0
+      }
+    ],
+    "saveActions": 0,
+    "submitActions": 0,
+    "fieldWrites": 0
+  }
+}

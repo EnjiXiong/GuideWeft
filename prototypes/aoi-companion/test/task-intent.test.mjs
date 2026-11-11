@@ -2,13 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {buildTaskIntentInput,validateTaskIntent,isExplicitStop} from '../lib/task-intent.mjs';
 import {createTaskFlow} from '../lib/task-flow.mjs';
+import {localTaskIntent} from '../lib/task-router.mjs';
 import {createController} from '../lib/controller.mjs';
 import {validateGuidance} from '../lib/guidance.mjs';
 import {startServer} from '../lib/server.mjs';
 const plan=(action,goalQuote=null,question=null)=>({raw:JSON.stringify({action,goalQuote,question}),model:'synthetic'});
 const event=()=>({version:1,source:'manual',timestamp:Date.now(),confidence:1,dwellMs:0,
  page:{id:'page',title:'Invented portal',evidence:[{id:'p0',label:'Application records',text:'Open your records',kind:'link'}]},region:{id:'overview',label:'Portal',excerpt:'New application and records'}});
-function fixture({interpret=async()=>plan('follow_up'),firstQuestion=false,intentTimeoutMs=1000,localRouting=false,refreshReuseMs=0,now=Date.now}={}) {
+function fixture({interpret=async()=>plan('follow_up'),firstQuestion=false,intentTimeoutMs=undefined,localRouting=false,refreshReuseMs=0,now=Date.now}={}) {
  let calls=[],intentInputs=[],openings=0,clears=0,key='p1',content='Open your records';
  const c=createController({cooldownMs:0,automatic:false,guide:async(a,q,signal,context)=>{
   calls.push(structuredClone({question:q,...context}));
@@ -156,8 +157,9 @@ test('local routes avoid classification for explanation, exact choice, deferral 
   await f.start();await f.send('申请用途是什么意思？');
   assert.equal(f.intentInputs.length,0);assert.equal(f.calls.length,2);assert.equal(f.flow.state().current,null);
   await f.flow.refresh();const before=f.flow.state();await f.send('完成了');
-  assert.equal(f.calls.length,3);assert.equal(f.intentInputs.length,0);assert.equal(f.flow.state().current.id,before.current.id);
-  assert.deepEqual(f.flow.state().completed,[]);assert.equal(f.flow.state().turn.route,'completion_report');
+  assert.equal(f.calls.length,4);assert.equal(f.intentInputs.length,0);assert.notEqual(f.flow.state().current.id,before.current.id);
+  assert.equal(f.flow.state().completed[0].origin,'user-confirmed');assert.equal(f.flow.state().goal,before.goal);
+  assert.equal(f.flow.state().turn.route,'completion_report');
  }finally{f.close();}
  for(const answer of ['查询','不知道']){
   const g=fixture({localRouting:true,firstQuestion:true});try{
@@ -210,4 +212,40 @@ test('uncooperative guidance times out and late replies cannot mutate a newer ta
   c.goal('New goal');finish({text:'late old reply'});await new Promise(r=>setImmediate(r));
   assert.equal(c.state().goal,'New goal');assert.equal(c.state().reply,'');
  }finally{c.close();}
+});
+
+test('natural completion variants preserve pending answers, negation and hypotheticals',()=>{
+ for(const text of ['这一步已经完成，请继续','我已经完成了这一项','这一项填好了','I have finished this step, please continue']){
+  assert.equal(localTaskIntent({text}).acknowledge,true,text);
+  assert.notEqual(localTaskIntent({text,pendingQuestion:{question:'是否需要帮助',options:[]}})?.acknowledge,true,text);
+  assert.equal(localTaskIntent({text,pendingChange:{text:'更换目标'}}),null,text);
+ }
+ for(const text of ['这一步还没有完成，请继续','如果完成了这一项呢？','我没有完成','“我完成了”是什么意思？','不要把这一步标成完成'])
+  assert.notEqual(localTaskIntent({text})?.acknowledge,true,text);
+});
+
+test('default guidance waits beyond the former deadline while cancellation still discards late output',async t=>{
+ t.mock.timers.enable({apis:['setTimeout']});
+ let finish,signal,settled=false;
+ const c=createController({cooldownMs:0,guide:(a,q,s)=>{signal=s;return new Promise(r=>finish=r);}});
+ try{
+  c.attention(event());const work=c.ask().then(result=>{settled=true;return result;});
+  await new Promise(r=>setImmediate(r));t.mock.timers.tick(60000);
+  await new Promise(r=>setImmediate(r));assert.equal(settled,false);assert.equal(signal.aborted,false);
+  c.goal('New goal');await work;finish({text:'late old reply'});
+  await new Promise(r=>setImmediate(r));assert.equal(c.state().reply,'');assert.equal(signal.aborted,true);
+ }finally{c.close();}
+});
+test('default intent waits beyond the former deadline while Stop releases the task',async t=>{
+ t.mock.timers.enable({apis:['setTimeout']});
+ let signal,finish,settled=false;
+ const f=fixture({interpret:(input,s)=>{signal=s;return new Promise(r=>finish=r);}});
+ try{
+  await f.start();const work=f.send('换个目标').then(result=>{settled=true;return result;});
+  await new Promise(r=>setImmediate(r));t.mock.timers.tick(60000);
+  await new Promise(r=>setImmediate(r));assert.equal(settled,false);assert.equal(signal.aborted,false);
+  await f.flow.stop();await work;finish(plan('replace_goal','Late goal'));
+  await new Promise(r=>setImmediate(r));assert.equal(f.flow.state().goal,'申请新的计算资源');
+  assert.equal(f.flow.state().busy,false);assert.equal(signal.aborted,true);
+ }finally{f.close();}
 });

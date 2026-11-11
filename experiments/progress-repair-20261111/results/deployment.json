@@ -1,0 +1,13 @@
+{
+  "version": "0.29.3",
+  "hostSha256": "9c8683f2a4d2a3be456d0a0a27c5ce9cb549c866136868c539262bdd3a68e00f",
+  "sameBroker": true,
+  "sameProvider": true,
+  "sameBrowserSockets": true,
+  "newAllowRequested": false,
+  "nativeWindowLoaded": true,
+  "nativeTaskActive": true,
+  "productionObservation": "PBMS requesting re-login; current login control grounded",
+  "realFormMutationCount": 0,
+  "productionSavedDialogAttachmentAcceptance": "pending login and live retest"
+}

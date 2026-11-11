@@ -38,11 +38,34 @@ export function createJourney() {
     state, visit,
     beginRequest() { holdAutomatic = false; stopQuestion('superseded'); },
     reset() { revision++; facts = []; topics = []; questions = []; pending = null; nextStep = null; consecutiveQuestions = 0; holdAutomatic = false; },
+    remember(text) {
+      text=short(text,400);
+      const existing=facts.find(f=>f.origin==='user'&&f.text===text);
+      if(existing)return structuredClone(existing);
+      const fact={id:randomUUID(),text,origin:'user'};
+      facts=[...facts,fact].slice(-12);revision++;
+      return structuredClone(fact);
+    },
     update(value) {
       if (value.revision !== revision) throw new InputError('进度已变化，请重新打开面板。', 'STALE_PROGRESS', 409);
       if (!Array.isArray(value.facts) || value.facts.length > 12 || !Array.isArray(value.topics) || value.topics.length > 12)
         throw new InputError('进度信息格式无效。');
-      const newFacts = value.facts.map(text => ({ id: randomUUID(), text: short(text, 400), origin: 'user' }));
+      const retained=new Set();
+      const newFacts = value.facts.map(item => {
+        if (typeof item === 'string') {
+          const text=short(item,400), unchanged=facts.find(f=>f.text===text&&!retained.has(f.id));
+          // Resending an unchanged row must not relabel its generated question
+          // as user-authored text, nor invalidate unrelated source references.
+          if(unchanged){retained.add(unchanged.id);return structuredClone(unchanged);}
+          const duplicate=facts.find(f=>f.text===text);
+          return duplicate?{...structuredClone(duplicate),id:randomUUID()}:{id:randomUUID(),text,origin:'user'};
+        }
+        if(!item||Object.keys(item).sort().join(',')!=='answer,id')throw new InputError('进度信息格式无效。');
+        const prior=facts.find(f=>f.id===item.id&&f.origin==='clarification-answer'&&typeof f.question==='string');
+        if(!prior)throw new InputError('回答来源已过期。','STALE_PROGRESS',409);
+        const answer=short(item.answer,240);
+        return {...prior,id:randomUUID(),answer,text:`${prior.question} → ${answer}`};
+      });
       for (const item of value.topics) if (!topics.some(t => t.id === item.id) || !statuses.has(item.status))
         throw new InputError('进度条目已过期或状态无效。');
       facts = newFacts;
@@ -64,7 +87,7 @@ export function createJourney() {
       const question = pending.question;
       const skipped = value.skip === true || /^(不知道|不清楚|还没想好|暂不回答|不确定|不懂|skip|i don.?t know)[。.!]?$/i.test(answer);
       if (!skipped) {
-        facts.push({ id: randomUUID(), text: `${question} → ${answer}`, origin: 'clarification-answer' });
+        facts.push({ id: randomUUID(), text: `${question} → ${answer}`, answer, question, origin: 'clarification-answer' });
         facts = facts.slice(-12);
       }
       stopQuestion(skipped ? 'deferred' : 'answered');

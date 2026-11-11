@@ -1,0 +1,10 @@
+{
+  "frozenAt": "2026-11-10T20:24:51.092643+00:00",
+  "phase": "known regression; no product changes",
+  "change": "Actor now observes H1 as well as H2, so valid read cues on current page headings are not misclassified as missing targets. Earlier evaluator failures retained.",
+  "files": {
+    "task.json": "4cef65e7c70b8827b67f59e21547b3fb5ebf508d09973d0a9ba3bed8407229ea",
+    "fixture.html": "d8d91c40ce7edd2b190d8ad3dc2bc5785ce7e744a788ec67e097913b6f26c9be",
+    "run.mjs": "844ac0a36ee8f7cc5c3aad1d64e6ef30f123a201462ee953b728e90213a145fc"
+  }
+}

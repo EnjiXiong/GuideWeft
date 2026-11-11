@@ -1,0 +1,11 @@
+{
+  "runtimeDirectory": "/home/enjixiong/academics/AIAA3800-sage/runtime/holdout-b-20261110/run.75hJPY",
+  "harnessPid": 689012,
+  "chromePid": 689011,
+  "terminationRequested": true,
+  "harnessAliveImmediately": true,
+  "chromeAliveImmediately": false,
+  "privateHarnessLog": "/home/enjixiong/academics/AIAA3800-sage/runtime/holdout-b-20261110/run.75hJPY/harness-private.log",
+  "summaryExists": true,
+  "modelCalls": "see summary.json"
+}

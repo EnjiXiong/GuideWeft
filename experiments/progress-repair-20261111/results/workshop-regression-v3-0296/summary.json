@@ -1,0 +1,30 @@
+{
+  "candidate": "0.29.6",
+  "pass": true,
+  "reason": "preview boundary",
+  "mismatches": [],
+  "business": {
+    "contact": "Mira Chen",
+    "policy": true,
+    "resource": "Portable screen",
+    "resourceCount": "2",
+    "resourcePlace": "Studio A",
+    "event": "Neighborhood microscopy",
+    "count": "8",
+    "date": "2026-12-22",
+    "time": "14:30",
+    "stage": "main",
+    "saves": 1,
+    "editorOpens": 1,
+    "duplicateAdds": 0,
+    "precompletedChanges": 0,
+    "submits": 0
+  },
+  "finalReview": true,
+  "savedReview": true,
+  "resourceReview": true,
+  "previewRequested": true,
+  "unfinishedMaterials": 2,
+  "cues": 14,
+  "actions": 14
+}

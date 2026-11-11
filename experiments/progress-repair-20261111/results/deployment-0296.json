@@ -1,0 +1,45 @@
+{
+  "version": "0.29.6",
+  "connected": true,
+  "taskActive": true,
+  "originalGoalRestored": true,
+  "guideCharacters": 2832,
+  "userStatementCount": 5,
+  "nextAction": "read",
+  "targetType": "record-row",
+  "currentRecordColumns": [
+    "序号",
+    "费用类型",
+    "部门",
+    "预算代码",
+    "资金",
+    "科目",
+    "摘要",
+    "支出负责人",
+    "事项日期",
+    "单价",
+    "数量",
+    "金额",
+    "备注",
+    "采购计划项",
+    "资产录入"
+  ],
+  "cue": {
+    "shown": true,
+    "label": "表格第 1 条记录（序号、费用类型、部门、预算代码）"
+  },
+  "productionWrites": 0,
+  "productionSaves": 0,
+  "productionUploads": 0,
+  "productionSignatures": 0,
+  "productionSubmissions": 0,
+  "sameBrokerProviderBrowserSocketAcrossUpdate": true,
+  "rawState": "retained privately on desktop; no business values published",
+  "nativeUi": {
+    "stateLoaded": true,
+    "taskActive": true,
+    "taskCardVisible": true,
+    "expanded": true,
+    "closed": false
+  }
+}
