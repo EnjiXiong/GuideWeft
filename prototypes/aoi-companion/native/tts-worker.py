@@ -14,6 +14,12 @@ async def main():
     text = request['text']
     if not isinstance(text, str) or not 1 <= len(text) <= 140:
         raise ValueError('Invalid utterance')
+    voice = request.get('voice', 'auto')
+    if voice == 'auto':
+        voice = 'xiaoxiao' if any('\u4e00' <= c <= '\u9fff' for c in text) else 'jenny'
+    voices = {'xiaoxiao': 'zh-CN-XiaoxiaoNeural', 'jenny': 'en-US-JennyNeural'}
+    if voice not in voices:
+        raise ValueError('Invalid voice')
     decoder = subprocess.Popen(['ffmpeg', '-nostdin', '-hide_banner', '-loglevel', 'error',
         '-f', 'mp3', '-probesize', '32', '-analyzeduration', '0', '-i', 'pipe:0',
         '-f', 's16le', '-ar', '24000', '-ac', '1', 'pipe:1'],
@@ -56,8 +62,7 @@ async def main():
     pump.start()
     try:
         # API credentials are not needed by edge-tts. Only the bounded utterance is sent.
-        voice = 'zh-CN-XiaoxiaoNeural' if any('\u4e00' <= c <= '\u9fff' for c in text) else 'en-US-JennyNeural'
-        async for chunk in edge_tts.Communicate(text, voice, rate='+8%', connect_timeout=8, receive_timeout=12).stream():
+        async for chunk in edge_tts.Communicate(text, voices[voice], rate='+8%', connect_timeout=8, receive_timeout=12).stream():
             if chunk['type'] == 'audio':
                 decoder.stdin.write(chunk['data'])
                 decoder.stdin.flush()

@@ -104,7 +104,7 @@ SAGE has focus. Moving it does not change the bound work page shown on the card.
 4. The header microphone starts explicit recording; click its check icon when
    finished. Alternatively, hold bare Space while SAGE has focus outside text editing;
    release to transcribe. Check/edit the transcript, then **发送**. **朗读步骤** reads the current
-   step and changes to **停止播报** while speaking. Automatic online short playback
+   step and changes to **停止播报** while speaking. Automatic short playback
    is available in **···**, off by default. Recording shows the input device; mixed
    terms/numbers prompt review without changing the transcript. See [hardware checks](verification/SPEECH_HARDWARE.md).
 5. **停止** stays visible during task/voice activity, including while collapsed.
@@ -133,6 +133,44 @@ Clarification offers up to three grounded answer choices, a free-text answer and
 Completed replies remain visible after the pointer leaves. Follow-ups refer to the displayed reply's original region for up to ten minutes. An explicit goal reset, pause or End clears guidance context. Completed or stopped task results remain visible until **返回指导** or a new task. Closing the character also stops its task and disposes its own browser connection; unrelated browser windows are unaffected.
 
 Automatic calls are at least 15 seconds apart and deduplicated per region for ten minutes. Typing suppresses automatic replacement. Set **自动** off for manual guidance only. Guidance itself never operates the page.
+
+## Optional voice cloning
+
+Open **··· → 设置与工具 → 播报音色** to choose **自动（按语言）**, **晓晓（在线）**,
+**Jenny（在线）**, or **我的声音（本地）**. Automatic language selection is the default.
+To set up your own voice, check **用下次录音设置我的声音**, then record at least
+three seconds of your own speech through the microphone button or Space. A
+successful local transcription makes the reference available and still inserts
+the editable draft as usual. Select **我的声音（本地）** and click **朗读步骤** or
+**朗读提醒**. The same choice applies to optional automatic playback.
+
+The host keeps only the latest enrolled recording and its transcript in memory.
+Choose **删除声音参考** to clear it, or end the Harness process to release it.
+Ordinary recordings are not retained for cloning. **我的声音** runs the model
+locally and sends neither the reference nor the instruction to Edge. The online
+voices receive only the short instruction. A failed local synthesis leaves the
+written instruction available and does not switch voices automatically.
+
+Install the optional [Qwen3-TTS 0.6B Base](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-Base)
+in a private environment. On Ubuntu, the worker uses the official Python package
+and plays through `paplay` (from `pulseaudio-utils`). Install SoX for the Qwen
+runtime if absent. Set these variables in the environment that launches Harness:
+
+```sh
+python3.12 -m venv "$HOME/.local/share/sage/clone-venv"
+export SAGE_CLONE_PYTHON="$HOME/.local/share/sage/clone-venv/bin/python"
+export SAGE_CLONE_MODEL="$HOME/.local/share/sage/qwen3-tts-0.6b"
+"$SAGE_CLONE_PYTHON" -m pip install 'qwen-tts==0.1.1' 'huggingface_hub[cli]'
+"${SAGE_CLONE_PYTHON%/python}/hf" download Qwen/Qwen3-TTS-12Hz-0.6B-Base \
+  --revision 5d83992 --local-dir "$SAGE_CLONE_MODEL"
+```
+
+After setup, restart the SAGE Host. The worker loads only downloaded local
+weights. It uses CUDA when available and otherwise runs on CPU, which can take
+longer. For Apple Silicon worker development, use `mlx-audio[tts]==0.6.5` and
+`sounddevice` in the private environment and download
+[`mlx-community/Qwen3-TTS-12Hz-0.6B-Base-8bit`](https://huggingface.co/mlx-community/Qwen3-TTS-12Hz-0.6B-Base-8bit)
+at revision `50f45ef` into `SAGE_CLONE_MODEL`. The desktop interface is the Ubuntu GTK app.
 
 ## Browser scope and limitations
 

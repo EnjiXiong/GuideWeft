@@ -69,6 +69,7 @@ export async function startServer({ controller, executor, browser, vision, taskF
       if(path==='/api/speech/begin'&&speech)return send(200,speech.begin(body));
       if(path==='/api/speech/stop'&&speech)return send(200,speech.stop(body.id));
       if(path==='/api/speech/speak'&&speech)return send(200,speech.speak(body));
+      if(path==='/api/speech/reference/clear'&&speech)return send(200,speech.clearReference());
       if(path==='/api/speech/transcribe'&&speech){
         const abort=new AbortController();
         const disconnected=()=>{if(!res.writableEnded)abort.abort();};
