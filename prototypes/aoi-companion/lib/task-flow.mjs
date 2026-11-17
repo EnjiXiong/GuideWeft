@@ -168,8 +168,8 @@ export function createTaskFlow({controller,browser,executor,interpret,intervalMs
       id=randomUUID();active=true;guide=nextGuide;completed=[];materials=[];current=null;seen=null;note='正在打开任务页面。';error='';
       controller.goal(goal);controller.helpMode('steps');controller.automatic(false);controller.compose(false);controller.taskMode?.(true);
       busy=true;const ticket=++generation;cancelled=false;operationAbort=new AbortController();
-      try{await browser.open({url:url.href,newTab:true},operationAbort.signal);if(ticket!==generation)return state();}
-      catch(e){if(ticket===generation){error='任务页面未打开，请重试。';busy=false;}throw e;}
+      try{await browser.open({url:url.href,newTab:true,reuseExisting:true},operationAbort.signal);if(ticket!==generation)return state();}
+      catch(e){if(ticket===generation){error=e instanceof InputError?e.message:'任务页面未打开，请重试。';busy=false;}throw e;}
       if(ticket!==generation)return state();busy=false;
       return refresh();
     },

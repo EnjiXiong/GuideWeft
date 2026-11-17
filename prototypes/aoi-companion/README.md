@@ -1,3 +1,5 @@
+> **5 November 2026 / 0.17.1:** Repairs live Chrome attachment, existing-page binding and observation crashes on unnamed inputs. PBMS script-backed menu labels are readable and locatable without executing them. [Verification and limits](verification/REAL_PORTALS.md).
+
 > **4 November 2026 / 0.17.0:** Enter confirms the current step and continues; R refreshes guidance inside SAGE outside editing. Click the SAGE title or reach it with Tab. Focused controls keep their normal keys; nothing is captured on the work webpage. More now exposes three common actions and collapses occasional tools. [Design](../../docs/decisions/2026-11-04-keyboard-flow.md) · [Verification](verification/KEYBOARD.md) · [Publication record](../../docs/releases/0.17.0.md).
 
 > **Desktop 0.16.1:** The live region check did not distinguish reviewed left/right sections from the unreviewed middle; the intended all-reviewed control was not completed. A post-test safeguard suppresses unsupported gaze-only advice while retaining measured heat. Page-based omission checking passed. See [evidence and limits](verification/ATTENTION_REGION_LIVE.md).
@@ -73,7 +75,7 @@ node scripts/configure-attached-chrome.mjs
 ./scripts/harness-linux.sh
 ```
 
-Allow Chrome's connection prompt for SAGE. Reuse the persistent connection for consecutive tasks. The helper selects `linux/browser-attached.yml`; do not also load a global attach provider in this dedicated profile. After Chrome restarts, rerun the configuration helper to refresh the private endpoint. No profile/cookie copying is needed. Closing SAGE disconnects its client and preserves the external browser and test tabs.
+Allow Chrome's connection prompt for SAGE. Reuse the persistent connection for consecutive tasks. The helper selects `linux/browser-attached.yml`; do not also load a global attach provider in this dedicated profile. The configuration helper now records the local profile directory; the official provider resolves its current endpoint after Chrome restarts. Existing endpoint-only configurations can be migrated by rerunning the helper. No profile/cookie copying is needed. Closing SAGE disconnects its client and preserves the external browser and test tabs.
 
 ## Use
 
@@ -82,7 +84,7 @@ an always-on-top strip. Drag the **SAGE title**, click **展开**, or use Ctrl+M
 SAGE has focus. Moving it does not change the bound work page shown on the card.
 
 1. Choose **开始任务** and provide the goal, URL and optional titled guide excerpt.
-   A dictated draft can be used as the goal. New tasks open a separate task tab.
+   A dictated draft can be used as the goal. An explicit task reuses an exact-URL matching existing tab, or opens a new tab if none matches. When several tabs share that URL and none is already selected in SAGE, it asks you to remove unneeded duplicates instead of guessing.
 2. Follow the current instruction and material requirements. The emphasized button
    becomes **打开所需页面** for an observed link, **定位填写位置** for a form field, or
    **定位当前步骤** for another target. Sources and expected results expand on demand.

@@ -1,0 +1,50 @@
+// Isolated synthetic browser: no user profile, portal, credentials or form writes.
+import {createServer} from 'node:http';
+import {spawn} from 'node:child_process';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import assert from 'node:assert/strict';
+import {PAGE_OVERVIEW,PAGE_EVIDENCE} from '../lib/chrome-observer.mjs';
+import {taskTargetScript} from '../lib/task-cue.mjs';
+import {actionPolicy} from '../lib/browser-rules.mjs';
+const executable=process.env.SAGE_TEST_CHROMIUM;
+if(!executable)throw new Error('Set SAGE_TEST_CHROMIUM.');
+const server=createServer((req,res)=>{res.setHeader('content-type','text/html; charset=utf-8');res.end('<!doctype html><title>Portal reader fixture</title><h1>Request</h1><input><input type="checkbox"><label for="purpose">Purpose</label><input id="purpose" value="PRIVATE_SYNTHETIC_VALUE"><label for="password">Password</label><input id="password" type="password" value="PRIVATE_SYNTHETIC_PASSWORD"><p>Prepare your documents.</p><a id="menu" href="javascript:window.menuActions++">账单查询</a><a id="section" onclick="window.menuActions++">常用</a><a href="/ordinary">Ordinary link</a><div role="button">SIS</div><div role="button">SIS</div><script>window.menuActions=0</script><iframe style="display:none" srcdoc="<h1>Hidden frame label</h1>"></iframe>');});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const profile=await mkdtemp(join(tmpdir(),'sage-reader-'));
+const child=spawn(executable,['--headless','--no-sandbox','--disable-dev-shm-usage','--remote-debugging-port=0','--no-first-run','--no-default-browser-check','--user-data-dir='+profile,'about:blank'],{stdio:['ignore','ignore','pipe']});
+let ws,seq=0,session;const pending=new Map();
+try{
+ const endpoint=await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Browser startup timed out')),15000);let output='';child.stderr.on('data',b=>{output+=b;const m=output.match(/DevTools listening on (ws:\/\/\S+)/);if(m){clearTimeout(timer);resolve(m[1]);}});child.on('error',reject);child.on('exit',code=>{clearTimeout(timer);reject(Error('Browser exited '+code));});});
+ ws=new WebSocket(endpoint);await new Promise((r,j)=>{ws.onopen=r;ws.onerror=j;});
+ ws.onmessage=e=>{const m=JSON.parse(e.data),p=pending.get(m.id);if(p){clearTimeout(p.timer);pending.delete(m.id);m.error?p.reject(Error(m.error.message)):p.resolve(m.result);}};
+ const call=(method,params={},target=session)=>new Promise((resolve,reject)=>{const id=++seq,timer=setTimeout(()=>{pending.delete(id);reject(Error('Timed out: '+method));},10000);pending.set(id,{resolve,reject,timer});ws.send(JSON.stringify({id,method,params,...(target?{sessionId:target}:{})}));});
+ const {targetId}=await call('Target.createTarget',{url:'about:blank'});session=(await call('Target.attachToTarget',{targetId,flatten:true})).sessionId;
+ const evaluate=async expression=>{const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value;};
+ await call('Page.navigate',{url:`http://127.0.0.1:${server.address().port}/`});
+ for(let i=0;i<50&&!await evaluate("!!document.querySelector('#purpose')");i++)await new Promise(r=>setTimeout(r,50));
+ const overview=await evaluate('('+PAGE_OVERVIEW+')()'),evidence=await evaluate('('+PAGE_EVIDENCE+')()');
+ assert.ok(evidence.some(e=>e.kind==='form-field'&&e.label==='Purpose'));
+ assert.ok(!JSON.stringify({overview,evidence}).includes('PRIVATE_SYNTHETIC'));
+ assert.ok(evidence.every(e=>e.label));
+ assert.ok(!JSON.stringify(evidence).includes('Hidden frame label'));
+ const menu=evidence.find(e=>e.label==='账单查询');assert.equal(menu.kind,'control');
+ assert.equal(evidence.find(e=>e.label==='常用').kind,'control');
+ assert.equal(evidence.find(e=>e.label==='Ordinary link').kind,'link');
+ const meta=await evaluate('({url:location.href,epoch:performance.timeOrigin})');
+ assert.equal((await evaluate('('+taskTargetScript({...meta,target:menu})+')()')).shown,true);
+ const inspect=await evaluate('('+taskTargetScript({...meta,target:menu,inspect:true})+')()');
+ assert.throws(()=>actionPolicy('click',inspect,meta.url));
+ assert.equal(await evaluate('window.menuActions'),0);
+ const duplicate=evidence.find(e=>e.label==='SIS');assert.ok(duplicate.nodeId);
+ assert.equal((await evaluate('('+taskTargetScript({...meta,target:duplicate})+')()')).shown,true);
+ await evaluate("document.querySelector('[role=button]').remove()");
+ assert.equal((await evaluate('('+taskTargetScript({...meta,target:duplicate})+')()')).error,'ambiguous_or_missing');
+ const refreshed=await evaluate('('+PAGE_EVIDENCE+')()');
+ assert.notEqual(refreshed.find(e=>e.label==='SIS').nodeId,duplicate.nodeId);
+ console.log(JSON.stringify({unnamedControlsDoNotCrash:true,ordinaryFieldReadable:true,enteredValuesExcluded:true,scriptMenusReadableAndLocatable:true,scriptLinksNotOpened:true,hiddenFrameExcluded:true,duplicateLabelLocated:true,detachedTargetRejected:true}));
+}finally{
+ for(const p of pending.values())clearTimeout(p.timer);
+ ws?.close();child.kill();server.closeAllConnections();await new Promise(r=>server.close(r));await new Promise(r=>setTimeout(r,200));await rm(profile,{recursive:true,force:true});
+}

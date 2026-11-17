@@ -7,12 +7,15 @@ export function taskTargetScript({url,epoch,target,scroll=false,inspect=false,cl
     if(location.href!==${JSON.stringify(url)}||performance.timeOrigin!==${JSON.stringify(epoch)})return {error:'stale_page'};
     const target=${JSON.stringify(target)};
     const scope=document.querySelector('main,article,[role="main"]')||document.body;
-    const candidates=[...scope.querySelectorAll('h1,h2,h3,h4,pre,a,label,button,[role="button"],input:not([type="hidden"]),textarea,select')].filter(e=>{
-      if(!e.checkVisibility()||e.closest('[data-sage-task-cue]'))return false;
+    const observed=target.nodeId?window.__sagePageEvidenceV1?.nodes.get(target.nodeId):null;
+    const nodes=target.nodeId?(observed?[observed]:[]):[...scope.querySelectorAll('h1,h2,h3,h4,pre,a,label,button,[role="button"],input:not([type="hidden"]),textarea,select')];
+    const candidates=nodes.filter(e=>{
+      if(!e.isConnected||e.ownerDocument!==document||!e.checkVisibility()||e.closest('[data-sage-task-cue]'))return false;
       if(target.reviewNode&&window.__sageReviewV1?.nodes.get(target.reviewNode)!==e)return false;
       const field=e.matches('input,textarea,select');
       const label=((field?(e.labels?.[0]?.innerText||e.name||e.getAttribute('aria-label')):(e.innerText||e.getAttribute('aria-label')||e.closest('[title]')?.title))||'').trim().slice(0,160);
-      const kind=field?'form-field':/^H[1-4]$/.test(e.tagName)?'heading':e.tagName==='A'?'link':e.tagName==='PRE'?'code':'control';
+      const link=e.tagName==='A'&&/^https?:$/.test(e.protocol)&&e.hasAttribute('href');
+      const kind=field?'form-field':/^H[1-4]$/.test(e.tagName)?'heading':link?'link':e.tagName==='PRE'?'code':'control';
       return (target.reviewNode?label.slice(0,100):label)===target.label&&kind===target.kind&&(e.id||e.closest('[id]')?.id||'')===(target.anchor||'');
     });
     if(candidates.length!==1)return {error:'ambiguous_or_missing'};

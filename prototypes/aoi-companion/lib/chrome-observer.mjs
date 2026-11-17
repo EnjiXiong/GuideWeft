@@ -36,25 +36,40 @@ export const PAGE_OVERVIEW = `() => {
 
 // No input values are included in guidance evidence. Same-origin embedded form text is allowed.
 export const PAGE_EVIDENCE = `() => {
- const docs=[document];for(const f of document.querySelectorAll('iframe')){try{if(f.contentDocument?.body)docs.push(f.contentDocument);}catch{}}
+ const docs=[document];for(const f of document.querySelectorAll('iframe')){try{if(f.checkVisibility()&&f.contentDocument?.body)docs.push(f.contentDocument);}catch{}}
  const result=[],seen=new Set();
  for(const d of docs){
   const scope=d.querySelector('main,article,[role="main"]')||d.body;
+  if(!scope)continue;
   for(const e of scope.querySelectorAll('h1,h2,h3,h4,pre,a,label,button,[role="button"],input:not([type="hidden"]),textarea,select')){
    if(!e.checkVisibility())continue;
    const field=e.matches('input,textarea,select');
-   const label=(field?(e.labels?.[0]?.innerText||e.name||e.getAttribute('aria-label')):(e.innerText||e.getAttribute('aria-label')||e.closest('[title]')?.title)||'').trim().slice(0,160);
+   const label=((field?(e.labels?.[0]?.innerText||e.name||e.getAttribute('aria-label')):(e.innerText||e.getAttribute('aria-label')||e.closest('[title]')?.title))||'').trim().slice(0,160);
    const identity=(field?'field':e.tagName)+'|'+label;
    if(!label||seen.has(identity))continue;seen.add(identity);
    const heading=/^H[1-4]$/.test(e.tagName),anchor=e.id||e.closest('[id]')?.id||'';
-   let url=e.tagName==='A'?e.href:d.location.href;
+   const link=e.tagName==='A'&&/^https?:$/.test(e.protocol)&&e.hasAttribute('href');
+   // Script-backed menu anchors are readable/locatable controls, never URLs
+   // the agent may open. Their JavaScript is neither returned nor executed.
+   let url=link?e.href:d.location.href;
    try{const u=new URL(url);if(!['http:','https:'].includes(u.protocol))continue;u.search='';u.hash=anchor&&!e.matches('a')?anchor:u.hash;url=u.href;}catch{continue;}
    let section=label;if(heading){let n=e.nextElementSibling;for(let i=0;n&&i<8&&!/^H[1-4]$/.test(n.tagName)&&section.length<700;i++,n=n.nextElementSibling)section+='\\n'+(n.innerText||'');}
-   result.push({label,text:field?('Form field: '+label+(e.tagName==='SELECT'?' Options: '+[...e.options].map(o=>o.text).join(' / '):'')):(heading?section:(e.innerText||label)).slice(0,700),kind:field?'form-field':heading?'heading':e.tagName==='A'?'link':e.tagName==='PRE'?'code':'control',url,anchor});
+   result.push({node:e,label,text:field?('Form field: '+label+(e.tagName==='SELECT'?' Options: '+[...e.options].map(o=>o.text).join(' / '):'')):(heading?section:(e.innerText||label)).slice(0,700),kind:field?'form-field':heading?'heading':link?'link':e.tagName==='PRE'?'code':'control',url,anchor});
   }
  }
  // Prioritize form fields and document headings over site-wide navigation.
- return result.sort((a,b)=>(['form-field','heading','code'].includes(b.kind)?1:0)-(['form-field','heading','code'].includes(a.kind)?1:0)).slice(0,24);
+ const selected=result.sort((a,b)=>(['form-field','heading','code'].includes(b.kind)?1:0)-(['form-field','heading','code'].includes(a.kind)?1:0)).slice(0,24);
+ // Keep DOM identity only in the fixed carrier snapshot, not model evidence or
+ // attributes on the site. Identical labels must not make a fresh target ambiguous.
+ const registry=window.__sagePageEvidenceV1||={ids:new WeakMap(),nodes:new Map(),sequence:0};
+ registry.nodes=new Map();
+ return selected.map(({node,...entry})=>{
+  if(node.ownerDocument===document){
+   if(!registry.ids.has(node))registry.ids.set(node,'n'+(++registry.sequence));
+   entry.nodeId=registry.ids.get(node);registry.nodes.set(entry.nodeId,node);
+  }
+  return entry;
+ });
 }`;
 // Local preview deliberately dispatches no input/change/click/blur events.
 export function previewFill(value){return `(e) => {

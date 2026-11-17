@@ -1,4 +1,4 @@
-# Ubuntu browser operation — prototype 0.5.0
+# Ubuntu browser operation — updated for 0.17.1
 
 SAGE supports the official Harness Chrome provider in isolated-launch mode and an explicitly authorized existing Chrome through Harness's official scoped MCP client. See [P0 behavior, configuration and evaluation](LLM_INTENTION_P0.md) and [verification](verification/P0.md). The older Windows extension path is separate.
 
@@ -6,7 +6,9 @@ SAGE supports the official Harness Chrome provider in isolated-launch mode and a
 
 A model-free carrier owns the persistent browser connection. Calls pass through `ctx.tools.execute` and its cancellation pipeline. Only carrier-issued call IDs and a fixed adapter allowlist are admitted. JavaScript functions come from checked-in adapter code; the model cannot supply code or arbitrary selectors.
 
-Attached mode opens SAGE-owned test tabs in the logged-in browser. It never selects arbitrary personal tabs or follows focus into an older test tab. Closing SAGE disposes the scoped MCP client without closing the externally owned browser or its test tabs. The official global attach provider must not compete for this connection in the dedicated profile. An isolated launch remains available as the default portable setup.
+For an explicit new task or browser-open request, attached mode first reuses an existing tab with the exact requested HTTP(S) URL. Duplicate matches use the provider's existing matching selection when available; otherwise SAGE reports ambiguity instead of guessing. The official provider emulates DOM focus, so focus/visibility reads are not used to choose among duplicate pages. Identity is checked again before accepting the binding. If no match exists, a new task tab is opened. Passive observation remains bound to that task and never follows arbitrary personal-tab focus. Closing SAGE disconnects its scoped MCP client without closing the external browser or any tabs. The official global attach provider must not compete for this connection in the dedicated profile. Isolated launch remains supported.
+
+The private attachment configuration can specify `userDataDir` and `cli`. The pinned official provider's auto-connect mode reads the current Chrome endpoint from that profile, including after a Chrome restart. Legacy loopback `endpoint` configurations remain supported. A provider process alone is not a verified browser connection. A failed connection is shown explicitly; an explicit re-guidance request reconnects only to the last requested/observed URL already open, without replaying navigation or form actions. Chrome's own remote-debugging permission remains required.
 
 A different DeepSeek agent executes an explicit task. Scoped MCP registration is not hidden by `tools.restrict` alone: SAGE filters NativeToolExecutor descriptions and guards every call. The model gets five serial tools:
 
@@ -31,6 +33,8 @@ A run is bounded by 12 actions, 24 model steps and five minutes. If the model om
 ## Evidence and remaining limits
 
 Guidance collects bounded visible text and field labels, not field values. Execution snapshots can contain ordinary field values and URLs, so sessions and diagnostics remain private. Source IDs, page identity and intention revision bind structured guidance to its evidence. References show observed headings/code locations; a source-ID check is not a semantic relevance guarantee.
+
+Unnamed inputs no longer abort the whole observation. Anchors with script-backed or missing URLs are readable and locatable as controls; their scripts are not passed to the model or executed as navigation. Hidden iframe content is excluded. See the [real-portal repair record](verification/REAL_PORTALS.md).
 
 The current observer reads same-origin embedded form evidence, but pointer hit testing inside an iframe, custom form widgets, cross-origin frames and robust long-document retrieval still need work. Popup adoption is deliberately narrow: one new institutional tab during a SAGE action. Navigation heuristics cannot prove that every arbitrary website is side-effect free.
 
