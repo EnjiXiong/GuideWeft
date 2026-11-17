@@ -6,17 +6,17 @@
 
 > **Desktop 0.15.0:** Camera-free checks for supported form omissions and validation errors, with consolidated review in the existing task card. Say/type “帮我检查一下” or use More → 检查遗漏. Optional calibrated gaze only ranks review candidates; no gaze gesture or extra model call is required. See [design](docs/decisions/2026-11-03-task-review.md) and [verification](prototypes/aoi-companion/verification/TASK_REVIEW.md).
 
-> **Desktop 0.14.0:** A quieter task surface removes standing tutorials and empty-state slogans. Hold Space inside SAGE, outside text editing, to record; release to transcribe, then review/send explicitly. See [design](docs/decisions/minimal-ui-hold-speech.md) and [checks](prototypes/aoi-companion/verification/HOLD_SPEECH.md).
+> **Desktop 0.14.0:** A quieter task surface removes standing tutorials and empty-state slogans. Hold Space inside GuideWeft, outside text editing, to record; release to transcribe, then review/send explicitly. See [design](docs/decisions/minimal-ui-hold-speech.md) and [checks](prototypes/aoi-companion/verification/HOLD_SPEECH.md).
 
 > **Desktop 0.13.0:** Real camera-microphone dictation and headphone output checked. Explicit recording overlaps official ASR wake-up, shows the actual input, bounds stalled capture and adds an editable mixed-term review cue. See [design](docs/decisions/2026-11-02-speech-hardware.md) and [verification](prototypes/aoi-companion/verification/SPEECH_HARDWARE.md). Broader human evaluation remains open.
 
 > **0.12.0:** Explicit task turns use bounded local routes; unchanged fresh evidence can reuse recent guidance. Single-fact correction/deletion preserves unrelated facts. Complex language retains model fallback. See [design](docs/decisions/2026-11-01-efficient-task-turns.md) and [verification](prototypes/aoi-companion/verification/EFFICIENCY.md).
 
-# SAGE
+# GuideWeft
 
 English | [简体中文](README.zh-CN.md)
 
-**SAGE-Web: Source-grounded, Attention-aware Guidance Engine for the Web.**
+**GuideWeft: grounded guidance for completing unfamiliar web tasks.**
 
 An AIAA 3800 Human-Centered AI course project for efficient, evidence-grounded completion of unfamiliar web tasks. Start from a goal, a website and optional instructions; receive the current action, material requirements and a correctly located next step.
 
@@ -41,8 +41,8 @@ The **0.11.0** release adds natural-language task-goal correction, minimal chang
 - A compact GTK task window retains optional Overview, Concept, Compare, Steps, Troubleshoot and Reference modes under settings, with retained replies.
 - Guidance combines the stated goal and bounded page evidence. Next steps include expected observations; references resolve to observed headings, code or links.
 - Selective clarification offers evidence-linked choices, free text and deferral. An editable session panel tracks user statements and visited, explained, explicitly understood and unresolved topics.
-- Explicit tasks use five guarded SAGE tools. Known text/select values can be previewed; unknown fields and defaults remain unchanged. **Submission and draft saving are disabled**, including on real portal tests.
-- Attached mode opens SAGE test tabs in an authorized logged-in Chrome session. The original user tabs are preserved. An isolated-launch setup is also available.
+- Explicit tasks use five guarded GuideWeft tools. Known text/select values can be previewed; unknown fields and defaults remain unchanged. **Submission and draft saving are disabled**, including on real portal tests.
+- Attached mode opens GuideWeft test tabs in an authorized logged-in Chrome session. The original user tabs are preserved. An isolated-launch setup is also available.
 - A local complex portal and a 13-case task set cover applications, Registry forms, documentation references, candidate resources, clarification and Stop.
 
 Read the [P0 contract and test paths](prototypes/aoi-companion/LLM_INTENTION_P0.md) and [measured results](prototypes/aoi-companion/verification/P0.md). Local form previews are not saved applications or validation of arbitrary business workflows. Hugging Face currently has a synthetic candidate-discovery case; live Hub validation remains open.
@@ -53,11 +53,11 @@ The [0.7.0 vision verification record](prototypes/aoi-companion/verification/VIS
 
 ## Installation and use
 
-1. Clone this private repository with an account that has access: `gh repo clone EnjiXiong/sage`.
+1. Clone this private repository with an account that has access: `gh repo clone EnjiXiong/GuideWeft`.
 2. Build the official [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) source. The tested runtime is **0.2.1-rc.3**, with Node 24 and Chrome on Ubuntu.
 3. Follow the [Ubuntu installation guide](prototypes/aoi-companion/README.md#install-on-ubuntu) for GTK dependencies, the private Harness home, official plugin installation and isolated or attached Chrome setup.
 4. Configure DeepSeek in Harness. Keep the API key in its credential store, outside Git.
-5. Open SAGE, click **展开**, then **开始任务** (Start Task): provide the goal, website and optional titled guide excerpt. Use the current-step card to locate an entry, open it and report progress. Voice setup is optional; the [speech guide](docs/decisions/2026-11-01-speech.md) covers its controls and private runtime dependencies. **停止** cancels the task and speech.
+5. Open GuideWeft, click **展开**, then **开始任务** (Start Task): provide the goal, website and optional titled guide excerpt. Use the current-step card to locate an entry, open it and report progress. Voice setup is optional; the [speech guide](docs/decisions/2026-11-01-speech.md) covers its controls and private runtime dependencies. **停止** cancels the task and speech.
 
 No Windows Desktop application or Playwright extension is required on Ubuntu. The [older Windows guide](prototypes/aoi-companion/README.windows.md) is retained for reference; Windows 0.6.0 compatibility has not been established.
 
@@ -67,10 +67,10 @@ The detailed [English agent specification](docs/design/SAGE-Web_agent_spec_en.md
 
 | Workstream | Goal checklist and coarse path |
 |---|---|
-| Vision | [#1 Task omission checks and timely reminders](https://github.com/EnjiXiong/sage/issues/1) |
-| Speech | [#2 Editable speech input, brief playback and interruption](https://github.com/EnjiXiong/sage/issues/2) |
-| LLM | [#3 Goal-to-page guidance and document-grounded support](https://github.com/EnjiXiong/sage/issues/3) |
-| Intention | [#4 Task goals, minimal clarification and progress recovery](https://github.com/EnjiXiong/sage/issues/4) |
+| Vision | [#1 Task omission checks and timely reminders](https://github.com/EnjiXiong/GuideWeft/issues/1) |
+| Speech | [#2 Editable speech input, brief playback and interruption](https://github.com/EnjiXiong/GuideWeft/issues/2) |
+| LLM | [#3 Goal-to-page guidance and document-grounded support](https://github.com/EnjiXiong/GuideWeft/issues/3) |
+| Intention | [#4 Task goals, minimal clarification and progress recovery](https://github.com/EnjiXiong/GuideWeft/issues/4) |
 
 The LLM and Intention basic-capability checkpoint is documented in the [scope and evidence matrix](docs/decisions/2026-11-01-llm-intention-scope.md). The [component comparison](experiments/task-efficiency-20261101/REPORT.md) evaluates routing, target selection and guide contracts. The [independent planning control](experiments/planning-control-20261101/REPORT.md) adds 72 closed-loop synthetic episodes: DeepSeek image planning + VLX grounding succeeded in 24/24; VLX planning and VLX joint action/grounding each succeeded in 0/24 with zero DeepSeek calls. Local failures were mostly premature completion; this is evidence about the pinned 10B NF4 configuration, not all small VLMs. LLM/Intention issues remain open for independent local planning and recovery. Broader portals, reliable cross-condition gaze coverage and broader human speech/efficiency evaluation remain research extensions. Hovered text is evidence, not an instruction or proof that the user is confused.
 

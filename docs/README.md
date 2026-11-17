@@ -4,7 +4,7 @@
 
 > **4 November:** [Region heatmap implementation and verification](../prototypes/aoi-companion/verification/ATTENTION_HEATMAP.md) follows the [revised acceptance decision](decisions/2026-11-03-attention-heatmap.md). Human region utility remains open.
 
-# SAGE documentation
+# GuideWeft documentation
 
 English is the default language for repository documentation. Start with the detailed English specification, then read the scope update to distinguish the proposed course product from the current prototype.
 
@@ -45,10 +45,10 @@ The [next-stage priorities](NEXT_STEPS.md) describe the recommended sequence and
 
 ## Workstream checklists
 
-- [Vision/AOI: task omission checks and timely reminders](https://github.com/EnjiXiong/sage/issues/1)
-- [Speech: input, playback and interruption](https://github.com/EnjiXiong/sage/issues/2)
-- [LLM: grounded guidance and delegated browser control](https://github.com/EnjiXiong/sage/issues/3)
-- [Intention: help policy and progress](https://github.com/EnjiXiong/sage/issues/4)
+- [Vision/AOI: task omission checks and timely reminders](https://github.com/EnjiXiong/GuideWeft/issues/1)
+- [Speech: input, playback and interruption](https://github.com/EnjiXiong/GuideWeft/issues/2)
+- [LLM: grounded guidance and delegated browser control](https://github.com/EnjiXiong/GuideWeft/issues/3)
+- [Intention: help policy and progress](https://github.com/EnjiXiong/GuideWeft/issues/4)
 
 ## Chinese alternatives
 
