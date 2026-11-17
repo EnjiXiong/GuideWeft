@@ -1,0 +1,1 @@
+participant_id,attempt_id,seconds_from_task_start,event_type,observed_action_or_issue,help_initiator,moderator_words_or_action,wait_start_seconds,wait_end_seconds,evidence_ref

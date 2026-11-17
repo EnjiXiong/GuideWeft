@@ -4,6 +4,14 @@ Updated 4 November 2026. Follow the [task-completion decision](decisions/2026-11
 
 ## Current increment
 
+**Latest direction after the 4 November course-instructor discussion:** evaluate the usable system as a whole through objective task effectiveness/efficiency and subjective satisfaction. Follow the [active system protocol](../experiments/system-study-20261104/PROTOCOL.md): one current-workflow-vs-SAGE comparison, two matched tasks per participant, maximum 25 minutes, at most about 12 recruits. Collect objective outcomes and brief subjective ratings in the same session. Add eight whole-workflow readiness scenarios with two team-run attempts each; these do not measure novice user benefit. The old four-arm/288-replay plan, three-condition user design, six tasks/person and mandatory speech/gaze sub-studies are superseded. Four module issues are implementation workstreams supporting shared system acceptance, not four required experiment tracks.
+
+The [Word-grounded PBMS task pair](../experiments/system-study-20261104/TASKS_zh.md) now has participant cards, eight fictional supporting documents, a common guide, copyable SAGE goals, a [12-criterion endpoint rubric](../experiments/system-study-20261104/assessor/RUBRIC_zh.md), offline scoring and a timed moderator script. X uses a domestic software-service invoice; Y uses an overseas software-service receipt. Both require two budget rows and the same confirmation/approval burden. Eighteen software checks passed; task difficulty has not been empirically matched.
+
+Task cards and agent execution have no deadline, turn limit or retry cap; multi-turn correction and continuation are allowed. The moderator controls the human study duration. Terminal correctness is independent of elapsed time; optional study-cost metadata does not control execution.
+
+Next: use tonight's collaborator feedback for necessary application fixes, implement the complete research forms and real desktop/terminal-capture connection, independently review the rubric, check stable end-to-end operation and the ≤25-minute pilot, then freeze and run the one study. The HTML task cards display materials only; they are not working PBMS forms. Existing [replay infrastructure](../experiments/coordination-study-20261104/README.md) remains available for targeted diagnostics; its software checks and authored microtask gold do not establish system benefit. The installed desktop application is unchanged. Historical/open module investigations below are optional when they resolve an observed system failure, not mandatory experiments.
+
 The 0.17.0 [publication](releases/0.17.0.md) includes all 0.15–0.16.1 source and aggregate experiment records. [Window-local Enter/R commands](decisions/2026-11-04-keyboard-flow.md) and the reduced menu provide direct completion/re-guidance access; their software checks are recorded separately from human efficiency. Existing open research questions below are a status inventory, not an instruction to start another development phase.
 
 The user's latest [attention-coverage decision](decisions/2026-11-03-attention-heatmap.md) sets the next Vision objective: a retrospective heatmap over meaningful content regions, combined with actual supported filling/completion evidence. Useful region coverage and reduced omission/reminder burden are the acceptance criteria; precise per-frame pointing is not required.
@@ -14,7 +22,7 @@ The [software input audit](../prototypes/aoi-companion/verification/VISION_INPUT
 
 Desktop 0.16.0 now implements the aggregate coverage path, content/scroll binding, on-demand heatmap and joint review policy. Synthetic attended/skipped/unknown cases, browser DOM, GTK and installed media-lifecycle checks passed; see [verification and the prepared content-level task check](../prototypes/aoi-companion/verification/ATTENTION_HEATMAP.md). The [first live region check](../prototypes/aoi-companion/verification/ATTENTION_REGION_LIVE.md) did not distinguish reviewed left/right sections from the unreviewed middle. The intended all-reviewed control was not completed. Desktop 0.16.1 now suppresses unsupported gaze-only suggestions while retaining measured heat. Next audit vertical mapping and serial browser-read latency before requesting more user time; future runs should end on participant-confirmed completion, not an assumed 30-second completion. Keep the current point-attribution gate separate. Required unfilled items still prompt from page evidence; filled but weakly covered content can at most invite an optional review. Missing gaze remains unknown and never blocks the task.
 
-Remaining Vision work includes independent requirement applicability review; unsupported widgets/frames when needed; region coverage and false-coverage checks; setup/reuse/geometry changes; and a balanced A/B/C task study (existing SAGE / page checks / same checks plus optional gaze coverage and heatmap). Count setup, waiting, false reminders and rework. Weight/output verification or adaptation becomes a conditional diagnostic if region-level utility is insufficient.
+The earlier Vision agenda included independent requirement applicability review, unsupported widgets/frames, region coverage and an A/B/C gaze task study. Under the current system focus, pursue these only when an observed whole-task problem justifies them; the separate gaze study is not required. Preserve the prior failures and distinguish missing signal from known omissions.
 
 The 0.14.0 native increment removes standing UI explanations and adds window-local Space hold-to-talk without automatic Send. See [verification](../prototypes/aoi-companion/verification/HOLD_SPEECH.md) and [ordered speech priorities](decisions/minimal-ui-hold-speech.md#next-speech-work).
 
@@ -47,14 +55,14 @@ The [completed controlled task experiment](../experiments/planning-control-20261
 - Add longer-document ingestion and retrieval only with real source/section locators and version/applicability checks. The current 3,000-character excerpt is a bounded first path.
 - Extend custom controls and embedded frames when a selected task needs them. Current task rectangles resolve unambiguous top-level DOM targets.
 
-## P0 — Speech quality and recovery
+## Existing Speech backlog — conditional on observed system failures
 
 - Initial device access, three scripted utterances and headphone audibility are checked. Real HUD use confirmed interruption, editable text and the term reminder, and exposed a now-fixed hidden-response issue. Broaden repeated mixed-term dictation and correction-cost measurement; retain actual spoken references and all scored failures.
 - Measure recognition errors, correction effort, first playback latency and interruption latency across repeated runs, including network failures and long sessions.
 - Keep the shipped official recognizer and current-step TTS adapters replaceable. The editable draft, explicit Send, stale-result guards and text fallback are implemented in 0.9.0.
 - Voice cloning, automatic always-listening barge-in, streaming partial transcripts and gaze/utterance alignment remain later options.
 
-## P1 — Evidence of efficiency
+## Historical evaluation possibilities — superseded by the short system study
 
 - Compare website + guide with SAGE text + target cues; add a matched voice condition when usable.
 - Measure correct completion, failures, total time including model waits, errors/rework, page/document switches and unnecessary questions.

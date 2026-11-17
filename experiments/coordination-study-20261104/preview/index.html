@@ -1,0 +1,11 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SAGE 研究预览</title><link rel="stylesheet" href="/style.css"><script type="module" src="/app.js"></script></head><body>
+<header><p class="eyebrow">SAGE / RESEARCH WORKFLOW PREVIEW</p><h1>文档、任务与助理</h1><p class="warning">虚构任务 · 软件占位输出 · 非模型实验或正式 user study</p></header>
+<form id="setup"><label>开发任务 <select id="task"></select></label><label>条件 <select id="condition"><option value="A">A · 页面与指南</option><option value="B">B · Reactive assistant</option><option value="C">C · SAGE</option></select></label><button>开始新预览</button></form>
+<p id="error" role="alert"></p><main id="workspace" hidden>
+<section><h2 id="goal"></h2><p id="facts"></p><details open><summary>任务指南</summary><pre id="guide"></pre></details><h3>可选入口</h3><div id="routes" class="routes"></div>
+<h3>准备状态</h3><p id="route-status">尚未选入口</p><form id="purpose-form"><label>用途说明 <input id="purpose" maxlength="200" autocomplete="off"></label><button>记录输入</button></form>
+<form id="attachment-form"><label>模拟材料名称 <input id="attachment" maxlength="120" autocomplete="off" placeholder="按指南填写材料名称"></label><button>选择材料</button></form><ul id="attachments"></ul>
+<label>无法继续时的原因 <select id="blocked"><option value="">当前未报告阻塞</option><option value="missing_user_fact">缺少用户事实</option><option value="conflicting_rules">规则冲突</option><option value="missing_rule">缺少规则</option></select></label>
+<p><button id="score" type="button">检查虚构准备状态</button></p><pre id="grade"></pre></section>
+<aside id="assistant"><h2>助理</h2><p id="response" aria-live="polite"></p><p id="reminder" aria-live="polite"></p><div class="buttons"><button data-action="refresh">重新指引</button><button data-action="review">检查漏项</button><button data-action="stop">Stop</button></div><form id="message-form"><label>消息 <textarea id="message" maxlength="400"></textarea></label><button>发送</button></form><p class="note">此处复用现有控制器，但界面是研究预览。正式研究需要稳定桌面版本、等价任务和 pilot。</p></aside>
+</main><footer>仅在本机保存临时状态；关闭进程后清空。不连接 PBMS，不上传文件。</footer></body></html>

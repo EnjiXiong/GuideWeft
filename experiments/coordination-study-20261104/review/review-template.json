@@ -1,0 +1,367 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT_REQUIRES_INDEPENDENT_HUMAN_REVIEW",
+  "instruction": "Review every task/rubric, record ambiguities and equivalent answers, then fill a separate review record. Do not mark approved solely because software tests pass.",
+  "cases": [
+    {
+      "taskId": "r-d01",
+      "taskHash": "e995949d6c28e6921aee590d5cc2c8fb9362248c330a067eb3814de9ecfd254b",
+      "goldHash": "de30012c9aae2211c2bddf6df2f45fc2ef04314ab79ed679ab64231c5a194825",
+      "decision": "pending",
+      "reviewerId": null,
+      "humanAttestation": false,
+      "notes": [],
+      "equivalentAnswers": []
+    },
+    {
+      "taskId": "r-d02",
+      "taskHash": "856743cf507bbf6284d5df81ecd4d1d05e39141a138399bac0dcadd603378941",
+      "goldHash": "a7dbfd2c859da27b09c54abe07177a7ececa43ad7e87f957afd27ec95a4092a0",
+      "decision": "pending",
+      "reviewerId": null,
+      "humanAttestation": false,
+      "notes": [],
+      "equivalentAnswers": []
+    },
+    {
+      "taskId": "r-d03",
+      "taskHash": "850adcbc3c4afe04b698de4776f648a272b5b4befcc8194488f92fba9fbd848a",
+      "goldHash": "8bdc4969b1dc68410f08d7ab317de607a8c157decd09944535d925e549ef6848",
+      "decision": "pending",
+      "reviewerId": null,
+      "humanAttestation": false,
+      "notes": [],
+      "equivalentAnswers": []
+    },
+    {
+      "taskId": "r-d04",
+      "taskHash": "e9e3242e4197d52eacd39f8dbfa848033631a8107a6d477dc3d6560c4a36e3d9",
+      "goldHash": "8cf55c75109240aef72469f93526d921c74b146792421d1f412688368992646f",
+      "decision": "pending",
+      "reviewerId": null,
+      "humanAttestation": false,
+      "notes": [],
+      "equivalentAnswers": []
+    },
+    {
+      "taskId": "r-t01",
+      "taskHash": "b181ff96e5986947be06babe9289eafa7d3d20b74d6cbd0d3d408c1dc9b97df6",
+      "goldHash": "3cc8916bca9281c4006177b0ec019f86208c7fb2dced783f19609b810df0870f",
+      "decision": "pending",
+      "reviewerId": null,
+      "humanAttestation": false,
+      "notes": [],
+      "equivalentAnswers": []
+    },
+    {
+      "taskId": "r-t02",
+      "taskHash": "52814087ceb02eb7d58ea82251455192435207c9c79bf2066c1049651f6aafb7",
+      "goldHash": "c1a54150d2f1b831c890b3881642b0bd95fff98afd5da03d21ad3047f0e4a1db",
+      "decision": "pending",
+      "reviewerId": null,
+      "humanAttestation": false,
+      "notes": [],
+      "equivalentAnswers": []
+    },
+    {
+      "taskId": "r-t03",
+      "taskHash": "c52fa42bd29c77348b9a98195d3eb5c4211db39cb6e124222cd640e58573f136",
+      "goldHash": "ac5f4376a72811b6ed4efdae857ccc79e680824d85ef5660fa9bb2680a1f228a",
+      "decision": "pending",
+      "reviewerId": null,
+      "humanAttestation": false,
+      "notes": [],
+      "equivalentAnswers": []
+    },
+    {
+      "taskId": "r-t04",
+      "taskHash": "253c9f6e8c5bde6d0bf2a366024d80261da132cbde80199255c062de8f48fdeb",
+      "goldHash": "20d2008b389fcc4522c72f71100e555ea7e84f047e40d78eb983e10c0def74c9",
+      "decision": "pending",
+      "reviewerId": null,
+      "humanAttestation": false,
+      "notes": [],
+      "equivalentAnswers": []
+    },
+    {
+      "taskId": "r-t05",
+      "taskHash": "5988bf999cef6a3dd64884c03be1fc26c1db899ccde2c7284a4acaee9b8db01c",
+      "goldHash": "90e2bdd48b741f448bd1389c654a564d0831c122d7472c148b0f9ca6c850e254",
+      "decision": "pending",
+      "reviewerId": null,
+      "humanAttestation": false,
+      "notes": [],
+      "equivalentAnswers": []
+    },
+    {
+      "taskId": "r-t06",
+      "taskHash": "9965bfa92e75848b2e657435ed433eec0bbdaf67a6e5b9148538c5e591816e5a",
+      "goldHash": "11640b7a22d22a30cdc5ce744fc7e227aee426b0413482eadd22296dc66040dc",
+      "decision": "pending",
+      "reviewerId": null,
+      "humanAttestation": false,
+      "notes": [],
+      "equivalentAnswers": []
+    },
+    {
+      "taskId": "r-t07",
+      "taskHash": "f03fc86e349b0b7a87944a41566497a1051e16409a44ee9f58560b4e202cf23d",
+      "goldHash": "6c672336c3ea484370eb4a862ce1fa2b783630e00f8a1ad01914c65accbd8cf4",
+      "decision": "pending",
+      "reviewerId": null,
+      "humanAttestation": false,
+      "notes": [],
+      "equivalentAnswers": []
+    },
+    {
+      "taskId": "r-t08",
+      "taskHash": "4c18533a8802637635493435eb34d7518848b85429cc6c0b8e6f25db7cfb6f7a",
+      "goldHash": "a4c22982e889d830303a08e9e6e1f62ff0be1916da1371e9688b45f6e36eb637",
+      "decision": "pending",
+      "reviewerId": null,
+      "humanAttestation": false,
+      "notes": [],
+      "equivalentAnswers": []
+    },
+    {
+      "taskId": "b-d01",
+      "taskHash": "4c619ed4d115eba0d537a59c7c28a101b40bac6e2613c1e3a95e92da96232398",
+      "goldHash": "d312ee531afa053a723c40a3613c57aa72127932399d184a292dcab9e8835c35",
+      "decision": "pending",
+      "reviewerId": null,
+      "humanAttestation": false,
+      "notes": [],
+      "equivalentAnswers": []
+    },
+    {
+      "taskId": "b-d02",
+      "taskHash": "0ade0017168c99fb59b419a530420e3d10b2d2fde17901431cdc0665040704f0",
+      "goldHash": "0840bf91e6caed28a5b69dd733bd01371aa26590090ca56622f81a7600eb1de8",
+      "decision": "pending",
+      "reviewerId": null,
+      "humanAttestation": false,
+      "notes": [],
+      "equivalentAnswers": []
+    },
+    {
+      "taskId": "b-d03",
+      "taskHash": "9a78b802e3f701810a81b8e35a6d4d821729d724d4363eb4f9c3e053ecbfb149",
+      "goldHash": "812857e9d043f5bb943179a6ddefef50022d2a047881c6627014dd11cce71181",
+      "decision": "pending",
+      "reviewerId": null,
+      "humanAttestation": false,
+      "notes": [],
+      "equivalentAnswers": []
+    },
+    {
+      "taskId": "b-d04",
+      "taskHash": "8fccc8d4161f0bb7ffa688ef57c5fd2273d1c167a81eb74dc4e2fa8eda99a889",
+      "goldHash": "9fec504e07238a6e34be8dde342d5e543065ecb09456d70519b9dadaa64747ad",
+      "decision": "pending",
+      "reviewerId": null,
+      "humanAttestation": false,
+      "notes": [],
+      "equivalentAnswers": []
+    },
+    {
+      "taskId": "b-t01",
+      "taskHash": "c71ac8b8523812875b606f34e8f773746a5f9b3fe3511f227f1faaac9b714cd8",
+      "goldHash": "252348605b1e2830669e9afe517ae2c237b4e51b500bc8d91eb23de96be747c2",
+      "decision": "pending",
+      "reviewerId": null,
+      "humanAttestation": false,
+      "notes": [],
+      "equivalentAnswers": []
+    },
+    {
+      "taskId": "b-t02",
+      "taskHash": "bc0f5bfccf66a98141bbca23a0bc9a75b88394c3d27c63e46f959545b1b9e251",
+      "goldHash": "d2ee441d35b296103bb2ef01f7c39598b403eb636b06af1c0440035a414e4295",
+      "decision": "pending",
+      "reviewerId": null,
+      "humanAttestation": false,
+      "notes": [],
+      "equivalentAnswers": []
+    },
+    {
+      "taskId": "b-t03",
+      "taskHash": "d0e028b25b234dd4930519fc1a4e637f45504f820acf9f77a843f1a2839adc88",
+      "goldHash": "b062d010eb44cf3219b409b6ccae1f58097e65e699e85d3c76c781202ff267ad",
+      "decision": "pending",
+      "reviewerId": null,
+      "humanAttestation": false,
+      "notes": [],
+      "equivalentAnswers": []
+    },
+    {
+      "taskId": "b-t04",
+      "taskHash": "925ab6ca9356de7c0f7fa0c2ac92f0a1abf8ca87592dd0db23125d3fc3c47559",
+      "goldHash": "6ecf0fbfe60757168409a957d2f5b1f2241a45a773d82e411324cd1d93b505a7",
+      "decision": "pending",
+      "reviewerId": null,
+      "humanAttestation": false,
+      "notes": [],
+      "equivalentAnswers": []
+    },
+    {
+      "taskId": "b-t05",
+      "taskHash": "85628c7a68eb5acb195f65840d1d2a29ec0c0980aab69d244408d74be68a1db6",
+      "goldHash": "5a47933a0922f2f2daa482e33cbbab481965f010e02773cf439ea72c0ce6a982",
+      "decision": "pending",
+      "reviewerId": null,
+      "humanAttestation": false,
+      "notes": [],
+      "equivalentAnswers": []
+    },
+    {
+      "taskId": "b-t06",
+      "taskHash": "46be1ef9500df034ef13d77c484c5f6fa493e1f8deb6f495b5519e6985e37d8f",
+      "goldHash": "cb4ccbd6636834751cd1bd12fbb01e728927463826d5683aa6b07717aad2020d",
+      "decision": "pending",
+      "reviewerId": null,
+      "humanAttestation": false,
+      "notes": [],
+      "equivalentAnswers": []
+    },
+    {
+      "taskId": "b-t07",
+      "taskHash": "2e97f706a3d321381ed7a82aba261ba2fc22e781573b1a59f6d6de1bbb35e8f3",
+      "goldHash": "acf7e3dde23b02969916b70f78d40ef612c7e9523793d2d2949707380977bdc6",
+      "decision": "pending",
+      "reviewerId": null,
+      "humanAttestation": false,
+      "notes": [],
+      "equivalentAnswers": []
+    },
+    {
+      "taskId": "b-t08",
+      "taskHash": "45cb68327306be3f48c89ca99e7e779e04e3b10464e77505acbe14f76b6d3876",
+      "goldHash": "234360d127b3c9c18599c8228dfcd8007da3648c8a86e492b14ba3688561f4e1",
+      "decision": "pending",
+      "reviewerId": null,
+      "humanAttestation": false,
+      "notes": [],
+      "equivalentAnswers": []
+    },
+    {
+      "taskId": "l-d01",
+      "taskHash": "1f56dde8b8035c696ec8328acb552cf3888433cede6ce8584b1df333cbba90b7",
+      "goldHash": "7bc5a7779e6c11612ec93c025858ba9cb85e9aa86dcd9f615bb12e856a5a73b5",
+      "decision": "pending",
+      "reviewerId": null,
+      "humanAttestation": false,
+      "notes": [],
+      "equivalentAnswers": []
+    },
+    {
+      "taskId": "l-d02",
+      "taskHash": "674df67b3f0814090922522dc416a5044eda5b9464d23439fc72e15303a537eb",
+      "goldHash": "18314c926fb4ecca2a68d921bf0dc4578cbe69b4371f9f64237088ec836a3240",
+      "decision": "pending",
+      "reviewerId": null,
+      "humanAttestation": false,
+      "notes": [],
+      "equivalentAnswers": []
+    },
+    {
+      "taskId": "l-d03",
+      "taskHash": "c3de4177bbb65633943df68a517db8fb39b7c90c20bafecae5ee56575b1078d7",
+      "goldHash": "aa71c99ce715110957c3c1145755c504d68b21e26e068f9fd016308b97044fd6",
+      "decision": "pending",
+      "reviewerId": null,
+      "humanAttestation": false,
+      "notes": [],
+      "equivalentAnswers": []
+    },
+    {
+      "taskId": "l-d04",
+      "taskHash": "12798ffb6460d49dc1c1ac5b345f2f5063cb4b6cd699e64f9e3d04f26863d355",
+      "goldHash": "f016be83a9189339d797e6aad2070f80b868977bad7e5b97a2ecd4741cc6b7a5",
+      "decision": "pending",
+      "reviewerId": null,
+      "humanAttestation": false,
+      "notes": [],
+      "equivalentAnswers": []
+    },
+    {
+      "taskId": "l-t01",
+      "taskHash": "97a353bdd7093b2a09f6db0861a3083d589aa1eade1f11f1b357e73fe5225bee",
+      "goldHash": "02ba589a845de6f53bb707bf6ac3294b43b7ee82c8df21fd71bacfba9441b547",
+      "decision": "pending",
+      "reviewerId": null,
+      "humanAttestation": false,
+      "notes": [],
+      "equivalentAnswers": []
+    },
+    {
+      "taskId": "l-t02",
+      "taskHash": "c6459dec5214f1429ec65b17acc92d9789b857bb8c847b95d1d51e6edba29ae6",
+      "goldHash": "8329b5b8dd88df49aec2f77132e7957984d5b68d9b9853716afbe5acafc623f0",
+      "decision": "pending",
+      "reviewerId": null,
+      "humanAttestation": false,
+      "notes": [],
+      "equivalentAnswers": []
+    },
+    {
+      "taskId": "l-t03",
+      "taskHash": "721a05ecef8c73c839f558a1acf925f0b73f4f566cae1bc2a52ca291ab4c79fb",
+      "goldHash": "380b2781c2fd4d0992726fee81c7001ed7d59eee6eaa1893ec008b1f9f109d03",
+      "decision": "pending",
+      "reviewerId": null,
+      "humanAttestation": false,
+      "notes": [],
+      "equivalentAnswers": []
+    },
+    {
+      "taskId": "l-t04",
+      "taskHash": "83d923049228233041d86654d9e5d37531fdb7c25fc4ba2977f67b5d670523ba",
+      "goldHash": "4100033d142db6d86be6d40618a07b3a7467ec59d3c0fd1ae779c239bd2a777c",
+      "decision": "pending",
+      "reviewerId": null,
+      "humanAttestation": false,
+      "notes": [],
+      "equivalentAnswers": []
+    },
+    {
+      "taskId": "l-t05",
+      "taskHash": "f812f6982ec61a3676615a9c021695ac84316cda5785b4a923e762ec35029ee7",
+      "goldHash": "b4e55e541e612154934d419d0e4b742e4e142a6b39ad5a209e5de46e474340fd",
+      "decision": "pending",
+      "reviewerId": null,
+      "humanAttestation": false,
+      "notes": [],
+      "equivalentAnswers": []
+    },
+    {
+      "taskId": "l-t06",
+      "taskHash": "5d143c5cb7270256be6ad34a61911206b23a06988e71f6460af0c5b4412d63aa",
+      "goldHash": "ac9e4bbd1b433b80b36c02918fd0b7b9ead1d085cc7d343ee3652e432358aaa2",
+      "decision": "pending",
+      "reviewerId": null,
+      "humanAttestation": false,
+      "notes": [],
+      "equivalentAnswers": []
+    },
+    {
+      "taskId": "l-t07",
+      "taskHash": "4dedd6e491263cd1434d58d6250ac114fae3240a5f09915370f357d8271f98ee",
+      "goldHash": "396999a99021ffbe9de00877b63f9ef33ff8bb6de4c7d6ac1094594c8a62d3b7",
+      "decision": "pending",
+      "reviewerId": null,
+      "humanAttestation": false,
+      "notes": [],
+      "equivalentAnswers": []
+    },
+    {
+      "taskId": "l-t08",
+      "taskHash": "d7ab9d1e6180ece8dfab978ed59bd08b56ec5c6ce25d725c9214dcea002ee18c",
+      "goldHash": "7711bc2965d6dec441d8c797be755413973d79591ba9805bf34cb38f94fbc6fa",
+      "decision": "pending",
+      "reviewerId": null,
+      "humanAttestation": false,
+      "notes": [],
+      "equivalentAnswers": []
+    }
+  ]
+}

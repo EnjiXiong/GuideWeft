@@ -1,0 +1,185 @@
+{
+  "status": "PLANNING_CHECKS_ONLY_NO_RESEARCH_RESULTS",
+  "seed": 2026110402,
+  "participant_unit": true,
+  "session_maximum_minutes": 25,
+  "outcomes_collected": 0,
+  "allocations": {
+    "6": {
+      "planned_participants": 6,
+      "planned_task_attempts": 12,
+      "observed_participants": 0,
+      "condition_by_period": {
+        "M/1": 3,
+        "M/2": 3,
+        "S/1": 3,
+        "S/2": 3
+      },
+      "condition_by_task": {
+        "M/X": 3,
+        "M/Y": 3,
+        "S/X": 3,
+        "S/Y": 3
+      },
+      "task_by_period": {
+        "X/1": 2,
+        "X/2": 4,
+        "Y/1": 4,
+        "Y/2": 2
+      },
+      "all_margins_exactly_balanced": false,
+      "limitation": "N=6/10 cannot simultaneously balance all three margins; odd N has near-balance. Attrition can disturb any planned balance."
+    },
+    "7": {
+      "planned_participants": 7,
+      "planned_task_attempts": 14,
+      "observed_participants": 0,
+      "condition_by_period": {
+        "M/1": 4,
+        "M/2": 3,
+        "S/1": 3,
+        "S/2": 4
+      },
+      "condition_by_task": {
+        "M/X": 3,
+        "M/Y": 4,
+        "S/X": 4,
+        "S/Y": 3
+      },
+      "task_by_period": {
+        "X/1": 4,
+        "X/2": 3,
+        "Y/1": 3,
+        "Y/2": 4
+      },
+      "all_margins_exactly_balanced": false,
+      "limitation": "N=6/10 cannot simultaneously balance all three margins; odd N has near-balance. Attrition can disturb any planned balance."
+    },
+    "8": {
+      "planned_participants": 8,
+      "planned_task_attempts": 16,
+      "observed_participants": 0,
+      "condition_by_period": {
+        "M/1": 4,
+        "M/2": 4,
+        "S/1": 4,
+        "S/2": 4
+      },
+      "condition_by_task": {
+        "M/X": 4,
+        "M/Y": 4,
+        "S/X": 4,
+        "S/Y": 4
+      },
+      "task_by_period": {
+        "X/1": 4,
+        "X/2": 4,
+        "Y/1": 4,
+        "Y/2": 4
+      },
+      "all_margins_exactly_balanced": true,
+      "limitation": "N=6/10 cannot simultaneously balance all three margins; odd N has near-balance. Attrition can disturb any planned balance."
+    },
+    "9": {
+      "planned_participants": 9,
+      "planned_task_attempts": 18,
+      "observed_participants": 0,
+      "condition_by_period": {
+        "M/1": 4,
+        "M/2": 5,
+        "S/1": 5,
+        "S/2": 4
+      },
+      "condition_by_task": {
+        "M/X": 5,
+        "M/Y": 4,
+        "S/X": 4,
+        "S/Y": 5
+      },
+      "task_by_period": {
+        "X/1": 4,
+        "X/2": 5,
+        "Y/1": 5,
+        "Y/2": 4
+      },
+      "all_margins_exactly_balanced": false,
+      "limitation": "N=6/10 cannot simultaneously balance all three margins; odd N has near-balance. Attrition can disturb any planned balance."
+    },
+    "10": {
+      "planned_participants": 10,
+      "planned_task_attempts": 20,
+      "observed_participants": 0,
+      "condition_by_period": {
+        "M/1": 5,
+        "M/2": 5,
+        "S/1": 5,
+        "S/2": 5
+      },
+      "condition_by_task": {
+        "M/X": 5,
+        "M/Y": 5,
+        "S/X": 5,
+        "S/Y": 5
+      },
+      "task_by_period": {
+        "X/1": 4,
+        "X/2": 6,
+        "Y/1": 6,
+        "Y/2": 4
+      },
+      "all_margins_exactly_balanced": false,
+      "limitation": "N=6/10 cannot simultaneously balance all three margins; odd N has near-balance. Attrition can disturb any planned balance."
+    },
+    "11": {
+      "planned_participants": 11,
+      "planned_task_attempts": 22,
+      "observed_participants": 0,
+      "condition_by_period": {
+        "M/1": 6,
+        "M/2": 5,
+        "S/1": 5,
+        "S/2": 6
+      },
+      "condition_by_task": {
+        "M/X": 5,
+        "M/Y": 6,
+        "S/X": 6,
+        "S/Y": 5
+      },
+      "task_by_period": {
+        "X/1": 6,
+        "X/2": 5,
+        "Y/1": 5,
+        "Y/2": 6
+      },
+      "all_margins_exactly_balanced": false,
+      "limitation": "N=6/10 cannot simultaneously balance all three margins; odd N has near-balance. Attrition can disturb any planned balance."
+    },
+    "12": {
+      "planned_participants": 12,
+      "planned_task_attempts": 24,
+      "observed_participants": 0,
+      "condition_by_period": {
+        "M/1": 6,
+        "M/2": 6,
+        "S/1": 6,
+        "S/2": 6
+      },
+      "condition_by_task": {
+        "M/X": 6,
+        "M/Y": 6,
+        "S/X": 6,
+        "S/Y": 6
+      },
+      "task_by_period": {
+        "X/1": 6,
+        "X/2": 6,
+        "Y/1": 6,
+        "Y/2": 6
+      },
+      "all_margins_exactly_balanced": true,
+      "limitation": "N=6/10 cannot simultaneously balance all three margins; odd N has near-balance. Attrition can disturb any planned balance."
+    }
+  },
+  "system_attempts_planned_not_executed": 16
+}

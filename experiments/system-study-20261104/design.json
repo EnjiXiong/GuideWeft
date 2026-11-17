@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 4,
+  "status": "DRAFT_AFTER_INSTRUCTOR_FEEDBACK_NOT_FROZEN",
+  "date": "2026-11-04",
+  "evidenceKind": "planning_materials_no_observations",
+  "unitOfAnalysis": "participant",
+  "primaryComparison": "whole_usable_SAGE_configuration_vs_current_workflow",
+  "conditions": {
+    "M": "current workflow: website + same applicable guide and materials",
+    "S": "same resources + stable, documented SAGE configuration"
+  },
+  "baselineAssumption": "Confirm current practice during collaborator feedback; revise before freeze if ordinary use includes other tools.",
+  "recruitmentCap": 12,
+  "desiredFormalRange": [
+    8,
+    12
+  ],
+  "pilotSharesRecruitmentCapIfExternallyRecruited": true,
+  "taskInstances": [
+    "X",
+    "Y"
+  ],
+  "tasksPerParticipant": 2,
+  "sessionBudgetMinutes": {
+    "introduction_and_practice": 4,
+    "two_tasks": 14,
+    "six_survey_answers": 2,
+    "debrief": 3,
+    "switching_and_buffer": 2
+  },
+  "sessionMaximumMinutes": 25,
+  "surveyItemsPerCondition": 3,
+  "primaryOutcomes": [
+    "independently_correct_completion",
+    "failure_aware_completion_cost_seconds",
+    "overall_satisfaction_1_to_7"
+  ],
+  "secondaryOutcomes": [
+    "actual_elapsed_seconds",
+    "critical_errors_and_rework",
+    "moderator_assistance",
+    "observed_user_wait",
+    "perceived_need_fulfilment",
+    "perceived_ease_of_use",
+    "final_preference"
+  ],
+  "mandatoryExtraParticipantSubstudies": [],
+  "systemCheck": {
+    "purpose": "end_to_end_readiness_not_user_benefit",
+    "scenarios": 8,
+    "repeats": 2,
+    "plannedAttempts": 16,
+    "observedAttempts": 0
+  },
+  "legacyReplay": {
+    "purpose": "optional_component_diagnostics",
+    "plannedTrajectories": 288,
+    "requiredForAcceptance": false,
+    "executedFormalTrajectories": 0
+  },
+  "freezeReadiness": {
+    "desktop_version": "pending_feedback_and_stability",
+    "matched_tasks": "complete_written_pair_pending_empirical_pilot",
+    "independent_terminal_rubrics": "authored_source_mapped_pending_independent_human_signoff",
+    "participant_logger": "empty_capture_templates_and_offline_scorer_no_live_integration",
+    "pilot": "pending",
+    "research_pages": "full_workflow_integration_pending",
+    "study_observation_window": "moderator_to_define_before_formal_collection"
+  },
+  "seed": 2026110402,
+  "participantsObserved": 0,
+  "taskVersion": "pbms-pair-v2-20261104",
+  "taskMaterialVersionStatus": "WORD_GROUNDED_DRAFT_STRUCTURALLY_MATCHED_NOT_PILOTED",
+  "moderatorStagePlanningSeconds": [
+    240,
+    420,
+    60,
+    60,
+    420,
+    60,
+    180,
+    60
+  ],
+  "timingControl": "moderator_only_not_in_task_or_agent_context",
+  "agentExecutionLimits": {
+    "timeLimitSeconds": null,
+    "turnLimit": null,
+    "retryLimit": null
+  },
+  "studyWindowSeconds": null,
+  "studyWindowPolicy": "Moderator defines a common observation window before formal collection; no implicit task deadline. Null for unrestricted task rehearsal."
+}
