@@ -39,7 +39,7 @@ class TestHUD(hud.Companion):
         self.callbacks = []
         super().__init__(start_services=False, preferences=False)
 
-    def command(self, path, body, done=None, quiet=False):
+    def command(self, path, body, done=None, quiet=False, failed=None):
         self.calls.append((path, copy.deepcopy(body)))
         if done:
             self.callbacks.append(done)
@@ -295,6 +295,7 @@ window.sent()
 window.calls.clear()
 window.read_step()
 assert window.calls[-1][0] == 'speech/speak' and window.calls[-1][1]['stepId'] == 'review-synthetic'
+assert window.calls[-1][1]['voice'] == 'auto'
 window.tts_id = None
 clear_review = copy.deepcopy(review)
 clear_review['taskFlow']['review']['notice'].update(targetId=None, items=[], message='未发现可检测的必填空项或格式错误。')
@@ -306,6 +307,26 @@ assert window.calls[-1][0] == 'task/review/dismiss'
 window.sent()
 window.update(base)
 assert window.completed_button.get_label() == '下一步' and window.read_button.get_label() == '朗读步骤'
+window.tts_voice.set_active_id('jenny')
+window.read_button.clicked()
+assert window.calls[-1][0] == 'speech/speak' and window.calls[-1][1]['voice'] == 'jenny'
+window.tts_id = None
+clone = copy.deepcopy(base)
+clone['speech']['tts'].update(available=False, cloneAvailable=True, referenceReady=False)
+window.update(clone)
+window.tts_voice.set_active_id('own')
+window.tts_auto.set_active(True)
+window.calls.clear()
+window.update(clone)
+assert not window.read_button.get_visible() and not any(p == 'speech/speak' for p, _ in window.calls)
+window.tts_auto.set_active(False)
+clone['speech']['tts']['referenceReady'] = True
+window.update(clone)
+window.read_button.clicked()
+assert window.calls[-1][0] == 'speech/speak' and window.calls[-1][1]['voice'] == 'own'
+window.tts_id = None
+window.tts_voice.set_active_id('auto')
+window.update(base)
 window.calls.clear()
 window.review_button.clicked()
 assert window.calls[-1] == ('task/review', {})
@@ -327,4 +348,4 @@ assert max(p['width'] for p in previews.values()) <= 400, previews
 assert max(p['height'] for p in previews.values()) <= 700, previews
 window.closed = True
 window.destroy()
-print(json.dumps({'ok': True, 'checks': ['contextual navigation', 'explicit completion', 'draft preservation', 'clarification priority', 'collapsed Stop', 'stale ASR draft', 'paused Send', 'audio-only Stop', 'stopped task recovery', 'draft edits during Send', 'More menu', 'operation approval', 'long instruction scrolling', 'recording retains compose lease', 'task message routing', 'goal clarification priority', 'answer without next step', 'explain pending choice', 'request answer alongside next step', 'missing page evidence remains visible', 'review reuses task card', 'review locate and dismiss never complete', 'review speech identity', 'clear review returns to step', 'on-demand review menu', 'on-demand heatmap menu'], 'previews': previews}, ensure_ascii=False))
+print(json.dumps({'ok': True, 'checks': ['contextual navigation', 'explicit completion', 'draft preservation', 'clarification priority', 'collapsed Stop', 'stale ASR draft', 'paused Send', 'audio-only Stop', 'stopped task recovery', 'draft edits during Send', 'More menu', 'operation approval', 'long instruction scrolling', 'recording retains compose lease', 'task message routing', 'goal clarification priority', 'answer without next step', 'explain pending choice', 'request answer alongside next step', 'missing page evidence remains visible', 'review reuses task card', 'review locate and dismiss never complete', 'review speech identity', 'clear review returns to step', 'voice selection and local readiness', 'on-demand review menu', 'on-demand heatmap menu'], 'previews': previews}, ensure_ascii=False))

@@ -24,7 +24,11 @@ def api(path, body=None):
     if path == 'speech/begin' and begin_gate is not None:
         assert begin_gate.wait(3), 'test gate was not released'
     if path == 'speech/transcribe':
-        return {'id': body['id'], 'text': '请检查 project ID。'}
+        result = {'id': body['id'], 'text': '请检查 project ID。'}
+        if any(path == 'speech/begin' and begin.get('id') == body['id'] and begin.get('useAsReference')
+               for path, begin in calls):
+            result['referenceSaved'] = True
+        return result
     return {}
 
 
@@ -61,7 +65,8 @@ class TestHUD(hud.Companion):
 
 hud.api, hud.Recorder = api, FakeRecorder
 window = TestHUD(start_services=False, preferences=False)
-state = {'speech': {'preparation': {'phase': 'ready'}, 'tts': {'available': True, 'phase': 'idle'}}}
+state = {'speech': {'preparation': {'phase': 'ready'},
+                    'tts': {'available': True, 'phase': 'idle', 'cloneAvailable': True}}}
 
 
 def settle(seconds=.1):
@@ -179,6 +184,19 @@ try:
     window.mic_button.clicked(); settle(.15)
     assert recorders[0].finished and window.entry.get_text() == '请检查 project ID。'
     checks.append('click recording remains available')
+
+    reset()
+    window.reference_enroll.set_active(True)
+    window.mic_button.clicked(); settle(.15)
+    assert window.voice_phase == 'recording' and not window.reference_enroll.get_active()
+    window.mic_button.clicked(); settle(.15)
+    assert window.entry.get_text() == '请检查 project ID。' and '声音参考已设定' in window.voice_notice
+    window.mic_button.clicked(); settle(.15)
+    window.mic_button.clicked(); settle(.15)
+    begins = [body for path, body in calls if path == 'speech/begin']
+    assert [body.get('useAsReference') for body in begins] == [True, None]
+    assert not any(p in ('guide', 'task/message', 'clarification', 'task/start') for p, _ in calls)
+    checks.append('opted-in capture retains one reference and still transcribes to the draft')
 finally:
     if begin_gate is not None:
         begin_gate.set()

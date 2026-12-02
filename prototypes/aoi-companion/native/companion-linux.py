@@ -87,6 +87,8 @@ class Companion(Gtk.Window):
         self.pending_transcript = ''
         self.last_spoken_step = None
         self.tts_id = None
+        self.reference_request_id = None
+        self.reference_clearing = False
         self.voice_notice = ''
         self.voice_notice_until = 0
         self.voice_finish_pending = False
@@ -324,10 +326,23 @@ class Companion(Gtk.Window):
         self.blocked_button = self.menu_button(advanced_box, '这步有问题', lambda *_: self.task_action('progress', 'blocked'))
         self.heatmap_button = self.menu_button(advanced_box, '关注热图', lambda *_: self.command('task/heatmap', {}))
         self.voice_stop_button = self.menu_button(advanced_box, '仅停止语音', self.stop_voice)
-        self.tts_auto = Gtk.CheckButton(label='自动短播报（在线）')
-        self.tts_auto.set_tooltip_text('只把当前步骤的简短文字发送给 Edge TTS。录音在本机识别。')
+        self.tts_auto = Gtk.CheckButton(label='自动短播报')
         self.tts_auto.connect('toggled', self.tts_toggled)
         advanced_box.pack_start(self.tts_auto, False, False, 0)
+        voice_row = self.row(advanced_box)
+        self.label(voice_row, '播报音色', 'muted')
+        self.tts_voice = Gtk.ComboBoxText()
+        for key, label in [('auto', '自动（按语言）'), ('xiaoxiao', '晓晓（在线）'),
+                           ('jenny', 'Jenny（在线）'), ('own', '我的声音（本地）')]:
+            self.tts_voice.append(key, label)
+        self.tts_voice.set_active_id('auto')
+        self.tts_voice.connect('changed', self.tts_voice_changed)
+        voice_row.pack_start(self.tts_voice, False, False, 0)
+        self.reference_enroll = Gtk.CheckButton(label='用下次录音设置我的声音')
+        self.reference_enroll.set_tooltip_text('录制至少 3 秒。成功转写后，参考录音和文字仅保留在本次运行的内存中。')
+        advanced_box.pack_start(self.reference_enroll, False, False, 0)
+        self.reference_status = self.label(advanced_box, '', 'muted')
+        self.reference_clear = self.menu_button(advanced_box, '删除声音参考', self.clear_voice_reference)
         self.menu_button(advanced_box, '准备本地语音', self.prepare_voice)
         self.mode_combo = Gtk.ComboBoxText()
         for key, label in [('auto','自动判断'),('overview','页面导览'),('concept','理解概念'),('compare','比较选择'),('steps','下一步'),('troubleshoot','排查问题'),('reference','查找依据')]:
@@ -903,6 +918,12 @@ class Companion(Gtk.Window):
         self.voice_label.set_text('')
         request_id = str(uuid.uuid4())
         self.voice_id = request_id
+        body = {'id': request_id}
+        tts = speech.get('tts') or {}
+        if self.reference_enroll.get_active() and tts.get('cloneAvailable') and not self.reference_clearing:
+            self.reference_enroll.set_active(False)
+            self.reference_request_id = request_id
+            body['useAsReference'] = True
         self.voice_phase = 'starting'
         self.voice_finish_pending = False
         self.mic_status('打开麦克风…')
@@ -913,7 +934,7 @@ class Companion(Gtk.Window):
         self.command('compose', {'active': True}, quiet=True)
         def begin():
             try:
-                api('speech/begin', {'id': request_id})
+                api('speech/begin', body)
                 GLib.idle_add(start_capture)
             except RuntimeError as exc:
                 GLib.idle_add(self.voice_failed, request_id, str(exc))
@@ -977,14 +998,24 @@ class Companion(Gtk.Window):
         if self.closed or self.voice_id != request_id:
             return False
         draft = self.voice_draft
+        enrolled = self.reference_request_id == request_id
+        self.reference_request_id = None
         self.voice_id = None
         self.voice_phase = 'idle'
         self.mic_status('录音')
         self.render_controls()
         self.command('compose', {'active': self.entry.has_focus()}, quiet=True)
         text = result.get('text', '').strip()
+        reference_notice = ''
+        if enrolled and 'referenceSaved' in result and not self.reference_clearing:
+            reference_notice = ('声音参考已设定。' if result['referenceSaved'] else
+                                '未保存新的声音参考，请至少录 3 秒并确保转写有文字。')
+            if result['referenceSaved']:
+                speech = self.state.get('speech') or {}
+                self.state = {**self.state, 'speech': {
+                    **speech, 'tts': {**(speech.get('tts') or {}), 'referenceReady': True}}}
         if not text:
-            self.voice_message('没有识别到语音，可以重录或直接输入。')
+            self.voice_message(reference_notice or '没有识别到语音，可以重录或直接输入。')
             return False
         self.pending_transcript = text
         if draft and draft[:2] == (self.entry_revision, self.voice_context()):
@@ -992,13 +1023,13 @@ class Companion(Gtk.Window):
                 self.entry.set_text(merge_transcript(draft[2], text))
                 self.entry.set_position(-1)
                 self.pending_transcript = ''
-                self.voice_message(transcript_notice(text))
+                self.voice_message(reference_notice + transcript_notice(text))
             except ValueError:
                 pass
         if self.pending_transcript:
             self.transcript_label.set_text(text)
             self.transcript_box.show_all()
-            self.voice_message('输入已变化，转写保留在下方，尚未插入或发送。')
+            self.voice_message(reference_notice + '转写保留在下方，尚未插入或发送。')
         return False
 
     def insert_transcript(self, *_):
@@ -1020,6 +1051,7 @@ class Companion(Gtk.Window):
         self.voice_finish_pending = False
         ids = [self.voice_id, self.tts_id]
         self.voice_id = self.tts_id = None
+        self.reference_request_id = None
         if self.recorder:
             self.recorder.cancel()
             self.recorder = None
@@ -1049,16 +1081,60 @@ class Companion(Gtk.Window):
         else:
             self.last_spoken_step = None
 
+    def tts_voice_changed(self, *_):
+        tts = (self.state.get('speech') or {}).get('tts') or {}
+        if self.voice_phase == 'idle' and (self.tts_id or tts.get('phase') in ('synthesizing', 'playing')):
+            self.stop_voice(quiet=True)
+        self.update_voice(self.state)
+
+    def clear_voice_reference(self, *_):
+        if self.reference_clearing:
+            return
+        self.reference_enroll.set_active(False)
+        tts = (self.state.get('speech') or {}).get('tts') or {}
+        if not tts.get('referenceReady') and not self.reference_request_id:
+            self.voice_message('已取消下次录音的声音参考设置。')
+            return
+        self.reference_clearing = True
+        if (self.reference_request_id and self.voice_phase == 'starting') or (
+                self.tts_voice.get_active_id() == 'own' and (self.tts_id or tts.get('phase') in ('synthesizing', 'playing'))):
+            self.stop_voice(quiet=True)
+        self.update_voice(self.state)
+
+        def cleared(result):
+            self.reference_clearing = False
+            self.reference_request_id = None
+            if not self.closed:
+                self.state = {**self.state, 'speech': result}
+                self.update_voice(self.state)
+                self.voice_message('声音参考已删除。')
+            return False
+
+        def failed(error):
+            self.reference_clearing = False
+            if not self.closed:
+                self.update_voice(self.state)
+                self.voice_message(error)
+            return False
+
+        self.command('speech/reference/clear', {}, cleared, failed=failed)
+
     def read_step(self, *_):
         task = self.state.get('taskFlow') or {}
         step = (task.get('review') or {}).get('notice') or task.get('current') or {}
         if not step.get('id') or self.voice_phase != 'idle':
             return
         self.stop_voice(quiet=True)
-        self.tts_id = str(uuid.uuid4())
+        self.tts_id = request_id = str(uuid.uuid4())
         self.last_spoken_step = step['id']
         self.voice_notice_until = 0
-        self.command('speech/speak', {'id': self.tts_id, 'stepId': step['id']})
+        def failed(error):
+            if not self.closed and self.tts_id == request_id:
+                self.tts_id = None
+                self.voice_message(error)
+            return False
+        self.command('speech/speak', {'id': request_id, 'stepId': step['id'],
+                                      'voice': self.tts_voice.get_active_id()}, failed=failed)
         self.render_controls()
 
     def mic_status(self, label):
@@ -1076,7 +1152,7 @@ class Companion(Gtk.Window):
         speech = state.get('speech') or {}
         preparation = speech.get('preparation') or {}
         tts = speech.get('tts') or {}
-        if tts.get('phase') == 'idle' and tts.get('requestId') == self.tts_id:
+        if tts.get('phase') in ('idle', 'failed') and tts.get('requestId') == self.tts_id:
             self.tts_id = None
         phase = preparation.get('phase', 'disabled')
         if self.voice_id and self.voice_draft and self.voice_draft[1] != self.voice_context():
@@ -1091,14 +1167,39 @@ class Companion(Gtk.Window):
         task = state.get('taskFlow') or {}
         notice = (task.get('review') or {}).get('notice')
         step = notice or task.get('current') or {}
-        can_read = bool(step) and not self.show_execution and not (state.get('userState') or {}).get('pending') and (state.get('taskFlow') or {}).get('turn', {}).get('phase') not in ('interpreting', 'needs_clarification', 'error') and not (state.get('taskFlow') or {}).get('stopped') and not (state.get('taskFlow') or {}).get('busy') and bool(tts.get('available')) and not state.get('paused') and state.get('phase') != 'thinking' and self.voice_phase == 'idle'
+        own_voice = self.tts_voice.get_active_id() == 'own'
+        clone_available = bool(tts.get('cloneAvailable'))
+        reference_ready = bool(tts.get('referenceReady'))
+        self.reference_enroll.set_sensitive(clone_available and not self.reference_clearing and self.voice_phase == 'idle')
+        self.reference_clear.set_sensitive(not self.reference_clearing and (
+            reference_ready or bool(self.reference_request_id) or self.reference_enroll.get_active()))
+        if self.reference_clearing:
+            reference_status = '正在删除声音参考…'
+        elif reference_ready:
+            reference_status = '已设置声音参考。'
+        elif clone_available:
+            reference_status = '勾选后录制至少 3 秒。参考录音和转写仅保留在本次运行的内存中。'
+        elif own_voice:
+            reference_status = '请先配置本地声音生成组件，或选择在线音色。'
+        else:
+            reference_status = ''
+        self.reference_status.set_text(reference_status)
+        self.reference_status.set_visible(bool(reference_status))
+        voice_ready = (clone_available and reference_ready and not self.reference_clearing
+                       if own_voice else bool(tts.get('available')))
+        can_read = (bool(step) and not self.show_execution and not (state.get('userState') or {}).get('pending')
+                    and task.get('turn', {}).get('phase') not in ('interpreting', 'needs_clarification', 'error')
+                    and not task.get('stopped') and not task.get('busy') and voice_ready and not state.get('paused')
+                    and state.get('phase') != 'thinking' and self.voice_phase == 'idle')
         speaking = bool(self.tts_id) or tts.get('phase') in ('synthesizing', 'playing')
         self.read_button.set_sensitive(can_read or speaking)
         self.read_button.set_visible(can_read or speaking)
         self.source.set_visible(bool(self.source.get_text()))
         self.context_row.set_visible(bool(self.source.get_text()) or can_read or speaking)
         self.read_button.set_label('停止播报' if speaking else '朗读提醒' if notice else '朗读步骤')
-        self.read_button.set_tooltip_text('停止播报，继续当前任务' if speaking else '在线朗读当前提醒' if notice else '在线朗读任务卡中的当前步骤；输入框是待发送的草稿。')
+        channel = '本地' if own_voice else '在线'
+        self.read_button.set_tooltip_text('停止播报，继续当前任务' if speaking else
+                                          channel + ('朗读当前提醒' if notice else '朗读任务卡中的当前步骤'))
         self.voice_stop_button.set_sensitive(self.voice_phase != 'idle' or bool(self.tts_id) or tts.get('phase') in ('synthesizing', 'playing'))
         if self.voice_phase != 'idle':
             self.send_button.set_sensitive(False)
